@@ -1,0 +1,146 @@
+import { readFileSync } from 'node:fs';
+import { eq } from 'drizzle-orm';
+import { describe, expect, it } from 'vitest';
+import { abrir } from './db/conexion';
+import { foto, producto, productoCatalogo } from './db/schema';
+import { sembrar, type DatosCatalogo } from './db/seed';
+import {
+	buscarPorNumero,
+	cambiarVisible,
+	contar,
+	duplicarProducto,
+	filtrar,
+	listarProductos,
+	resumenParaBorrar
+} from './productos';
+
+const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
+
+function base() {
+	const db = abrir(':memory:');
+	sembrar(db, datos);
+	return db;
+}
+
+describe('lista de productos', () => {
+	it('trae las 160 con referencia, catálogos y las más nuevas primero', () => {
+		const lista = listarProductos(base());
+		expect(lista).toHaveLength(160);
+		expect(lista[0].numero).toBe(160);
+		const vestido = lista.find((p) => p.numero === 1)!;
+		expect(vestido).toMatchObject({
+			referencia: 'MV-001',
+			nombre: 'Vestido color café',
+			precio: 3500
+		});
+		expect(vestido.catalogos.length).toBeGreaterThan(0);
+		expect(vestido.mini).toBeNull();
+	});
+
+	it('la miniatura es la de la foto principal (orden más bajo)', () => {
+		const db = base();
+		const p = buscarPorNumero(db, 1)!;
+		db.insert(foto)
+			.values([
+				{ productoId: p.id, url: 'fotos/b.webp', urlMini: 'fotos/b-mini.webp', orden: 1 },
+				{ productoId: p.id, url: 'fotos/a.webp', urlMini: 'fotos/a-mini.webp', orden: 0 }
+			])
+			.run();
+		expect(listarProductos(db).find((x) => x.numero === 1)!.mini).toBe('fotos/a-mini.webp');
+	});
+
+	it('cuenta por lado y ocultas', () => {
+		const c = contar(listarProductos(base()));
+		expect(c.todos).toBe(160);
+		expect(c.mujer + c.hombre).toBe(160);
+		expect(c.ocultos).toBe(8);
+	});
+});
+
+describe('búsqueda', () => {
+	const lista = listarProductos(base());
+	const nums = (q: string, f: Parameters<typeof filtrar>[2] = 'todos') =>
+		filtrar(lista, q, f).map((p) => p.numero);
+
+	it('por número o referencia en cualquier forma', () => {
+		for (const q of ['1', '001', 'MV-001', 'mv001', ' MV 1 ']) expect(nums(q)).toContain(1);
+		expect(nums('MV-001')).toEqual([1]);
+	});
+
+	it('por nombre sin importar tildes ni mayúsculas', () => {
+		expect(nums('VESTIDO COLOR CAFE')).toContain(1);
+		expect(nums('café')).toEqual(nums('cafe'));
+	});
+
+	it('combina búsqueda y filtro', () => {
+		expect(filtrar(lista, '', 'hombre').every((p) => p.lado === 'hombre')).toBe(true);
+		expect(filtrar(lista, '', 'ocultos').every((p) => !p.visible)).toBe(true);
+		expect(nums('MV-001', 'hombre')).toEqual([]);
+		expect(nums('esto no existe')).toEqual([]);
+	});
+});
+
+describe('acciones', () => {
+	it('cambiar visible guarda y avisa si la prenda no existe', () => {
+		const db = base();
+		expect(cambiarVisible(db, 1, false)).toBe(true);
+		expect(buscarPorNumero(db, 1)!.visible).toBe(false);
+		expect(cambiarVisible(db, 9999, true)).toBe(false);
+	});
+
+	it('duplicar copia todo menos fotos y referencia, oculta y al final de sus catálogos', () => {
+		const db = base();
+		const original = buscarPorNumero(db, 1)!;
+		db.insert(foto)
+			.values({ productoId: original.id, url: 'fotos/a.webp', urlMini: 'fotos/a-mini.webp' })
+			.run();
+
+		const nuevo = duplicarProducto(db, 1)!;
+		expect(nuevo).toBe(161);
+		const copia = buscarPorNumero(db, nuevo)!;
+		expect(copia).toMatchObject({
+			nombre: 'Vestido color café (copia)',
+			lado: original.lado,
+			tipo: original.tipo,
+			precio: original.precio,
+			tallas: original.tallas,
+			visible: false
+		});
+		expect(db.select().from(foto).where(eq(foto.productoId, copia.id)).all()).toEqual([]);
+
+		const catalogosDe = (id: number) =>
+			db.select().from(productoCatalogo).where(eq(productoCatalogo.productoId, id)).all();
+		const deOriginal = catalogosDe(original.id);
+		const deCopia = catalogosDe(copia.id);
+		expect(deCopia.map((c) => c.catalogoId).sort()).toEqual(
+			deOriginal.map((c) => c.catalogoId).sort()
+		);
+		for (const c of deCopia) {
+			const ordenes = db
+				.select()
+				.from(productoCatalogo)
+				.where(eq(productoCatalogo.catalogoId, c.catalogoId))
+				.all()
+				.map((x) => x.orden);
+			expect(c.orden).toBe(Math.max(...ordenes));
+		}
+
+		expect(duplicarProducto(db, 1)).toBe(162);
+		expect(duplicarProducto(db, 9999)).toBeNull();
+	});
+
+	it('el resumen para borrar dice cuántas fotos y catálogos se pierden', () => {
+		const db = base();
+		const p = buscarPorNumero(db, 1)!;
+		db.insert(foto)
+			.values({ productoId: p.id, url: 'fotos/a.webp', urlMini: 'fotos/a-mini.webp' })
+			.run();
+		const r = resumenParaBorrar(db, 1)!;
+		expect(r).toMatchObject({ referencia: 'MV-001', fotos: 1 });
+		expect(r.catalogos).toBe(
+			db.select().from(productoCatalogo).where(eq(productoCatalogo.productoId, p.id)).all().length
+		);
+		expect(resumenParaBorrar(db, 9999)).toBeNull();
+		expect(db.select().from(producto).all()).toHaveLength(160);
+	});
+});

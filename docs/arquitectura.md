@@ -102,6 +102,7 @@ src/
     p/[ref]/                    detalle de producto
     bolsa/
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
+      productos/                lista con búsqueda, visible, duplicar y borrar (lib/server/productos.ts)
 docs/                           esta documentación
 ```
 
@@ -165,6 +166,7 @@ PUBLIC_IMG_URL=https://img.ejemplo.com
   - sesión: token aleatorio de 32 bytes en la cookie `sesion` (`HttpOnly; Secure; SameSite=Lax`, 30 días, solo bajo `ADMIN_PATH`); la base guarda solo su SHA-256;
   - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana.
 - El panel es la carpeta `src/routes/[panel]` (D-027). `hooks.server.ts` revisa en cada petición, incluidas las acciones POST, que el segmento sea `ADMIN_PATH` y que haya sesión; si no es la dirección secreta, responde el mismo 404 que cualquier página inexistente. Las respuestas del panel llevan `X-Robots-Tag: noindex` y `Cache-Control: no-store`.
+- La lista de productos funciona sin JavaScript: la búsqueda y el filtro van en la URL (`?q=…&filtro=…`), cada acción es un formulario que lleva esa misma URL (`?q=…&/visible`) para volver a la lista como estaba, y la confirmación de borrar es un `<dialog>` que se abre con `?borrar=N`. Con JavaScript, la búsqueda filtra mientras se escribe y el switch guarda sin recargar ni mover el foco. Mientras no exista Ventas (fase 3b), el panel abre en Productos.
 - Detrás de Caddy, adapter-node necesita `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1`: sin eso todas las visitas comparten la IP del proxy y el límite de intentos bloquearía a todos (#30).
 - El servidor no arranca si falta `ADMIN_PATH` o si en producción `ADMIN_PASSWORD` sigue con el valor de ejemplo.
 - CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.
