@@ -43,8 +43,15 @@ async function aWebp(bitmap: ImageBitmap, max: number, calidad: number): Promise
 	return blob;
 }
 
-/** Comprime y sube una foto. Devuelve las claves para guardar en la prenda. */
-export async function subirFoto(panel: string, archivo: Blob) {
+/**
+ * Comprime y sube una foto. Devuelve las claves para guardar en la prenda.
+ * `alAvanzar` recibe de 0 a 1 lo que va subido (fetch no informa el progreso de subida; XHR sí).
+ */
+export async function subirFoto(
+	panel: string,
+	archivo: Blob,
+	alAvanzar?: (fraccion: number) => void
+) {
 	const { foto, mini } = await comprimir(archivo);
 	const r = await fetch(`${panel}/fotos`, {
 		method: 'POST',
@@ -59,18 +66,30 @@ export async function subirFoto(panel: string, archivo: Blob) {
 		encabezados: Record<string, string>;
 	} = await r.json();
 
+	const total = foto.size + mini.size;
+	const subido = [0, 0];
 	await Promise.all(
-		[
-			[permiso.foto.url, foto],
-			[permiso.mini.url, mini]
-		].map(async ([url, cuerpo]) => {
-			const s = await fetch(url as string, {
-				method: 'PUT',
-				headers: permiso.encabezados,
-				body: cuerpo as Blob
-			});
-			if (!s.ok) throw new Error('No se pudo subir la foto. Intente de nuevo.');
-		})
+		(
+			[
+				[permiso.foto.url, foto],
+				[permiso.mini.url, mini]
+			] as const
+		).map(
+			([url, cuerpo], i) =>
+				new Promise<void>((listo, falla) => {
+					const xhr = new XMLHttpRequest();
+					xhr.open('PUT', url);
+					for (const [k, v] of Object.entries(permiso.encabezados)) xhr.setRequestHeader(k, v);
+					xhr.upload.onprogress = (e) => {
+						subido[i] = e.loaded;
+						alAvanzar?.((subido[0] + subido[1]) / total);
+					};
+					const error = () => falla(new Error('No se pudo subir la foto. Intente de nuevo.'));
+					xhr.onload = () => (xhr.status < 300 ? listo() : error());
+					xhr.onerror = error;
+					xhr.send(cuerpo);
+				})
+		)
 	);
-	return { url: permiso.foto.clave, urlMini: permiso.mini.clave, bytes: foto.size + mini.size };
+	return { url: permiso.foto.clave, urlMini: permiso.mini.clave, bytes: total };
 }

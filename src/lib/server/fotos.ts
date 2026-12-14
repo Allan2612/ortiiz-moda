@@ -77,7 +77,7 @@ export async function borrarFoto(db: Db, id: number, borrar: Borrar) {
 }
 
 // Primero la base y después los archivos: si S3 falla queda un archivo suelto, nunca una foto rota
-async function borrarArchivos(claves: string[], borrar: Borrar): Promise<number> {
+export async function borrarArchivos(claves: string[], borrar: Borrar): Promise<number> {
 	const r = await Promise.allSettled(claves.map(borrar));
 	const fallos = r.filter((x) => x.status === 'rejected');
 	for (const f of fallos) console.error('No se pudo borrar una foto de S3:', f.reason);
