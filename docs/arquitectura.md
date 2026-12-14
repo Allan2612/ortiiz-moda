@@ -70,7 +70,7 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 
 **Producción sale de `main`** (D-022): el droplet tiene un clon del repo y el deploy es manual (`git pull` de `main` + `docker compose -f compose.prod.yaml up -d --build`). Lo que no está listo para producción se queda en su rama hasta el PR.
 
-Motivos: mismo entorno para el equipo (Windows/Mac/Linux), se puede trabajar sin droplet, y el día que exista el droplet se levanta con un comando. Se usa imagen Debian slim (no Alpine) porque `better-sqlite3` es nativo y en Alpine da problemas.
+Motivos: mismo entorno para el equipo (Windows/Mac/Linux), se puede trabajar sin droplet, y el día que exista el droplet se levanta con un comando. Se usa imagen Debian slim (no Alpine) porque `better-sqlite3` es nativo; la versión 13 trae los binarios compilados para Linux, Mac y Windows, así que no se compila nada al instalar.
 
 Nota Windows: con el código en el disco de Windows, la recarga en caliente dentro de Docker necesita `usePolling` en Vite (`vite.config.ts` lo activa con `CHOKIDAR_USEPOLLING=true`, que pone `compose.yaml`). Si va lento, clonar el repo dentro de WSL2.
 
@@ -82,7 +82,7 @@ En desarrollo, `node_modules` vive en un volumen de Docker (no en la carpeta del
 src/
   lib/
     server/
-      db/          schema.ts, index.ts, migraciones
+      db/          schema.ts (Drizzle), migraciones.ts (SQL), conexion.ts, numeros.ts, seed.ts
       auth.ts      sesiones, scrypt, límite de intentos
       r2.ts        URLs firmadas, borrar fotos
       ajustes.ts
@@ -127,6 +127,8 @@ sesion             id (token aleatorio, guardado como hash), expira
 intento_login      ip, momento
 ```
 
+- **Migraciones (D-026)**: SQL escrito a mano en `src/lib/server/db/migraciones.ts`, aplicado al arrancar el servidor (hook `init`) y registrado en la tabla `migracion`. `schema.ts` describe las mismas tablas para las consultas tipadas de Drizzle; un test compara columnas y `NOT NULL` de los dos. En #10 están `catalogo`, `tipo_prenda`, `producto`, `producto_catalogo`, `foto`, `ajuste`, `sesion` e `intento_login`; `promo`, `venta`, `venta_item` y `movimiento` llegan con sus issues (#41-#44) en migraciones nuevas.
+- **Seed**: `npm run seed` carga `datos/catalogo-actual.json` en una transacción si la base no tiene prendas (nunca pisa datos). Las 8 prendas sin precio quedan ocultas. El número más alto usado se guarda en `ajuste.ultimo_numero`, para no reutilizar números de prendas borradas.
 - `tallas` es JSON: `{"S": null, "M": 2, "L": 0}`. Valor `null` = sin cantidad (disponible).
 - Lado de un producto = lados de sus catálogos. "Todo" es una consulta, no una tabla.
 - Un solo admin: el hash scrypt de la contraseña vive en `ajuste.admin_hash`. La primera contraseña sale de `ADMIN_PASSWORD` en `.env` al iniciar si no existe hash.
@@ -168,6 +170,6 @@ Cron diario en el droplet: `sqlite3 .backup` → sube a R2 `backups/AAAA-MM-DD.d
 
 ## Pruebas
 
-- **Vitest**: `whatsapp.ts`, `inventario.ts`, auth (hash, límite de intentos), validaciones.
+- **Vitest**: referencias y números, migraciones (SQL igual a `schema.ts`), seed con los datos reales, `whatsapp.ts`, `inventario.ts`, auth (hash, límite de intentos), validaciones.
 - **Playwright** (celular 375 px): flujo de compra (inicio → catálogo → producto → bolsa → link WhatsApp) y flujo admin (login → crear producto → visible en tienda).
 - Sin CI en GitHub (no gastar créditos): las pruebas se corren con `npm test` antes de cada PR.

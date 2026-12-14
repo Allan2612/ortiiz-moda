@@ -7,8 +7,8 @@ Fuente de verdad del avance: los **issues y milestones de GitHub**. Este doc da 
 **Fecha:** 2026-12-14
 **Fase:** 1 · Diseño
 **Hecho:** dirección A con modo claro y oscuro (D-012, D-013). Todo el diseño está en local (D-023): sistema visual, tienda completa (#5), estados y panel (#6) en `design/maquetas.html`, también en escritorio y revisadas en accesibilidad (áreas de 44 px, contraste AA, nombres en botones de ícono), más la guía de portadas (D-014) y el nuevo "Todo" (D-015). Extraídas las 160 prendas de los catálogos actuales (`datos/catalogo-actual.json`, D-021). Estándar de referencias y etiquetas `MV-130` (D-016, docs/etiquetado.md). Definidos y maquetados ventas manuales con resumen, movimientos de inventario, promos, fotos con encuadre y estados de prenda (D-017 a D-020); hito nuevo 3b con #37-#45.
-**En curso:** revisión de las maquetas con la dueña (#5, #6), incluido el formato de referencia. Fase 2 Base arrancada: esqueleto SvelteKit 3 + TypeScript + Vitest + Prettier (#8) y Docker de desarrollo con S3 local en RustFS (#9, D-025).
-**Sigue:** cerrar #3, #5 y #6 con lo que diga la dueña; confirmar RT-13 (ordenar y filtrar). En la fase Base: la base de datos (#10, corregir antes: seed con datos reales y referencias MV-130).
+**En curso:** revisión de las maquetas con la dueña (#5, #6), incluido el formato de referencia. Fase 2 Base arrancada: esqueleto SvelteKit 3 + TypeScript + Vitest + Prettier (#8) Docker de desarrollo con S3 local en RustFS (#9, D-025) y base de datos con migraciones, referencias MV-130 y seed de las 160 prendas reales (#10, D-026).
+**Sigue:** cerrar #3, #5 y #6 con lo que diga la dueña; confirmar RT-13 (ordenar y filtrar). En la fase Base: autenticación del panel (#11) y subida de imágenes (#12).
 **Bloqueos:** #1 material de la marca (logos, fotos originales, portadas reales) y #2 cuentas siguen pendientes (dueña).
 
 ## Fases
@@ -112,3 +112,4 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 | 2026-12-14 | Revisión de interfaz y accesibilidad de las maquetas: áreas de 44 px, nombres en botones de ícono, letra mínima 11 px, contraste AA en claro y oscuro, tallas visibles en el producto |
 | 2026-12-14 | Esqueleto del proyecto (#8): SvelteKit 3, TypeScript 6, Vitest, Prettier, `.env.example`, dependencias revisadas (D-024) |
 | 2026-12-14 | Docker (#9): `docker compose up` con app, S3 local (RustFS) y bucket automático; imagen de producción con usuario no root |
+| 2026-12-14 | Base de datos (#10): 8 tablas, migraciones al arrancar, referencias MV-130 con números que no se reutilizan, seed con las 160 prendas reales |

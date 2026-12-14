@@ -29,6 +29,7 @@ Cada decisión importante queda aquí con fecha y motivo. No se borra: si cambia
 | D-015 | 2026-12-14 | **"Todo" con bloque propio en el Inicio** y pantalla con filtros fijos (lado, catálogo, orden) | Antes era un enlace pequeño al final; es la forma más rápida de ver todo |
 | D-024 | 2026-12-14 | **Dependencias**: versiones exactas, nunca una publicada hace menos de 72 h, y `npm` sin scripts de instalación (`.npmrc`). Un paquete nativo que necesite su script se reconstruye a mano tras revisarlo | Ataques a la cadena de suministro de npm: casi todos usan scripts de instalación o versiones recién publicadas |
 | D-025 | 2026-12-14 | **S3 local con RustFS en vez de MinIO** (solo desarrollo; producción sigue en R2) | MinIO dejó de publicar su imagen de Docker y `minio/minio` ya no está en Docker Hub. RustFS es compatible con la API S3 de MinIO, Apache 2.0 y mantenido. El bucket lo crea `amazon/aws-cli` |
+| D-026 | 2026-12-14 | **Migraciones en SQL a mano, sin drizzle-kit.** Drizzle ORM solo para consultas tipadas | drizzle-kit es un CLI de 91 mil líneas empaquetadas (drivers de otras bases, AWS, esbuild) para generar unas pocas tablas. Un aplicador de 20 líneas + un test que compara SQL y `schema.ts` cubre lo mismo sin esa superficie |
 
 ## Ideas para v2 (fuera de alcance)
 
