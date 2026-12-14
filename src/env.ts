@@ -19,5 +19,23 @@ export const variables = defineEnvVars({
 	ADMIN_PASSWORD: {
 		description: 'Contraseña inicial del panel; solo se usa si todavía no hay una guardada',
 		schema: (valor) => valor || undefined
+	},
+	// Fotos (R2 en producción, RustFS en desarrollo). Pueden faltar en la build; se exigen al subir
+	S3_ENDPOINT: {
+		description: 'S3 tal como lo ve el navegador; en R2: https://<cuenta>.r2.cloudflarestorage.com',
+		schema: (valor) => valor || undefined
+	},
+	S3_ENDPOINT_INTERNO: {
+		description: 'Solo en Docker de desarrollo: S3 tal como lo ve el servidor (http://s3:9000)',
+		schema: (valor) => valor || undefined
+	},
+	S3_REGION: { description: 'auto en R2', schema: (valor) => valor || 'auto' },
+	S3_BUCKET: { schema: (valor) => valor || undefined },
+	S3_ACCESS_KEY_ID: { schema: (valor) => valor || undefined },
+	S3_SECRET_ACCESS_KEY: { schema: (valor) => valor || undefined },
+	PUBLIC_IMG_URL: {
+		public: true,
+		description: 'Dirección pública de las fotos (img.<dominio> en producción)',
+		schema: (valor) => valor || undefined
 	}
 });
