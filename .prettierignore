@@ -1,0 +1,10 @@
+build/
+.svelte-kit/
+node_modules/
+package-lock.json
+graphify-out/
+design/
+datos/
+docs/
+*.md
+.claude/

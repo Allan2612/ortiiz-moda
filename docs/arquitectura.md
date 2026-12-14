@@ -37,6 +37,8 @@ Las fotos nunca pasan por el droplet: se suben directo a R2 y se sirven desde Cl
 
 Toda dependencia nueva se revisa antes de instalar (versión fijada en `package-lock.json`).
 
+Versiones al arrancar (#8): SvelteKit 3.5, Svelte 5.60, Vite 8.4, Vitest 5.1, TypeScript 6.0 (SvelteKit y svelte-check todavía no aceptan TypeScript 7.0), Node 24. La configuración de SvelteKit va en `vite.config.ts` y `src/lib` se importa como `#lib/...` (subpath imports de Node, en `package.json`). `.npmrc` fija versiones exactas y no corre scripts de instalación (D-024).
+
 ## Valoración del droplet de $6
 
 DigitalOcean Basic $6: **1 vCPU, 1 GB RAM, 25 GB SSD, 1 TB de transferencia/mes**.
