@@ -58,6 +58,19 @@ DigitalOcean Basic $6: **1 vCPU, 1 GB RAM, 25 GB SSD, 1 TB de transferencia/mes*
 
 Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 
+## Servidor (#28, D-034)
+
+- DigitalOcean Basic Regular de $6 en **NYC3**, Ubuntu 24.04 LTS. Latencia medida desde Costa Rica: 84 ms a NYC3 y 127 ms a San Francisco. Atlanta (ATL1) midió 64 ms; vale la pena si algún día se cambia de droplet.
+- Acceso: solo el usuario `ortiiz` y solo con llave SSH. Root y contraseñas están apagados en `/etc/ssh/sshd_config.d/00-ortiiz.conf` (`AllowUsers ortiiz`, `MaxAuthTries 3`). `sudo` no pide contraseña: el usuario no tiene ninguna que se pueda adivinar por SSH.
+- Dos firewalls con las mismas reglas de entrada (22 y 80 TCP, 443 TCP y UDP para HTTP/3):
+  - el **Cloud Firewall** de DigitalOcean (`ortiiz-moda`), que filtra antes de llegar al droplet y además deja pasar ICMP;
+  - `ufw` dentro del servidor, con límite de intentos en el 22.
+  Docker se salta `ufw` en los puertos que publica: `compose.prod.yaml` solo debe publicar 80 y 443 de Caddy, y el Cloud Firewall cubre cualquier error.
+- 2 GB de swap (`vm.swappiness=10`) para compilar. Zona horaria `America/Costa_Rica`.
+- Docker Engine y el plugin Compose desde el repositorio oficial de Docker (huella de la llave verificada). Los logs de los contenedores tienen tope de 10 MB × 3 (`/etc/docker/daemon.json`).
+- `unattended-upgrades` instala las actualizaciones de seguridad cada día y, si piden reinicio, reinicia a las 04:00.
+- En reposo, sin la app: ~330 MB de RAM y 4,7 GB de disco ocupados.
+
 ## Docker
 
 **Sí usamos Docker**, en dos formas:
@@ -192,6 +205,7 @@ PUBLIC_IMG_URL=https://img.ejemplo.com
 - Validación de entradas en el servidor (precios enteros ≥ 0, textos con largo máximo).
 - Encabezados: CSP, `X-Content-Type-Options`, `Referrer-Policy` (vía Caddy / hooks).
 - `.env` fuera del repo. El repo es público.
+- Servidor: solo SSH con llave, sin root, dos firewalls y actualizaciones automáticas (ver Servidor).
 
 ## Respaldo
 
