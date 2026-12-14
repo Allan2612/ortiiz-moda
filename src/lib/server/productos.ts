@@ -1,0 +1,145 @@
+// Productos en el panel (RA-03, RA-05): lista con búsqueda, visible/oculto y duplicar.
+import { asc, desc, eq, sql } from 'drizzle-orm';
+import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
+import type { Db } from './db/conexion.ts';
+import { registrarNumero, siguienteNumero } from './db/numeros.ts';
+import { catalogo, foto, producto, productoCatalogo } from './db/schema.ts';
+
+export type FilaProducto = {
+	id: number;
+	numero: number;
+	referencia: string;
+	nombre: string;
+	lado: Lado;
+	precio: number | null;
+	visible: boolean;
+	/** Clave de la miniatura de la foto principal, si tiene */
+	mini: string | null;
+	catalogos: string[];
+};
+
+export const FILTROS = ['todos', 'mujer', 'hombre', 'ocultos'] as const;
+export type Filtro = (typeof FILTROS)[number];
+
+/** Todas las prendas, las más nuevas primero. */
+export function listarProductos(db: Db): FilaProducto[] {
+	const minis = new Map<number, string>();
+	for (const f of db.select().from(foto).orderBy(desc(foto.orden)).all()) {
+		minis.set(f.productoId, f.urlMini); // queda la de orden más bajo: la principal
+	}
+	const catalogos = new Map<number, string[]>();
+	const pertenece = db
+		.select({ productoId: productoCatalogo.productoId, nombre: catalogo.nombre })
+		.from(productoCatalogo)
+		.innerJoin(catalogo, eq(catalogo.id, productoCatalogo.catalogoId))
+		.orderBy(asc(catalogo.orden))
+		.all();
+	for (const { productoId, nombre } of pertenece) {
+		catalogos.set(productoId, [...(catalogos.get(productoId) ?? []), nombre]);
+	}
+	return db
+		.select()
+		.from(producto)
+		.orderBy(desc(producto.numero))
+		.all()
+		.map((p) => ({
+			id: p.id,
+			numero: p.numero,
+			referencia: referencia(p.lado, p.tipo, p.numero),
+			nombre: p.nombre,
+			lado: p.lado,
+			precio: p.precio,
+			visible: p.visible,
+			mini: minis.get(p.id) ?? null,
+			catalogos: catalogos.get(p.id) ?? []
+		}));
+}
+
+// "Café" se encuentra escribiendo "cafe"
+const normal = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/**
+ * Busca por nombre (sin importar tildes) o por número o referencia: "130", "0130" o "MV-130".
+ * shortcut: filtra en memoria; sobra para unos miles de prendas, pasar a SQL si crecen mucho más.
+ */
+export function filtrar(lista: FilaProducto[], q: string, filtro: Filtro): FilaProducto[] {
+	const numero = numeroDeReferencia(q);
+	const texto = normal(q.trim());
+	return lista.filter(
+		(p) =>
+			(filtro === 'todos' || (filtro === 'ocultos' ? !p.visible : p.lado === filtro)) &&
+			(!texto || p.numero === numero || normal(p.nombre).includes(texto))
+	);
+}
+
+export function contar(lista: FilaProducto[]): Record<Filtro, number> {
+	return {
+		todos: lista.length,
+		mujer: lista.filter((p) => p.lado === 'mujer').length,
+		hombre: lista.filter((p) => p.lado === 'hombre').length,
+		ocultos: lista.filter((p) => !p.visible).length
+	};
+}
+
+export function buscarPorNumero(db: Db, numero: number) {
+	return db.select().from(producto).where(eq(producto.numero, numero)).get();
+}
+
+export function cambiarVisible(db: Db, numero: number, visible: boolean): boolean {
+	return db.update(producto).set({ visible }).where(eq(producto.numero, numero)).run().changes > 0;
+}
+
+/**
+ * Copia todo menos las fotos y la referencia (RA-05). Queda oculta, porque sin fotos todavía
+ * no está lista para la tienda, y al final de los mismos catálogos. Devuelve el número nuevo.
+ */
+export function duplicarProducto(db: Db, numero: number): number | null {
+	return db.transaction((tx) => {
+		const original = tx.select().from(producto).where(eq(producto.numero, numero)).get();
+		if (!original) return null;
+		const { id, creado, ...datos } = original;
+		void creado;
+		const nuevo = siguienteNumero(tx);
+		const copia = tx
+			.insert(producto)
+			.values({ ...datos, numero: nuevo, nombre: `${datos.nombre} (copia)`, visible: false })
+			.returning({ id: producto.id })
+			.get();
+		registrarNumero(tx, nuevo);
+		const enCatalogos = tx
+			.select({ catalogoId: productoCatalogo.catalogoId })
+			.from(productoCatalogo)
+			.where(eq(productoCatalogo.productoId, id))
+			.all();
+		for (const { catalogoId } of enCatalogos) {
+			const ultimo = tx
+				.select({ n: sql<number>`coalesce(max(${productoCatalogo.orden}), -1)` })
+				.from(productoCatalogo)
+				.where(eq(productoCatalogo.catalogoId, catalogoId))
+				.get()!.n;
+			tx.insert(productoCatalogo)
+				.values({ productoId: copia.id, catalogoId, orden: ultimo + 1 })
+				.run();
+		}
+		return nuevo;
+	});
+}
+
+/** Lo que se pierde al borrar, para la confirmación (A8). */
+export function resumenParaBorrar(db: Db, numero: number) {
+	const p = buscarPorNumero(db, numero);
+	if (!p) return null;
+	const cuenta = (tabla: typeof foto | typeof productoCatalogo) =>
+		db
+			.select({ n: sql<number>`count(*)` })
+			.from(tabla)
+			.where(eq(tabla.productoId, p.id))
+			.get()!.n;
+	return {
+		numero: p.numero,
+		referencia: referencia(p.lado, p.tipo, p.numero),
+		nombre: p.nombre,
+		fotos: cuenta(foto),
+		catalogos: cuenta(productoCatalogo)
+	};
+}
