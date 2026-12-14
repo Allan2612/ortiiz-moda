@@ -92,7 +92,8 @@ src/
     inventario.ts  reglas de los 3 modos (puro, con tests)
     bolsa.ts       store de la bolsa en localStorage
     imagen.ts      compresión WebP en el navegador y subida directa a S3
-    components/    UI compartida (migas, tarjeta, galería…)
+    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono
+  app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/
     +page.svelte                inicio
     [lado=lado]/                mujer | hombre (con matcher, para no chocar con [panel])

@@ -125,7 +125,9 @@ Se midieron 20 pares de texto en los dos modos (`ink`, `muted`, `accent` y `on-a
 | A/Precio | DM Sans Bold | 20 / 24 |
 | A/Etiqueta | DM Sans Medium, mayúsculas, +18 % | 11 / 14 |
 
-**Pendiente de verificar al programar:** `₡` se dibuja, pero probablemente con una fuente de respaldo. Revisarlo en el navegador (#13).
+En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans variable (400-700), Cormorant Garamond 600 e itálica 500, solo el subconjunto latino (141 KB → 110 KB). DM Sans y Cormorant 600 se precargan. Las dos tienen licencia SIL Open Font License 1.1, que va dentro de cada archivo.
+
+**`₡`**: DM Sans no trae ese signo (verificado en #13 midiendo su ancho), así que sale de la fuente del sistema. Se ve bien y del mismo tamaño; no hace falta cargar otro archivo.
 
 ## Reglas de interfaz
 
@@ -230,6 +232,14 @@ Reglas que no cambian: un solo acento por lado, Hombre igual en claro y oscuro, 
 | EP1 Ventas | Cifras, ventas por día, lo más vendido, últimas ventas, regalo, pago, por acabarse | RV-06, RV-08 |
 | EP2 Productos | Tabla con foto, ref., catálogo, precio, existencias, estado, visible; barra de selección | RA-03, RA-14 |
 | EP3 Editar producto | Fotos (arrastrar varias) y datos lado a lado, referencia, estado, guardar arriba | RA-04, RIM-04 |
+
+## En código (#13)
+
+- `src/app.css`: fuentes, primitivos, tokens claro/oscuro, juego por lado (`.lado-base`, `.lado-mujer`, `.lado-hombre`), tipografía (`.display`, `.t1`… `.price`), botones (`.btn`, `.btn.sec`, `.btn.peq`), campos (`.campo`, `.entrada`, `.error`) y `.promo`.
+- El tema se pone en `src/app.html` antes de pintar; `CambiarTema.svelte` es la luna/sol.
+- Componentes en `src/lib/components/`: `BarraSuperior` (atrás, migas y bolsa), `BarraInferior` (acción fija abajo, respeta la zona segura del iPhone), `TarjetaProducto` (foto 4:5, monograma si falta o no carga, agotado), `SelectorTalla` (radios reales, las agotadas tachadas y punteadas), `CambiarTema` e `Icono`.
+- Botón desactivado: fondo transparente con borde punteado y texto `muted`, como las tallas agotadas. No va `muted` sobre `soft` (regla 11).
+- `/componentes` muestra todo en los tres lados, solo con `npm run dev` (en producción da 404).
 
 ## Maquetas HTML
 
