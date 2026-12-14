@@ -46,12 +46,13 @@ Catálogo web de ropa (tienda pública + panel admin) para **Ortiiz Ink Tatto ·
 ## Comandos
 
 ```
-docker compose up              # desarrollo: app en http://localhost:5173 + MinIO en :9001
-docker compose run --rm app npm test
-docker compose -f compose.prod.yaml up -d --build   # producción (en el droplet)
+docker compose up              # desarrollo: app en http://localhost:5173 + S3 local (RustFS) en :9001
+docker compose exec app npm test
+docker compose down -v         # apaga y borra volúmenes (node_modules y S3 local)
+docker compose -f compose.prod.yaml up -d --build   # producción en el droplet (llega con #30)
 ```
 
-Sin Docker (hasta #9): `npm ci`, `npm run dev`, `npm test`, `npm run check`, `npm run build`, `npm run lint`.
+Sin Docker: `npm ci`, `npm run dev`, `npm test`, `npm run check`, `npm run build`, `npm run lint`.
 
 - SvelteKit 3: la configuración va en `vite.config.ts` (ya no existe `svelte.config.js`) y `src/lib` se importa como `#lib/archivo.ts`.
 - `.npmrc` instala con `ignore-scripts`: si un paquete nativo lo necesita (ej. `better-sqlite3`), se revisa y se corre `npm rebuild <paquete>` solo para ese.

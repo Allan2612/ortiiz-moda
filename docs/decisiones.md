@@ -28,6 +28,7 @@ Cada decisión importante queda aquí con fecha y motivo. No se borra: si cambia
 | D-023 | 2026-12-14 | **Todo el diseño en local, sin Figma.** Las maquetas HTML del repo son la única fuente; lo que había en Figma se pasó a `design/` | El plan gratuito de Figma cortó a mitad de trabajo. En HTML se ve igual que en el celular, usa los tokens reales y la dueña lo abre con un link |
 | D-015 | 2026-12-14 | **"Todo" con bloque propio en el Inicio** y pantalla con filtros fijos (lado, catálogo, orden) | Antes era un enlace pequeño al final; es la forma más rápida de ver todo |
 | D-024 | 2026-12-14 | **Dependencias**: versiones exactas, nunca una publicada hace menos de 72 h, y `npm` sin scripts de instalación (`.npmrc`). Un paquete nativo que necesite su script se reconstruye a mano tras revisarlo | Ataques a la cadena de suministro de npm: casi todos usan scripts de instalación o versiones recién publicadas |
+| D-025 | 2026-12-14 | **S3 local con RustFS en vez de MinIO** (solo desarrollo; producción sigue en R2) | MinIO dejó de publicar su imagen de Docker y `minio/minio` ya no está en Docker Hub. RustFS es compatible con la API S3 de MinIO, Apache 2.0 y mantenido. El bucket lo crea `amazon/aws-cli` |
 
 ## Ideas para v2 (fuera de alcance)
 
