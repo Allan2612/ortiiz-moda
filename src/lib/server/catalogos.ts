@@ -1,10 +1,12 @@
 // Catálogos en el panel (RA-07): lista por lado, crear y editar con portada, visible y orden.
-import { and, asc, eq, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { moverEn } from '../ordenar.ts';
 import type { Lado } from '../referencia.ts';
 import { miniDe } from '../producto.ts';
 import type { Db } from './db/conexion.ts';
 import { catalogo, foto, producto, productoCatalogo } from './db/schema.ts';
 import { slug } from './db/seed.ts';
+import { listarProductos, type FilaProducto } from './productos.ts';
 
 export type FilaCatalogo = {
 	id: number;
@@ -213,4 +215,113 @@ export function guardarCatalogo(db: Db, v: ValoresCatalogo, id: number | null): 
 			.get();
 		return { id: nuevo.id, quitadas: [] };
 	});
+}
+
+// ── Prendas dentro de un catálogo (RA-08): cada catálogo tiene su propio orden ──
+
+const idsEnCatalogo = (db: Db, catalogoId: number) =>
+	db
+		.select({ id: productoCatalogo.productoId })
+		.from(productoCatalogo)
+		.where(eq(productoCatalogo.catalogoId, catalogoId))
+		.orderBy(asc(productoCatalogo.orden), asc(productoCatalogo.productoId))
+		.all()
+		.map((r) => r.id);
+
+/** Las prendas del catálogo en su orden, ocultas incluidas. */
+export function prendasDelCatalogo(db: Db, catalogoId: number): FilaProducto[] {
+	const ids = idsEnCatalogo(db, catalogoId);
+	const porId = new Map(listarProductos(db).map((p) => [p.id, p]));
+	return ids.map((id) => porId.get(id)!);
+}
+
+/** Prendas del mismo lado que todavía no están en el catálogo, las más nuevas primero. */
+export function prendasParaAgregar(db: Db, catalogoId: number): FilaProducto[] {
+	const c = db.select().from(catalogo).where(eq(catalogo.id, catalogoId)).get();
+	if (!c) return [];
+	const ya = new Set(idsEnCatalogo(db, catalogoId));
+	return listarProductos(db).filter((p) => p.lado === c.lado && !ya.has(p.id));
+}
+
+/** Guarda el orden tal como quedó al arrastrar. Tiene que traer exactamente las prendas del catálogo. */
+export function ordenarPrendas(db: Db, catalogoId: number, ids: number[]): boolean {
+	const actuales = idsEnCatalogo(db, catalogoId);
+	if (ids.length !== actuales.length || !actuales.every((id) => ids.includes(id))) return false;
+	db.transaction((tx) =>
+		ids.forEach((productoId, orden) =>
+			tx
+				.update(productoCatalogo)
+				.set({ orden })
+				.where(
+					and(
+						eq(productoCatalogo.catalogoId, catalogoId),
+						eq(productoCatalogo.productoId, productoId)
+					)
+				)
+				.run()
+		)
+	);
+	return true;
+}
+
+export const PASOS = ['arriba', 'abajo', 'inicio', 'fin'] as const;
+export type Paso = (typeof PASOS)[number];
+
+/** Sube, baja o lleva al principio o al final: la alternativa a arrastrar, también sin JavaScript. */
+export function moverPrenda(db: Db, catalogoId: number, productoId: number, paso: Paso): boolean {
+	const ids = idsEnCatalogo(db, catalogoId);
+	const i = ids.indexOf(productoId);
+	if (i < 0) return false;
+	const destino = { arriba: i - 1, abajo: i + 1, inicio: 0, fin: ids.length - 1 }[paso];
+	moverEn(ids, i, Math.min(Math.max(destino, 0), ids.length - 1));
+	return ordenarPrendas(db, catalogoId, ids);
+}
+
+export function quitarPrenda(db: Db, catalogoId: number, productoId: number): boolean {
+	return (
+		db
+			.delete(productoCatalogo)
+			.where(
+				and(
+					eq(productoCatalogo.catalogoId, catalogoId),
+					eq(productoCatalogo.productoId, productoId)
+				)
+			)
+			.run().changes > 0
+	);
+}
+
+/**
+ * Agrega al final, en el orden elegido, las prendas del lado del catálogo que todavía no estén.
+ * Devuelve cuántas agregó, o null si el catálogo no existe.
+ */
+export function agregarPrendas(db: Db, catalogoId: number, ids: number[]): number | null {
+	const c = db.select().from(catalogo).where(eq(catalogo.id, catalogoId)).get();
+	if (!c) return null;
+	const ya = new Set(idsEnCatalogo(db, catalogoId));
+	const delLado = new Set(
+		ids.length
+			? db
+					.select({ id: producto.id })
+					.from(producto)
+					.where(and(eq(producto.lado, c.lado), inArray(producto.id, ids)))
+					.all()
+					.map((p) => p.id)
+			: []
+	);
+	const nuevas = [...new Set(ids)].filter((id) => delLado.has(id) && !ya.has(id));
+	db.transaction((tx) => {
+		const ultimo = tx
+			.select({ n: sql<number>`coalesce(max(${productoCatalogo.orden}), -1)` })
+			.from(productoCatalogo)
+			.where(eq(productoCatalogo.catalogoId, catalogoId))
+			.get()!.n;
+		nuevas.forEach((productoId, i) =>
+			tx
+				.insert(productoCatalogo)
+				.values({ productoId, catalogoId, orden: ultimo + 1 + i })
+				.run()
+		);
+	});
+	return nuevas.length;
 }
