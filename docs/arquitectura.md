@@ -66,6 +66,8 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 | `Dockerfile` | Imagen de producción multi-etapa (build → runtime `node:22-bookworm-slim`) |
 | `compose.prod.yaml` | **Producción**: `app` + `caddy`, volúmenes para SQLite y certificados |
 
+**Producción sale de `main`** (D-022): el droplet tiene un clon del repo y el deploy es manual (`git pull` de `main` + `docker compose -f compose.prod.yaml up -d --build`). Lo que no está listo para producción se queda en su rama hasta el PR.
+
 Motivos: mismo entorno para el equipo (Windows/Mac/Linux), se puede trabajar sin droplet, y el día que exista el droplet se levanta con un comando. Se usa imagen Debian slim (no Alpine) porque `better-sqlite3` es nativo y en Alpine da problemas.
 
 Nota Windows: con el código en el disco de Windows, la recarga en caliente dentro de Docker necesita `usePolling` en Vite (ya configurado por variable `CHOKIDAR_USEPOLLING`). Si va lento, clonar el repo dentro de WSL2.
