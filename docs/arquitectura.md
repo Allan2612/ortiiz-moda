@@ -103,6 +103,7 @@ src/
     bolsa/
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
       productos/                lista con búsqueda, visible, duplicar y borrar (lib/server/productos.ts)
+      productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)
 docs/                           esta documentación
 ```
 
@@ -167,6 +168,7 @@ PUBLIC_IMG_URL=https://img.ejemplo.com
   - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana.
 - El panel es la carpeta `src/routes/[panel]` (D-027). `hooks.server.ts` revisa en cada petición, incluidas las acciones POST, que el segmento sea `ADMIN_PATH` y que haya sesión; si no es la dirección secreta, responde el mismo 404 que cualquier página inexistente. Las respuestas del panel llevan `X-Robots-Tag: noindex` y `Cache-Control: no-store`.
 - La lista de productos funciona sin JavaScript: la búsqueda y el filtro van en la URL (`?q=…&filtro=…`), cada acción es un formulario que lleva esa misma URL (`?q=…&/visible`) para volver a la lista como estaba, y la confirmación de borrar es un `<dialog>` que se abre con `?borrar=N`. Con JavaScript, la búsqueda filtra mientras se escribe y el switch guarda sin recargar ni mover el foco. Mientras no exista Ventas (fase 3b), el panel abre en Productos.
+- Crear o editar una prenda (`productos/nuevo`, `productos/130`): las fotos suben directo a S3/R2 apenas se eligen (#12) y el formulario solo manda sus claves en `<input type="hidden" name="foto">`, en orden. Al guardar, el servidor revisa cada clave (formato y que no sea de otra prenda), conserva las filas de las fotos que siguen (con su encuadre), agrega las nuevas y borra de S3 las que se quitaron. Los catálogos que no son del lado de la prenda se ignoran; en el formulario se esconden con CSS (`:has`), así que funciona sin JavaScript. Sin JavaScript se pueden editar todos los campos, pero no subir fotos.
 - Detrás de Caddy, adapter-node necesita `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1`: sin eso todas las visitas comparten la IP del proxy y el límite de intentos bloquearía a todos (#30).
 - El servidor no arranca si falta `ADMIN_PATH` o si en producción `ADMIN_PASSWORD` sigue con el valor de ejemplo.
 - CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.

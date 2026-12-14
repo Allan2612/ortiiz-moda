@@ -27,6 +27,10 @@
 		switch (page.url.searchParams.get('aviso')) {
 			case 'duplicado':
 				return `Se duplicó como ${ref}. Quedó oculta hasta que le agregue fotos.`;
+			case 'creado':
+				return `Se creó ${ref}.`;
+			case 'guardado':
+				return `Se guardaron los cambios de ${ref}.`;
 			case 'eliminado':
 				return `Se eliminó ${ref}.`;
 			default:
@@ -208,7 +212,14 @@
 
 	<!-- El panel vacío tiene un solo paso (A7) -->
 	{#if data.cuentas.todos}
-		<a class="fab" href="{lista}/nuevo"><Icono nombre="mas" tamano={18} />Producto</a>
+		<a
+			class="fab"
+			href="{lista}/nuevo{data.filtro === 'mujer' || data.filtro === 'hombre'
+				? `?lado=${data.filtro}`
+				: ''}"
+		>
+			<Icono nombre="mas" tamano={18} />Producto
+		</a>
 	{/if}
 
 	{#if data.borrar}
