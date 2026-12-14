@@ -5,7 +5,8 @@ services:
     build: { context: ., target: dev }
     env_file: .env
     environment:
-      S3_ENDPOINT: http://s3:9000
+      # El navegador sube a localhost:9000 (S3_ENDPOINT); el servidor llega a S3 por la red de Docker
+      S3_ENDPOINT_INTERNO: http://s3:9000
       CHOKIDAR_USEPOLLING: 'true'
     ports: ['5173:5173']
     volumes:
@@ -24,7 +25,7 @@ services:
     ports: ['9000:9000', '9001:9001']
     volumes: [s3:/data]
 
-  # Crea el bucket con lectura pública, como el de R2 detrás de PUBLIC_IMG_URL
+  # Crea el bucket con lectura pública (como R2 detrás de PUBLIC_IMG_URL) y deja subir desde la app
   s3-init:
     image: amazon/aws-cli:2.43.7
     environment:
@@ -32,6 +33,7 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY}
       AWS_DEFAULT_REGION: us-east-1
       BUCKET: ${S3_BUCKET}
+      ORIGIN: ${ORIGIN}
     entrypoint: ['/bin/sh', '-c']
     command:
       - |
@@ -39,6 +41,7 @@ services:
         until $$s3 list-buckets >/dev/null 2>&1; do sleep 1; done
         $$s3 head-bucket --bucket "$$BUCKET" 2>/dev/null || $$s3 create-bucket --bucket "$$BUCKET"
         $$s3 put-bucket-policy --bucket "$$BUCKET" --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::$$BUCKET/*\"}]}"
+        $$s3 put-bucket-cors --bucket "$$BUCKET" --cors-configuration "{\"CORSRules\":[{\"AllowedOrigins\":[\"$$ORIGIN\"],\"AllowedMethods\":[\"PUT\"],\"AllowedHeaders\":[\"content-type\",\"cache-control\"],\"MaxAgeSeconds\":3600}]}"
         echo "Bucket $$BUCKET listo"
     depends_on: [s3]
 
