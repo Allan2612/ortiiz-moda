@@ -114,3 +114,4 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 | 2026-12-14 | Docker (#9): `docker compose up` con app, S3 local (RustFS) y bucket automático; imagen de producción con usuario no root |
 | 2026-12-14 | Base de datos (#10): 8 tablas, migraciones al arrancar, referencias MV-130 con números que no se reutilizan, seed con las 160 prendas reales |
 | 2026-12-14 | Entrada al panel (#11): ruta oculta con 404 idéntico, scrypt, sesiones de 30 días guardadas como hash, 5 intentos por IP cada 15 min |
+| 2026-12-14 | Rama `develop` creada desde `main` y protegida; es la rama por defecto (D-028) |

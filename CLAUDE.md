@@ -28,7 +28,9 @@ Catálogo web de ropa (tienda pública + panel admin) para **Ortiiz Ink Tatto ·
 
 ## Flujo de trabajo
 
-- Una rama por issue: `issue-<N>-descripcion-corta` desde `main`.
+- Ramas (D-028): `develop` es la rama de trabajo y la de por defecto; `main` es producción.
+- Una rama por issue: `issue-<N>-descripcion-corta` desde `develop`, con PR a `develop`.
+- A `main` solo se pasa con un PR `develop` → `main` cuando se quiere publicar.
 - PR pequeño que cita el issue y los IDs de requisito (`RT-07`, `RA-04`…).
 - Sin GitHub Actions (decisión D-009): las pruebas se corren en local antes del PR.
 - Commits en español, en imperativo, sin co-autores ni firmas de IA.

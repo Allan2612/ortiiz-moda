@@ -68,7 +68,7 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 | `Dockerfile` | Etapa `dev` para `compose.yaml` y etapa final de producción: `node:24-bookworm-slim`, usuario `node` (no root), base de datos en el volumen `/data` |
 | `compose.prod.yaml` | **Producción** (#30): `app` + `caddy`, volúmenes para SQLite y certificados |
 
-**Producción sale de `main`** (D-022): el droplet tiene un clon del repo y el deploy es manual (`git pull` de `main` + `docker compose -f compose.prod.yaml up -d --build`). Lo que no está listo para producción se queda en su rama hasta el PR.
+**Producción sale de `main`** (D-022): el droplet tiene un clon del repo y el deploy es manual (`git pull` de `main` + `docker compose -f compose.prod.yaml up -d --build`). El trabajo se integra en `develop` (D-028) y llega a `main` solo con un PR `develop` → `main` cuando se quiere publicar.
 
 Motivos: mismo entorno para el equipo (Windows/Mac/Linux), se puede trabajar sin droplet, y el día que exista el droplet se levanta con un comando. Se usa imagen Debian slim (no Alpine) porque `better-sqlite3` es nativo; la versión 13 trae los binarios compilados para Linux, Mac y Windows, así que no se compila nada al instalar.
 
