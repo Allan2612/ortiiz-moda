@@ -1,0 +1,2654 @@
+{
+ "tipos": {
+  "A": "Abrigo / suéter",
+  "B": "Blusa / top / body",
+  "C": "Camisa de botones",
+  "E": "Enterizo / mono",
+  "F": "Falda",
+  "J": "Conjunto",
+  "P": "Pantalón / jogger",
+  "R": "Baño y playa",
+  "S": "Short",
+  "T": "Camiseta / polo",
+  "V": "Vestido",
+  "X": "Accesorio"
+ },
+ "catalogos": [
+  {
+   "lado": "mujer",
+   "nombre": "Otoño / Invierno",
+   "productos": 36
+  },
+  {
+   "lado": "mujer",
+   "nombre": "Navidad",
+   "productos": 60
+  },
+  {
+   "lado": "mujer",
+   "nombre": "Conjuntos",
+   "productos": 4
+  },
+  {
+   "lado": "mujer",
+   "nombre": "Por encargo",
+   "productos": 26
+  },
+  {
+   "lado": "hombre",
+   "nombre": "Camisas",
+   "productos": 4
+  },
+  {
+   "lado": "hombre",
+   "nombre": "Tipo polo",
+   "productos": 4
+  },
+  {
+   "lado": "hombre",
+   "nombre": "Joggers",
+   "productos": 1
+  },
+  {
+   "lado": "hombre",
+   "nombre": "Shorts",
+   "productos": 6
+  },
+  {
+   "lado": "hombre",
+   "nombre": "Ortiiz Ink",
+   "productos": 8
+  },
+  {
+   "lado": "hombre",
+   "nombre": "Camisas de botones",
+   "productos": 8
+  },
+  {
+   "lado": "hombre",
+   "nombre": "Por encargo",
+   "productos": 3
+  }
+ ],
+ "promos": [
+  {
+   "nombre": "2 camisetas o polos por ₡11.000",
+   "tipo": "combo",
+   "cantidad": 2,
+   "precio": 11000,
+   "alcance": "Hombre: Camisas y Tipo polo"
+  },
+  {
+   "nombre": "4 prendas en el mes = tatuaje minimalista de regalo",
+   "tipo": "regalo",
+   "cantidad": 4,
+   "periodo": "mes calendario"
+  }
+ ],
+ "productos": [
+  {
+   "referencia": "MV-001",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido color café",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Café",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 2"
+  },
+  {
+   "referencia": "MB-002",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa a rayas",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Rayas",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 3"
+  },
+  {
+   "referencia": "MC-003",
+   "lado": "mujer",
+   "tipo": "C",
+   "nombre": "Camisa a cuadros",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4000,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Cuadros",
+   "tela": "No estira",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 3"
+  },
+  {
+   "referencia": "MA-004",
+   "lado": "mujer",
+   "tipo": "A",
+   "nombre": "Abrigo azul",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3000,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Azul",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 3"
+  },
+  {
+   "referencia": "MA-005",
+   "lado": "mujer",
+   "tipo": "A",
+   "nombre": "Abrigo negro",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4500,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Negro",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 4"
+  },
+  {
+   "referencia": "MB-006",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa verde",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Verde",
+   "tela": "Estira",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 4"
+  },
+  {
+   "referencia": "MA-007",
+   "lado": "mujer",
+   "tipo": "A",
+   "nombre": "Abrigo café claro",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3000,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Café claro",
+   "tela": "Algodón suave",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 4"
+  },
+  {
+   "referencia": "MB-008",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa cuello tortuga",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Blanca, negra y café",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 5"
+  },
+  {
+   "referencia": "MB-009",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa marrón",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "S",
+    "M",
+    "L"
+   ],
+   "colores": "Marrón",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 5"
+  },
+  {
+   "referencia": "MA-010",
+   "lado": "mujer",
+   "tipo": "A",
+   "nombre": "Abrigo rojo y negro",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 2500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Rojo y negro",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 5"
+  },
+  {
+   "referencia": "MB-011",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa gris",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 2500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Gris",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 6"
+  },
+  {
+   "referencia": "MJ-012",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto rosa",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Rosa",
+   "tela": "Estira",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 7"
+  },
+  {
+   "referencia": "MB-013",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa de invierno",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4000,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Café",
+   "tela": "Estira",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 8"
+  },
+  {
+   "referencia": "ME-014",
+   "lado": "mujer",
+   "tipo": "E",
+   "nombre": "Enterizo verde musgo",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4500,
+   "tallas": [
+    "XL",
+    "XXL"
+   ],
+   "colores": "Verde musgo",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 8"
+  },
+  {
+   "referencia": "MB-015",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3000,
+   "tallas": [
+    "S",
+    "M"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 9"
+  },
+  {
+   "referencia": "MB-016",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 2500,
+   "tallas": [
+    "M"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 9"
+  },
+  {
+   "referencia": "MA-017",
+   "lado": "mujer",
+   "tipo": "A",
+   "nombre": "Abrigo de invierno",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 2500,
+   "tallas": [
+    "L",
+    "XL"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 9"
+  },
+  {
+   "referencia": "MB-018",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa holgada",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 2500,
+   "tallas": [
+    "L",
+    "XL"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 9"
+  },
+  {
+   "referencia": "MB-019",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa cuello alto",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 9"
+  },
+  {
+   "referencia": "MV-020",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido largo",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4500,
+   "tallas": [
+    "L",
+    "XL"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 10"
+  },
+  {
+   "referencia": "MV-021",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido de gala",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 5000,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Vino",
+   "tela": "Algodón suave",
+   "descripcion": "Corte clásico y entallado, espalda abierta, falda estilo encaje.",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 11"
+  },
+  {
+   "referencia": "MV-022",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido azul brillante",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "S",
+    "M"
+   ],
+   "colores": "Azul brillante",
+   "descripcion": "Corte en la pierna, entallado, espalda baja.",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 12"
+  },
+  {
+   "referencia": "MR-023",
+   "lado": "mujer",
+   "tipo": "R",
+   "nombre": "Bata de baño",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 2500,
+   "tallas": [
+    "L",
+    "XL",
+    "XXL"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 12"
+  },
+  {
+   "referencia": "MJ-024",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto blusa corset + falda de encaje",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Rojo vino",
+   "tela": "Poco elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 13"
+  },
+  {
+   "referencia": "MV-025",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido formal rojo",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4000,
+   "tallas": [
+    "L",
+    "XL"
+   ],
+   "colores": "Rojo",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 13"
+  },
+  {
+   "referencia": "MV-026",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido romántico",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4000,
+   "tallas": [
+    "L",
+    "XL"
+   ],
+   "colores": "Rosa",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 14"
+  },
+  {
+   "referencia": "MV-027",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido casual de puntos",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Blanco con puntos negros",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 15"
+  },
+  {
+   "referencia": "MV-028",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido casual con caída volada",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4000,
+   "tallas": [
+    "S",
+    "M"
+   ],
+   "colores": "Azul con flores",
+   "tela": "Suave",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 15"
+  },
+  {
+   "referencia": "MV-029",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido de invierno",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "L",
+    "XL"
+   ],
+   "colores": "Café y negro",
+   "tela": "Elástica de algodón",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 16"
+  },
+  {
+   "referencia": "MB-030",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa transparente",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "S",
+    "M"
+   ],
+   "colores": "Blanca y negra",
+   "tela": "Fresca",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 17"
+  },
+  {
+   "referencia": "MP-031",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Pantalón de cuerina café",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4000,
+   "tallas": [
+    "S",
+    "M",
+    "L"
+   ],
+   "colores": "Café",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 18"
+  },
+  {
+   "referencia": "MP-032",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Pantalón de cuerina negro",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 4000,
+   "tallas": [
+    "S",
+    "M"
+   ],
+   "colores": "Negro",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 18"
+  },
+  {
+   "referencia": "MF-033",
+   "lado": "mujer",
+   "tipo": "F",
+   "nombre": "Falda de invierno",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "tela": "Gruesa",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 19"
+  },
+  {
+   "referencia": "MB-034",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa rosa",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3500,
+   "tallas": [
+    "L",
+    "XL"
+   ],
+   "colores": "Rosa",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 19"
+  },
+  {
+   "referencia": "MB-035",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa rosa manga larga",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3000,
+   "tallas": [
+    "S",
+    "M",
+    "L"
+   ],
+   "colores": "Rosa",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 20"
+  },
+  {
+   "referencia": "MB-036",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa negra",
+   "catalogos": [
+    "Otoño / Invierno"
+   ],
+   "precio": 3000,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Negra",
+   "tela": "Elástica",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 20"
+  },
+  {
+   "referencia": "MF-037",
+   "lado": "mujer",
+   "tipo": "F",
+   "nombre": "Falda de cintura alta con pliegues",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "descripcion": "Corta, con botones decorativos. Elegante y casual.",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 23"
+  },
+  {
+   "referencia": "MF-038",
+   "lado": "mujer",
+   "tipo": "F",
+   "nombre": "Falda navideña",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negra y rojo",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 23"
+  },
+  {
+   "referencia": "MF-039",
+   "lado": "mujer",
+   "tipo": "F",
+   "nombre": "Falda elegante de lentejuelas",
+   "catalogos": [
+    "Navidad"
+   ],
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 24"
+  },
+  {
+   "referencia": "MF-040",
+   "lado": "mujer",
+   "tipo": "F",
+   "nombre": "Short enagua",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "tallas": [
+    "S",
+    "M"
+   ],
+   "tela": "Apeluchada",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 24"
+  },
+  {
+   "referencia": "MF-041",
+   "lado": "mujer",
+   "tipo": "F",
+   "nombre": "Falda dorada de lentejuelas",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7000,
+   "tallas": [
+    "S"
+   ],
+   "colores": "Dorado",
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 24"
+  },
+  {
+   "referencia": "MF-042",
+   "lado": "mujer",
+   "tipo": "F",
+   "nombre": "Falda short de encaje con caída",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanca y negra",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 25"
+  },
+  {
+   "referencia": "MV-043",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido de noche con cuello halter",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Champagne",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 26"
+  },
+  {
+   "referencia": "MV-044",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido de satén con caída al frente",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 9500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Verde musgo",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 26"
+  },
+  {
+   "referencia": "MV-045",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido estilo europeo con calados",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5700,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 27"
+  },
+  {
+   "referencia": "MV-046",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido casual de verano",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanquecino",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 27"
+  },
+  {
+   "referencia": "MV-047",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido romántico de espalda descubierta",
+   "catalogos": [
+    "Navidad"
+   ],
+   "tallas": [
+    "S"
+   ],
+   "colores": "Rojo",
+   "estado": "apartado",
+   "fuente": "Catálogo Mujer, pág. 27"
+  },
+  {
+   "referencia": "MV-048",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido brillante de gala verde",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 9500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Verde brillante",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 28"
+  },
+  {
+   "referencia": "MV-049",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido de noche animal print",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "L"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 28"
+  },
+  {
+   "referencia": "MV-050",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido brillante de gala negro",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 9500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Negro brillante",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 29"
+  },
+  {
+   "referencia": "MV-051",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido animal print",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 9500,
+   "tallas": [
+    "M"
+   ],
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 29"
+  },
+  {
+   "referencia": "MV-052",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido formal para evento",
+   "catalogos": [
+    "Navidad"
+   ],
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 30"
+  },
+  {
+   "referencia": "MV-053",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido de noche de lentejuelas",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 9500,
+   "tallas": [
+    "S"
+   ],
+   "tela": "Stretch",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 30"
+  },
+  {
+   "referencia": "MV-054",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido de encaje con falda campana",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7000,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanco y negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 32"
+  },
+  {
+   "referencia": "ME-055",
+   "lado": "mujer",
+   "tipo": "E",
+   "nombre": "Mono elegante cuello en V con cinturón",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7000,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanco",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 33"
+  },
+  {
+   "referencia": "ME-056",
+   "lado": "mujer",
+   "tipo": "E",
+   "nombre": "Mono sin mangas con cremallera",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Negro",
+   "tela": "Texturizada",
+   "estado": "apartado",
+   "fuente": "Catálogo Mujer, pág. 33"
+  },
+  {
+   "referencia": "ME-057",
+   "lado": "mujer",
+   "tipo": "E",
+   "nombre": "Mono casual con detalles",
+   "catalogos": [
+    "Navidad"
+   ],
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 34"
+  },
+  {
+   "referencia": "ME-058",
+   "lado": "mujer",
+   "tipo": "E",
+   "nombre": "Mono largo formal",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanco",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 34"
+  },
+  {
+   "referencia": "ME-059",
+   "lado": "mujer",
+   "tipo": "E",
+   "nombre": "Mono corto formal con detalle en hombros",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 34"
+  },
+  {
+   "referencia": "MB-060",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Body con manga zurcida",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanco",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 35"
+  },
+  {
+   "referencia": "MB-061",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Corset con ajuste atrás",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Albaricoque",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 35"
+  },
+  {
+   "referencia": "MB-062",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top bordado con mariposas 3D",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6000,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Celeste",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 36"
+  },
+  {
+   "referencia": "MB-063",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa formal azul",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "tallas": [
+    "L"
+   ],
+   "colores": "Azul",
+   "tela": "Fresca",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 36"
+  },
+  {
+   "referencia": "MB-064",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top bordado con lentejuelas",
+   "catalogos": [
+    "Navidad"
+   ],
+   "tallas": [
+    "Única"
+   ],
+   "colores": "Café y negro",
+   "descripcion": "Espalda abierta.",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 37"
+  },
+  {
+   "referencia": "MB-065",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa formal blanca",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "tallas": [
+    "XL"
+   ],
+   "colores": "Blanca",
+   "tela": "Fresca",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 37"
+  },
+  {
+   "referencia": "MB-066",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top delicado",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7000,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanco",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 38"
+  },
+  {
+   "referencia": "MB-067",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top de tela fresca",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "S",
+    "M"
+   ],
+   "colores": "Blanca, café, negro",
+   "tela": "Fresca",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 38"
+  },
+  {
+   "referencia": "MB-068",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa delicada formal",
+   "catalogos": [
+    "Navidad"
+   ],
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Blanco, negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 39"
+  },
+  {
+   "referencia": "MB-069",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top con lentejuelas",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "S",
+    "M",
+    "L"
+   ],
+   "colores": "Rojo",
+   "tela": "Fresca",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 39"
+  },
+  {
+   "referencia": "MB-070",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top brillante transparente",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 40"
+  },
+  {
+   "referencia": "MB-071",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa brillante con espalda abierta",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Dorada",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 40"
+  },
+  {
+   "referencia": "MB-072",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa estilo corset con barbas",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7000,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Dorada",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 41"
+  },
+  {
+   "referencia": "MB-073",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top para noche",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 42"
+  },
+  {
+   "referencia": "MB-074",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa formal dorada",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7000,
+   "tallas": [
+    "L"
+   ],
+   "colores": "Dorada",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 42"
+  },
+  {
+   "referencia": "MB-075",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top a la moda",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 43"
+  },
+  {
+   "referencia": "MB-076",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa formal albaricoque",
+   "catalogos": [
+    "Navidad"
+   ],
+   "tallas": [
+    "L"
+   ],
+   "colores": "Albaricoque",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 43"
+  },
+  {
+   "referencia": "MB-077",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top brillante rojo",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "tallas": [
+    "XS",
+    "S"
+   ],
+   "colores": "Rojo",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 44"
+  },
+  {
+   "referencia": "MB-078",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa dorada brillante",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7000,
+   "tallas": [
+    "S",
+    "M",
+    "L"
+   ],
+   "colores": "Dorado brillante",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 44"
+  },
+  {
+   "referencia": "MB-079",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Body café",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Café",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 45"
+  },
+  {
+   "referencia": "MB-080",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Body dorado brillante",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "M",
+    "L"
+   ],
+   "colores": "Dorado brillante",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 45"
+  },
+  {
+   "referencia": "MB-081",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Blusa cuello tortuga formal",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanco, negro, café",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 46"
+  },
+  {
+   "referencia": "MB-082",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Corset negro ajustable",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 9500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 47"
+  },
+  {
+   "referencia": "MX-083",
+   "lado": "mujer",
+   "tipo": "X",
+   "nombre": "Sombrero con detalles brillantes blanco",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "colores": "Blanco",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 48"
+  },
+  {
+   "referencia": "MX-084",
+   "lado": "mujer",
+   "tipo": "X",
+   "nombre": "Sombrero con detalles brillantes café",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "colores": "Café",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 48"
+  },
+  {
+   "referencia": "MX-085",
+   "lado": "mujer",
+   "tipo": "X",
+   "nombre": "Sombrero con detalles brillantes negro",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 6500,
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 49"
+  },
+  {
+   "referencia": "MX-086",
+   "lado": "mujer",
+   "tipo": "X",
+   "nombre": "Juego de reloj, collar y aretes",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "colores": "Blanco",
+   "estado": "apartado",
+   "fuente": "Catálogo Mujer, pág. 49"
+  },
+  {
+   "referencia": "MX-087",
+   "lado": "mujer",
+   "tipo": "X",
+   "nombre": "Accesorio para bolso",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 3000,
+   "colores": "Flor naranja",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 50"
+  },
+  {
+   "referencia": "MX-088",
+   "lado": "mujer",
+   "tipo": "X",
+   "nombre": "Medias pantis con brillo",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 4500,
+   "colores": "Negra y blanca",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 50"
+  },
+  {
+   "referencia": "MX-089",
+   "lado": "mujer",
+   "tipo": "X",
+   "nombre": "Faja decorativa",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 2500,
+   "colores": "Blanca, café, negra",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 51"
+  },
+  {
+   "referencia": "MR-090",
+   "lado": "mujer",
+   "tipo": "R",
+   "nombre": "Bikini de 2 piezas vino",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5000,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Vino",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 52"
+  },
+  {
+   "referencia": "MR-091",
+   "lado": "mujer",
+   "tipo": "R",
+   "nombre": "Bikini de 2 piezas azul",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Azul",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 52"
+  },
+  {
+   "referencia": "MR-092",
+   "lado": "mujer",
+   "tipo": "R",
+   "nombre": "Bikini de 2 piezas celeste",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Celeste",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 53"
+  },
+  {
+   "referencia": "MR-093",
+   "lado": "mujer",
+   "tipo": "R",
+   "nombre": "Bikini de 2 piezas leopardo",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Leopardo",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 53"
+  },
+  {
+   "referencia": "MR-094",
+   "lado": "mujer",
+   "tipo": "R",
+   "nombre": "Salida de baño café",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "Única"
+   ],
+   "colores": "Café",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 54"
+  },
+  {
+   "referencia": "MR-095",
+   "lado": "mujer",
+   "tipo": "R",
+   "nombre": "Salida de baño negra",
+   "catalogos": [
+    "Navidad"
+   ],
+   "tallas": [
+    "Única"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 54"
+  },
+  {
+   "referencia": "MS-096",
+   "lado": "mujer",
+   "tipo": "S",
+   "nombre": "Short tejido de verano",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanco",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 55"
+  },
+  {
+   "referencia": "MJ-097",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto short y blusa",
+   "catalogos": [
+    "Conjuntos"
+   ],
+   "precio": 8000,
+   "tallas": [
+    "S"
+   ],
+   "colores": "Rosado",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 57"
+  },
+  {
+   "referencia": "MJ-098",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto enagua y blusa",
+   "catalogos": [
+    "Conjuntos"
+   ],
+   "precio": 10000,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanco",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 58"
+  },
+  {
+   "referencia": "MJ-099",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto de cuerina",
+   "catalogos": [
+    "Conjuntos"
+   ],
+   "precio": 10000,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "apartado",
+   "fuente": "Catálogo Mujer, pág. 59"
+  },
+  {
+   "referencia": "MJ-100",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto navideño",
+   "catalogos": [
+    "Conjuntos"
+   ],
+   "precio": 10000,
+   "tallas": [
+    "S",
+    "M"
+   ],
+   "colores": "Multicolor",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 60"
+  },
+  {
+   "referencia": "MJ-101",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto para dama",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 62"
+  },
+  {
+   "referencia": "MJ-102",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto para dama (modelo 2)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 62"
+  },
+  {
+   "referencia": "MJ-103",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto para dama (modelo 3)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 9500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 63"
+  },
+  {
+   "referencia": "MJ-104",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto para dama (modelo 4)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 9500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 63"
+  },
+  {
+   "referencia": "MJ-105",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto para dama (modelo 5)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 64"
+  },
+  {
+   "referencia": "MP-106",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Palazo",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 7500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 65"
+  },
+  {
+   "referencia": "MP-107",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Palazo brillante",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 65"
+  },
+  {
+   "referencia": "MJ-108",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto deportivo casual",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 66"
+  },
+  {
+   "referencia": "MJ-109",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto deportivo casual (modelo 2)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 66"
+  },
+  {
+   "referencia": "MJ-110",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto para dama, varios colores",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 10500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 67"
+  },
+  {
+   "referencia": "MJ-111",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto para dama, varios colores (modelo 2)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 10500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 67"
+  },
+  {
+   "referencia": "MV-112",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido para dama",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 68"
+  },
+  {
+   "referencia": "MJ-113",
+   "lado": "mujer",
+   "tipo": "J",
+   "nombre": "Conjunto de dama",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 9500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 68"
+  },
+  {
+   "referencia": "MV-114",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido para dama rojo",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 69"
+  },
+  {
+   "referencia": "MV-115",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido de dama",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 7500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 69"
+  },
+  {
+   "referencia": "MV-116",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido para dama, varios colores",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 70"
+  },
+  {
+   "referencia": "MV-117",
+   "lado": "mujer",
+   "tipo": "V",
+   "nombre": "Vestido para dama, varios colores (modelo 2)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 9500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 70"
+  },
+  {
+   "referencia": "MR-118",
+   "lado": "mujer",
+   "tipo": "R",
+   "nombre": "Vestido de baño o body",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 7500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 71"
+  },
+  {
+   "referencia": "MP-119",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Pantalón para dama",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 9500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 72"
+  },
+  {
+   "referencia": "MP-120",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Pantalón brillante",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 10500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 73"
+  },
+  {
+   "referencia": "MP-121",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Pantalón dama (modelo 2)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 9500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 74"
+  },
+  {
+   "referencia": "MP-122",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Pantalón dama (modelo 3)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 9500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 75"
+  },
+  {
+   "referencia": "MP-123",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Pantalón con brillos",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 10500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 76"
+  },
+  {
+   "referencia": "MP-124",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Pantalón con brillos (modelo 2)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 10500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 77"
+  },
+  {
+   "referencia": "MP-125",
+   "lado": "mujer",
+   "tipo": "P",
+   "nombre": "Jogger para mujer",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 78"
+  },
+  {
+   "referencia": "ME-126",
+   "lado": "mujer",
+   "tipo": "E",
+   "nombre": "Mono deportivo casual",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 8500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Mujer, pág. 79"
+  },
+  {
+   "referencia": "HT-127",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Adidas negra",
+   "catalogos": [
+    "Camisas"
+   ],
+   "precio": 7500,
+   "promo": "2 × ₡11.000",
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "ref_anterior": "Camisas 001",
+   "fuente": "Catálogo Hombre, pág. 2"
+  },
+  {
+   "referencia": "HT-128",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Volcom azul",
+   "catalogos": [
+    "Camisas"
+   ],
+   "precio": 7500,
+   "promo": "2 × ₡11.000",
+   "tallas": [
+    "M"
+   ],
+   "colores": "Azul",
+   "estado": "disponible",
+   "ref_anterior": "Camisas 002",
+   "fuente": "Catálogo Hombre, pág. 2"
+  },
+  {
+   "referencia": "HT-129",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Hurley gris",
+   "catalogos": [
+    "Camisas"
+   ],
+   "precio": 7500,
+   "promo": "2 × ₡11.000",
+   "tallas": [
+    "M"
+   ],
+   "colores": "Gris",
+   "estado": "disponible",
+   "ref_anterior": "Camisas 003",
+   "fuente": "Catálogo Hombre, pág. 2"
+  },
+  {
+   "referencia": "HT-130",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Hurley gris (diseño 2)",
+   "catalogos": [
+    "Camisas"
+   ],
+   "precio": 7500,
+   "promo": "2 × ₡11.000",
+   "tallas": [
+    "M"
+   ],
+   "colores": "Gris",
+   "estado": "disponible",
+   "ref_anterior": "Camisas 004",
+   "fuente": "Catálogo Hombre, pág. 2"
+  },
+  {
+   "referencia": "HT-131",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Polo negro con ribete gris",
+   "catalogos": [
+    "Tipo polo"
+   ],
+   "precio": 7500,
+   "promo": "2 × ₡11.000",
+   "tallas": [
+    "L"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "ref_anterior": "Tipo polo 001",
+   "fuente": "Catálogo Hombre, pág. 3"
+  },
+  {
+   "referencia": "HT-132",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Polo gris con ribete negro",
+   "catalogos": [
+    "Tipo polo"
+   ],
+   "precio": 7500,
+   "promo": "2 × ₡11.000",
+   "tallas": [
+    "M"
+   ],
+   "colores": "Gris",
+   "estado": "disponible",
+   "ref_anterior": "Tipo polo 001",
+   "fuente": "Catálogo Hombre, pág. 4"
+  },
+  {
+   "referencia": "HT-133",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Polo beige",
+   "catalogos": [
+    "Tipo polo"
+   ],
+   "precio": 7500,
+   "promo": "2 × ₡11.000",
+   "tallas": [
+    "M"
+   ],
+   "colores": "Beige",
+   "estado": "disponible",
+   "ref_anterior": "Tipo polo 001",
+   "fuente": "Catálogo Hombre, pág. 5"
+  },
+  {
+   "referencia": "HT-134",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Polo de botones",
+   "catalogos": [
+    "Tipo polo"
+   ],
+   "precio": 7500,
+   "promo": "2 × ₡11.000",
+   "tallas": [
+    "M"
+   ],
+   "colores": "Azul, gris, blanca, negra",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 6"
+  },
+  {
+   "referencia": "HP-135",
+   "lado": "hombre",
+   "tipo": "P",
+   "nombre": "Jogger con franjas",
+   "catalogos": [
+    "Joggers"
+   ],
+   "precio": 7000,
+   "colores": "Gris, negro",
+   "estado": "disponible",
+   "ref_anterior": "Joggers 001",
+   "fuente": "Catálogo Hombre, pág. 7"
+  },
+  {
+   "referencia": "HS-136",
+   "lado": "hombre",
+   "tipo": "S",
+   "nombre": "Short deportivo con franja",
+   "catalogos": [
+    "Shorts"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Negro, gris claro, gris oscuro",
+   "estado": "disponible",
+   "ref_anterior": "Shorts 001",
+   "fuente": "Catálogo Hombre, pág. 8"
+  },
+  {
+   "referencia": "HS-137",
+   "lado": "hombre",
+   "tipo": "S",
+   "nombre": "Short de algodón",
+   "catalogos": [
+    "Shorts"
+   ],
+   "precio": 5500,
+   "tallas": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Negro, blanco, gris, azul, rojo",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 10"
+  },
+  {
+   "referencia": "HS-138",
+   "lado": "hombre",
+   "tipo": "S",
+   "nombre": "Short cargo",
+   "catalogos": [
+    "Shorts"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Negro, azul, verde, gris, beige",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 11"
+  },
+  {
+   "referencia": "HS-139",
+   "lado": "hombre",
+   "tipo": "S",
+   "nombre": "Short Volcom azul y beige",
+   "catalogos": [
+    "Shorts"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Azul, beige",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 12"
+  },
+  {
+   "referencia": "HS-140",
+   "lado": "hombre",
+   "tipo": "S",
+   "nombre": "Short Volcom bicolor",
+   "catalogos": [
+    "Shorts"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Azul y gris, gris y negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 13"
+  },
+  {
+   "referencia": "HS-141",
+   "lado": "hombre",
+   "tipo": "S",
+   "nombre": "Short Volcom verde",
+   "catalogos": [
+    "Shorts"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "colores": "Verde",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 14"
+  },
+  {
+   "referencia": "HT-142",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Ortiiz Ink «Love»",
+   "catalogos": [
+    "Ortiiz Ink"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "L"
+   ],
+   "colores": "Blanca",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 15"
+  },
+  {
+   "referencia": "HT-143",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Ortiiz Ink «Ángeles»",
+   "catalogos": [
+    "Ortiiz Ink"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "L"
+   ],
+   "colores": "Café",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 15"
+  },
+  {
+   "referencia": "HT-144",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Ortiiz Ink «Caricatura»",
+   "catalogos": [
+    "Ortiiz Ink"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "S"
+   ],
+   "colores": "Vino",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 15"
+  },
+  {
+   "referencia": "HT-145",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Ortiiz Ink «Samurái»",
+   "catalogos": [
+    "Ortiiz Ink"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "S"
+   ],
+   "colores": "Negra",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 15"
+  },
+  {
+   "referencia": "HT-146",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Ortiiz Ink «Bien High»",
+   "catalogos": [
+    "Ortiiz Ink"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanca",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 16"
+  },
+  {
+   "referencia": "HT-147",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Ortiiz Ink «Playa»",
+   "catalogos": [
+    "Ortiiz Ink"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Blanca",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 16"
+  },
+  {
+   "referencia": "HT-148",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Ortiiz Ink «Santa»",
+   "catalogos": [
+    "Ortiiz Ink"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "L"
+   ],
+   "colores": "Negra",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 16"
+  },
+  {
+   "referencia": "HT-149",
+   "lado": "hombre",
+   "tipo": "T",
+   "nombre": "Camiseta Ortiiz Ink «Reality»",
+   "catalogos": [
+    "Ortiiz Ink"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Roja",
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 16"
+  },
+  {
+   "referencia": "HC-150",
+   "lado": "hombre",
+   "tipo": "C",
+   "nombre": "Camisa de botones beige con franjas",
+   "catalogos": [
+    "Camisas de botones"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 17"
+  },
+  {
+   "referencia": "HC-151",
+   "lado": "hombre",
+   "tipo": "C",
+   "nombre": "Camisa de botones azul con puntos",
+   "catalogos": [
+    "Camisas de botones"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 18"
+  },
+  {
+   "referencia": "HC-152",
+   "lado": "hombre",
+   "tipo": "C",
+   "nombre": "Camisa de botones vino",
+   "catalogos": [
+    "Camisas de botones"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "L"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 18"
+  },
+  {
+   "referencia": "HC-153",
+   "lado": "hombre",
+   "tipo": "C",
+   "nombre": "Camisa de botones de palmeras",
+   "catalogos": [
+    "Camisas de botones"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 18"
+  },
+  {
+   "referencia": "HC-154",
+   "lado": "hombre",
+   "tipo": "C",
+   "nombre": "Camisa de botones de palmeras azul",
+   "catalogos": [
+    "Camisas de botones"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "XXL"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 18"
+  },
+  {
+   "referencia": "HC-155",
+   "lado": "hombre",
+   "tipo": "C",
+   "nombre": "Camisa de botones a rayas",
+   "catalogos": [
+    "Camisas de botones"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "S"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 19"
+  },
+  {
+   "referencia": "HC-156",
+   "lado": "hombre",
+   "tipo": "C",
+   "nombre": "Camisa de botones azul marino",
+   "catalogos": [
+    "Camisas de botones"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "L"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 19"
+  },
+  {
+   "referencia": "HC-157",
+   "lado": "hombre",
+   "tipo": "C",
+   "nombre": "Camisa de botones blanca",
+   "catalogos": [
+    "Camisas de botones"
+   ],
+   "precio": 8500,
+   "tallas": [
+    "M"
+   ],
+   "estado": "disponible",
+   "fuente": "Catálogo Hombre, pág. 19"
+  },
+  {
+   "referencia": "HJ-158",
+   "lado": "hombre",
+   "tipo": "J",
+   "nombre": "Conjunto de lino",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 11500,
+   "colores": "Beige, celeste, blanco, negro",
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Hombre, pág. 20"
+  },
+  {
+   "referencia": "HJ-159",
+   "lado": "hombre",
+   "tipo": "J",
+   "nombre": "Conjunto estampado",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 11500,
+   "tallas": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Hombre, pág. 21"
+  },
+  {
+   "referencia": "HJ-160",
+   "lado": "hombre",
+   "tipo": "J",
+   "nombre": "Conjunto deportivo (sudadera y short)",
+   "catalogos": [
+    "Por encargo"
+   ],
+   "precio": 15500,
+   "estado": "encargo",
+   "encargo_dias": "3 a 5",
+   "fuente": "Catálogo Hombre, pág. 22"
+  }
+ ]
+}
