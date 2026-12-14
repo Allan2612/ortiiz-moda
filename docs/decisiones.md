@@ -35,6 +35,7 @@ Cada decisión importante queda aquí con fecha y motivo. No se borra: si cambia
 | D-029 | 2026-12-14 | **Firma de S3 propia (SigV4 con `node:crypto`), sin `@aws-sdk`** | Solo hacen falta URLs firmadas para PUT y DELETE: son ~40 líneas, probadas con el ejemplo oficial de AWS y contra RustFS. `@aws-sdk/client-s3` + presigner suman decenas de paquetes. R2 no acepta POST con política, así que el límite de tamaño se logra firmando el `content-length` exacto |
 | D-030 | 2026-12-14 | **Fuentes autoalojadas** en `static/fonts`, no desde Google Fonts | Una petición bloqueante y un dominio menos (Lighthouse, RNF-02), las visitas no se comparten con Google y la CSP queda más simple. Son 3 archivos WOFF2 (110 KB), descargados de fonts.gstatic.com, con licencia OFL |
 | D-031 | 2026-12-14 | **El link de un catálogo se fija al crearlo**: renombrarlo no cambia su dirección (`/mujer/navidad`). Los catálogos no se borran desde el panel, se ocultan | Los links ya compartidos por WhatsApp o Instagram siguen funcionando. Borrar no lo pide RA-07 y ocultar basta para sacarlo de la tienda sin perder el orden de sus prendas |
+| D-032 | 2026-12-14 | **Cambiar la contraseña cierra todas las demás sesiones**, pide la actual (un error cuenta como intento fallido, con el mismo límite de la entrada) y exige 10 caracteres o más | Si alguien más tenía el panel abierto, cambiar la contraseña lo saca. Contar los errores impide adivinar la contraseña con una sesión robada. 10 caracteres permiten una frase fácil de recordar |
 
 ## Ideas para v2 (fuera de alcance)
 
