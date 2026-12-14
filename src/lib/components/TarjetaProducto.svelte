@@ -1,0 +1,135 @@
+<!-- Tarjeta de producto (RT-03): foto 4:5, referencia, nombre, precio y promo. -->
+<script lang="ts">
+	import { precio as formato } from '#lib/precio.ts';
+
+	let {
+		href,
+		nombre,
+		referencia,
+		precio,
+		promo,
+		foto,
+		agotado = false
+	}: {
+		href: string;
+		nombre: string;
+		referencia?: string;
+		precio?: number | null;
+		promo?: string;
+		/** URL de la miniatura (600 px) */
+		foto?: string;
+		agotado?: boolean;
+	} = $props();
+
+	let rota = $state(false);
+</script>
+
+<a class="tarjeta" class:agotado {href}>
+	<div class="foto">
+		{#if foto && !rota}
+			<!-- alt vacío: el nombre ya está en el texto del enlace -->
+			<img
+				src={foto}
+				alt=""
+				width="600"
+				height="750"
+				loading="lazy"
+				onerror={() => (rota = true)}
+			/>
+		{:else}
+			<!-- Sin foto o si no carga: monograma, nunca un ícono roto (RT-14) -->
+			<div class="sin-foto">
+				<span class="monograma" aria-hidden="true">O</span>
+				<span class="small">Foto pendiente</span>
+			</div>
+		{/if}
+		{#if agotado}<span class="aviso">Agotado</span>{/if}
+	</div>
+	{#if referencia}<p class="ref">{referencia}</p>{/if}
+	<p class="nombre">{nombre}</p>
+	{#if precio != null || promo}
+		<p class="precio">
+			{#if precio != null}<span>{formato(precio)}</span>{/if}
+			{#if promo}<span class="promo">{promo}</span>{/if}
+		</p>
+	{/if}
+</a>
+
+<style>
+	.tarjeta {
+		display: block;
+	}
+	.foto {
+		position: relative;
+		aspect-ratio: 4 / 5;
+		overflow: hidden;
+		border-radius: 2px;
+		background: var(--soft);
+	}
+	img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.agotado img {
+		opacity: 0.5;
+	}
+	.sin-foto {
+		display: grid;
+		place-content: center;
+		gap: 4px;
+		height: 100%;
+		text-align: center;
+		color: var(--ink);
+	}
+	.monograma {
+		font:
+			italic 500 44px/1 'Cormorant Garamond',
+			serif;
+		color: var(--accent);
+	}
+	.aviso {
+		position: absolute;
+		left: 8px;
+		top: 8px;
+		padding: 3px 8px;
+		border-radius: 2px;
+		background: var(--surface);
+		color: var(--estado-agotado);
+		font:
+			600 11px/16px 'DM Sans',
+			sans-serif;
+	}
+	.ref {
+		margin-top: 8px;
+		color: var(--muted);
+		font:
+			500 11px/14px 'DM Sans',
+			sans-serif;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+	.nombre {
+		margin-top: 8px;
+		font-size: 14px;
+		line-height: 19px;
+	}
+	.ref + .nombre {
+		margin-top: 2px;
+	}
+	.precio {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 8px;
+		margin-top: 2px;
+		font:
+			600 14px/20px 'DM Sans',
+			sans-serif;
+		font-variant-numeric: tabular-nums;
+	}
+	.agotado .precio {
+		color: var(--muted);
+		font-weight: 500;
+	}
+</style>
