@@ -93,12 +93,12 @@ src/
     components/    UI compartida (migas, tarjeta, galería…)
   routes/
     +page.svelte                inicio
-    [lado]/                     mujer | hombre
-    [lado]/[catalogo]/          catálogo
+    [lado=lado]/                mujer | hombre (con matcher, para no chocar con [panel])
+    [lado=lado]/[catalogo]/     catálogo
     todo/                       catálogo general
     p/[ref]/                    detalle de producto
     bolsa/
-    (admin)/[...]               panel montado en ADMIN_PATH (ver hooks.server.ts)
+    [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
 docs/                           esta documentación
 ```
 
@@ -156,8 +156,13 @@ PUBLIC_IMG_URL=https://img.ejemplo.com
 
 ## Seguridad
 
-- Ruta del panel no adivinable + contraseña + límite de intentos (RA-01, RA-02).
-- Todas las acciones del panel validan sesión en el servidor (`hooks.server.ts`), no solo en la UI.
+- Ruta del panel no adivinable + contraseña + límite de intentos (RA-01, RA-02), en `src/lib/server/auth.ts`:
+  - contraseña con scrypt (N=16384, sal aleatoria) en `ajuste.admin_hash`; `ADMIN_PASSWORD` solo se usa si todavía no hay una guardada;
+  - sesión: token aleatorio de 32 bytes en la cookie `sesion` (`HttpOnly; Secure; SameSite=Lax`, 30 días, solo bajo `ADMIN_PATH`); la base guarda solo su SHA-256;
+  - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana.
+- El panel es la carpeta `src/routes/[panel]` (D-027). `hooks.server.ts` revisa en cada petición, incluidas las acciones POST, que el segmento sea `ADMIN_PATH` y que haya sesión; si no es la dirección secreta, responde el mismo 404 que cualquier página inexistente. Las respuestas del panel llevan `X-Robots-Tag: noindex` y `Cache-Control: no-store`.
+- Detrás de Caddy, adapter-node necesita `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1`: sin eso todas las visitas comparten la IP del proxy y el límite de intentos bloquearía a todos (#30).
+- El servidor no arranca si falta `ADMIN_PATH` o si en producción `ADMIN_PASSWORD` sigue con el valor de ejemplo.
 - CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.
 - URLs firmadas de subida: 5 min, solo `image/webp`, tamaño máximo 2 MB, ruta generada por el servidor.
 - Validación de entradas en el servidor (precios enteros ≥ 0, textos con largo máximo).

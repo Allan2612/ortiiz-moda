@@ -1,0 +1,106 @@
+// Entrada al panel (RA-01, RA-02): contraseña con scrypt, sesiones de 30 días y límite de intentos.
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { and, eq, gt, lte, or } from 'drizzle-orm';
+import type { Db } from './db/conexion.ts';
+import { ajuste, intentoLogin, sesion } from './db/schema.ts';
+
+export const DURACION_SESION = 30 * 24 * 60 * 60; // segundos
+export const MAX_INTENTOS = 5;
+export const VENTANA_INTENTOS = 15 * 60; // segundos
+
+const ahoraS = () => Math.floor(Date.now() / 1000);
+const N = 16384;
+
+/** "scrypt$N$sal$hash", en base64url. */
+export function hashContrasena(contrasena: string): string {
+	const sal = randomBytes(16);
+	const hash = scryptSync(contrasena, sal, 64, { N });
+	return ['scrypt', N, sal.toString('base64url'), hash.toString('base64url')].join('$');
+}
+
+export function verificarContrasena(contrasena: string, guardado: string): boolean {
+	const [algo, n, sal, hash] = guardado.split('$');
+	if (algo !== 'scrypt' || !sal || !hash) return false;
+	const esperado = Buffer.from(hash, 'base64url');
+	const calculado = scryptSync(contrasena, Buffer.from(sal, 'base64url'), esperado.length, {
+		N: Number(n)
+	});
+	return timingSafeEqual(calculado, esperado);
+}
+
+/** Si todavía no hay contraseña guardada, usa la de ADMIN_PASSWORD (solo la primera vez). */
+export function contrasenaInicial(db: Db, inicial: string | undefined): boolean {
+	const hay = db.select().from(ajuste).where(eq(ajuste.clave, 'admin_hash')).get();
+	if (hay || !inicial) return false;
+	db.insert(ajuste)
+		.values({ clave: 'admin_hash', valor: hashContrasena(inicial) })
+		.run();
+	return true;
+}
+
+/** Segundos que faltan para poder intentar de nuevo desde esa IP; 0 si puede intentar. */
+export function esperaPorIntentos(db: Db, ip: string, ahora = ahoraS()): number {
+	const fallos = db
+		.select({ momento: intentoLogin.momento })
+		.from(intentoLogin)
+		.where(and(eq(intentoLogin.ip, ip), gt(intentoLogin.momento, ahora - VENTANA_INTENTOS)))
+		.orderBy(intentoLogin.momento)
+		.all();
+	if (fallos.length < MAX_INTENTOS) return 0;
+	// Se libera cuando el más viejo de los últimos 5 sale de la ventana
+	return fallos[fallos.length - MAX_INTENTOS].momento + VENTANA_INTENTOS - ahora;
+}
+
+export type ResultadoEntrada =
+	| { ok: true; token: string }
+	| { ok: false; motivo: 'bloqueado'; espera: number }
+	| { ok: false; motivo: 'incorrecta' | 'sin-contrasena' };
+
+/** Revisa el límite y la contraseña, y abre la sesión. Devuelve el token para la cookie. */
+export function entrar(db: Db, contrasena: string, ip: string, ahora = ahoraS()): ResultadoEntrada {
+	const espera = esperaPorIntentos(db, ip, ahora);
+	if (espera > 0) return { ok: false, motivo: 'bloqueado', espera };
+
+	const guardado = db.select().from(ajuste).where(eq(ajuste.clave, 'admin_hash')).get();
+	if (!guardado) return { ok: false, motivo: 'sin-contrasena' };
+
+	if (!verificarContrasena(contrasena, guardado.valor)) {
+		db.insert(intentoLogin).values({ ip, momento: ahora }).run();
+		return { ok: false, motivo: 'incorrecta' };
+	}
+
+	// Limpia los fallos de esta IP, los vencidos de todas y las sesiones vencidas
+	db.delete(intentoLogin)
+		.where(or(eq(intentoLogin.ip, ip), lte(intentoLogin.momento, ahora - VENTANA_INTENTOS)))
+		.run();
+	db.delete(sesion).where(lte(sesion.expira, ahora)).run();
+
+	const token = randomBytes(32).toString('base64url');
+	db.insert(sesion)
+		.values({ id: hashToken(token), expira: ahora + DURACION_SESION })
+		.run();
+	return { ok: true, token };
+}
+
+/** ¿El token de la cookie es una sesión vigente? */
+export function sesionValida(db: Db, token: string | undefined, ahora = ahoraS()): boolean {
+	if (!token) return false;
+	const s = db
+		.select()
+		.from(sesion)
+		.where(and(eq(sesion.id, hashToken(token)), gt(sesion.expira, ahora)))
+		.get();
+	return !!s;
+}
+
+export function salir(db: Db, token: string | undefined) {
+	if (token)
+		db.delete(sesion)
+			.where(eq(sesion.id, hashToken(token)))
+			.run();
+}
+
+// En la base solo queda el hash: quien lea la base no puede usar las sesiones
+function hashToken(token: string): string {
+	return createHash('sha256').update(token).digest('hex');
+}
