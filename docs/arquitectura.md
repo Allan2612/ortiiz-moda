@@ -15,7 +15,7 @@
  │                    cron diario: copia SQLite ──────────────┐           │
  └────────────────────────────────────────────────────────────┼───────────┘
                                                               ▼
- Navegador ── sube WebP con URL firmada ──▶  Cloudflare R2  (img.<dominio>)
+ Navegador ── sube WebP con URL firmada ──▶  Cloudflare R2  (img.ortiiz.com)
  Navegador ◀── lee fotos con caché de Cloudflare ──┘
 ```
 
@@ -70,6 +70,23 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 - Docker Engine y el plugin Compose desde el repositorio oficial de Docker (huella de la llave verificada). Los logs de los contenedores tienen tope de 10 MB × 3 (`/etc/docker/daemon.json`).
 - `unattended-upgrades` instala las actualizaciones de seguridad cada día y, si piden reinicio, reinicia a las 04:00.
 - En reposo, sin la app: ~330 MB de RAM y 4,7 GB de disco ocupados.
+
+## Dominio y Cloudflare (#29, D-035)
+
+`ortiiz.com` usa los nameservers de Cloudflare. Registros:
+
+| Registro | Apunta a | Proxy |
+|---|---|---|
+| `A` y `AAAA` de `ortiiz.com` | el droplet (IPv4 e IPv6) | DNS only (gris) |
+| `CNAME` de `www` | `ortiiz.com` (Caddy redirigirá `www` a la raíz, #30) | DNS only (gris) |
+| `img.ortiiz.com` | bucket R2 `ortiiz-img` (dominio propio del bucket, lo crea R2) | Proxied (naranja) |
+| `TXT` de `ortiiz.com` | `v=spf1 -all` | — |
+| `TXT` de `_dmarc` | `v=DMARC1; p=reject;` | — |
+
+- La tienda va en gris: Caddy saca el certificado directo con Let's Encrypt y la app ve la IP real de cada visita (límite de intentos del panel). Las fotos sí pasan por la caché de Cloudflare.
+- SPF y DMARC estrictos porque el dominio no manda correo: nadie puede mandar correos falsos como `@ortiiz.com`. Si un día se usa correo con el dominio, hay que cambiarlos.
+- Bucket `ortiiz-img`, clase Standard. CORS: solo `PUT` desde `https://ortiiz.com` con los encabezados `content-type` y `cache-control` (igual que `s3-init` en desarrollo). Para ver las fotos no hace falta CORS. La caché larga sale del `cache-control` de un año con que se sube cada foto.
+- Token de R2 con permiso Object Read & Write solo sobre `ortiiz-img`. Lo guarda la dueña y va al `.env` del droplet en #30; nunca al repo.
 
 ## Docker
 
@@ -179,6 +196,8 @@ S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=
 PUBLIC_IMG_URL=https://img.ejemplo.com
 ```
+
+En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz.com`.
 
 ## Seguridad
 

@@ -61,7 +61,7 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 |---|---|---|
 | RIM-01 | Compresión en el navegador antes de subir: WebP, lado mayor 1600 px + miniatura 600 px | Foto de celular de ~4 MB queda en < 400 KB |
 | RIM-02 | Subida directa del navegador a R2 con URL firmada (el archivo no pasa por el servidor) | URL firmada vence en 5 min y solo permite `image/webp` |
-| RIM-03 | Imágenes servidas desde `img.<dominio>` con caché larga | |
+| RIM-03 | Imágenes servidas desde `img.<dominio>` con caché larga | `img.ortiiz.com` con la caché de Cloudflare (#29) |
 | RIM-04 | **Subir varias fotos a la vez** desde la galería (o una con la cámara), con progreso por foto | Si una falla, se reintenta solo esa |
 | RIM-05 | **Cambiar la foto principal** con un toque ("Hacer principal") o arrastrándola al primer lugar | La tienda usa la principal en tarjetas, portadas automáticas y vista previa al compartir |
 | RIM-06 | **Encuadre sencillo**: recortar a 4:5 moviendo con el dedo y con zoom, centrar y girar 90°. Se guarda como encuadre (x, y, zoom, giro), sin perder la foto original | Se puede volver a encuadrar las veces que se quiera sin perder calidad; la miniatura se regenera |
