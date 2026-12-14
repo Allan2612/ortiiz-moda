@@ -18,6 +18,10 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RT-10 | **Inventario en tienda** según modo (ver RI) | Modo apagado: no aparece nada de stock |
 | RT-11 | **Vista previa al compartir**: cada catálogo y producto tiene título, descripción e imagen Open Graph | Al pegar el link en WhatsApp se ve la foto y el nombre |
 | RT-12 | **No hay acceso visible al panel** desde la tienda | Ningún enlace, botón ni texto lleva al panel |
+| RT-13 | *(Propuesto)* **Ordenar y filtrar** en catálogo y en Todo: orden (nuevo, precio ↑, precio ↓) y talla, en una hoja inferior | El botón muestra cuántas prendas quedan antes de aplicar |
+| RT-15 | **Estado de la prenda en la tienda**: "Apartada" (no se puede agregar a la bolsa) y "Por encargo · 3 a 5 días" (sí se agrega; el mensaje de WhatsApp lo dice) | |
+| RT-16 | **Promos en la tienda** (ver RP-03) | |
+| RT-14 | **Estados sin huecos**: esqueletos al cargar; monograma si una foto falta o no carga; portada automática (collage de 3 prendas, o tipográfica) si un catálogo no tiene portada; páginas de prenda o catálogo no disponible, bolsa vacía y sin conexión | Ninguna pantalla muestra un ícono de imagen rota ni un error técnico |
 
 ## Panel admin (RA)
 
@@ -26,13 +30,17 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RA-01 | **Entrada oculta**: el panel vive en una ruta definida por `ADMIN_PATH` y pide contraseña | Sin sesión, toda ruta bajo `ADMIN_PATH` lleva al login; rutas como `/admin` o `/login` dan 404 igual que cualquier página inexistente |
 | RA-02 | **Seguridad de login**: hash scrypt, máximo 5 intentos por 15 min por IP, sesión de 30 días en cookie `HttpOnly; Secure; SameSite=Lax` | Probado con tests |
 | RA-03 | **Lista de productos** con búsqueda por nombre/referencia, foto miniatura, precio, catálogos y switch visible/oculto | El switch guarda al tocar, sin abrir el producto |
-| RA-04 | **Crear/editar producto**: fotos (varias, desde cámara o galería, reordenar, borrar), nombre, referencia automática editable, tela, tallas (botones XS-XXL + libre), colores, precio en colones, promo, descripción, catálogos (selección múltiple), visible | Se puede crear un producto completo con una mano en el celular |
+| RA-04 | **Crear/editar producto**: fotos (ver RIM), nombre, lado, tipo de prenda, referencia, tela, tallas (botones XS-XXL + libre), colores, precio en colones, descripción, catálogos (selección múltiple), estado, visible | Se puede crear un producto completo con una mano en el celular |
 | RA-05 | **Duplicar producto** | Copia todo menos fotos y referencia (nueva referencia) |
 | RA-06 | **Borrar producto** con confirmación | Borra también sus fotos en R2 |
-| RA-07 | **Catálogos**: crear, editar (nombre, lado, descripción, portada), prender/apagar, ordenar arrastrando | Cambios se reflejan en la tienda al instante |
+| RA-07 | **Catálogos**: crear, editar (nombre, lado, descripción, portada alusiva), prender/apagar, ordenar arrastrando | Cambios se reflejan en la tienda al instante; al subir la portada se ve cómo queda en tarjeta (4:5) y destacado (4:3) |
 | RA-08 | **Orden de productos dentro de un catálogo** arrastrando | El orden es por catálogo (un producto puede ir 1º en uno y 5º en otro) |
 | RA-09 | **Ajustes**: SINPE, WhatsApp, Instagram, Facebook, TikTok, texto de promo, modo de inventario, cambiar contraseña | Validación del número de WhatsApp (formato internacional, Costa Rica +506 por defecto) |
 | RA-10 | **Instalable como app** (PWA) en el celular de la dueña | Ícono en pantalla de inicio abre directo el panel |
+| RA-11 | **Referencia** con el estándar de [etiquetado.md](etiquetado.md): lado + tipo + número único (`MV-130`). El panel propone el siguiente número; editable al crear, fija después | Nunca hay dos productos con el mismo número; buscar `130` encuentra `MV-130` |
+| RA-12 | **Tipos de prenda** (letra + nombre) editables en Ajustes; vienen cargados los 12 de etiquetado.md | Una letra en uso no se puede borrar |
+| RA-13 | **Estado de la prenda**: disponible, apartada (con fecha límite, por defecto 15 días) o por encargo (con días de entrega, ej. "3 a 5 días") | Al vencer un apartado, el panel lo avisa; no se libera solo |
+| RA-14 | **Imprimir etiquetas** de 4 × 6 cm (12 por hoja carta): marcar productos y cuántas por talla | Sale con referencia grande, nombre, talla y precio de lista; se imprime desde el navegador |
 
 ## Inventario (RI)
 
@@ -44,6 +52,8 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RI-04 | Modo `agotados`: tallas en 0 se ven tachadas y no se pueden elegir; si todas están en 0 el producto muestra "Agotado" y no se puede agregar a la bolsa | |
 | RI-05 | Modo `cantidades`: además muestra "Quedan N" cuando N ≤ 3 | |
 | RI-06 | Con modo `apagado` nada de inventario aparece ni en tienda ni en panel | |
+| RI-07 | **Movimientos de inventario**: ingreso (llegó mercadería), ajuste − / + con motivo (dañada, regalo, conteo), devolución. Cada uno queda con fecha, talla, cantidad y nota | Desde la ficha del producto en ≤ 3 toques |
+| RI-08 | Las existencias de cada talla son la suma de sus movimientos; el panel muestra el historial | Anular una venta devuelve las unidades |
 
 ## Imágenes (RIM)
 
@@ -52,6 +62,34 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RIM-01 | Compresión en el navegador antes de subir: WebP, lado mayor 1600 px + miniatura 600 px | Foto de celular de ~4 MB queda en < 400 KB |
 | RIM-02 | Subida directa del navegador a R2 con URL firmada (el archivo no pasa por el servidor) | URL firmada vence en 5 min y solo permite `image/webp` |
 | RIM-03 | Imágenes servidas desde `img.<dominio>` con caché larga | |
+| RIM-04 | **Subir varias fotos a la vez** desde la galería (o una con la cámara), con progreso por foto | Si una falla, se reintenta solo esa |
+| RIM-05 | **Cambiar la foto principal** con un toque ("Hacer principal") o arrastrándola al primer lugar | La tienda usa la principal en tarjetas, portadas automáticas y vista previa al compartir |
+| RIM-06 | **Encuadre sencillo**: recortar a 4:5 moviendo con el dedo y con zoom, centrar y girar 90°. Se guarda como encuadre (x, y, zoom, giro), sin perder la foto original | Se puede volver a encuadrar las veces que se quiera sin perder calidad; la miniatura se regenera |
+
+## Ventas y resumen (RV)
+
+Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o efectivo), así que **las ventas se registran a mano** en el panel (D-017).
+
+| ID | Requisito | Criterio de aceptación |
+|---|---|---|
+| RV-01 | **Registrar una venta**: buscar la prenda por número, referencia o nombre; elegir talla y cantidad; el precio sale solo (con la promo vigente) y se puede cambiar; método de pago (SINPE, efectivo, otro); clienta (opcional); fecha (hoy por defecto) | Una venta de una prenda se registra en menos de 20 segundos |
+| RV-02 | Una venta puede tener varias prendas; muestra el total y permite un descuento manual | |
+| RV-03 | Efecto en inventario según el modo: `cantidades` descuenta la talla; `agotados` pregunta si marcarla agotada; `apagado` no toca nada | |
+| RV-04 | **Anular una venta** con confirmación; devuelve las unidades (RI-08) y deja rastro | Las ventas anuladas no suman en el resumen |
+| RV-05 | **Historial de ventas** por día, con total del día y búsqueda | |
+| RV-06 | **Resumen** (semana / mes / año): total vendido, prendas, venta promedio y comparación con el periodo anterior; ventas por día; 5 prendas más vendidas; por lado y por catálogo; por método de pago; tallas por acabarse (si hay inventario) | Carga en < 1 s con 2 años de ventas en el droplet |
+| RV-07 | **Ficha de ventas por artículo**: unidades vendidas, ingresos, última venta, existencias por talla y movimientos | |
+| RV-08 | **Clientas cerca del regalo**: si se anota el nombre en la venta, el resumen muestra quién va cerca de la promo "4 prendas en el mes" (ej. 3 de 4) | Los nombres solo viven en la base de datos del droplet, nunca en el repo |
+
+## Promociones (RP)
+
+| ID | Requisito | Criterio de aceptación |
+|---|---|---|
+| RP-01 | **Tipos**: rebaja (precio nuevo o %), lleva N paga M (3×2), combo (N por ₡X, ej. 2 × ₡11.000) y regalo por cantidad (4 en el mes = tatuaje, solo informativo) | |
+| RP-02 | **Alcance**: productos elegidos, uno o varios catálogos, o toda la tienda; fechas desde / hasta opcionales; interruptor | Una promo vencida se apaga sola |
+| RP-03 | **En la tienda**: rebaja = precio anterior tachado + precio nuevo; 3×2 y combo = etiqueta en la tarjeta y en el producto; la bolsa calcula el descuento y lo muestra como línea ("Promo 3×2 −₡3.500"); el mensaje de WhatsApp lo incluye | El total de la bolsa y el del mensaje coinciden siempre |
+| RP-04 | **No se acumulan**: si a una prenda le aplican varias, se usa la que más le ahorra a la clienta | Probado con tests |
+| RP-05 | La venta registrada guarda el precio de lista, el precio pagado y la promo usada | El resumen muestra cuánto se vendió con cada promo |
 
 ## No funcionales (RNF)
 
@@ -66,3 +104,4 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RNF-07 | Mismo entorno de desarrollo para todo el equipo vía Docker |
 | RNF-08 | Solo español (es-CR), precios en colones con formato `₡3.500` |
 | RNF-09 | Tienda y panel no indexan el panel (`robots.txt` + `noindex`) |
+| RNF-10 | Modo claro y oscuro (D-013): sigue `prefers-color-scheme` del celular, con interruptor manual guardado en el navegador; sin parpadeo al cargar; contraste AA en ambos modos |

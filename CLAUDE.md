@@ -11,7 +11,8 @@ Catálogo web de ropa (tienda pública + panel admin) para **Ortiiz Ink Tatto ·
    - qué y por qué → [docs/vision.md](docs/vision.md)
    - qué debe hacer exactamente (IDs RT/RA/RI/RIM/RNF) → [docs/requisitos.md](docs/requisitos.md)
    - cómo está armado → [docs/arquitectura.md](docs/arquitectura.md)
-   - cómo se ve → [docs/diseno.md](docs/diseno.md)
+   - cómo se ve → [docs/diseno.md](docs/diseno.md) (maquetas en `design/maquetas.html`)
+   - referencias y etiquetas → [docs/etiquetado.md](docs/etiquetado.md)
    - por qué se decidió algo → [docs/decisiones.md](docs/decisiones.md)
 4. Si lo que se pide **contradice** un doc o está **fuera de alcance** (vision.md), decirlo antes de hacerlo.
 
@@ -35,8 +36,9 @@ Catálogo web de ropa (tienda pública + panel admin) para **Ortiiz Ink Tatto ·
 ## Reglas del proyecto
 
 - **Celular primero**: toda pantalla se prueba a 375 px antes que en escritorio.
-- **Solo español**, un solo tema (sin modo claro/oscuro).
-- **Repo público**: nunca subir `.env`, claves, contraseñas, ni datos personales de clientas. Datos de ejemplo inventados.
+- **Solo español**. Dirección visual A (D-012) con modo claro y oscuro (D-013). Colores solo vía tokens de docs/diseno.md, nunca hex sueltos.
+- **Repo público**: nunca subir `.env`, claves, contraseñas, ni datos personales (de la dueña o de clientas). Los productos reales del catálogo sí pueden ir (`datos/`, D-021).
+- **Referencias** con el estándar de docs/etiquetado.md (`MV-130`).
 - **Lo más simple que funcione**: nada de dependencias, opciones o abstracciones que no pida un requisito. Toda dependencia nueva se revisa antes de instalarla.
 - **Precios** en colones, enteros, formato `₡3.500`.
 - Lo que la dueña probablemente no use viene **apagado por defecto** (ej. inventario).
