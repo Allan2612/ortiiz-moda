@@ -427,6 +427,7 @@ svg {
 /* Formularios del panel: bloques separados por una franja (maqueta A3) */
 .grupo {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr); /* que un campo ancho no estire la columna a 320 px */
 	gap: 16px;
 	padding: 20px 16px;
 	border-bottom: 8px solid var(--soft);

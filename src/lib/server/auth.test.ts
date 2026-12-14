@@ -1,6 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
+	cambiarContrasena,
 	contrasenaInicial,
 	DURACION_SESION,
 	entrar,
@@ -108,5 +109,41 @@ describe('límite de intentos', () => {
 		expect(entrar(db, 'clave-de-prueba', '4.4.4.4', T).ok).toBe(true);
 		for (let i = 0; i < 4; i++) entrar(db, 'mal', '4.4.4.4', T + 1);
 		expect(esperaPorIntentos(db, '4.4.4.4', T + 1)).toBe(0);
+	});
+});
+
+describe('cambiar contraseña', () => {
+	const d = (actual: string, nueva = 'otra-clave-larga', repetir = nueva) => ({
+		actual,
+		nueva,
+		repetir
+	});
+
+	it('pide la actual, cambia la contraseña y cierra las otras sesiones', () => {
+		const db = conClave();
+		const a = entrar(db, 'clave-de-prueba', '1.1.1.1', T);
+		const b = entrar(db, 'clave-de-prueba', '2.2.2.2', T);
+		if (!a.ok || !b.ok) throw new Error('no entró');
+		const r = cambiarContrasena(db, d('clave-de-prueba'), a.token, '1.1.1.1', T);
+		expect(r).toEqual({ ok: true, cerradas: 1 });
+		expect(sesionValida(db, a.token, T)).toBe(true);
+		expect(sesionValida(db, b.token, T)).toBe(false);
+		expect(entrar(db, 'clave-de-prueba', '3.3.3.3', T).ok).toBe(false);
+		expect(entrar(db, 'otra-clave-larga', '3.3.3.3', T).ok).toBe(true);
+	});
+
+	it('valida la nueva antes de mirar la actual, y la actual mala cuenta como intento', () => {
+		const db = conClave();
+		expect(cambiarContrasena(db, d('x', 'corta'), 't', 'ip', T).errores?.nueva).toBeTruthy();
+		expect(
+			cambiarContrasena(db, d('x', 'otra-clave-larga', 'distinta'), 't', 'ip', T).errores?.repetir
+		).toBeTruthy();
+		expect(esperaPorIntentos(db, 'ip', T)).toBe(0);
+		for (let i = 0; i < 5; i++) {
+			expect(cambiarContrasena(db, d('mala'), 't', 'ip', T).errores?.actual).toBeTruthy();
+		}
+		const r = cambiarContrasena(db, d('clave-de-prueba'), 't', 'ip', T);
+		expect(r.ok).toBe(false);
+		expect(r.bloqueado).toBeGreaterThan(0);
 	});
 });

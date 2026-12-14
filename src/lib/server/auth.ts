@@ -1,6 +1,6 @@
 // Entrada al panel (RA-01, RA-02): contraseña con scrypt, sesiones de 30 días y límite de intentos.
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
-import { and, eq, gt, lte, or } from 'drizzle-orm';
+import { and, eq, gt, lte, ne, or } from 'drizzle-orm';
 import type { Db } from './db/conexion.ts';
 import { ajuste, intentoLogin, sesion } from './db/schema.ts';
 
@@ -98,6 +98,50 @@ export function salir(db: Db, token: string | undefined) {
 		db.delete(sesion)
 			.where(eq(sesion.id, hashToken(token)))
 			.run();
+}
+
+export const CONTRASENA_MIN = 10;
+
+export type ErroresContrasena = Partial<Record<'actual' | 'nueva' | 'repetir', string>>;
+export type ResultadoCambio =
+	| { ok: true; cerradas: number; bloqueado?: undefined; errores?: undefined }
+	| { ok: false; bloqueado: number; errores?: undefined }
+	| { ok: false; errores: ErroresContrasena; bloqueado?: undefined };
+
+/**
+ * Cambia la contraseña (RA-09): pide la actual y cierra todas las demás sesiones, por si alguien
+ * más tenía una abierta. Un error en la actual cuenta como intento fallido, igual que en la entrada.
+ */
+export function cambiarContrasena(
+	db: Db,
+	d: { actual: string; nueva: string; repetir: string },
+	token: string | undefined,
+	ip: string,
+	ahora = ahoraS()
+): ResultadoCambio {
+	const espera = esperaPorIntentos(db, ip, ahora);
+	if (espera > 0) return { ok: false, bloqueado: espera };
+	const errores: ErroresContrasena = {};
+	if (!d.actual) errores.actual = 'Escriba la contraseña actual';
+	if (d.nueva.length < CONTRASENA_MIN) errores.nueva = `Al menos ${CONTRASENA_MIN} caracteres`;
+	else if (d.nueva.length > 200) errores.nueva = 'Máximo 200 caracteres';
+	else if (d.nueva !== d.repetir) errores.repetir = 'No coincide con la nueva';
+	if (Object.keys(errores).length) return { ok: false, errores };
+
+	const guardado = db.select().from(ajuste).where(eq(ajuste.clave, 'admin_hash')).get();
+	if (!guardado || !verificarContrasena(d.actual, guardado.valor)) {
+		db.insert(intentoLogin).values({ ip, momento: ahora }).run();
+		return { ok: false, errores: { actual: 'La contraseña actual no es correcta' } };
+	}
+	const actualId = token ? hashToken(token) : '';
+	const cerradas = db.transaction((tx) => {
+		tx.update(ajuste)
+			.set({ valor: hashContrasena(d.nueva) })
+			.where(eq(ajuste.clave, 'admin_hash'))
+			.run();
+		return tx.delete(sesion).where(ne(sesion.id, actualId)).run().changes;
+	});
+	return { ok: true, cerradas };
 }
 
 // En la base solo queda el hash: quien lea la base no puede usar las sesiones

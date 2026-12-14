@@ -80,9 +80,6 @@
 		<a class="icono" href="/" target="_blank" rel="noopener" aria-label="Ver la tienda">
 			<Icono nombre="tienda" />
 		</a>
-		<form method="POST" action="{panel}?/salir">
-			<button class="lnk">Salir</button>
-		</form>
 	</header>
 
 	<form
@@ -281,9 +278,6 @@
 		place-items: center;
 		width: 44px;
 		height: 44px;
-	}
-	.cabeza form {
-		padding: 0 8px;
 	}
 	.busca {
 		display: flex;
