@@ -1,4 +1,4 @@
-<!-- Barra de secciones del panel (maqueta A4). Ventas, Promos y Ajustes se suman con sus issues. -->
+<!-- Barra de secciones del panel (maqueta A4). Ventas y Promos se suman con sus issues. -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import Icono from './Icono.svelte';
@@ -6,7 +6,8 @@
 	const panel = $derived(`/${page.params.panel}`);
 	const SECCIONES = [
 		{ ruta: 'productos', texto: 'Productos', icono: 'percha' },
-		{ ruta: 'catalogos', texto: 'Catálogos', icono: 'cuadros' }
+		{ ruta: 'catalogos', texto: 'Catálogos', icono: 'cuadros' },
+		{ ruta: 'ajustes', texto: 'Ajustes', icono: 'ajustes' }
 	] as const;
 </script>
 

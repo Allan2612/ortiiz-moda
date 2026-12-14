@@ -87,7 +87,7 @@ src/
       s3.ts        firma SigV4 (probada con el ejemplo oficial de AWS)
       fotos.ts     URLs de subida, borrar fotos y prendas con sus archivos
       almacen.ts   configuración S3 desde las variables de entorno
-      ajustes.ts
+      ajustes.ts   contacto, promo e inventario en la tabla `ajuste`, con sus formatos (WhatsApp, SINPE, redes)
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
     bolsa.ts       store de la bolsa en localStorage
@@ -108,6 +108,8 @@ src/
       catalogos/                lista por lado con "Todo" fijo, ordenar y visible (lib/server/catalogos.ts)
       catalogos/[id]/           crear (nuevo) o editar un catálogo con su portada; al editar, sus prendas en orden
       catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
+      ajustes/                  contacto, promo, modo de inventario y cerrar sesión (lib/server/ajustes.ts)
+      ajustes/contrasena/       cambiar la contraseña (pide la actual)
 docs/                           esta documentación
 ```
 
@@ -141,6 +143,7 @@ intento_login      ip, momento
 - `tallas` es JSON: `{"S": null, "M": 2, "L": 0}`. Valor `null` = sin cantidad (disponible).
 - Lado de un producto = lados de sus catálogos. "Todo" es una consulta, no una tabla.
 - Un solo admin: el hash scrypt de la contraseña vive en `ajuste.admin_hash`. La primera contraseña sale de `ADMIN_PASSWORD` en `.env` al iniciar si no existe hash.
+- Ajustes en `ajuste` (clave/valor): `whatsapp` (dígitos con código de país, como lo pide wa.me), `sinpe` (8 dígitos), `instagram`, `facebook`, `tiktok` (solo el usuario), `promo_activa` (`1`/`0`), `promo_texto` e `inventario_modo` (`apagado` si no existe, RI-01).
 - Referencia = `lado` + `tipo` + `numero` con 3 cifras (`MV-130`), calculada, no guardada como texto; `numero` es único en toda la tienda y nunca se reutiliza (ver [etiquetado.md](etiquetado.md)).
 - `orden = 0` en `foto` es la principal. `encuadre` = `{"x":0.5,"y":0.4,"zoom":1.2,"giro":0}`; la tienda lo aplica con CSS y la miniatura se regenera en el navegador al cambiarlo.
 - `tallas` guarda las existencias actuales y se actualiza en la misma transacción que cada `movimiento`, que es el historial.
@@ -169,7 +172,8 @@ PUBLIC_IMG_URL=https://img.ejemplo.com
 - Ruta del panel no adivinable + contraseña + límite de intentos (RA-01, RA-02), en `src/lib/server/auth.ts`:
   - contraseña con scrypt (N=16384, sal aleatoria) en `ajuste.admin_hash`; `ADMIN_PASSWORD` solo se usa si todavía no hay una guardada;
   - sesión: token aleatorio de 32 bytes en la cookie `sesion` (`HttpOnly; Secure; SameSite=Lax`, 30 días, solo bajo `ADMIN_PATH`); la base guarda solo su SHA-256;
-  - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana.
+  - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana;
+  - cambiar la contraseña (`ajustes/contrasena`) pide la actual, que cuenta como intento si está mal, exige 10 caracteres o más y cierra todas las demás sesiones (D-032).
 - El panel es la carpeta `src/routes/[panel]` (D-027). `hooks.server.ts` revisa en cada petición, incluidas las acciones POST, que el segmento sea `ADMIN_PATH` y que haya sesión; si no es la dirección secreta, responde el mismo 404 que cualquier página inexistente. Las respuestas del panel llevan `X-Robots-Tag: noindex` y `Cache-Control: no-store`.
 - La lista de productos funciona sin JavaScript: la búsqueda y el filtro van en la URL (`?q=…&filtro=…`), cada acción es un formulario que lleva esa misma URL (`?q=…&/visible`) para volver a la lista como estaba, y la confirmación de borrar es un `<dialog>` que se abre con `?borrar=N`. Con JavaScript, la búsqueda filtra mientras se escribe y el switch guarda sin recargar ni mover el foco. Mientras no exista Ventas (fase 3b), el panel abre en Productos.
 - Crear o editar una prenda (`productos/nuevo`, `productos/130`): las fotos suben directo a S3/R2 apenas se eligen (#12) y el formulario solo manda sus claves en `<input type="hidden" name="foto">`, en orden. Al guardar, el servidor revisa cada clave (formato y que no sea de otra prenda), conserva las filas de las fotos que siguen (con su encuadre), agrega las nuevas y borra de S3 las que se quitaron. Los catálogos que no son del lado de la prenda se ignoran; en el formulario se esconden con CSS (`:has`), así que funciona sin JavaScript. Sin JavaScript se pueden editar todos los campos, pero no subir fotos.
