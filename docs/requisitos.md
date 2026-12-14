@@ -29,9 +29,9 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 |---|---|---|
 | RA-01 | **Entrada oculta**: el panel vive en una ruta definida por `ADMIN_PATH` y pide contraseña | Sin sesión, toda ruta bajo `ADMIN_PATH` lleva al login; rutas como `/admin` o `/login` dan 404 igual que cualquier página inexistente |
 | RA-02 | **Seguridad de login**: hash scrypt, máximo 5 intentos por 15 min por IP, sesión de 30 días en cookie `HttpOnly; Secure; SameSite=Lax` | Probado con tests |
-| RA-03 | **Lista de productos** con búsqueda por nombre/referencia, foto miniatura, precio, catálogos y switch visible/oculto | El switch guarda al tocar, sin abrir el producto |
+| RA-03 | **Lista de productos** con búsqueda por nombre/referencia, foto miniatura, precio, catálogos y switch visible/oculto | El switch guarda al tocar, sin abrir el producto. La búsqueda ignora tildes y acepta `130`, `0130` o `MV-130` |
 | RA-04 | **Crear/editar producto**: fotos (ver RIM), nombre, lado, tipo de prenda, referencia, tela, tallas (botones XS-XXL + libre), colores, precio en colones, descripción, catálogos (selección múltiple), estado, visible | Se puede crear un producto completo con una mano en el celular |
-| RA-05 | **Duplicar producto** | Copia todo menos fotos y referencia (nueva referencia) |
+| RA-05 | **Duplicar producto** | Copia todo menos fotos y referencia (nueva referencia). La copia queda oculta y al final de los mismos catálogos |
 | RA-06 | **Borrar producto** con confirmación | Borra también sus fotos en R2 |
 | RA-07 | **Catálogos**: crear, editar (nombre, lado, descripción, portada alusiva), prender/apagar, ordenar arrastrando | Cambios se reflejan en la tienda al instante; al subir la portada se ve cómo queda en tarjeta (4:5) y destacado (4:3) |
 | RA-08 | **Orden de productos dentro de un catálogo** arrastrando | El orden es por catálogo (un producto puede ir 1º en uno y 5º en otro) |
