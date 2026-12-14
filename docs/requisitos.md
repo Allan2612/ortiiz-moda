@@ -98,7 +98,7 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 | RNF-01 | Celular primero: diseñado y probado a 375 px; funciona de 320 px a escritorio |
 | RNF-02 | Lighthouse móvil ≥ 90 en rendimiento, accesibilidad, buenas prácticas y SEO en inicio, catálogo y producto |
 | RNF-03 | Accesibilidad WCAG 2.2 AA: contraste, foco visible, áreas táctiles ≥ 44 px, textos alternativos |
-| RNF-04 | Corre en un droplet de 1 vCPU / 1 GB RAM con al menos 50 % de RAM libre en uso normal |
+| RNF-04 | Corre en un droplet de 1 vCPU / 1 GB RAM con al menos 50 % de RAM libre en uso normal | Medido al publicar (#30): 56 % libre |
 | RNF-05 | Respaldo diario de la base de datos a R2, con 30 días de retención y restauración probada |
 | RNF-06 | Ningún secreto en el repositorio (repo público) |
 | RNF-07 | Mismo entorno de desarrollo para todo el equipo vía Docker |

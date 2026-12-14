@@ -96,9 +96,18 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 |---|---|
 | `compose.yaml` | **Desarrollo**: `app` (Vite dev con recarga) + `s3` (RustFS, hace de R2) + `s3-init` (crea el bucket con lectura pública) |
 | `Dockerfile` | Etapa `dev` para `compose.yaml` y etapa final de producción: `node:24-bookworm-slim`, usuario `node` (no root), base de datos en el volumen `/data` |
-| `compose.prod.yaml` | **Producción** (#30): `app` + `caddy`, volúmenes para SQLite y certificados |
+| `compose.prod.yaml` + `Caddyfile` | **Producción** (#30): `app` + `caddy` (2.11.9), volúmenes para SQLite (`datos`) y certificados (`caddy_data`). Ver Despliegue |
 
-**Producción sale de `main`** (D-022): el droplet tiene un clon del repo y el deploy es manual (`git pull` de `main` + `docker compose -f compose.prod.yaml up -d --build`). El trabajo se integra en `develop` (D-028) y llega a `main` solo con un PR `develop` → `main` cuando se quiere publicar.
+**Producción sale de `main`** (D-022): el droplet tiene un clon del repo en `~/ortiiz-moda` y se publica con `scripts/deploy.sh` (ver Despliegue). El trabajo se integra en `develop` (D-028) y llega a `main` solo con un PR `develop` → `main` cuando se quiere publicar.
+
+## Despliegue (#30, D-036)
+
+- **Publicar** (desde la compu, en Git Bash o WSL): `bash scripts/deploy.sh`. Entra por SSH a `ortiiz@ortiiz.com`, trae `main`, reconstruye y levanta (`docker compose -f compose.prod.yaml up -d --build`), borra las imágenes viejas y muestra el estado y la RAM. El build tarda ~80 s en el droplet.
+- **SSH**: en `~/.ssh/config` de la compu, `Host ortiiz.com` con `User ortiiz` e `IdentityFile ~/.ssh/ortiiz_droplet`.
+- **`.env` de producción**: solo existe en el droplet (permiso 600). Se crea una vez con `ssh -t ortiiz@ortiiz.com 'cd ~/ortiiz-moda && sh scripts/env-produccion.sh'`, que pide la contraseña del panel y las claves de R2 sin mostrarlas e inventa la dirección del panel (`/panel-` + 12 letras y números al azar). Ni las claves ni la dirección pasan por el repo.
+- **Caddy** (`Caddyfile`): certificados de Let's Encrypt automáticos para `ortiiz.com` y `www` (se renuevan solos), `www` → raíz con la misma ruta, HTTP → HTTPS, compresión zstd/gzip, HTTP/3 y encabezados de seguridad (ver Seguridad). Para probar en local: `DOMINIO=localhost`.
+- `compose.prod.yaml` fija `DATABASE_PATH=/data/ortiiz.db` (gana al `.env`): si la base quedara fuera del volumen, cada deploy la borraría.
+- Medido en el droplet con la app publicada: 415 MB de RAM usados de 961 MB (56 % libre, RNF-04), Caddy ~60 MB, app ~26 MB; 5,4 GB de disco.
 
 Motivos: mismo entorno para el equipo (Windows/Mac/Linux), se puede trabajar sin droplet, y el día que exista el droplet se levanta con un comando. Se usa imagen Debian slim (no Alpine) porque `better-sqlite3` es nativo; la versión 13 trae los binarios compilados para Linux, Mac y Windows, así que no se compila nada al instalar.
 
@@ -212,7 +221,7 @@ En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz
 - Inventario (#19, RI-01 a RI-06, D-033): `producto.tallas` guarda la cantidad por talla (`{"S": null, "M": 2, "L": 0}`, null = sin contar = disponible). `lib/inventario.ts` es puro y lo comparten panel y tienda: `estadoTallas` (agotada, "Quedan N"), `productoAgotado` y `cambiarExistencia`. Con modo ≠ `apagado` el formulario manda `inventario=1` y `existencia:<talla>` (más `agotada` en modo agotados); si no viene `inventario`, se conservan las guardadas. En la lista, `?/existencia` cambia una talla de un toque (−/+ o switch disponible).
 - Catálogos (`catalogos?lado=mujer`): el orden se cambia arrastrando el ⠿ (`lib/ordenar.ts`), con las flechas del teclado sobre el ⠿ o con Subir/Bajar en el menú de la fila; los dos primeros mandan el orden completo del lado (`?/ordenar`) y el servidor lo acepta solo si trae exactamente los catálogos de ese lado. La portada sube como las fotos de las prendas y al cambiarla o quitarla se borra la anterior de S3. El slug se fija al crear (D-031).
 - Prendas de un catálogo (`catalogos/3`, debajo del formulario): cada catálogo guarda su propio orden en `producto_catalogo.orden`. Ordenar, mover y quitar son acciones aparte del formulario (`?/ordenar`, `?/mover`, `?/quitar`) y guardan al instante; los campos del formulario viven en estado propio para que esas recargas no borren lo que se está escribiendo. Agregar (`catalogos/3/agregar`) muestra las prendas del lado que faltan; la búsqueda esconde filas sin quitarlas, así lo marcado se conserva, y sin JavaScript filtra con `?q=`. La búsqueda por nombre o referencia es `coincide()` en `lib/producto.ts`, la misma de la lista de productos.
-- Detrás de Caddy, adapter-node necesita `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1`: sin eso todas las visitas comparten la IP del proxy y el límite de intentos bloquearía a todos (#30).
+- Detrás de Caddy, adapter-node usa `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1` (en `compose.prod.yaml`): sin eso todas las visitas compartirían la IP del proxy y el límite de intentos bloquearía a todos. Comprobado: los intentos guardan la IP del cliente, no la de Caddy.
 - El servidor no arranca si falta `ADMIN_PATH` o si en producción `ADMIN_PASSWORD` sigue con el valor de ejemplo.
 - CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.
 - Fotos (#12):
@@ -222,7 +231,7 @@ En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz
   - Al borrar una foto o una prenda se borra primero la fila y después los archivos: si S3 falla queda un archivo suelto, nunca una foto rota.
   - El bucket necesita CORS que permita `PUT` desde `ORIGIN` con los encabezados `content-type` y `cache-control`. En desarrollo lo pone `s3-init`; en R2 se configura en Cloudflare (#30).
 - Validación de entradas en el servidor (precios enteros ≥ 0, textos con largo máximo).
-- Encabezados: CSP, `X-Content-Type-Options`, `Referrer-Policy` (vía Caddy / hooks).
+- Encabezados (Caddy, #30): `Strict-Transport-Security` (1 año), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (sin cámara, micrófono, ubicación ni pagos) y una CSP mínima (`frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`). Sin el encabezado `Server`. Una CSP completa para scripts necesita los nonces de SvelteKit (`kit.csp`) y probar cada pantalla: queda pendiente.
 - `.env` fuera del repo. El repo es público.
 - Servidor: solo SSH con llave, sin root, dos firewalls y actualizaciones automáticas (ver Servidor).
 
