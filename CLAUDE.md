@@ -51,4 +51,7 @@ docker compose run --rm app npm test
 docker compose -f compose.prod.yaml up -d --build   # producción (en el droplet)
 ```
 
-(Se completan cuando exista el código; ver issue de Docker en la fase Base.)
+Sin Docker (hasta #9): `npm ci`, `npm run dev`, `npm test`, `npm run check`, `npm run build`, `npm run lint`.
+
+- SvelteKit 3: la configuración va en `vite.config.ts` (ya no existe `svelte.config.js`) y `src/lib` se importa como `#lib/archivo.ts`.
+- `.npmrc` instala con `ignore-scripts`: si un paquete nativo lo necesita (ej. `better-sqlite3`), se revisa y se corre `npm rebuild <paquete>` solo para ese.

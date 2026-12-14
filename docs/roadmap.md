@@ -7,8 +7,8 @@ Fuente de verdad del avance: los **issues y milestones de GitHub**. Este doc da 
 **Fecha:** 2026-12-14
 **Fase:** 1 · Diseño
 **Hecho:** dirección A con modo claro y oscuro (D-012, D-013). Todo el diseño está en local (D-023): sistema visual, tienda completa (#5), estados y panel (#6) en `design/maquetas.html`, también en escritorio y revisadas en accesibilidad (áreas de 44 px, contraste AA, nombres en botones de ícono), más la guía de portadas (D-014) y el nuevo "Todo" (D-015). Extraídas las 160 prendas de los catálogos actuales (`datos/catalogo-actual.json`, D-021). Estándar de referencias y etiquetas `MV-130` (D-016, docs/etiquetado.md). Definidos y maquetados ventas manuales con resumen, movimientos de inventario, promos, fotos con encuadre y estados de prenda (D-017 a D-020); hito nuevo 3b con #37-#45.
-**En curso:** revisión de las maquetas con la dueña (#5, #6), incluido el formato de referencia.
-**Sigue:** cerrar #3, #5 y #6 con lo que diga la dueña; confirmar RT-13 (ordenar y filtrar). Luego arranca la fase 2 Base (#8-#12).
+**En curso:** revisión de las maquetas con la dueña (#5, #6), incluido el formato de referencia. Fase 2 Base arrancada: esqueleto SvelteKit 3 + TypeScript + Vitest + Prettier (#8).
+**Sigue:** cerrar #3, #5 y #6 con lo que diga la dueña; confirmar RT-13 (ordenar y filtrar). En la fase Base: Docker (#9) y la base de datos (#10, corregir antes: seed con datos reales y referencias MV-130).
 **Bloqueos:** #1 material de la marca (logos, fotos originales, portadas reales) y #2 cuentas siguen pendientes (dueña).
 
 ## Fases
@@ -110,3 +110,4 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 | 2026-12-14 | Diseño pasado a local (D-023): sección Sistema y capturas de las direcciones; Figma ya no se usa |
 | 2026-12-14 | Maquetas de escritorio (tienda y panel) y maquetas publicadas en un link para la dueña |
 | 2026-12-14 | Revisión de interfaz y accesibilidad de las maquetas: áreas de 44 px, nombres en botones de ícono, letra mínima 11 px, contraste AA en claro y oscuro, tallas visibles en el producto |
+| 2026-12-14 | Esqueleto del proyecto (#8): SvelteKit 3, TypeScript 6, Vitest, Prettier, `.env.example`, dependencias revisadas (D-024) |

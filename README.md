@@ -2,7 +2,7 @@
 
 Tienda-catálogo de ropa para celular con panel de administración, hecha para reemplazar catálogos PDF de Canva. Las clientas navegan por catálogos de Mujer y Hombre, arman una bolsa y piden por WhatsApp; la dueña administra productos, fotos y catálogos desde su celular.
 
-**Estado:** planificación y diseño. Ver [docs/roadmap.md](docs/roadmap.md).
+**Estado:** diseño en revisión con la dueña y esqueleto del proyecto listo (fase Base). Ver [docs/roadmap.md](docs/roadmap.md).
 
 ## Stack
 
@@ -31,4 +31,13 @@ cp .env.example .env
 docker compose up
 ```
 
-(Disponible cuando termine la fase Base.)
+(`docker compose` llega con #9.) Mientras tanto, con Node 24:
+
+```
+npm ci
+npm run dev      # http://localhost:5173
+npm test         # pruebas (Vitest)
+npm run check    # tipos (svelte-check)
+npm run build    # compila para producción; se arranca con npm start
+npm run format   # da formato (Prettier)
+```
