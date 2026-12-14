@@ -84,6 +84,6 @@ export async function borrarArchivos(claves: string[], borrar: Borrar): Promise<
 	return fallos.length;
 }
 
-function urlObjeto(endpoint: string, cfg: ConfigS3, clave: string): URL {
+export function urlObjeto(endpoint: string, cfg: ConfigS3, clave: string): URL {
 	return new URL(`${endpoint.replace(/\/$/, '')}/${cfg.bucket}/${clave}`);
 }
