@@ -6,6 +6,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
+	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { precio } from '#lib/precio.ts';
 
 	let { data, form } = $props();
@@ -222,6 +223,8 @@
 		</a>
 	{/if}
 
+	<NavPanel />
+
 	{#if data.borrar}
 		{@const b = data.borrar}
 		<dialog
@@ -261,7 +264,8 @@
 
 <style>
 	main {
-		padding-bottom: calc(96px + env(safe-area-inset-bottom));
+		/* barra de secciones (61 px) + botón flotante */
+		padding-bottom: calc(140px + env(safe-area-inset-bottom));
 	}
 	.cabeza {
 		display: flex;
@@ -272,13 +276,11 @@
 	.cabeza h1 {
 		flex: 1;
 	}
-	.icono,
-	.mas summary {
+	.icono {
 		display: grid;
 		place-items: center;
 		width: 44px;
 		height: 44px;
-		cursor: pointer;
 	}
 	.cabeza form {
 		padding: 0 8px;
@@ -333,12 +335,6 @@
 		background: var(--accent);
 		border-color: var(--accent);
 		color: var(--on-accent);
-	}
-	.aviso:not(:empty) {
-		margin: 12px 16px 0;
-		padding: 12px 14px;
-		border-left: 3px solid var(--estado-ok);
-		background: var(--surface);
 	}
 	.lista {
 		list-style: none;
@@ -397,83 +393,6 @@
 		font-size: 12px;
 		line-height: 16px;
 	}
-	.tag {
-		margin-right: 6px;
-		padding: 2px 6px;
-		border-radius: 2px;
-		background: var(--soft);
-		color: var(--ink); /* ink sobre soft (regla 11) */
-		font:
-			600 11px/14px 'DM Sans',
-			sans-serif;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		vertical-align: middle;
-	}
-	/* Switch: la pastilla mide 46 × 28, el área táctil 52 × 44 */
-	.switch {
-		display: grid;
-		place-items: center;
-		width: 52px;
-		height: 44px;
-	}
-	.pastilla {
-		position: relative;
-		width: 46px;
-		height: 28px;
-		border-radius: 14px;
-		background: var(--muted);
-		transition: background 0.15s;
-	}
-	.pastilla::after {
-		content: '';
-		position: absolute;
-		top: 3px;
-		left: 3px;
-		width: 22px;
-		height: 22px;
-		border-radius: 50%;
-		background: var(--surface);
-		transition: left 0.15s;
-	}
-	[aria-checked='true'] .pastilla {
-		background: var(--accent);
-	}
-	[aria-checked='true'] .pastilla::after {
-		left: 21px;
-		background: var(--on-accent);
-	}
-	.mas {
-		position: relative;
-	}
-	.mas summary {
-		list-style: none;
-		color: var(--muted);
-	}
-	.mas summary::-webkit-details-marker {
-		display: none;
-	}
-	.menu {
-		position: absolute;
-		right: 0;
-		top: 44px;
-		z-index: 4;
-		display: grid;
-		min-width: 160px;
-		border: 1px solid var(--line);
-		border-radius: 2px;
-		background: var(--surface);
-		box-shadow: 0 12px 30px -12px var(--sombra);
-	}
-	.menu button,
-	.menu a {
-		display: block;
-		width: 100%;
-		min-height: 44px;
-		padding: 0 16px;
-		line-height: 44px;
-		text-align: left;
-	}
 	.peligro {
 		color: var(--estado-agotado);
 		border-top: 1px solid var(--line);
@@ -483,24 +402,6 @@
 		gap: 12px;
 		justify-items: start;
 		padding: 32px 16px;
-	}
-	.fab {
-		position: fixed;
-		right: 16px;
-		bottom: calc(24px + env(safe-area-inset-bottom));
-		z-index: 6;
-		display: flex;
-		align-items: center;
-		gap: 8px;
-		height: 52px;
-		padding: 0 20px 0 16px;
-		border-radius: 999px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font:
-			600 14px/1 'DM Sans',
-			sans-serif;
-		box-shadow: 0 12px 30px -12px var(--sombra);
 	}
 	dialog {
 		inset: auto 0 0;
