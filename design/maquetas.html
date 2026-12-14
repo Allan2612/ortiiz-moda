@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ortiiz Moda · Maquetas dirección A</title>
+
+<script>
+  // Tema antes de pintar (sin parpadeo): ?tema= > guardado > celular
+  (function(){var q=new URLSearchParams(location.search).get('tema');var g=null;try{g=localStorage.getItem('tema')}catch(e){}var t=q||g||(matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro');document.documentElement.dataset.tema=t;})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* ---------- Primitivos (docs/diseno.md) ---------- */
+:root{
+  --p-blanco:#FFFFFF;
+  --p-crema-50:#FBF7F2;--p-crema-100:#F7F3EE;--p-crema-200:#F4ECE3;--p-crema-300:#EFE3D6;--p-crema-400:#E6DDD3;--p-crema-500:#E3D5C6;
+  --p-taupe-300:#B5A08F;--p-taupe-500:#7D6656;--p-taupe-600:#6E645C;
+  --p-cafe-200:#E0B48F;--p-cafe-300:#C8936E;--p-cafe-500:#8A5A3B;--p-cafe-800:#3B2A20;
+  --p-espresso-700:#43342B;--p-espresso-800:#33251D;--p-espresso-850:#241B17;--p-espresso-900:#1E1612;--p-espresso-950:#1A1310;
+  --p-carbon-100:#F3EEE4;--p-carbon-300:#A39D92;--p-carbon-650:#2E2A28;--p-carbon-700:#2C2B2A;--p-carbon-800:#262122;--p-carbon-850:#1C1714;--p-carbon-875:#1C191A;--p-carbon-900:#1A1A1C;--p-carbon-925:#121011;--p-carbon-950:#0E0E0F;--p-carbon-975:#141414;
+  --p-dorado-200:#E6CB8A;--p-dorado-400:#D4AF5A;--p-dorado-900:#2A2416;
+  --p-rojo-200:#F2B8B5;--p-rojo-600:#B3261E;--p-verde-300:#7FD1A0;--p-verde-700:#2E7D4F;
+
+  /* ---------- Tema claro ---------- */
+  --base-bg:var(--p-crema-100);--base-surface:var(--p-blanco);--base-ink:var(--p-carbon-850);--base-muted:var(--p-taupe-600);--base-line:var(--p-crema-400);
+  --base-accent:var(--p-carbon-850);--base-on-accent:var(--p-blanco);--base-accent-soft:var(--p-crema-300);
+  --mujer-bg:var(--p-crema-200);--mujer-surface:var(--p-crema-50);--mujer-ink:var(--p-cafe-800);--mujer-muted:var(--p-taupe-500);--mujer-line:var(--p-crema-500);
+  --mujer-accent:var(--p-cafe-500);--mujer-on-accent:var(--p-blanco);--mujer-accent-soft:var(--p-crema-300);--mujer-focus:var(--p-cafe-500);
+  --estado-agotado:var(--p-rojo-600);--estado-ok:var(--p-verde-700);
+  --foto-texto:var(--p-blanco);
+  --sombra:color-mix(in srgb,var(--p-carbon-950) 18%,transparent);
+  --scrim:color-mix(in srgb,var(--p-carbon-950) 72%,transparent);
+  --pagina:var(--p-crema-300);
+}
+[data-tema="oscuro"]{
+  --base-bg:var(--p-carbon-925);--base-surface:var(--p-carbon-875);--base-ink:var(--p-carbon-100);--base-muted:var(--p-carbon-300);--base-line:var(--p-carbon-650);
+  --base-accent:var(--p-carbon-100);--base-on-accent:var(--p-carbon-925);--base-accent-soft:var(--p-carbon-800);
+  --mujer-bg:var(--p-espresso-950);--mujer-surface:var(--p-espresso-850);--mujer-ink:var(--p-crema-200);--mujer-muted:var(--p-taupe-300);--mujer-line:var(--p-espresso-700);
+  --mujer-accent:var(--p-cafe-300);--mujer-on-accent:var(--p-espresso-900);--mujer-accent-soft:var(--p-espresso-800);--mujer-focus:var(--p-cafe-200);
+  --estado-agotado:var(--p-rojo-200);--estado-ok:var(--p-verde-300);
+  --sombra:color-mix(in srgb,var(--p-carbon-950) 60%,transparent);
+  --pagina:var(--p-carbon-950);
+}
+/* Hombre es igual en los dos modos */
+:root{--hombre-bg:var(--p-carbon-950);--hombre-surface:var(--p-carbon-900);--hombre-ink:var(--p-carbon-100);--hombre-muted:var(--p-carbon-300);--hombre-line:var(--p-carbon-700);
+  --hombre-accent:var(--p-dorado-400);--hombre-on-accent:var(--p-carbon-975);--hombre-accent-soft:var(--p-dorado-900);--hombre-focus:var(--p-dorado-200);}
+
+/* Cada pantalla toma los tokens de su lado */
+.lado-base{--bg:var(--base-bg);--surface:var(--base-surface);--ink:var(--base-ink);--muted:var(--base-muted);--line:var(--base-line);--accent:var(--base-accent);--on-accent:var(--base-on-accent);--soft:var(--base-accent-soft);--focus:var(--base-ink)}
+.lado-mujer{--bg:var(--mujer-bg);--surface:var(--mujer-surface);--ink:var(--mujer-ink);--muted:var(--mujer-muted);--line:var(--mujer-line);--accent:var(--mujer-accent);--on-accent:var(--mujer-on-accent);--soft:var(--mujer-accent-soft);--focus:var(--mujer-focus)}
+.lado-hombre{--bg:var(--hombre-bg);--surface:var(--hombre-surface);--ink:var(--hombre-ink);--muted:var(--hombre-muted);--line:var(--hombre-line);--accent:var(--hombre-accent);--on-accent:var(--hombre-on-accent);--soft:var(--hombre-accent-soft);--focus:var(--hombre-focus)}
+
+/* ---------- Base ---------- */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/22px "DM Sans",system-ui,sans-serif;background:var(--pagina);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.s16{width:16px;height:16px}svg.s18{width:18px;height:18px}svg.s32{width:32px;height:32px;stroke-width:1.3}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+:root{color-scheme:light}[data-tema="oscuro"]{color-scheme:dark}
+.t1,.t2,.wtit{text-wrap:balance}
+.card .cp,.tbl,.kpis,.step span{font-variant-numeric:tabular-nums}
+[data-tema="oscuro"] .solo-claro,:root:not([data-tema="oscuro"]) .solo-oscuro{display:none}
+
+/* Tipografía */
+.display{font:italic 500 44px/46px "Cormorant Garamond",serif;letter-spacing:-.01em}
+.t1{font:600 36px/40px "Cormorant Garamond",serif}
+.t2{font:600 30px/32px "Cormorant Garamond",serif}
+.t3{font:600 16px/22px "DM Sans",sans-serif}
+.small{font-size:13px;line-height:18px}
+.xs{font-size:12px;line-height:16px}
+.muted{color:var(--muted)}
+.eyebrow{font:500 11px/14px "DM Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase}
+.price{font:700 20px/24px "DM Sans",sans-serif}
+.serif{font-family:"Cormorant Garamond",serif;font-weight:600}
+.pad{padding-left:16px;padding-right:16px}
+.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mt32{margin-top:32px}
+.lnk{padding:13px 0;margin:-13px 0;font:500 13px/18px "DM Sans";text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- Página de maquetas ---------- */
+.doc{padding:40px 48px 80px;max-width:1720px;margin:0 auto}
+.cab{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.cab nav{display:flex;gap:20px;flex-wrap:wrap}
+.cab nav a{font-weight:500;border-bottom:1px solid transparent}.cab nav a:hover{border-color:var(--ink)}
+.bloque{padding-top:56px}
+.bloque>header{max-width:760px;margin-bottom:28px}
+.screens{display:flex;flex-wrap:wrap;gap:48px 40px;align-items:flex-start}
+figure.scr{width:375px}
+figcaption{margin-top:14px;font-size:13px;line-height:19px;color:var(--muted)}
+figcaption b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.req{font:500 11px/16px "DM Sans";letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);padding:1px 6px;border-radius:2px;white-space:nowrap}
+
+/* ---------- Teléfono ---------- */
+.phone{width:375px;height:812px;border-radius:34px;overflow:hidden;position:relative;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 30px 60px -30px var(--sombra)}
+.phone.corto{height:auto}
+.sb{flex:none;height:44px;display:flex;align-items:center;padding:0 28px;font:600 14px "DM Sans";background:var(--bg)}
+.scroll{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;position:relative}
+.scroll::-webkit-scrollbar{display:none}
+.corto .scroll{overflow:visible}
+.pb{padding-bottom:110px}
+.abajo{position:absolute;left:0;right:0;bottom:0;z-index:6}
+
+/* Barra superior y migas */
+.tb{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:2px;height:52px;padding:0 6px;background:var(--bg)}
+.ib{width:44px;height:44px;display:grid;place-items:center;position:relative;flex:none}
+.cr{flex:1;min-width:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr b{color:var(--ink);font-weight:600}
+.cr .sep{margin:0 4px}
+.n{position:absolute;top:6px;right:5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--on-accent);font:700 10px/17px "DM Sans";text-align:center}
+
+/* Inicio */
+.hd{display:flex;align-items:center;padding:6px 6px 6px 16px}
+.hd .marca{flex:1}
+.logo{font:600 28px/28px "Cormorant Garamond",serif}
+.logo-sub{font:500 10px/14px "DM Sans";letter-spacing:.34em;text-transform:uppercase;color:var(--muted)}
+.lados{display:grid;gap:12px;padding:20px 16px 0}
+.lt{position:relative;height:184px;overflow:hidden;border-radius:2px;display:block;color:var(--foto-texto);background:var(--bg)}
+.lt img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.lt::after,.cov::after,.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--scrim),transparent 60%);pointer-events:none}
+.lt .ov{position:absolute;left:16px;bottom:14px;z-index:1}
+.lt .nm{font:600 36px/38px "Cormorant Garamond",serif}
+.lt.lado-hombre .nm{color:var(--accent)}
+.lt .ct{font-size:12px;line-height:16px;opacity:.9}
+.circ{position:absolute;right:14px;bottom:14px;z-index:1;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--foto-texto) 22%,transparent);backdrop-filter:blur(6px);color:var(--foto-texto)}
+.tt{display:flex;align-items:center;gap:14px;margin:12px 16px 0;padding:8px 12px 8px 8px;border:1px solid var(--line);background:var(--surface);border-radius:2px}
+.tt .tx{flex:1}
+.tt .nm{font:600 26px/28px "Cormorant Garamond",serif}
+.mos{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:84px;height:84px;flex:none}
+.mos img{width:100%;height:100%;object-fit:cover}
+.sh{display:flex;align-items:baseline;justify-content:space-between;padding:32px 16px 12px}
+.ps{display:flex;gap:12px;align-items:center;margin:28px 16px 0;padding:14px 16px;background:var(--soft);font-size:13px;line-height:18px;border-radius:2px}
+.ft{margin-top:28px;padding:28px 16px 36px;text-align:center;border-top:1px solid var(--line)}
+.ft .redes{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.ft .redes a{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%}
+
+/* Filas horizontales */
+.row{display:flex;gap:12px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.row>*{flex:none}
+.row .cov{width:150px}
+.row .card{width:140px}
+
+/* Portadas de catálogo */
+.cov{position:relative;display:block;overflow:hidden;border-radius:2px;background:var(--soft);color:var(--foto-texto);aspect-ratio:4/5}
+.cov>img{width:100%;height:100%;object-fit:cover}
+.cov .ov{position:absolute;left:12px;right:12px;bottom:12px;z-index:1}
+.cov .ov .eyebrow{font-size:11px;opacity:.9}
+.cov .nm{font:600 24px/26px "Cormorant Garamond",serif;margin-top:2px}
+.cov .ct{font-size:12px;line-height:16px;opacity:.9}
+.cov.big{aspect-ratio:auto;height:260px;grid-column:span 2}
+.cov.big .nm{font-size:38px;line-height:40px}
+.cov.big .ov{left:16px;bottom:16px}
+.cov .circ{bottom:14px;right:14px}
+.collage{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;width:100%;height:100%}
+.collage img{width:100%;height:100%;object-fit:cover}
+.collage img:first-child{grid-row:span 2}
+.cov.tipo{background:var(--soft);color:var(--ink);border:1px solid var(--line);display:grid;place-items:center;text-align:center}
+.cov.tipo::after{display:none}
+.cov.tipo .ov{position:static}
+.cov.tipo .rule{width:32px;height:1px;background:var(--accent);margin:10px auto}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+
+/* Tarjetas de producto */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 12px;padding:0 16px}
+.card{display:block}
+.ph{aspect-ratio:4/5;background:var(--soft);overflow:hidden;border-radius:2px;position:relative}
+.ph>img{width:100%;height:100%;object-fit:cover}
+.card .cm{font:500 11px/14px "DM Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.card .cn{font-size:14px;line-height:19px;margin-top:8px}
+.card .cm+.cn{margin-top:2px}
+.card .cp{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font:600 14px/20px "DM Sans";margin-top:2px}
+.promo{font:500 11px/16px "DM Sans";padding:1px 6px;border:1px solid var(--accent);color:var(--accent);border-radius:2px}
+.nofoto{display:grid;place-items:center;text-align:center;color:var(--ink)}
+.nofoto .mono{font:italic 500 44px/1 "Cormorant Garamond",serif;color:var(--accent)}
+.ph .badge{position:absolute;left:8px;top:8px;background:var(--surface);color:var(--estado-agotado);font:600 11px/16px "DM Sans";padding:3px 8px;border-radius:2px}
+.ph.ag>img{opacity:.5}
+.card.ag .cp{color:var(--muted);font-weight:500}
+
+/* Pestañas, segmentos y chips */
+.tabs{display:flex;gap:22px;padding:0 16px;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.tabs a{padding:13px 0 12px;font-size:14px;color:var(--muted)}
+.tabs a.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--accent)}
+.seg{display:flex;border:1px solid var(--line);border-radius:2px;background:var(--surface)}
+.seg a{flex:1;text-align:center;padding:12px;font:500 14px/20px "DM Sans";color:var(--muted)}
+.seg a.on{background:var(--accent);color:var(--on-accent)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:2px;font-size:13px;white-space:nowrap;background:var(--surface);flex:none}
+.chip img{width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-8px}
+.chip.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+
+/* Botones y barras fijas */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;height:52px;width:100%;border-radius:2px;background:var(--accent);color:var(--on-accent);font:600 15px "DM Sans"}
+.btn.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.btn.dis{background:var(--soft);color:var(--muted)}
+.btn.peq{height:44px;width:auto;padding:0 18px;font-size:14px}
+.foot{padding:12px 16px 28px;background:var(--bg);border-top:1px solid var(--line)}
+.bagbar{position:absolute;left:16px;right:16px;bottom:22px;z-index:6;display:flex;align-items:center;gap:10px;height:54px;padding:0 7px 0 18px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 14px "DM Sans";box-shadow:0 12px 30px -12px var(--sombra)}
+.bagbar .pill{margin-left:auto;background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 13px "DM Sans"}
+.toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.toolbar button{display:flex;align-items:center;gap:6px;font:500 13px "DM Sans";height:44px}
+
+/* Hero de catálogo */
+.hero{position:relative;height:380px;color:var(--foto-texto)}
+.hero>img{width:100%;height:100%;object-fit:cover}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(to bottom,color-mix(in srgb,var(--p-carbon-950) 45%,transparent),transparent);z-index:1}
+.hero .tb{position:absolute;left:0;right:0;top:0;background:none;color:var(--foto-texto);z-index:2}
+.hero .tb .cr,.hero .tb .cr b{color:var(--foto-texto)}
+.hero .ov{position:absolute;left:16px;right:16px;bottom:20px;z-index:2}
+.hero .ttl{font:italic 500 52px/52px "Cormorant Garamond",serif}
+
+/* Producto */
+.gal{position:relative;height:392px;background:var(--soft)}
+.gal>img{width:100%;height:100%;object-fit:cover}
+.cnt{position:absolute;right:12px;bottom:12px;background:var(--surface);color:var(--ink);font:600 11px/16px "DM Sans";padding:4px 10px;border-radius:999px}
+.dots{display:flex;gap:6px;justify-content:center;padding:12px 0 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ink)}
+.tallas{display:flex;gap:8px;flex-wrap:wrap}
+.ta{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:2px;font:500 14px "DM Sans";background:var(--surface)}
+.ta.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.ta.ag{color:var(--muted);text-decoration:line-through;background:transparent;border-style:dashed}
+.ta.w{width:auto;padding:0 14px}
+
+/* Bolsa */
+.it{display:flex;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.it img{width:76px;height:95px;object-fit:cover;border-radius:2px;flex:none}
+.it .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.step{display:inline-flex;align-self:flex-start;align-items:center;border:1px solid var(--line);border-radius:2px;height:44px;margin-top:auto}
+.step button{width:44px;height:44px;display:grid;place-items:center}
+.it .tx>div>button{width:44px;height:44px;margin:-12px -13px -12px 0;display:grid;place-items:center;flex:none}
+.step span{min-width:24px;text-align:center;font-weight:600;font-size:14px}
+.caja{margin:16px;padding:14px 16px;background:var(--soft);border-radius:2px;font-size:13px;line-height:19px}
+.msg{white-space:pre-line;font-size:13px;line-height:19px;background:var(--surface);border:1px solid var(--line);border-radius:2px 12px 12px 12px;padding:12px 14px;margin-top:10px}
+.lin{display:flex;justify-content:space-between;align-items:baseline;padding:6px 0}
+
+/* Estados */
+.sk{background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;animation:sh 1.4s linear infinite;border-radius:2px}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.vacio{padding:56px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.vacio .icono{width:72px;height:72px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--accent);margin-bottom:8px}
+.vacio .btn{margin-top:16px}
+.toast{position:absolute;left:16px;right:16px;bottom:90px;z-index:7;display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;background:var(--ink);color:var(--bg);border-radius:4px;box-shadow:0 12px 30px -12px var(--sombra)}
+.toast img{width:40px;height:50px;object-fit:cover;border-radius:2px}
+.toast .tx{flex:1;font-size:13px;line-height:18px}
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:7}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:8;background:var(--surface);border-radius:16px 16px 0 0;padding:8px 16px 28px}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.opt{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--line);font-size:15px}
+.rd{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+.rd.on{border:6px solid var(--accent)}
+.dlg{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);z-index:8;background:var(--surface);border-radius:4px;padding:24px 20px 16px}
+
+/* Panel */
+.ptb{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 16px}
+.busca{display:flex;align-items:center;gap:10px;height:46px;margin:8px 16px 0;padding:0 14px;border:1px solid var(--muted);border-radius:2px;background:var(--surface);color:var(--muted)}
+.pr{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.pr img,.pr .ph{width:52px;height:65px;object-fit:cover;border-radius:2px;flex:none}
+.pr .tx{flex:1;min-width:0}
+.pr .t3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr.off img{opacity:.4}
+.pr .drag{color:var(--muted);margin-left:-6px}
+.tag{display:inline-block;font:600 11px/14px "DM Sans";letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:2px;background:var(--soft);color:var(--muted);vertical-align:middle;margin-left:6px}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--muted);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surface);transition:left .15s}
+.sw.on{background:var(--accent)}
+.sw.on::after{left:21px;background:var(--on-accent)}
+.nav{display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 0 22px}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:500 11px/14px "DM Sans";color:var(--muted);padding-top:4px}
+.nav a.on{color:var(--ink);font-weight:600}
+.fab{position:absolute;right:16px;bottom:96px;z-index:6;display:flex;align-items:center;gap:8px;height:52px;padding:0 20px 0 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font:600 14px "DM Sans";box-shadow:0 12px 30px -12px var(--sombra)}
+.fld{display:block;margin-top:18px}
+.fld>.lb{display:block;font:600 13px/18px "DM Sans";margin-bottom:6px}
+.inp{min-height:48px;border:1px solid var(--muted);border-radius:2px;background:var(--surface);padding:12px 14px;display:flex;align-items:center;gap:8px;font-size:15px;line-height:22px}
+.inp.area{min-height:88px;align-items:flex-start}
+.inp.err{border-color:var(--estado-agotado);box-shadow:inset 0 0 0 1px var(--estado-agotado)}
+.hint{font-size:12px;line-height:16px;color:var(--muted);margin-top:6px}
+.hint.err{color:var(--estado-agotado)}
+.grupo{padding:20px 16px;border-bottom:8px solid var(--soft)}
+.fotos{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.fotos>*{flex:none;width:96px;height:120px;border-radius:2px;position:relative;overflow:hidden}
+.fotos img{width:100%;height:100%;object-fit:cover}
+.fotos .ppal{width:120px;height:150px}
+.fotos .lbl{position:absolute;left:6px;bottom:6px;background:var(--surface);color:var(--ink);font:600 11px/14px "DM Sans";padding:2px 6px;border-radius:2px}
+.fotos .x{position:absolute;right:4px;top:4px;width:28px;height:28px;border-radius:50%;background:var(--scrim);color:var(--foto-texto);display:grid;place-items:center}
+.fotos .sube{position:absolute;inset:auto 0 0;background:var(--scrim);color:var(--foto-texto);font:600 11px/14px "DM Sans";padding:6px}
+.fotos .barra{height:3px;background:color-mix(in srgb,var(--foto-texto) 30%,transparent);margin-top:4px}
+.fotos .barra i{display:block;height:100%;width:60%;background:var(--foto-texto)}
+.fotos .add{border:1.5px dashed var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 12px/16px "DM Sans";color:var(--muted);text-align:center}
+.fotos .fall{background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:var(--estado-agotado);font:600 11px/14px "DM Sans";padding:6px}
+.radiocard{display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:2px;margin-top:8px;background:var(--surface)}
+.radiocard.on{box-shadow:inset 0 0 0 2px var(--accent);border-color:var(--accent)}
+.radiocard .rd{margin-top:2px}
+.prev{display:flex;gap:12px;align-items:flex-end}
+.prev .cov{width:120px}
+.prev .wide{width:190px;aspect-ratio:4/3}
+
+/* Guía de portadas */
+.guia{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;background:var(--surface);border:1px solid var(--line);padding:32px;border-radius:2px}
+.guia .ports{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.guia .ports figcaption{margin-top:6px;font-size:12px;line-height:16px}
+.crops{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.crop{position:relative;overflow:hidden;border-radius:2px}
+.crop img{width:100%;height:100%;object-fit:cover}
+.crop .zona{position:absolute;left:20%;right:20%;top:20%;bottom:20%;border:1.5px dashed var(--foto-texto);box-shadow:0 0 0 999px color-mix(in srgb,var(--p-carbon-950) 25%,transparent)}
+.crop+span,.cropw span{display:block;font-size:12px;color:var(--muted);margin-top:6px}
+.reglas{margin-top:24px;display:grid;gap:12px;counter-reset:r}
+.reglas li{list-style:none;display:grid;grid-template-columns:28px 1fr;font-size:14px;line-height:21px}
+.reglas li::before{counter-increment:r;content:counter(r);font:600 20px/20px "Cormorant Garamond",serif;color:var(--accent)}
+
+/* Ventas, promos, etiquetas, fotos */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:16px 16px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:10px 12px}
+.kpi .v{font:700 20px/26px "DM Sans";margin-top:2px;white-space:nowrap}
+.delta{font:500 12px/16px "DM Sans";color:var(--estado-ok)}
+.delta.baja{color:var(--estado-agotado)}
+.split{display:flex;gap:2px;height:8px}
+.split i{background:var(--accent);border-radius:4px 0 0 4px}
+.split i+i{background:var(--muted);border-radius:0 4px 4px 0}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line)}
+.bars i{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.bars i.max{background:var(--accent)}
+.bars i:hover{opacity:.75}
+.bars i[data-v="0"]{background:var(--line)}
+.top>div{display:flex;align-items:center;gap:10px;padding:8px 0}
+.top img{width:36px;height:45px;object-fit:cover;border-radius:2px}
+.top .tx{flex:1;min-width:0}
+.trk{height:6px;background:var(--soft);border-radius:3px;margin-top:6px}
+.trk i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.selp{margin:12px 16px 0;padding:14px;border:1px solid var(--accent);border-radius:2px;background:var(--surface)}
+.selp img{width:44px;height:55px;object-fit:cover;border-radius:2px}
+.mov{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.mas{color:var(--estado-ok)}.menos{color:var(--ink)}
+.promo-row{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.promo-row .tx{flex:1;min-width:0}
+.promo-row.off{opacity:.55}
+.pbadge{flex:none;min-width:56px;height:56px;padding:0 6px;display:grid;place-items:center;background:var(--soft);border-radius:2px;font:700 13px/16px "DM Sans";text-align:center}
+.pchip{position:absolute;left:8px;top:8px;background:var(--accent);color:var(--on-accent);font:700 11px/16px "DM Sans";padding:2px 7px;border-radius:2px}
+.tachado{text-decoration:line-through;color:var(--muted);font-weight:400}
+.tipos-promo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tipos-promo .radiocard{margin:0;padding:10px}
+.mini{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:2px;padding:4px 10px;font-size:13px}
+.etq{background:var(--p-blanco);color:var(--p-carbon-850);border:1px dashed var(--p-taupe-300);border-radius:4px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:2/3}
+.etq.grande{width:180px;padding:16px;box-shadow:0 16px 40px -24px var(--sombra)}
+.etq .ref,.ref{font:700 30px/34px "DM Sans";letter-spacing:.02em}
+.etq.grande .ref{font-size:36px;line-height:40px}
+.hoja{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--p-blanco);padding:10px;border:1px solid var(--line);max-width:430px;aspect-ratio:8.5/11}
+.hoja .etq{padding:5px;border-radius:2px;font-size:7px;line-height:9px;aspect-ratio:auto}
+.hoja .etq .ref{font-size:13px;line-height:15px}
+.hoja .etq.vacia{opacity:.35}
+.mini-hoja{max-width:none}
+.ref-desc{display:flex;gap:6px;align-items:center}
+.ref-l{display:grid;place-items:center;min-width:52px;height:60px;padding:0 8px;background:var(--soft);font:700 30px "DM Sans";border-radius:2px}
+.ref-sep{font:700 30px "DM Sans";color:var(--muted)}
+table.tipos{border-collapse:collapse;width:100%;max-width:360px}
+table.tipos td{padding:7px 10px;border-bottom:1px solid var(--line);font-size:14px}
+table.tipos td:first-child{font:700 16px "DM Sans";width:44px;text-align:center;background:var(--soft)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fgrid>div{aspect-ratio:4/5;position:relative;overflow:hidden;border-radius:2px}
+.fgrid img{width:100%;height:100%;object-fit:cover}
+.fgrid .sel{box-shadow:inset 0 0 0 2px var(--accent)}
+.fgrid .lbl{position:absolute;left:4px;bottom:4px;display:flex;gap:4px;align-items:center;background:var(--surface);font:600 11px/14px "DM Sans";padding:2px 6px;border-radius:2px}
+.fgrid .marcada{outline:3px solid var(--accent);outline-offset:-3px}
+.fgrid .chk{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.fgrid .add{border:1.5px dashed var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:500 12px/16px "DM Sans";color:var(--muted);text-align:center}
+.phone.editor{--bg:var(--p-carbon-950);--ink:var(--p-carbon-100);--muted:var(--p-carbon-300);--line:var(--p-carbon-700);--accent:var(--p-carbon-100);--on-accent:var(--p-carbon-950);--surface:var(--p-carbon-900);--soft:var(--p-carbon-800);--focus:var(--p-carbon-100)}
+.lienzo{position:relative;height:440px;margin:8px 0 0;overflow:hidden;display:grid;place-items:center}
+.lienzo img{width:120%;height:120%;object-fit:cover;object-position:50% 30%;opacity:.45}
+.marco{position:absolute;width:290px;aspect-ratio:4/5;box-shadow:0 0 0 999px color-mix(in srgb,var(--p-carbon-950) 55%,transparent);border:1.5px solid var(--p-blanco);background:url(img/cardigan_beige.jpg) 50% 30%/cover;background-size:120%}
+.marco i{position:absolute;background:color-mix(in srgb,var(--p-blanco) 35%,transparent)}
+.marco i:nth-child(1){left:33.3%;top:0;bottom:0;width:1px}.marco i:nth-child(2){left:66.6%;top:0;bottom:0;width:1px}
+.marco i:nth-child(3){top:33.3%;left:0;right:0;height:1px}.marco i:nth-child(4){top:66.6%;left:0;right:0;height:1px}
+.slider{flex:1;height:4px;background:var(--line);border-radius:2px;position:relative}
+.slider i{display:block;height:100%;background:var(--ink);border-radius:2px}
+.slider b{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--ink)}
+.herr{display:flex;justify-content:center;gap:8px}
+.herr a{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12px "DM Sans";min-width:76px;padding:8px 0;border:1px solid var(--line);border-radius:2px}
+.tipos-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tipos-grid a{display:flex;flex-direction:column;align-items:center;padding:8px 0 6px;border:1px solid var(--line);border-radius:2px;background:var(--surface);font:700 18px/22px "DM Sans"}
+.tipos-grid small{font:500 11px/14px "DM Sans";color:var(--muted)}
+.tipos-grid a.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tipos-grid a.on small{color:inherit}
+.refbox{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 16px;background:var(--soft);border-radius:2px}
+.nav a{min-width:0}
+
+
+/* ---------- Escritorio (1280 px, se escala para caber) ---------- */
+.wlist{display:grid;gap:56px}
+.wfig{max-width:1280px;min-width:0}
+.wscale{width:100%}
+.web{width:1280px;height:860px;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 30px 60px -30px var(--sombra)}
+.chrome{flex:none;height:38px;display:flex;align-items:center;gap:16px;padding:0 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.chrome .dots{display:flex;gap:6px}.chrome .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.chrome .url{flex:0 1 420px;margin:0 auto;height:24px;display:grid;place-items:center;border-radius:4px;background:var(--surface);color:var(--muted);font:500 12px "DM Sans"}
+.wbody{flex:1;min-height:0;position:relative;display:flex}
+.wscroll{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin}
+.wc{max-width:1200px;margin:0 auto;padding:0 40px}
+.wh{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:72px;padding:0 40px;background:var(--bg);border-bottom:1px solid var(--line)}
+.wh nav{display:flex;gap:36px;font:500 14px "DM Sans"}
+.wh nav a{padding:6px 0;border-bottom:2px solid transparent}
+.wh nav a.on{border-color:var(--accent);font-weight:600}
+.wh .der{display:flex;justify-content:flex-end;align-items:center;gap:2px}
+.wbus{display:flex;align-items:center;gap:8px;height:40px;width:250px;padding:0 14px;margin-right:6px;border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--muted);font-size:13px}
+.wtit{font:italic 500 64px/66px "Cormorant Garamond",serif;letter-spacing:-.01em}
+.wintro{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding:40px 0 28px}
+.wlados{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.wlados .lt{height:440px}
+.wlados .lt .nm{font-size:60px;line-height:62px}
+.wlados .lt .ov{left:28px;bottom:24px}.wlados .lt .ct{font-size:14px}
+.wlados .circ{right:24px;bottom:24px;width:44px;height:44px}
+.wtt{margin:20px 0 0;padding:14px 20px 14px 14px;gap:20px}
+.wtt .mos{width:96px;height:96px}
+.wtt .nm{font-size:32px;line-height:34px}
+.wsh{display:flex;justify-content:space-between;align-items:baseline;padding:56px 0 20px}
+.wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
+.wgrid.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.wgrid .card .cn{font-size:15px}
+.wcgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.wcgrid .cov .nm{font-size:30px;line-height:32px}
+.wps{margin:56px 0 0;padding:18px 20px;font-size:14px}
+.wfoot{margin-top:72px;border-top:1px solid var(--line);background:var(--surface)}
+.wfoot .in{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;padding:44px 40px 40px;max-width:1200px;margin:0 auto}
+.wfoot a{display:block;font-size:14px;padding:4px 0;color:var(--muted)}
+.wfoot .redes{display:flex;gap:8px}.wfoot .redes a{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;padding:0}
+.whero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden;height:340px;background:var(--surface);border-bottom:1px solid var(--line)}
+.whero>img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center 45%;grid-column:2;grid-row:1}
+.whero .ov{grid-column:1;grid-row:1}
+.whero .ov{align-self:end;padding:0 48px 36px max(40px,calc((1280px - 1200px)/2 + 40px))}
+.wcat{display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px;padding-top:36px}
+.filtro{position:sticky;top:96px;align-self:start}
+.flist a{display:flex;justify-content:space-between;padding:7px 0;font-size:14px;color:var(--muted)}
+.flist a.on{color:var(--ink);font-weight:600}
+.flist a span{font-size:12px}
+.fsep{border-top:1px solid var(--line);margin:22px 0}
+.filtro .ta{width:42px;height:42px}
+.ck{width:20px;height:20px;border:1.5px solid var(--muted);border-radius:2px;display:inline-grid;place-items:center;flex:none}
+.ck.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.wbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px}
+.wprod{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;padding-top:20px}
+.wgal{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:start}
+.wgal .th{display:grid;gap:10px}
+.wgal .th img{width:76px;aspect-ratio:4/5;object-fit:cover;border-radius:2px;opacity:.55}
+.wgal .th img.on{opacity:1;outline:2px solid var(--accent);outline-offset:2px}
+.wgal .main{position:relative;aspect-ratio:4/5;background:var(--soft);border-radius:2px;overflow:hidden}
+.wgal .main img{width:100%;height:100%;object-fit:cover}
+.winfo{position:sticky;top:96px;align-self:start}
+.wdrawer{position:absolute;top:0;right:0;bottom:0;width:440px;z-index:8;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);box-shadow:-24px 0 48px -24px var(--sombra)}
+.dhd{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 12px 12px 20px;border-bottom:1px solid var(--line)}
+.dbody{flex:1;overflow-y:auto;padding-bottom:16px}
+.wdrawer .it{padding:16px 20px}
+.wdrawer .pad{padding-left:20px;padding-right:20px}
+.wdrawer .foot{padding:14px 20px 18px}
+.whgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.cov.wbig{aspect-ratio:auto;height:100%;min-height:0}
+.cov.wbig .nm{font-size:56px;line-height:58px}
+.cov.wbig .ov{left:24px;bottom:24px}
+.whcol{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.whcol .cov .nm{font-size:28px;line-height:30px}
+/* Panel en escritorio */
+.pn{flex:1;display:grid;grid-template-columns:232px minmax(0,1fr);min-height:0}
+.pside{display:flex;flex-direction:column;gap:2px;padding:22px 14px;background:var(--surface);border-right:1px solid var(--line)}
+.pside .marca{padding:0 10px 22px}
+.pside a{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:2px;color:var(--muted);font:500 14px "DM Sans"}
+.pside a.on{background:var(--soft);color:var(--ink);font-weight:600}
+.pside .esp{flex:1}
+.pmain{overflow-y:auto;padding:28px 40px 48px;scrollbar-width:thin}
+.ptop{display:flex;align-items:center;gap:12px}
+.ptop h1{margin-right:auto}
+.ptop .muted+span{margin-left:0}
+.pgrid{display:grid;gap:20px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:20px}
+.wk{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:24px 0 0}
+.wk .kpi{padding:16px 18px}.wk .kpi .v{font-size:26px;line-height:32px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font:500 11px/14px "DM Sans";letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td img{width:40px;height:50px;object-fit:cover;border-radius:2px;display:block}
+.tbl .num{text-align:right;font-weight:600;white-space:nowrap}
+.tbl tr.sel td{background:var(--soft)}
+.tbl tr.off td{color:var(--muted)}.tbl tr.off img{opacity:.45}
+.wtools{display:flex;align-items:center;gap:16px}
+.tbl .sw{display:inline-block;vertical-align:middle}
+.wtools .chips{flex:1;min-width:0}
+.selbar{display:flex;align-items:center;gap:20px;padding:10px 16px;background:var(--accent);color:var(--on-accent);border-radius:2px;font-size:14px}
+.selbar .ck.on{background:var(--on-accent);color:var(--accent);border-color:var(--on-accent)}
+.selbar a{display:flex;align-items:center;gap:6px;font:600 13px "DM Sans"}
+.drop{border:1.5px dashed var(--muted);border-radius:2px;padding:20px;text-align:center;color:var(--muted);display:flex;flex-direction:column;align-items:center}
+.pmain .fgrid{grid-template-columns:repeat(3,1fr)}
+/* Sistema */
+.sw-fam{display:grid;gap:14px}
+.sw-row{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:start}
+.sw-row>div{display:flex;flex-wrap:wrap;gap:8px}
+.muestra{width:76px}
+.muestra i{display:block;height:44px;border-radius:2px;border:1px solid var(--line)}
+.muestra span{display:block;font:500 11px/14px "DM Sans";margin-top:4px}
+.muestra code{font-size:10px;color:var(--muted)}
+.tok-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tok{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:2px;padding:14px}
+.tok .fila{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px}
+.tok .fila i{width:28px;height:20px;border-radius:2px;border:1px solid var(--line);flex:none}
+.tok .fila code{margin-left:auto;font-size:10px;color:var(--muted)}
+.contraste td{font:400 13px "DM Sans"!important;background:none!important;text-align:left!important;width:auto!important}
+.contraste .ok{color:var(--estado-ok);font-weight:600}.contraste .no{color:var(--estado-agotado);font-weight:600}
+.tipo-esp{display:grid;gap:14px}
+.dirs{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.dirs img{width:100%;height:auto;border:1px solid var(--line);border-radius:2px}
+.dirs figcaption{margin-top:6px}
+@media (max-width:980px){.tok-grid{grid-template-columns:1fr}}
+@media (max-width:980px){.guia{grid-template-columns:1fr}.doc{padding:24px 16px}}
+</style>
+</head>
+<body class="lado-base">
+
+<!-- Íconos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="drag" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g></symbol>
+  <symbol id="wifioff" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M14.5 10.4A10 10 0 0 1 19 13M2 9.5a15 15 0 0 1 4.5-2.8M11 5.6A15 15 0 0 1 22 9.5"/><circle cx="12" cy="19.5" r=".6"/></symbol>
+  <symbol id="upload" viewBox="0 0 24 24"><path d="M12 15.5V4M7 9l5-5 5 5M4.5 20h15"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4h-4"/></symbol>
+  <symbol id="logout" viewBox="0 0 24 24"><path d="M14 4.5H6.5v15H14M10 12h10M16.5 8.5L20 12l-3.5 3.5"/></symbol>
+  <symbol id="store" viewBox="0 0 24 24"><path d="M4 9.5L5.5 4.5h13L20 9.5M4.5 9.5v10h15v-10M4 9.5h16M9.5 19.5v-5h5v5"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.3"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></symbol>
+  <symbol id="wa" viewBox="0 0 24 24"><path d="M4 20l1.2-3.8A8.5 8.5 0 1 1 8 19z"/><path d="M9 8.8c.2 3 3 5.9 6.2 6.2l1.3-1.6-2.1-1-1 .9c-1.1-.5-1.9-1.3-2.4-2.4l.9-1-1-2.1z"/></symbol>
+  <symbol id="ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r=".6"/></symbol>
+  <symbol id="hanger" viewBox="0 0 24 24"><path d="M10 5.5a2 2 0 1 1 2 2v1.5M12 9l8.5 6.5h-17z"/></symbol>
+  <symbol id="gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17v.1"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z"/></symbol>
+  <symbol id="crop" viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4"/></symbol>
+  <symbol id="printer" viewBox="0 0 24 24"><path d="M7 9V3.5h10V9M7 17H4v-7.5h16V17h-3M7 14h10v6.5H7z"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+</svg>
+
+<div class="doc">
+  <header class="cab">
+    <div>
+      <p class="eyebrow muted">Ortiiz Moda · Dirección A · <span id="fecha">2026-12-14</span></p>
+      <h1 class="t1 mt8">Maquetas de la tienda y el panel</h1>
+      <p class="muted mt4">Celular a 375 px. Cada teléfono se puede deslizar. El tema sigue al celular y se puede cambiar aquí o con el ícono de luna en el Inicio.</p>
+    </div>
+    <div class="seg" id="tema" style="width:220px"><a data-t="claro">Claro</a><a data-t="oscuro">Oscuro</a></div>
+    <nav><a href="#tienda">Tienda</a><a href="#portadas">Portadas</a><a href="#estados">Estados</a><a href="#panel">Panel</a><a href="#referencias">Referencias</a><a href="#ventas">Ventas y promos</a><a href="#escritorio">Escritorio</a><a href="#sistema">Sistema</a></nav>
+  </header>
+
+  <!-- ===================== TIENDA ===================== -->
+  <section class="bloque" id="tienda">
+    <header><h2 class="t2">Tienda</h2><p class="muted mt4">El recorrido completo: Inicio → Catálogos → Catálogo → Producto → Bolsa → WhatsApp. "Todo" ya no es un enlace chico: tiene bloque propio en el Inicio y una pantalla con filtros.</p></header>
+    <div class="screens">
+
+      <!-- 1 Inicio -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll">
+        <div class="hd">
+          <div class="marca"><div class="logo">Ortiiz</div><div class="logo-sub">Moda Studio</div></div>
+          <button class="ib tema-btn" aria-label="Cambiar tema"><i data-i="moon" class="solo-claro"></i><i data-i="sun" class="solo-oscuro"></i></button>
+          <a class="ib" aria-label="Bolsa"><i data-i="bag"></i><b class="n">2</b></a>
+        </div>
+        <div class="pad mt16"><p class="eyebrow muted">Catálogo 2026</p><h2 class="display mt4">Nueva colección</h2><p class="muted mt4">Elige por dónde empezar.</p></div>
+        <div class="lados">
+          <a class="lt lado-mujer"><img src="img/vestido_cafe.jpg" alt=""><div class="ov"><div class="nm">Mujer</div><div class="ct">4 catálogos · 26 prendas</div></div><span class="circ"><i data-i="arrow" class="s18"></i></span></a>
+          <a class="lt lado-hombre"><img src="img/polo_negro.jpg" alt=""><div class="ov"><div class="nm">Hombre</div><div class="ct">3 catálogos · 12 prendas</div></div><span class="circ"><i data-i="arrow" class="s18"></i></span></a>
+        </div>
+        <a class="tt">
+          <div class="mos"><img src="img/blusa_rayas.jpg" alt=""><img src="img/camisa_volcom.jpg" alt=""><img src="img/abrigo_rojo.jpg" alt=""><img src="img/abrigo_negro.jpg" alt=""></div>
+          <div class="tx"><p class="eyebrow muted">Todo junto</p><p class="nm">Ver todo</p><p class="small muted">Mujer y Hombre · 38 prendas</p></div>
+          <i data-i="arrow"></i>
+        </a>
+        <div class="sh"><h3 class="t2">Catálogos</h3><a class="lnk">Ver todos</a></div>
+        <div class="row" data-covers="verano camisas otono fiesta polo basicos deportivo" data-eyebrow></div>
+        <div class="ps"><i data-i="gift"></i><span><b>Promo del mes:</b> 4 prendas en el mes = tatuaje minimalista de regalo.</span></div>
+        <div class="ft">
+          <div class="logo" style="font-size:22px">Ortiiz</div>
+          <p class="small muted mt8">Pedidos por WhatsApp · Pago por SINPE Móvil</p>
+          <div class="redes"><a aria-label="WhatsApp"><i data-i="wa"></i></a><a aria-label="Instagram"><i data-i="ig"></i></a></div>
+        </div>
+      </div></div>
+      <figcaption><b>1 · Inicio</b>Arriba quedan Mujer y Hombre como fueron aprobados. Debajo, "Ver todo" pasa a ser una tarjeta con mosaico de las dos colecciones, y aparece un carrusel de portadas que lleva a Catálogos. El ícono de luna cambia el tema. <span class="req">RT-01</span> <span class="req">RT-09</span></figcaption></figure>
+
+      <!-- 2 Catálogos Mujer -->
+      <figure class="scr"><div class="phone lado-mujer"><div class="scroll pb">
+        <div class="tb"><a class="ib" aria-label="Atrás"><i data-i="back"></i></a><div class="cr">Inicio<span class="sep">›</span><b>Catálogos</b></div><a class="ib"><i data-i="bag"></i><b class="n">2</b></a></div>
+        <div class="pad"><h2 class="t1">Catálogos</h2><p class="small muted mt4">4 catálogos de Mujer · 26 prendas</p></div>
+        <div class="seg mt16" style="margin:16px 16px 0"><a class="on">Mujer</a><a>Hombre</a></div>
+        <div class="cgrid mt16" data-covers="verano otono fiesta basicos" data-big></div>
+        <div class="pad mt16"><a class="btn sec">Ver todo Mujer · 26 prendas</a></div>
+      </div><a class="bagbar"><i data-i="bag" class="s18"></i>2 prendas · ₡7.000<span class="pill">Ver bolsa</span></a></div>
+      <figcaption><b>2 · Explorar catálogos (Mujer)</b>Es la "página de lado". El primero según el orden del panel sale destacado y el resto va en cuadrícula. El botón Mujer / Hombre cambia de lado sin volver al inicio. "Básicos" no tiene portada y usa el collage automático. <span class="req">RT-02</span></figcaption></figure>
+
+      <!-- 3 Catálogos Hombre -->
+      <figure class="scr"><div class="phone lado-hombre"><div class="scroll pb">
+        <div class="tb"><a class="ib" aria-label="Atrás"><i data-i="back"></i></a><div class="cr">Inicio<span class="sep">›</span><b>Catálogos</b></div><a class="ib"><i data-i="bag"></i><b class="n">2</b></a></div>
+        <div class="pad"><h2 class="t1">Catálogos</h2><p class="small muted mt4">3 catálogos de Hombre · 12 prendas</p></div>
+        <div class="seg" style="margin:16px 16px 0"><a>Mujer</a><a class="on">Hombre</a></div>
+        <div class="cgrid mt16" data-covers="camisas polo deportivo" data-big></div>
+        <div class="pad mt16"><a class="btn sec">Ver todo Hombre · 12 prendas</a></div>
+      </div><a class="bagbar"><i data-i="bag" class="s18"></i>2 prendas · ₡7.000<span class="pill">Ver bolsa</span></a></div>
+      <figcaption><b>3 · Explorar catálogos (Hombre)</b>Es la misma pantalla en negro y dorado, igual en los dos temas. "Tipo polo" y "Deportivo" muestran cómo se ve un catálogo sin portada. <span class="req">RT-02</span></figcaption></figure>
+
+      <!-- 4 Catálogo completo -->
+      <figure class="scr"><div class="phone lado-mujer"><div class="scroll pb">
+        <div class="hero"><img src="img/portada_verano.jpg" alt="">
+          <div class="tb"><a class="ib" aria-label="Atrás"><i data-i="back"></i></a><div class="cr">Mujer<span class="sep">›</span><b>Verano</b></div><a class="ib"><i data-i="bag"></i><b class="n">2</b></a></div>
+          <div class="ov"><p class="eyebrow" style="opacity:.9">Catálogo · Mujer</p><h2 class="ttl">Verano</h2><p class="small" style="opacity:.9">14 prendas · Tallas S a XL</p></div>
+        </div>
+        <p class="pad mt16 muted">Telas frescas, tirantes y colores de playa para los días de sol.</p>
+        <div class="tabs mt16" style="position:sticky;top:0;background:var(--bg);z-index:4"><a class="on">Verano</a><a>Otoño / Invierno</a><a>Fiesta</a><a>Básicos</a></div>
+        <div class="toolbar"><span class="small muted">14 prendas</span><button><i data-i="sliders" class="s18"></i>Ordenar</button></div>
+        <div class="grid" data-cards="rayas verde marron vestido tortuga cardigan"></div>
+        <div class="pad mt32" style="text-align:center"><p class="small muted">Viste las 14 prendas de Verano</p></div>
+        <div class="sh" style="padding-top:20px"><h3 class="t2">Sigue explorando</h3><a class="lnk">Todo</a></div>
+        <div class="row" data-covers="otono fiesta basicos"></div>
+      </div><a class="bagbar"><i data-i="bag" class="s18"></i>2 prendas · ₡7.000<span class="pill">Ver bolsa</span></a></div>
+      <figcaption><b>4 · Catálogo completo</b>La portada abre el catálogo a pantalla completa con nombre, cantidad de prendas, tallas y una descripción corta. Al bajar, las pestañas de los otros catálogos quedan fijas arriba (ver 4b). Al final se sugieren otros catálogos, así nunca hay un callejón sin salida. <span class="req">RT-03</span> <span class="req">RT-06</span></figcaption></figure>
+
+      <!-- 4b Encabezado compacto -->
+      <figure class="scr"><div class="phone corto lado-mujer" style="height:420px"><div class="scroll" style="overflow:hidden">
+        <div class="tb" style="border-bottom:0"><a class="ib" aria-label="Atrás"><i data-i="back"></i></a><div class="cr" style="text-align:center"><span class="serif" style="font-size:22px;color:var(--ink)">Verano</span></div><a class="ib"><i data-i="bag"></i><b class="n">2</b></a></div>
+        <div class="tabs"><a class="on">Verano</a><a>Otoño / Invierno</a><a>Fiesta</a><a>Básicos</a></div>
+        <div class="toolbar"><span class="small muted">14 prendas</span><button><i data-i="sliders" class="s18"></i>Ordenar</button></div>
+        <div class="grid" data-cards="tortuga cardigan"></div>
+      </div></div>
+      <figcaption><b>4b · Catálogo al deslizar</b>La portada se esconde y queda una barra compacta con el nombre y las pestañas. Siempre se sabe en qué catálogo se está y se puede saltar a otro sin volver.</figcaption></figure>
+
+      <!-- 5 Todo -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll pb">
+        <div class="tb"><a class="ib" aria-label="Atrás"><i data-i="back"></i></a><div class="cr">Inicio<span class="sep">›</span><b>Todo</b></div><a class="ib"><i data-i="bag"></i><b class="n">2</b></a></div>
+        <div class="pad"><h2 class="t1">Todo</h2><p class="small muted mt4">Mujer y Hombre juntos · 38 prendas</p></div>
+        <div style="position:sticky;top:52px;z-index:4;background:var(--bg);padding:14px 0 0">
+          <div class="seg" style="margin:0 16px"><a class="on">Todos</a><a>Mujer</a><a>Hombre</a></div>
+          <div class="chips mt12"><a class="chip on">Todos los catálogos</a><a class="chip"><img src="img/portada_verano.jpg" alt="">Verano</a><a class="chip"><img src="img/portada_camisas.jpg" alt="">Camisas</a><a class="chip"><img src="img/portada_otono.jpg" alt="">Otoño / Invierno</a><a class="chip"><img src="img/portada_fiesta.jpg" alt="">Fiesta</a></div>
+          <div class="toolbar" style="border-bottom:1px solid var(--line)"><span class="small muted">38 prendas · Lo más nuevo</span><button><i data-i="sliders" class="s18"></i>Ordenar y filtrar</button></div>
+        </div>
+        <div class="grid mt16" data-cards="vestido volcom rayas polo tortuga hurley azul negro" data-meta></div>
+        <div class="pad mt24"><a class="btn sec">Ver más prendas</a><p class="xs muted mt8" style="text-align:center">Mostrando 8 de 38</p></div>
+      </div><a class="bagbar"><i data-i="bag" class="s18"></i>2 prendas · ₡7.000<span class="pill">Ver bolsa</span></a></div>
+      <figcaption><b>5 · Todo (revuelto)</b>Mujer y Hombre mezclados. Cada tarjeta dice de qué lado y catálogo viene. Los filtros quedan fijos al deslizar: lado, catálogo (con su miniatura) y orden. Se cargan 8 prendas y luego "Ver más". <span class="req">RT-04</span></figcaption></figure>
+
+      <!-- 5b Ordenar y filtrar -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Inicio<span class="sep">›</span><b>Todo</b></div><a class="ib"><i data-i="bag"></i><b class="n">2</b></a></div>
+        <div class="grid mt16" data-cards="vestido volcom rayas polo" data-meta></div>
+      </div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><h3 class="t3" style="font-size:18px">Ordenar y filtrar</h3><button class="ib" aria-label="Cerrar" style="margin-right:-10px"><i data-i="x"></i></button></div>
+        <p class="eyebrow muted mt12">Ordenar</p>
+        <div class="opt">Lo más nuevo<span class="rd on"></span></div>
+        <div class="opt">Precio: menor a mayor<span class="rd"></span></div>
+        <div class="opt">Precio: mayor a menor<span class="rd"></span></div>
+        <p class="eyebrow muted mt24">Talla</p>
+        <div class="tallas mt8"><span class="ta">XS</span><span class="ta">S</span><span class="ta on">M</span><span class="ta">L</span><span class="ta">XL</span><span class="ta">2XL</span></div>
+        <div class="opt mt16" style="border-bottom:0"><div>Solo disponibles<p class="xs muted">Aparece solo si el inventario está activo</p></div><span class="sw"></span></div>
+        <div style="display:flex;gap:10px;margin-top:16px"><a class="btn sec" style="width:40%">Limpiar</a><a class="btn">Ver 24 prendas</a></div>
+      </div></div>
+      <figcaption><b>5b · Ordenar y filtrar</b>Una hoja que sube desde abajo, a la altura del pulgar. Se ordena por novedad o precio y se filtra por talla. El botón dice cuántas prendas quedan antes de aplicar. <span class="req">Propuesta RT-11</span></figcaption></figure>
+
+      <!-- 6 Producto -->
+      <figure class="scr"><div class="phone lado-mujer"><div class="scroll pb">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Mujer<span class="sep">›</span><b>Otoño / Invierno</b></div><a class="ib"><i data-i="bag"></i><b class="n">2</b></a></div>
+        <div class="gal"><img src="img/vestido_cafe.jpg" alt="Vestido color café"><span class="cnt">1 / 3</span></div>
+        <div class="dots"><i class="on"></i><i></i><i></i></div>
+        <div class="pad mt12">
+          <p class="eyebrow muted">Ref. MV-001</p>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px" class="mt4"><h2 class="t2">Vestido color café</h2><span class="price">₡3.500</span></div>
+          <p class="small muted mt8">Tela stretch · Color café · Ajustado al cuerpo</p>
+          <div style="display:flex;justify-content:space-between" class="mt24"><span class="t3" style="font-size:14px">Talla</span><a class="lnk muted">Guía de tallas</a></div>
+          <div class="tallas mt8"><span class="ta">S</span><span class="ta on">M</span><span class="ta">L</span><span class="ta">XL</span></div>
+          <p class="eyebrow muted mt24">También está en</p>
+          <div style="display:flex;gap:8px" class="mt8"><a class="chip">Otoño / Invierno</a><a class="chip">Básicos</a></div>
+        </div>
+        <div class="sh"><h3 class="t2">Completa el look</h3></div>
+        <div class="row" data-cards="cardigan tortuga rayas"></div>
+      </div>
+      <div class="abajo foot"><a class="btn"><i data-i="bag" class="s18"></i>Agregar a la bolsa · Talla M</a></div></div>
+      <figcaption><b>6 · Producto</b>Galería deslizable con contador. El botón fijo confirma la talla elegida. "También está en" muestra los otros catálogos donde aparece la prenda y "Completa el look" sugiere prendas del mismo catálogo. <span class="req">RT-05</span> <span class="req">RT-06</span></figcaption></figure>
+
+      <!-- 7 Bolsa -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll pb">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Inicio<span class="sep">›</span><b>Bolsa</b></div><span class="ib"></span></div>
+        <div class="pad"><h2 class="t1">Tu bolsa</h2><p class="small muted mt4">3 prendas</p></div>
+        <div class="mt12" style="border-top:1px solid var(--line)">
+          <div class="it"><img src="img/vestido_cafe.jpg" alt=""><div class="tx"><div style="display:flex;justify-content:space-between;gap:8px"><span>Vestido color café</span><button aria-label="Quitar"><i data-i="trash" class="s18"></i></button></div><span class="xs muted">Talla M · MV-001</span><span class="small" style="font-weight:600;margin-top:2px">₡3.500</span><div class="step"><button aria-label="Menos"><i data-i="minus" class="s16"></i></button><span>1</span><button aria-label="Más"><i data-i="plus" class="s16"></i></button></div></div></div>
+          <div class="it"><img src="img/camisa_volcom.jpg" alt=""><div class="tx"><div style="display:flex;justify-content:space-between;gap:8px"><span>Camiseta Volcom azul</span><button aria-label="Quitar"><i data-i="trash" class="s18"></i></button></div><span class="xs muted">Talla L · HT-128</span><span class="small" style="font-weight:600;margin-top:2px">₡11.000 <span class="promo" style="margin-left:4px">2 × ₡11.000</span></span><div class="step"><button><i data-i="minus" class="s16"></i></button><span>2</span><button><i data-i="plus" class="s16"></i></button></div></div></div>
+        </div>
+        <div class="caja"><b>Promo del mes:</b> 4 prendas en el mes = tatuaje minimalista de regalo. Te falta 1.</div>
+        <div class="pad">
+          <div class="lin"><span class="muted">Subtotal</span><span class="price">₡14.500</span></div>
+          <p class="xs muted">El envío y el pago (SINPE Móvil) se coordinan por WhatsApp.</p>
+          <p class="eyebrow muted mt24">Así se enviará tu pedido</p>
+          <div class="msg">Hola, quiero pedir:
+• Vestido color café (MV-001) · Talla M · ₡3.500
+• 2 × Camiseta Volcom azul (HT-128) · Talla L · ₡11.000
+Total: ₡14.500</div>
+        </div>
+      </div>
+      <div class="abajo foot"><a class="btn"><i data-i="wa" class="s18"></i>Pedir por WhatsApp · ₡14.500</a></div></div>
+      <figcaption><b>7 · Bolsa</b>Cambiar cantidad, quitar y aviso de cuánto falta para la promo. Se muestra el mensaje exacto que se enviará, sin sorpresas al abrir WhatsApp. <span class="req">RT-07</span> <span class="req">RT-08</span></figcaption></figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== PORTADAS ===================== -->
+  <section class="bloque" id="portadas">
+    <header><h2 class="t2">Portadas de catálogo</h2><p class="muted mt4">Cada catálogo tiene una imagen alusiva (un ambiente, no una prenda), como la de playa para Verano. La misma imagen se recorta sola para cada lugar donde aparece.</p></header>
+    <div class="guia">
+      <div>
+        <div class="ports">
+          <figure><div class="cov"><img src="img/portada_verano.jpg" alt=""><div class="ov"><div class="nm">Verano</div></div></div><figcaption class="muted">Imagen de referencia que enviaste</figcaption></figure>
+          <figure><div class="cov"><img src="img/portada_otono.jpg" alt=""><div class="ov"><div class="nm">Otoño / Invierno</div></div></div><figcaption class="muted">Ejemplo generado</figcaption></figure>
+          <figure><div class="cov"><img src="img/portada_fiesta.jpg" alt=""><div class="ov"><div class="nm">Fiesta</div></div></div><figcaption class="muted">Ejemplo generado</figcaption></figure>
+          <figure><div class="cov"><img src="img/portada_camisas.jpg" alt=""><div class="ov"><div class="nm">Camisas</div></div></div><figcaption class="muted">Ejemplo generado (Hombre)</figcaption></figure>
+        </div>
+        <p class="t3 mt32">Una imagen, tres recortes</p>
+        <div class="crops mt12">
+          <div class="cropw"><div class="crop" style="width:150px;aspect-ratio:4/5"><img src="img/portada_verano.jpg" alt=""><div class="zona"></div></div><span>Tarjeta · 4:5</span></div>
+          <div class="cropw"><div class="crop" style="width:220px;aspect-ratio:4/3"><img src="img/portada_verano.jpg" alt=""><div class="zona"></div></div><span>Destacado · 4:3</span></div>
+          <div class="cropw"><div class="crop" style="width:188px;aspect-ratio:1/1"><img src="img/portada_verano.jpg" alt=""><div class="zona"></div></div><span>Encabezado · 1:1</span></div>
+        </div>
+      </div>
+      <div>
+        <p class="t3">Qué foto usar</p>
+        <ol class="reglas">
+          <li><span><b>Un ambiente que cuente el catálogo:</b> playa para Verano, hojas y café para Otoño, luces para Fiesta. Evitar una prenda sola sobre fondo blanco, que ya son las fotos de producto.</span></li>
+          <li><span><b>Vertical, mínimo 1200 × 1500 px.</b> El panel la comprime a WebP y la recorta sola en 4:5, 4:3 y 1:1.</span></li>
+          <li><span><b>Lo importante al centro</b>, dentro de la línea punteada. El tercio de abajo queda bajo el nombre del catálogo, con un degradado oscuro para que se lea.</span></li>
+          <li><span><b>Sin texto ni logos encima.</b> El nombre lo pone la tienda, en su tipografía.</span></li>
+          <li><span><b>Sin portada no se rompe nada:</b> se arma un collage con las 3 primeras prendas del catálogo. Si tampoco hay fotos, sale una portada tipográfica (ver Estados).</span></li>
+          <li><span><b>De dónde sacarlas:</b> fotos propias del local, bancos gratuitos (Unsplash, Pexels) o generadas con IA. Revisar que se puedan usar comercialmente.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ESTADOS ===================== -->
+  <section class="bloque" id="estados">
+    <header><h2 class="t2">Estados: carga, vacíos y errores</h2><p class="muted mt4">Lo que se ve mientras algo carga, cuando falta una foto o cuando algo falla. Los esqueletos repiten la forma de la pantalla real para que nada salte al cargar.</p></header>
+    <div class="screens">
+
+      <figure class="scr"><div class="phone corto lado-base" style="height:640px"><div class="scroll" style="overflow:hidden">
+        <div class="hd"><div class="marca"><div class="sk" style="width:90px;height:24px"></div><div class="sk mt4" style="width:70px;height:8px"></div></div><span class="ib"><i data-i="bag"></i></span></div>
+        <div class="pad mt16"><div class="sk" style="width:90px;height:10px"></div><div class="sk mt12" style="width:250px;height:36px"></div><div class="sk mt8" style="width:160px;height:12px"></div></div>
+        <div class="lados"><div class="sk" style="height:184px"></div><div class="sk" style="height:184px"></div></div>
+        <div class="sk" style="height:100px;margin:12px 16px 0"></div>
+      </div></div>
+      <figcaption><b>Cargando · Inicio</b>Bloques con brillo suave donde irán los textos y las fotos. La marca y la bolsa aparecen de una vez porque no dependen de datos. Sin movimiento si el celular lo pide (<code>prefers-reduced-motion</code>).</figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-mujer" style="height:640px"><div class="scroll" style="overflow:hidden">
+        <div class="sk" style="height:300px;border-radius:0"></div>
+        <div class="pad mt16"><div class="sk" style="width:85%;height:12px"></div><div class="sk mt8" style="width:60%;height:12px"></div></div>
+        <div class="tabs mt16"><a class="on">Verano</a><a>Otoño / Invierno</a><a>Fiesta</a></div>
+        <div class="grid mt16" data-sk="4"></div>
+      </div></div>
+      <figcaption><b>Cargando · Catálogo</b>Las pestañas sí se muestran porque vienen con la página. Las fotos usan una miniatura de 600 px y carga diferida. <span class="req">RNF</span></figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-mujer" style="height:640px"><div class="scroll" style="overflow:hidden">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Mujer<span class="sep">›</span><b>Otoño / Invierno</b></div><a class="ib"><i data-i="bag"></i></a></div>
+        <div class="sk" style="height:400px;border-radius:0"></div>
+        <div class="pad mt16"><div class="sk" style="width:70px;height:10px"></div><div class="sk mt8" style="width:220px;height:28px"></div><div class="sk mt12" style="width:180px;height:12px"></div>
+        <div class="tallas mt16"><div class="sk" style="width:48px;height:48px"></div><div class="sk" style="width:48px;height:48px"></div><div class="sk" style="width:48px;height:48px"></div><div class="sk" style="width:48px;height:48px"></div></div></div>
+      </div></div>
+      <figcaption><b>Cargando · Producto</b>Si se llega desde un catálogo, se muestra de inmediato la miniatura que ya estaba cargada mientras llega la foto grande.</figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-mujer"><div class="scroll">
+        <div class="grid" style="padding-top:16px;padding-bottom:24px">
+          <a class="card"><div class="ph"><img src="img/vestido_cafe.jpg" alt=""></div><div class="cn">Normal</div><div class="cp">₡3.500</div></a>
+          <a class="card"><div class="ph nofoto"><div><div class="mono">O</div><p class="xs mt8">Foto pendiente</p></div></div><div class="cn">Sin foto o foto rota</div><div class="cp">₡3.500</div></a>
+          <a class="card ag"><div class="ph ag"><img src="img/blusa_rayas.jpg" alt=""><span class="badge">Agotado</span></div><div class="cn">Agotado</div><div class="cp">₡3.500</div></a>
+          <a class="card"><div class="ph"><img src="img/camisa_hurley.jpg" alt=""></div><div class="cn">Con promo</div><div class="cp">₡7.500 <span class="promo">2 × ₡11.000</span></div></a>
+        </div>
+      </div></div>
+      <figcaption><b>Tarjetas de producto</b>Si no hay foto o no carga, se ve el monograma de la marca, nunca un ícono roto. "Agotado" solo aparece si el inventario está activo. <span class="req">RT-10</span></figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-mujer"><div class="scroll">
+        <div class="cgrid" style="padding-top:16px;padding-bottom:24px" data-covers="basicos formal" data-eyebrow></div>
+      </div></div>
+      <figcaption><b>Catálogo sin portada</b>Collage automático con las 3 primeras prendas. Si el catálogo no tiene fotos, se muestra la portada tipográfica, que tampoco se ve rota.</figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-mujer"><div class="scroll">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Mujer<span class="sep">›</span><b>Fiesta</b></div><a class="ib"><i data-i="bag"></i></a></div>
+        <div class="vacio"><div class="icono"><i data-i="hanger" class="s32"></i></div><h3 class="t2">Este catálogo ya no está</h3><p class="muted">Puede que lo estén renovando. Mientras tanto, mira lo que hay en Mujer.</p><a class="btn">Ver catálogos de Mujer</a></div>
+      </div></div>
+      <figcaption><b>Catálogo oculto o vacío</b>Los catálogos ocultos o vacíos no se listan, pero alguien puede llegar por un enlace viejo compartido por WhatsApp. <span class="req">RT-02</span></figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-mujer"><div class="scroll">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Mujer<span class="sep">›</span><b>Prenda</b></div><a class="ib"><i data-i="bag"></i></a></div>
+        <div class="vacio" style="padding-bottom:24px"><div class="icono"><i data-i="hanger" class="s32"></i></div><h3 class="t2">Esta prenda ya no está disponible</h3><p class="muted">Se agotó o salió del catálogo. Estas se le parecen:</p></div>
+        <div class="grid" data-cards="tortuga cardigan" style="padding-bottom:24px"></div>
+      </div></div>
+      <figcaption><b>Prenda no disponible</b>Para productos ocultos, borrados o con un enlace mal escrito. Ofrece prendas del mismo catálogo en vez de un 404 seco.</figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-base"><div class="scroll">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Inicio<span class="sep">›</span><b>Bolsa</b></div><span class="ib"></span></div>
+        <div class="vacio"><div class="icono"><i data-i="bag" class="s32"></i></div><h3 class="t2">Tu bolsa está vacía</h3><p class="muted">Guarda aquí lo que te guste y pídelo todo junto por WhatsApp.</p><a class="btn">Ver catálogos</a></div>
+      </div></div>
+      <figcaption><b>Bolsa vacía</b>La bolsa se guarda en el celular, así que sigue ahí si se cierra la página. <span class="req">RT-07</span></figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-base"><div class="scroll">
+        <div class="vacio" style="padding-top:72px;padding-bottom:72px"><div class="icono"><i data-i="wifioff" class="s32"></i></div><h3 class="t2">Sin conexión</h3><p class="muted">Revisa tu internet e intenta de nuevo. Tu bolsa sigue guardada.</p><a class="btn"><i data-i="refresh" class="s18"></i>Reintentar</a></div>
+      </div></div>
+      <figcaption><b>Sin conexión o error al cargar</b>El mismo diseño sirve para "algo salió mal" (error 500), con el texto cambiado.</figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-mujer"><div class="scroll">
+        <div class="pad" style="padding-top:16px;padding-bottom:24px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><h2 class="t2">Blusa a rayas</h2><span class="price">₡3.500</span></div>
+          <div style="display:flex;justify-content:space-between" class="mt16"><span class="t3" style="font-size:14px">Talla</span><span class="xs" style="color:var(--estado-agotado)">Agotada en S y XL</span></div>
+          <div class="tallas mt8"><span class="ta ag">S</span><span class="ta on">M</span><span class="ta">L</span><span class="ta ag">XL</span></div>
+          <a class="btn mt16"><i data-i="bag" class="s18"></i>Agregar a la bolsa · Talla M</a>
+          <p class="eyebrow muted mt24">Si se agotan todas las tallas</p>
+          <a class="btn dis mt8">Agotado</a>
+          <a class="btn sec mt8"><i data-i="wa" class="s18"></i>Preguntar si vuelve</a>
+        </div>
+      </div></div>
+      <figcaption><b>Producto agotado</b>Con inventario "agotados" o "cantidades", las tallas agotadas se tachan con borde punteado. Además del color, se ven distintas por forma. Si se agota todo, queda la opción de preguntar por WhatsApp. <span class="req">RT-10</span> <span class="req">RI</span></figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-mujer" style="height:420px"><div class="scroll" style="overflow:hidden">
+        <div class="grid" style="padding-top:16px" data-cards="vestido rayas"></div>
+      </div>
+      <div class="toast"><img src="img/vestido_cafe.jpg" alt=""><div class="tx"><b>Agregado a la bolsa</b><br>Vestido color café · Talla M</div><a class="lnk" style="color:inherit">Ver bolsa</a></div>
+      <a class="bagbar"><i data-i="bag" class="s18"></i>3 prendas · ₡10.500<span class="pill">Ver bolsa</span></a></div>
+      <figcaption><b>Confirmación al agregar</b>Aviso corto (3 s) con la foto. El contador de la bolsa se actualiza al instante.</figcaption></figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== PANEL ===================== -->
+  <section class="bloque" id="panel">
+    <header><h2 class="t2">Panel de la dueña</h2><p class="muted mt4">Está en una dirección secreta, sin botón en la tienda. Usa la base neutra, tiene tres secciones abajo y las acciones principales fijas al pie. Los formularios van en una columna y los botones son grandes.</p></header>
+    <div class="screens">
+
+      <!-- Login -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll">
+        <div style="padding:120px 32px 0;text-align:center">
+          <div class="logo" style="font-size:40px;line-height:40px">Ortiiz</div><div class="logo-sub mt4">Moda Studio</div>
+          <p class="eyebrow muted" style="margin-top:56px">Panel</p>
+          <h2 class="t2 mt4">Hola de nuevo</h2>
+        </div>
+        <div class="pad mt24">
+          <label class="fld"><span class="lb">Contraseña</span><div class="inp err"><span style="flex:1;letter-spacing:.3em">••••••••</span><i data-i="eye" class="s18"></i></div><p class="hint err">Contraseña incorrecta. Después de 5 intentos hay que esperar 15 minutos.</p></label>
+          <a class="btn mt24">Entrar</a>
+          <p class="xs muted mt16" style="text-align:center">La sesión dura 30 días en este celular.</p>
+        </div>
+      </div></div>
+      <figcaption><b>A1 · Entrar</b>Solo pide la contraseña, porque hay una sola usuaria. El error dice qué pasó y cuántos intentos quedan. <span class="req">RA-01</span> <span class="req">RA-02</span></figcaption></figure>
+
+      <!-- Productos -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:170px">
+        <div class="ptb"><h2 class="t1">Productos</h2><a class="ib" aria-label="Ver tienda"><i data-i="store"></i></a></div>
+        <div class="busca"><i data-i="search" class="s18"></i>Buscar por nombre o número</div>
+        <div class="chips mt12"><a class="chip on">Todos · 38</a><a class="chip">Mujer · 26</a><a class="chip">Hombre · 12</a><a class="chip">Ocultos · 3</a></div>
+        <div class="mt12" style="border-top:1px solid var(--line)" data-prows="vestido volcom rayas:off polo tortuga hurley azul"></div>
+      </div>
+      <a class="fab"><i data-i="plus" class="s18"></i>Producto</a>
+      <nav class="abajo nav" data-nav="productos"></nav></div>
+      <figcaption><b>A2 · Productos</b>Lista con foto, referencia, precio y catálogos. El interruptor oculta o muestra el producto al instante, sin entrar a editarlo. Se busca por nombre o número o referencia (001 o MV-001). <span class="req">RA-03</span> <span class="req">RA-05</span></figcaption></figure>
+
+      <!-- Editar producto -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:100px">
+        <div class="tb"><a class="ib"><i data-i="x"></i></a><div class="cr"><b>Editar producto</b></div><a class="ib" aria-label="Ver en la tienda"><i data-i="eye"></i></a></div>
+        <div class="grupo">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Fotos</span><span class="xs muted">3 de 8</span></div>
+          <div class="fotos mt12">
+            <div class="ppal"><img src="img/vestido_cafe.jpg" alt=""><span class="lbl">Principal</span></div>
+            <div><img src="img/tortuga_blanca.jpg" alt=""><span class="x"><i data-i="x" class="s16"></i></span></div>
+            <div><img src="img/cardigan_beige.jpg" alt=""><div class="sube">Subiendo… 60%<div class="barra"><i></i></div></div></div>
+            <div class="add"><i data-i="upload"></i>Agregar<br>fotos</div>
+          </div>
+          <p class="hint mt8">Arrastra para ordenar. La primera es la principal. Se comprimen solas antes de subir.</p>
+        </div>
+        <div class="grupo">
+          <label class="fld" style="margin-top:0"><span class="lb">Nombre</span><div class="inp">Vestido color café</div></label>
+          <div class="fld"><span class="lb">Lado</span><div class="seg"><a class="on">Mujer</a><a>Hombre</a></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label class="fld"><span class="lb">Referencia</span><div class="inp">MV-001</div><p class="hint">Mujer · Vestido · nº 001</p></label>
+            <label class="fld"><span class="lb">Precio</span><div class="inp"><span class="muted">₡</span>3.500</div></label>
+          </div>
+          <label class="fld"><span class="lb">Promo (opcional)</span><div class="inp muted">Ej.: 2 × ₡6.000</div></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label class="fld"><span class="lb">Tela</span><div class="inp">Stretch</div></label>
+            <label class="fld"><span class="lb">Color</span><div class="inp">Café</div></label>
+          </div>
+          <label class="fld"><span class="lb">Detalles</span><div class="inp area">Ajustado al cuerpo, largo a media pierna.</div></label>
+        </div>
+        <div class="grupo">
+          <span class="t3">Tallas</span>
+          <div class="tallas mt12"><span class="ta">XS</span><span class="ta on">S</span><span class="ta on">M</span><span class="ta on">L</span><span class="ta on">XL</span><span class="ta">2XL</span><span class="ta w">Única</span></div>
+          <p class="hint mt8">Con el inventario apagado no se piden cantidades.</p>
+        </div>
+        <div class="grupo">
+          <span class="t3">Catálogos</span><p class="hint" style="margin-top:2px">Puede estar en varios. "Todo" es automático.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px" class="mt12"><a class="chip on"><i data-i="check" class="s16"></i>Otoño / Invierno</a><a class="chip on"><i data-i="check" class="s16"></i>Básicos</a><a class="chip">Verano</a><a class="chip">Fiesta</a></div>
+        </div>
+        <div class="grupo" style="border-bottom:0">
+          <div class="opt" style="border:0"><div><span class="t3">Visible en la tienda</span><p class="hint" style="margin-top:0">Apagado: nadie lo ve, pero no se borra</p></div><span class="sw on"></span></div>
+          <a class="btn sec mt16" style="color:var(--estado-agotado);box-shadow:inset 0 0 0 1px var(--estado-agotado)"><i data-i="trash" class="s18"></i>Eliminar producto</a>
+        </div>
+      </div>
+      <div class="abajo foot"><a class="btn">Guardar cambios</a></div></div>
+      <figcaption><b>A3 · Producto (crear / editar)</b>Las fotos van primero porque es lo que más se cambia. Cada foto muestra su barra de subida. La referencia se genera sola y los catálogos se marcan como chips. <span class="req">RA-04</span> <span class="req">RA-06</span> <span class="req">RIM</span></figcaption></figure>
+
+      <!-- Catálogos -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:170px">
+        <div class="ptb"><h2 class="t1">Catálogos</h2><a class="ib" aria-label="Ver tienda"><i data-i="store"></i></a></div>
+        <div class="seg" style="margin:8px 16px 0"><a class="on">Mujer</a><a>Hombre</a></div>
+        <div class="pr mt12" style="border-top:1px solid var(--line);background:var(--soft)"><span class="ib" style="width:24px"><i data-i="lock" class="s18"></i></span><div class="tx"><div class="t3">Todo</div><div class="xs muted">Automático · 38 prendas visibles</div></div></div>
+        <div data-crows="verano otono fiesta basicos:off"></div>
+        <p class="hint pad mt12">Arrastra de ⠿ para cambiar el orden en la tienda.</p>
+      </div>
+      <a class="fab"><i data-i="plus" class="s18"></i>Catálogo</a>
+      <nav class="abajo nav" data-nav="catalogos"></nav></div>
+      <figcaption><b>A4 · Catálogos</b>Lista por lado con su portada, cantidad de prendas e interruptor de visibilidad. Se ordena arrastrando. "Todo" sale fijo arriba y no se edita. <span class="req">RA-07</span></figcaption></figure>
+
+      <!-- Editar catálogo -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:100px">
+        <div class="tb"><a class="ib"><i data-i="x"></i></a><div class="cr"><b>Editar catálogo</b></div><a class="ib"><i data-i="eye"></i></a></div>
+        <div class="grupo">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Portada</span><a class="lnk">Cambiar</a></div>
+          <p class="hint" style="margin-top:2px">Una foto de ambiente que cuente el catálogo, vertical y sin texto.</p>
+          <p class="eyebrow muted mt16">Así se verá</p>
+          <div class="prev mt8">
+            <div class="cov"><img src="img/portada_verano.jpg" alt=""><div class="ov"><div class="nm" style="font-size:20px">Verano</div></div></div>
+            <div class="cov wide"><img src="img/portada_verano.jpg" alt=""><div class="ov"><div class="eyebrow">Mujer</div><div class="nm">Verano</div></div></div>
+          </div>
+        </div>
+        <div class="grupo">
+          <label class="fld" style="margin-top:0"><span class="lb">Nombre</span><div class="inp">Verano</div></label>
+          <div class="fld"><span class="lb">Lado</span><div class="seg"><a class="on">Mujer</a><a>Hombre</a></div></div>
+          <label class="fld"><span class="lb">Descripción (opcional)</span><div class="inp area">Telas frescas, tirantes y colores de playa para los días de sol.</div></label>
+          <div class="opt mt12" style="border:0"><span class="t3">Visible en la tienda</span><span class="sw on"></span></div>
+        </div>
+        <div class="grupo" style="border-bottom:0;padding-left:0;padding-right:0">
+          <div class="pad" style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Prendas · 14</span><span class="xs muted">Arrastra para ordenar</span></div>
+          <div class="mt8" style="border-top:1px solid var(--line)" data-prows="rayas verde marron" data-orden></div>
+          <div class="pad mt16"><a class="btn sec"><i data-i="plus" class="s18"></i>Agregar prendas</a></div>
+        </div>
+      </div>
+      <div class="abajo foot"><a class="btn">Guardar cambios</a></div></div>
+      <figcaption><b>A5 · Catálogo (crear / editar)</b>Al subir una portada se ve al instante cómo queda en tarjeta y en destacado. Abajo, las prendas del catálogo en su orden propio, que puede ser distinto en otro catálogo. <span class="req">RA-07</span> <span class="req">RA-08</span></figcaption></figure>
+
+      <!-- Ajustes -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:110px">
+        <div class="ptb"><h2 class="t1">Ajustes</h2></div>
+        <div class="grupo" style="padding-top:8px">
+          <span class="t3">Contacto</span>
+          <label class="fld"><span class="lb">WhatsApp de pedidos</span><div class="inp"><span class="muted">+506</span>8000 0000</div><p class="hint">Aquí llegan los pedidos de la bolsa.</p></label>
+          <label class="fld"><span class="lb">Instagram</span><div class="inp"><span class="muted">@</span>tu_usuario</div></label>
+        </div>
+        <div class="grupo">
+          <div class="opt" style="border:0;min-height:0"><span class="t3">Promo vigente</span><span class="sw on"></span></div>
+          <label class="fld" style="margin-top:10px"><div class="inp area">4 prendas en el mes = tatuaje minimalista de regalo</div><p class="hint">Sale en el Inicio y en la bolsa.</p></label>
+        </div>
+        <div class="grupo">
+          <span class="t3">Inventario</span>
+          <div class="radiocard on"><span class="rd on"></span><div><b>Apagado</b> <span class="tag">Recomendado</span><p class="small muted">No se lleva stock. Todo se ve disponible.</p></div></div>
+          <div class="radiocard"><span class="rd"></span><div><b>Solo agotados</b><p class="small muted">Marcas a mano qué tallas se agotaron.</p></div></div>
+          <div class="radiocard"><span class="rd"></span><div><b>Cantidades</b><p class="small muted">Anotas cuántas hay por talla. Al llegar a 0 se marca agotado.</p></div></div>
+        </div>
+        <div class="grupo" style="border-bottom:0;padding-top:4px;padding-bottom:4px">
+          <a class="opt"><span>Cambiar contraseña</span><i data-i="chev" class="s18"></i></a>
+          <a class="opt" style="border:0"><span style="display:flex;gap:10px;align-items:center"><i data-i="logout" class="s18"></i>Cerrar sesión</span></a>
+        </div>
+      </div>
+      <nav class="abajo nav" data-nav="ajustes"></nav></div>
+      <figcaption><b>A6 · Ajustes</b>Contacto, promo y el modo de inventario, que viene apagado por defecto. Cada opción dice en una línea qué cambia en la tienda. <span class="req">RA-09</span> <span class="req">RI-01</span></figcaption></figure>
+
+      <!-- Estados del panel -->
+      <figure class="scr"><div class="phone corto lado-base"><div class="scroll">
+        <div class="ptb"><h2 class="t1">Productos</h2><a class="ib"><i data-i="store"></i></a></div>
+        <div class="vacio"><div class="icono"><i data-i="hanger" class="s32"></i></div><h3 class="t2">Todavía no hay productos</h3><p class="muted">Empieza con uno: solo hacen falta una foto, el nombre y el precio.</p><a class="btn"><i data-i="plus" class="s18"></i>Crear el primero</a></div>
+      </div></div>
+      <figcaption><b>A7 · Panel vacío</b>El primer día el panel no se ve vacío ni confuso: tiene un solo paso claro.</figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-base" style="height:520px"><div class="scroll" style="overflow:hidden">
+        <div class="ptb"><h2 class="t1">Productos</h2></div>
+        <div data-prows="vestido volcom rayas"></div>
+      </div>
+      <div class="scrim"></div>
+      <div class="dlg">
+        <h3 class="t3" style="font-size:18px">¿Eliminar "Vestido color café"?</h3>
+        <p class="small muted mt8">Se quita de 2 catálogos y se borran sus 3 fotos. No se puede deshacer. Si solo quieres esconderlo, apaga "Visible".</p>
+        <a class="btn mt16" style="background:var(--estado-agotado);color:var(--base-surface)">Eliminar</a>
+        <a class="btn sec mt8" style="box-shadow:none">Cancelar</a>
+      </div></div>
+      <figcaption><b>A8 · Confirmar eliminación</b>Dice exactamente qué se pierde y ofrece la alternativa segura, que es ocultar. <span class="req">RA-04</span></figcaption></figure>
+
+      <figure class="scr"><div class="phone corto lado-base" style="height:520px"><div class="scroll" style="overflow:hidden">
+        <div class="tb"><a class="ib"><i data-i="x"></i></a><div class="cr"><b>Editar producto</b></div></div>
+        <div class="grupo" style="border:0">
+          <span class="t3">Fotos</span>
+          <div class="fotos mt12">
+            <div class="ppal"><img src="img/vestido_cafe.jpg" alt=""><span class="lbl">Principal</span></div>
+            <div class="fall"><i data-i="alert" class="s18"></i>No se subió<span class="lnk" style="font-size:11px">Reintentar</span></div>
+            <div class="add"><i data-i="upload"></i>Agregar<br>fotos</div>
+          </div>
+        </div>
+      </div>
+      <div class="toast" style="bottom:24px"><span style="width:40px;height:40px;display:grid;place-items:center"><i data-i="check"></i></span><div class="tx"><b>Guardado</b><br>Ya se ve en la tienda</div></div></div>
+      <figcaption><b>A9 · Subida fallida y guardado</b>Si una foto falla, se reintenta solo esa. Al guardar, una confirmación corta deja claro que el cambio ya está publicado.</figcaption></figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== REFERENCIAS Y ETIQUETAS ===================== -->
+  <section class="bloque" id="referencias">
+    <header><h2 class="t2">Referencias y etiquetas</h2><p class="muted mt4">Cada prenda tiene un código corto y único que sirve en la etiqueta, en el panel y en WhatsApp ("quiero la 130"). El detalle está en <code>docs/etiquetado.md</code>.</p></header>
+    <div class="guia">
+      <div>
+        <div style="display:flex;gap:40px;align-items:center;flex-wrap:wrap">
+          <div class="etq grande"><p class="logo-sub" style="color:inherit">Ortiiz · Moda Studio</p><p class="ref">MV-130</p><p class="small">Vestido color café</p><div class="lin" style="padding:0"><span class="small">Talla M</span><b>₡3.500</b></div></div>
+          <div>
+            <p class="ref-desc"><span class="ref-l">M</span><span class="ref-l">V</span><span class="ref-sep">-</span><span class="ref-l">130</span></p>
+            <div class="small mt12" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px">
+              <b>M</b><span class="muted">Lado: M Mujer · H Hombre</span>
+              <b>V</b><span class="muted">Tipo de prenda (tabla)</span>
+              <b>130</b><span class="muted">Número único en toda la tienda, nunca se repite</span>
+            </div>
+          </div>
+        </div>
+        <p class="t3 mt32">Por qué no va el catálogo</p>
+        <p class="small muted mt4" style="max-width:560px">Una prenda puede estar en varios catálogos y los catálogos cambian cada temporada, pero un vestido siempre es un vestido. Si la letra fuera el catálogo, la etiqueta cosida quedaría mal cuando "Navidad" pase a "Básicos". En los catálogos actuales ya hay varias "Referencia 001" que no se distinguen.</p>
+        <p class="t3 mt24">Hoja para imprimir · carta, 12 etiquetas de 4 × 6 cm</p>
+        <div class="hoja mt12" id="hoja"></div>
+      </div>
+      <div>
+        <p class="t3">Tipos de prenda</p>
+        <table class="tipos mt12">
+          <tr><td>A</td><td>Abrigo / suéter</td></tr><tr><td>B</td><td>Blusa / top / body</td></tr><tr><td>C</td><td>Camisa de botones</td></tr><tr><td>E</td><td>Enterizo / mono</td></tr><tr><td>F</td><td>Falda</td></tr><tr><td>J</td><td>Conjunto (juego)</td></tr><tr><td>P</td><td>Pantalón / jogger</td></tr><tr><td>R</td><td>Baño y playa</td></tr><tr><td>S</td><td>Short</td></tr><tr><td>T</td><td>Camiseta / polo</td></tr><tr><td>V</td><td>Vestido</td></tr><tr><td>X</td><td>Accesorio</td></tr>
+        </table>
+        <p class="small muted mt16">La misma letra vale para Mujer y Hombre: <b>MS</b> es un short de mujer y <b>HS</b> uno de hombre. La talla no va en el código, va aparte en la etiqueta: <b>MV-130 · M</b>.</p>
+        <p class="small muted mt8">Los 160 productos de los catálogos actuales ya tienen código asignado, de <b>MV-001</b> a <b>HJ-160</b>, en <code>datos/catalogo-actual.json</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== VENTAS, PROMOS Y FOTOS ===================== -->
+  <section class="bloque" id="ventas">
+    <header><h2 class="t2">Ventas, inventario, promos y fotos</h2><p class="muted mt4">Como las compras no pasan por la tienda, las ventas se anotan a mano. Anotar una prenda toma 3 toques y menos de 20 segundos. Con esas ventas se arma el resumen. Las promos se configuran una vez, la tienda las calcula sola y las ventas guardan cuál se usó.</p></header>
+    <div class="screens">
+
+      <!-- V1 Resumen -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:170px">
+        <div class="ptb"><h2 class="t1">Ventas</h2><a class="ib" aria-label="Historial"><i data-i="calendar"></i></a></div>
+        <div class="seg" style="margin:8px 16px 0"><a>Semana</a><a class="on">Diciembre</a><a>Año</a></div>
+        <div class="kpis">
+          <div class="kpi"><p class="xs muted">Vendido</p><p class="v">₡186.500</p><p class="delta">▲ 18 % vs noviembre</p></div>
+          <div class="kpi"><p class="xs muted">Prendas</p><p class="v">41</p><p class="xs muted">en 25 ventas</p></div>
+          <div class="kpi"><p class="xs muted">Venta promedio</p><p class="v">₡7.460</p><p class="delta baja">▼ 4 %</p></div>
+          <div class="kpi"><p class="xs muted">Por lado</p><div class="split mt8"><i style="flex:72"></i><i style="flex:28"></i></div><p class="xs muted mt4">Mujer 72 % · Hombre 28 %</p></div>
+        </div>
+        <div class="pad mt24"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Ventas por día</span><span class="xs muted">máx. ₡24.000 · 12 dic</span></div>
+          <div class="bars mt12" data-bars="9000 4500 0 15500 11000 7000 3500 18000 6500 0 13500 24000 10500 14000"></div>
+          <div class="xs muted" style="display:flex;justify-content:space-between;margin-top:6px"><span>1 dic</span><span>14 dic</span></div>
+        </div>
+        <div class="pad mt24"><span class="t3">Lo más vendido</span>
+          <div class="top mt8">
+            <div><img src="img/vestido_cafe.jpg" alt=""><div class="tx"><div class="small"><b>MV-001</b> Vestido color café</div><div class="trk"><i style="width:100%"></i></div></div><span class="small">9</span></div>
+            <div><img src="img/camisa_volcom.jpg" alt=""><div class="tx"><div class="small"><b>HT-128</b> Camiseta Volcom azul</div><div class="trk"><i style="width:67%"></i></div></div><span class="small">6</span></div>
+            <div><img src="img/blusa_rayas.jpg" alt=""><div class="tx"><div class="small"><b>MB-002</b> Blusa a rayas</div><div class="trk"><i style="width:56%"></i></div></div><span class="small">5</span></div>
+            <div><img src="img/tortuga_blanca.jpg" alt=""><div class="tx"><div class="small"><b>MB-008</b> Blusa cuello tortuga</div><div class="trk"><i style="width:44%"></i></div></div><span class="small">4</span></div>
+          </div>
+        </div>
+        <div class="caja"><div style="display:flex;gap:10px;align-items:center"><i data-i="gift" class="s18"></i><b>Cerca del tatuaje de regalo</b></div><p class="mt4">Ana R. lleva 3 de 4 · Karla M. lleva 3 de 4</p></div>
+        <div class="pad"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Pago</span><span class="xs muted">SINPE 80 % · Efectivo 20 %</span></div><div class="split mt8"><i style="flex:80"></i><i style="flex:20"></i></div></div>
+        <div class="pad mt24"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Últimas ventas</span><a class="lnk">Ver todas</a></div>
+          <div class="opt"><div><span class="small"><b>Hoy</b> · Ana R. · SINPE</span><p class="xs muted">MV-001 M · HT-128 L ×2</p></div><b>₡14.500</b></div>
+          <div class="opt"><div><span class="small"><b>Ayer</b> · Efectivo</span><p class="xs muted">MB-002 M</p></div><b>₡3.500</b></div>
+        </div>
+      </div>
+      <a class="fab"><i data-i="plus" class="s18"></i>Venta</a>
+      <nav class="abajo nav" data-nav="ventas"></nav></div>
+      <figcaption><b>A10 · Resumen de ventas</b>Es lo primero que se ve al abrir el panel. Cada número se compara con el periodo anterior. El gráfico es de una sola serie, sin leyenda, y al tocar una barra muestra el día y el monto. "Cerca del tatuaje" usa los nombres anotados en las ventas. <span class="req">RV-06</span> <span class="req">RV-08</span></figcaption></figure>
+
+      <!-- V2 Registrar venta -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:110px">
+        <div class="tb"><a class="ib"><i data-i="x"></i></a><div class="cr"><b>Nueva venta</b></div><span class="ib"></span></div>
+        <div class="busca" style="color:var(--ink)"><i data-i="search" class="s18"></i>001<span class="muted xs" style="margin-left:auto">número, código o nombre</span></div>
+        <div class="selp">
+          <div style="display:flex;gap:12px"><img src="img/vestido_cafe.jpg" alt=""><div><p class="small"><b>MV-001</b> · Vestido color café</p><p class="xs muted">Otoño / Invierno · quedan M 1, L 3</p></div></div>
+          <p class="eyebrow muted mt12">Talla</p>
+          <div class="tallas mt8"><span class="ta on">M</span><span class="ta">L</span><span class="ta ag">XL</span></div>
+          <div style="display:flex;gap:12px;align-items:flex-end" class="mt12">
+            <div><p class="eyebrow muted">Cantidad</p><div class="step mt8"><button><i data-i="minus" class="s16"></i></button><span>1</span><button><i data-i="plus" class="s16"></i></button></div></div>
+            <label class="fld" style="flex:1;margin:0"><span class="lb xs">Precio</span><div class="inp" style="min-height:40px;padding:8px 12px"><span class="muted">₡</span>3.500</div></label>
+          </div>
+          <a class="btn sec mt12" style="height:44px"><i data-i="plus" class="s16"></i>Agregar a la venta</a>
+        </div>
+        <div class="pad mt16"><p class="eyebrow muted">En esta venta</p>
+          <div class="opt"><div class="small"><b>HT-128</b> Camiseta Volcom azul · L × 2</div><span class="small">₡15.000</span></div>
+          <div class="opt" style="color:var(--estado-ok)"><span class="small">Promo 2 × ₡11.000</span><span class="small">−₡4.000</span></div>
+          <label class="fld"><span class="lb">Clienta (opcional)</span><div class="inp">Ana R.</div><p class="hint" style="color:var(--estado-ok)">Lleva 3 de 4 este mes. Con esta venta gana el tatuaje de regalo.</p></label>
+          <div class="fld"><span class="lb">Pago</span><div class="seg"><a class="on">SINPE</a><a>Efectivo</a><a>Otro</a></div></div>
+          <div class="opt mt8" style="border:0"><span class="small muted">Fecha</span><span class="small" style="display:flex;gap:6px;align-items:center">Hoy, 14 dic<i data-i="down" class="s16"></i></span></div>
+        </div>
+      </div>
+      <div class="abajo foot"><a class="btn">Guardar venta · ₡14.500</a></div></div>
+      <figcaption><b>A11 · Registrar venta</b>Se escribe el número de la etiqueta y aparece la prenda. Se toca la talla y se agrega. El precio sale solo, con la promo aplicada, y se puede corregir. Si el inventario está activo se descuenta al guardar; las tallas en 0 salen tachadas. <span class="req">RV-01</span> <span class="req">RV-02</span> <span class="req">RV-03</span></figcaption></figure>
+
+      <!-- V3 Ficha del artículo -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Productos<span class="sep">›</span><b>MV-001</b></div><a class="ib"><i data-i="printer"></i></a></div>
+        <div class="pad" style="display:flex;gap:12px;align-items:center"><img src="img/vestido_cafe.jpg" alt="" style="width:56px;height:70px;object-fit:cover;border-radius:2px"><div><p class="eyebrow muted">MV-001</p><p class="serif" style="font-size:24px;line-height:26px">Vestido color café</p></div></div>
+        <div class="tabs mt12"><a>Datos</a><a>Fotos</a><a class="on">Ventas y existencias</a></div>
+        <div class="kpis" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="kpi"><p class="xs muted">Vendidas</p><p class="v">9</p></div>
+          <div class="kpi"><p class="xs muted">Ingresos</p><p class="v">₡31.500</p></div>
+          <div class="kpi"><p class="xs muted">Última</p><p class="v" style="font-size:16px">hoy</p></div>
+        </div>
+        <div class="pad mt24"><span class="t3">Existencias</span>
+          <div class="opt"><span>M</span><div class="step" style="margin:0"><button><i data-i="minus" class="s16"></i></button><span>1</span><button><i data-i="plus" class="s16"></i></button></div></div>
+          <div class="opt"><span>L</span><div class="step" style="margin:0"><button><i data-i="minus" class="s16"></i></button><span>3</span><button><i data-i="plus" class="s16"></i></button></div></div>
+          <div class="opt"><span>XL <span class="tag" style="color:var(--estado-agotado)">Agotada</span></span><div class="step" style="margin:0"><button><i data-i="minus" class="s16"></i></button><span>0</span><button><i data-i="plus" class="s16"></i></button></div></div>
+          <div style="display:flex;gap:8px" class="mt12"><a class="btn peq" style="flex:1"><i data-i="box" class="s16"></i>Llegó mercadería</a><a class="btn sec peq" style="flex:1">Ajuste</a></div>
+        </div>
+        <div class="pad mt24" style="padding-bottom:28px"><span class="t3">Movimientos</span>
+          <div class="mov"><span class="xs muted">14 dic</span><span class="small">Venta · Ana R.</span><b class="small menos">−1 M</b></div>
+          <div class="mov"><span class="xs muted">9 dic</span><span class="small">Venta</span><b class="small menos">−1 L</b></div>
+          <div class="mov"><span class="xs muted">5 dic</span><span class="small">Llegó mercadería</span><b class="small mas">+4 L</b></div>
+          <div class="mov"><span class="xs muted">2 dic</span><span class="small">Ajuste · dañada</span><b class="small menos">−1 XL</b></div>
+        </div>
+      </div></div>
+      <figcaption><b>A12 · Ficha del artículo</b>Dentro de cada producto, una pestaña con lo vendido, las existencias por talla y el historial. Los botones −/+ y "Llegó mercadería" registran movimientos, así que las existencias siempre cuadran con el historial. <span class="req">RV-07</span> <span class="req">RI-07</span> <span class="req">RI-08</span></figcaption></figure>
+
+      <!-- V4 Movimiento -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="overflow:hidden">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Productos<span class="sep">›</span><b>MV-001</b></div></div>
+        <div class="kpis" style="grid-template-columns:1fr 1fr 1fr"><div class="kpi"><p class="v">9</p></div><div class="kpi"><p class="v">₡31.500</p></div><div class="kpi"><p class="v">hoy</p></div></div>
+      </div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <h3 class="t3" style="font-size:18px">Movimiento de inventario</h3>
+        <div class="seg mt12"><a class="on">Llegó</a><a>Ajuste</a><a>Devolución</a></div>
+        <p class="eyebrow muted mt16">Talla</p>
+        <div class="tallas mt8"><span class="ta">M</span><span class="ta on">L</span><span class="ta">XL</span><span class="ta w">+ Talla</span></div>
+        <p class="eyebrow muted mt16">Cantidad</p>
+        <div class="step mt8" style="height:44px"><button style="width:44px;height:44px"><i data-i="minus" class="s16"></i></button><span style="min-width:40px;font-size:18px">4</span><button style="width:44px;height:44px"><i data-i="plus" class="s16"></i></button></div>
+        <label class="fld"><span class="lb">Nota (opcional)</span><div class="inp muted">Ej.: pedido de diciembre</div></label>
+        <a class="btn mt16">Guardar · L pasa de 3 a 7</a>
+      </div></div>
+      <figcaption><b>A13 · Movimiento de inventario</b>Tres motivos: llegó mercadería, ajuste (dañada, regalo, conteo) y devolución. El botón dice cómo quedan las existencias antes de guardar. <span class="req">RI-07</span></figcaption></figure>
+
+      <!-- V5 Promos -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:170px">
+        <div class="ptb"><h2 class="t1">Promos</h2></div>
+        <p class="eyebrow muted pad mt12">Activas</p>
+        <div class="promo-row"><span class="pbadge">3×2</span><div class="tx"><b>3×2 en blusas</b><p class="xs muted">Lleva 3, paga 2 · Otoño / Invierno · hasta 31 dic</p><p class="xs mt4">Vendido con esta promo: <b>₡42.000</b></p></div><span class="sw on"></span></div>
+        <div class="promo-row"><span class="pbadge">2×₡11mil</span><div class="tx"><b>Camisetas y polos</b><p class="xs muted">Combo 2 por ₡11.000 · Camisas, Tipo polo</p><p class="xs mt4">Vendido con esta promo: <b>₡33.000</b></p></div><span class="sw on"></span></div>
+        <div class="promo-row"><span class="pbadge"><i data-i="gift" class="s16"></i></span><div class="tx"><b>Tatuaje de regalo</b><p class="xs muted">4 prendas en el mes · toda la tienda · solo aviso</p></div><span class="sw on"></span></div>
+        <p class="eyebrow muted pad mt24">Programadas</p>
+        <div class="promo-row"><span class="pbadge">−20 %</span><div class="tx"><b>Rebaja de Navidad</b><p class="xs muted">Rebaja 20 % · Navidad · del 20 al 26 dic</p></div><span class="sw on"></span></div>
+        <p class="eyebrow muted pad mt24">Terminadas</p>
+        <div class="promo-row off"><span class="pbadge">₡4.000</span><div class="tx"><b>Vestido de gala a ₡4.000</b><p class="xs muted">Rebaja · MV-021 · terminó el 30 nov</p></div><span class="sw"></span></div>
+      </div>
+      <a class="fab"><i data-i="plus" class="s18"></i>Promo</a>
+      <nav class="abajo nav" data-nav="promos"></nav></div>
+      <figcaption><b>A14 · Promos</b>Las promos que ya usa la dueña: 3×2, combo "2 × ₡11.000", rebajas y el tatuaje de regalo. Se programan con fecha y se apagan solas al vencer. Cada una dice cuánto se vendió con ella. <span class="req">RP-01</span> <span class="req">RP-02</span> <span class="req">RP-05</span></figcaption></figure>
+
+      <!-- V6 Crear promo -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:110px">
+        <div class="tb"><a class="ib"><i data-i="x"></i></a><div class="cr"><b>Nueva promo</b></div></div>
+        <div class="grupo">
+          <span class="t3">Tipo</span>
+          <div class="tipos-promo mt12">
+            <div class="radiocard"><span class="rd"></span><div><b>Rebaja</b><p class="xs muted">Precio nuevo o %</p></div></div>
+            <div class="radiocard on"><span class="rd on"></span><div><b>Lleva y paga</b><p class="xs muted">3×2, 2×1…</p></div></div>
+            <div class="radiocard"><span class="rd"></span><div><b>Combo</b><p class="xs muted">2 por ₡11.000</p></div></div>
+            <div class="radiocard"><span class="rd"></span><div><b>Regalo</b><p class="xs muted">Solo un aviso</p></div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label class="fld"><span class="lb">Lleva</span><div class="inp">3</div></label>
+            <label class="fld"><span class="lb">Paga</span><div class="inp">2</div></label>
+          </div>
+          <p class="hint">Se regala la más barata de cada 3.</p>
+        </div>
+        <div class="grupo">
+          <span class="t3">¿A qué aplica?</span>
+          <div class="seg mt12"><a>Prendas</a><a class="on">Catálogos</a><a>Todo</a></div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px" class="mt12"><a class="chip on"><i data-i="check" class="s16"></i>Otoño / Invierno</a><a class="chip">Navidad</a><a class="chip">Conjuntos</a></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label class="fld"><span class="lb">Desde</span><div class="inp">Hoy</div></label>
+            <label class="fld"><span class="lb">Hasta</span><div class="inp">31 dic</div></label>
+          </div>
+        </div>
+        <div class="grupo" style="border:0">
+          <p class="eyebrow muted">Así se verá</p>
+          <div style="display:flex;gap:12px;align-items:flex-start" class="mt8">
+            <div class="card" style="width:110px"><div class="ph"><img src="img/blusa_rayas.jpg" alt=""><span class="pchip">3×2</span></div><div class="cn xs">Blusa a rayas</div><div class="cp xs">₡3.500</div></div>
+            <div class="caja" style="margin:0;flex:1"><p class="xs">En la bolsa, con 3 blusas:</p><p class="small mt4"><b>Promo 3×2 −₡3.500</b></p></div>
+          </div>
+        </div>
+      </div>
+      <div class="abajo foot"><a class="btn">Crear promo</a></div></div>
+      <figcaption><b>A15 · Crear promo</b>Se elige el tipo y los campos cambian según el tipo. La vista previa muestra la etiqueta en la tarjeta y el descuento en la bolsa. Si a una prenda le tocan dos promos, se aplica la que más ahorra. <span class="req">RP-01</span> <span class="req">RP-04</span></figcaption></figure>
+
+      <!-- V7 Etiquetas -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="padding-bottom:110px">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Productos<span class="sep">›</span><b>Etiquetas</b></div></div>
+        <div class="pad"><h2 class="t2">Imprimir etiquetas</h2><p class="small muted mt4">3 prendas · 7 etiquetas · 1 hoja</p></div>
+        <div class="mt12" style="border-top:1px solid var(--line)">
+          <div class="pr"><img src="img/vestido_cafe.jpg" alt=""><div class="tx"><div class="t3">MV-001 · Vestido color café</div><div class="tallas mt8"><span class="mini">M <b>1</b></span><span class="mini">L <b>3</b></span></div></div></div>
+          <div class="pr"><img src="img/blusa_rayas.jpg" alt=""><div class="tx"><div class="t3">MB-002 · Blusa a rayas</div><div class="tallas mt8"><span class="mini">M <b>1</b></span><span class="mini">L <b>1</b></span></div></div></div>
+          <div class="pr"><img src="img/camisa_volcom.jpg" alt=""><div class="tx"><div class="t3">HT-128 · Camiseta Volcom azul</div><div class="tallas mt8"><span class="mini">M <b>1</b></span></div></div></div>
+        </div>
+        <p class="eyebrow muted pad mt16">Vista previa</p>
+        <div class="pad mt8"><div class="hoja mini-hoja" id="hoja2"></div></div>
+      </div>
+      <div class="abajo foot"><a class="btn"><i data-i="printer" class="s18"></i>Imprimir 7 etiquetas</a></div></div>
+      <figcaption><b>A16 · Imprimir etiquetas</b>Se marcan prendas en la lista de Productos y se ajusta cuántas etiquetas van por talla. Con inventario activo propone una por unidad. Se imprime desde el navegador en hoja carta. <span class="req">RA-14</span></figcaption></figure>
+
+      <!-- F1 Fotos -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll" style="overflow:hidden">
+        <div class="tb"><a class="ib"><i data-i="x"></i></a><div class="cr"><b>Editar producto</b></div></div>
+        <div class="grupo" style="border:0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Fotos</span><span class="xs muted">5 de 8</span></div>
+          <div class="fgrid mt12">
+            <div class="sel"><img src="img/vestido_cafe.jpg" alt=""><span class="lbl"><i data-i="star" class="s16"></i>Principal</span></div>
+            <div><img src="img/tortuga_blanca.jpg" alt=""></div>
+            <div class="marcada"><img src="img/cardigan_beige.jpg" alt=""><span class="chk"><i data-i="check" class="s16"></i></span></div>
+            <div><img src="img/blusa_marron.jpg" alt=""></div>
+            <div><img src="img/abrigo_rojo.jpg" alt=""></div>
+            <div class="add"><i data-i="upload"></i>Subir<br>varias</div>
+          </div>
+          <p class="hint mt8">Toca una foto para sus opciones. Mantén y arrastra para ordenar.</p>
+        </div>
+      </div>
+      <div class="scrim"></div>
+      <div class="sheet">
+        <div class="grab"></div>
+        <div style="display:flex;gap:12px;align-items:center"><img src="img/cardigan_beige.jpg" alt="" style="width:48px;height:60px;object-fit:cover;border-radius:2px"><span class="t3">Foto 3</span></div>
+        <a class="opt mt8"><span style="display:flex;gap:12px;align-items:center"><i data-i="star" class="s18"></i>Hacer principal</span></a>
+        <a class="opt"><span style="display:flex;gap:12px;align-items:center"><i data-i="crop" class="s18"></i>Encuadrar y centrar</span></a>
+        <a class="opt"><span style="display:flex;gap:12px;align-items:center"><i data-i="rotate" class="s18"></i>Girar</span></a>
+        <a class="opt" style="border:0;color:var(--estado-agotado)"><span style="display:flex;gap:12px;align-items:center"><i data-i="trash" class="s18"></i>Quitar foto</span></a>
+      </div></div>
+      <figcaption><b>A17 · Fotos: principal y opciones</b>"Subir varias" abre la galería del celular con selección múltiple y cada foto muestra su progreso. Para cambiar la principal se toca la foto y "Hacer principal", sin arrastrar nada. <span class="req">RIM-04</span> <span class="req">RIM-05</span></figcaption></figure>
+
+      <!-- F2 Encuadre -->
+      <figure class="scr"><div class="phone editor"><div class="scroll" style="overflow:hidden">
+        <div class="tb" style="background:none"><a class="ib"><i data-i="x"></i></a><div class="cr" style="color:inherit;text-align:center"><b style="color:inherit">Encuadrar</b></div><a class="ib lnk" style="width:auto;padding:0 8px;text-decoration:none">Listo</a></div>
+        <div class="lienzo"><img src="img/cardigan_beige.jpg" alt=""><div class="marco"><i></i><i></i><i></i><i></i></div></div>
+        <p class="xs" style="text-align:center;opacity:.8;margin-top:12px">Arrastra para mover · pellizca para acercar</p>
+        <div class="pad mt16"><div style="display:flex;align-items:center;gap:12px"><i data-i="minus" class="s16"></i><div class="slider"><i style="width:40%"></i><b style="left:40%"></b></div><i data-i="plus" class="s16"></i></div></div>
+        <div class="herr mt16"><a><i data-i="rotate"></i>Girar</a><a><i data-i="crop"></i>Centrar</a><a><i data-i="refresh"></i>Original</a></div>
+        <div class="pad mt16" style="display:flex;gap:12px;align-items:center"><div class="card" style="width:64px"><div class="ph"><img src="img/cardigan_beige.jpg" alt="" style="object-position:50% 30%;transform:scale(1.15)"></div></div><p class="xs" style="opacity:.8">Así se ve en la tarjeta de la tienda</p></div>
+      </div></div>
+      <figcaption><b>A18 · Encuadre</b>El marco 4:5 es la tarjeta de la tienda. Se mueve la foto con el dedo, se acerca con zoom, se gira o se centra con un toque. No se pierde nada: se guarda el encuadre y "Original" lo deshace. No usa librerías, solo el navegador. <span class="req">RIM-06</span></figcaption></figure>
+
+      <!-- F3 Referencia y estado -->
+      <figure class="scr"><div class="phone corto lado-base"><div class="scroll">
+        <div class="tb"><a class="ib"><i data-i="x"></i></a><div class="cr"><b>Nuevo producto</b></div></div>
+        <div class="grupo">
+          <div class="fld" style="margin-top:0"><span class="lb">Lado</span><div class="seg"><a class="on">Mujer</a><a>Hombre</a></div></div>
+          <div class="fld"><span class="lb">Tipo de prenda</span>
+            <div class="tipos-grid"><a>A<small>Abrigo</small></a><a>B<small>Blusa</small></a><a>C<small>Camisa</small></a><a>E<small>Enterizo</small></a><a>F<small>Falda</small></a><a>J<small>Conjunto</small></a><a>P<small>Pantalón</small></a><a>R<small>Playa</small></a><a>S<small>Short</small></a><a>T<small>Camiseta</small></a><a class="on">V<small>Vestido</small></a><a>X<small>Accesorio</small></a></div>
+          </div>
+          <div class="refbox mt16"><div><p class="xs muted">Referencia</p><p class="ref" style="font-size:34px;line-height:38px">MV-161</p><p class="xs muted">Siguiente número libre</p></div><a class="lnk">Cambiar</a></div>
+        </div>
+        <div class="grupo" style="border:0">
+          <div class="fld" style="margin-top:0"><span class="lb">Estado</span><div class="seg"><a>Disponible</a><a class="on">Apartada</a><a>Por encargo</a></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <label class="fld"><span class="lb">Hasta</span><div class="inp">29 dic</div><p class="hint">15 días</p></label>
+            <label class="fld"><span class="lb">Para (opcional)</span><div class="inp">Karla M.</div></label>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><b>A19 · Referencia y estado</b>Al elegir lado y tipo aparece la referencia con el siguiente número libre. Los estados "Apartada" (hasta 15 días) y "Por encargo" (3 a 5 días) son los que usan los catálogos actuales. <span class="req">RA-11</span> <span class="req">RA-13</span></figcaption></figure>
+
+      <!-- T1 Tarjetas con promos y estados -->
+      <figure class="scr"><div class="phone corto lado-mujer"><div class="scroll">
+        <div class="grid" style="padding-top:16px;padding-bottom:24px">
+          <a class="card"><div class="ph"><img src="img/vestido_cafe.jpg" alt=""><span class="pchip">−22 %</span></div><div class="cn">Vestido color café</div><div class="cp">₡3.500 <span class="tachado">₡4.500</span></div></a>
+          <a class="card"><div class="ph"><img src="img/blusa_rayas.jpg" alt=""><span class="pchip">3×2</span></div><div class="cn">Blusa a rayas</div><div class="cp">₡3.500</div></a>
+          <a class="card"><div class="ph ag"><img src="img/blusa_verde.jpg" alt=""><span class="badge" style="color:var(--ink)">Apartada</span></div><div class="cn">Blusa verde</div><div class="cp" style="color:var(--muted);font-weight:500">₡3.500</div></a>
+          <a class="card"><div class="ph"><img src="img/blusa_marron.jpg" alt=""></div><div class="cm">Por encargo · 3 a 5 días</div><div class="cn">Blusa marrón</div><div class="cp">₡3.500</div></a>
+        </div>
+      </div></div>
+      <figcaption><b>Tienda · Promos y estados en tarjetas</b>Rebaja con el precio anterior tachado. 3×2 y combo como etiqueta sobre la foto. Una prenda apartada se ve atenuada y no se puede agregar. Por encargo avisa los días de entrega. <span class="req">RP-03</span> <span class="req">RT-15</span></figcaption></figure>
+
+      <!-- T2 Bolsa con promos -->
+      <figure class="scr"><div class="phone lado-base"><div class="scroll pb">
+        <div class="tb"><a class="ib"><i data-i="back"></i></a><div class="cr">Inicio<span class="sep">›</span><b>Bolsa</b></div><span class="ib"></span></div>
+        <div class="pad"><h2 class="t1">Tu bolsa</h2><p class="small muted mt4">5 prendas</p></div>
+        <div class="mt12" style="border-top:1px solid var(--line)">
+          <div class="it"><img src="img/blusa_rayas.jpg" alt=""><div class="tx"><span>Blusa a rayas</span><span class="xs muted">Talla M · MB-002</span><span class="small" style="font-weight:600;margin-top:2px">₡3.500 <span class="pchip" style="position:static;margin-left:4px">3×2</span></span><div class="step"><button><i data-i="minus" class="s16"></i></button><span>2</span><button><i data-i="plus" class="s16"></i></button></div></div></div>
+          <div class="it"><img src="img/blusa_verde.jpg" alt=""><div class="tx"><span>Blusa verde</span><span class="xs muted">Talla L · MB-006</span><span class="small" style="font-weight:600;margin-top:2px">₡3.500 <span class="pchip" style="position:static;margin-left:4px">3×2</span></span><div class="step"><button><i data-i="minus" class="s16"></i></button><span>1</span><button><i data-i="plus" class="s16"></i></button></div></div></div>
+          <div class="it"><img src="img/camisa_volcom.jpg" alt=""><div class="tx"><span>Camiseta Volcom azul</span><span class="xs muted">Talla L · HT-128</span><span class="small" style="font-weight:600;margin-top:2px">₡7.500 <span class="promo" style="margin-left:4px">2 × ₡11.000</span></span><div class="step"><button><i data-i="minus" class="s16"></i></button><span>2</span><button><i data-i="plus" class="s16"></i></button></div></div></div>
+        </div>
+        <div class="pad mt12">
+          <div class="lin"><span class="muted">Precio de lista</span><span>₡25.500</span></div>
+          <div class="lin" style="color:var(--estado-ok)"><span>Promo 3×2 en blusas</span><span>−₡3.500</span></div>
+          <div class="lin" style="color:var(--estado-ok)"><span>Promo 2 × ₡11.000</span><span>−₡4.000</span></div>
+          <div class="lin" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span class="t3">Total</span><span class="price">₡18.000</span></div>
+          <p class="xs muted">Ahorras ₡7.500. Llevando 4 prendas en el mes te regalamos un tatuaje minimalista.</p>
+          <p class="eyebrow muted mt24">Así se enviará tu pedido</p>
+          <div class="msg">Hola, quiero pedir:
+• 2 × Blusa a rayas (MB-002) · Talla M
+• Blusa verde (MB-006) · Talla L
+• 2 × Camiseta Volcom azul (HT-128) · Talla L
+Promo 3×2: −₡3.500 · Promo 2 × ₡11.000: −₡4.000
+Total: ₡18.000</div>
+        </div>
+      </div>
+      <div class="abajo foot"><a class="btn"><i data-i="wa" class="s18"></i>Pedir por WhatsApp · ₡18.000</a></div></div>
+      <figcaption><b>Tienda · Bolsa con promos</b>La bolsa aplica las promos sola y muestra cada descuento en su línea. El mensaje de WhatsApp lleva el mismo total, así la dueña no tiene que recalcular nada. <span class="req">RP-03</span> <span class="req">RP-04</span></figcaption></figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== ESCRITORIO ===================== -->
+  <section class="bloque" id="escritorio">
+    <header><h2 class="t2">Escritorio</h2><p class="muted mt4">Las mismas pantallas en una computadora (1280 px). Se mantienen los colores, las letras, las tarjetas y los dos lados. Lo que cambia con el espacio: la navegación pasa arriba, los filtros quedan a la izquierda, el producto se ve en dos columnas, la bolsa se abre de lado y el panel suma un menú lateral y tablas. Cada ventana se puede deslizar.</p></header>
+
+    <div class="wlist">
+
+      <!-- E1 Inicio -->
+      <figure class="wfig"><div class="wscale"><div class="web lado-base">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">ortiizmoda.com</span></div>
+        <div class="wbody"><div class="wscroll">
+          <header class="wh" data-wh="" data-n="2"></header>
+          <div class="wc">
+            <div class="wintro"><div><p class="eyebrow muted">Catálogo 2026</p><h1 class="wtit mt8">Nueva colección</h1></div><p class="muted" style="max-width:320px">Elige por dónde empezar: Mujer, Hombre o todo junto.</p></div>
+            <div class="wlados">
+              <a class="lt lado-mujer"><img src="img/vestido_cafe.jpg" alt=""><div class="ov"><div class="nm">Mujer</div><div class="ct">4 catálogos · 26 prendas</div></div><span class="circ"><i data-i="arrow" class="s18"></i></span></a>
+              <a class="lt lado-hombre"><img src="img/polo_negro.jpg" alt=""><div class="ov"><div class="nm">Hombre</div><div class="ct">3 catálogos · 12 prendas</div></div><span class="circ"><i data-i="arrow" class="s18"></i></span></a>
+            </div>
+            <a class="tt wtt">
+              <div class="mos"><img src="img/blusa_rayas.jpg" alt=""><img src="img/camisa_volcom.jpg" alt=""><img src="img/abrigo_rojo.jpg" alt=""><img src="img/abrigo_negro.jpg" alt=""></div>
+              <div class="tx"><p class="eyebrow muted">Todo junto</p><p class="nm">Ver todo</p><p class="small muted">Mujer y Hombre · 38 prendas, con filtros por talla, precio y catálogo</p></div>
+              <span class="btn sec peq">Ver todo<i data-i="arrow" class="s18"></i></span>
+            </a>
+            <div class="wsh"><h2 class="t1">Catálogos</h2><a class="lnk">Ver todos</a></div>
+            <div class="wcgrid" data-covers="verano camisas otono fiesta" data-eyebrow></div>
+            <div class="wsh"><h2 class="t1">Lo nuevo</h2><a class="lnk">Ver todo</a></div>
+            <div class="wgrid g5" data-cards="vestido volcom rayas tortuga polo" data-meta></div>
+            <div class="ps wps"><i data-i="gift"></i><span><b>Promo del mes:</b> 4 prendas en el mes = tatuaje minimalista de regalo.</span></div>
+          </div>
+          <footer class="wfoot" data-wfoot></footer>
+        </div></div>
+      </div></div>
+      <figcaption><b>E1 · Inicio</b>Menú arriba con Mujer, Hombre, Todo y Catálogos, buscador por nombre o número, tema y bolsa. Mujer y Hombre quedan lado a lado y grandes. "Todo junto" ocupa una franja completa. Catálogos en 4 columnas y "Lo nuevo" en 5. <span class="req">RT-01</span> <span class="req">RNF-01</span></figcaption></figure>
+
+      <!-- E2 Catálogo -->
+      <figure class="wfig"><div class="wscale"><div class="web lado-mujer">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">ortiizmoda.com/mujer/otono-invierno</span></div>
+        <div class="wbody"><div class="wscroll">
+          <header class="wh" data-wh="Mujer" data-n="2"></header>
+          <div class="whero"><img src="img/portada_otono.jpg" alt=""><div class="ov"><p class="small muted">Inicio › Mujer › Catálogos</p><p class="eyebrow muted mt24">Mujer</p><h1 class="wtit mt4">Otoño / Invierno</h1><p class="muted mt8">12 prendas · Tallas S a XL · Abrigos, blusas y vestidos para el frío</p></div></div>
+          <div class="wc wcat">
+            <aside class="filtro">
+              <p class="eyebrow muted">Catálogos de Mujer</p>
+              <div class="flist mt8"><a>Verano<span>14</span></a><a class="on">Otoño / Invierno<span>12</span></a><a>Fiesta<span>8</span></a><a>Básicos<span>6</span></a><a>Todo Mujer<span>126</span></a></div>
+              <div class="fsep"></div>
+              <p class="eyebrow muted">Talla</p>
+              <div class="tallas mt12"><span class="ta">S</span><span class="ta on">M</span><span class="ta">L</span><span class="ta">XL</span></div>
+              <div class="fsep"></div>
+              <p class="eyebrow muted">Precio</p>
+              <div class="mt8"><div class="opt" style="border:0"><span class="small">Hasta ₡3.500</span><span class="rd on"></span></div><div class="opt" style="border:0"><span class="small">₡3.500 a ₡6.000</span><span class="rd"></span></div><div class="opt" style="border:0"><span class="small">Más de ₡6.000</span><span class="rd"></span></div></div>
+              <div class="fsep"></div>
+              <label class="small" style="display:flex;gap:10px;align-items:center"><span class="ck on"><i data-i="check" class="s16"></i></span>Solo con promo</label>
+              <a class="lnk mt16" style="display:inline-block">Quitar filtros</a>
+            </aside>
+            <div>
+              <div class="wbar"><span class="small muted">Talla M · hasta ₡3.500 · <b style="color:var(--ink)">8 prendas</b></span><span class="chip">Ordenar: más nuevas<i data-i="down" class="s16"></i></span></div>
+              <div class="wgrid" data-cards="vestido rayas tortuga azul cardigan rojo verde marron"></div>
+              <div class="wsh"><h2 class="t2">Sigue explorando</h2></div>
+              <div class="wcgrid" data-covers="verano fiesta basicos camisas" data-eyebrow></div>
+            </div>
+          </div>
+          <footer class="wfoot" data-wfoot></footer>
+        </div></div>
+      </div></div>
+      <figcaption><b>E2 · Catálogo</b>La portada alusiva arriba, junto al nombre del catálogo. A la izquierda, los otros catálogos del lado y los filtros (talla, precio, promo) siempre a la vista; en el celular viven en la hoja "Ordenar y filtrar". Prendas en 4 columnas. La misma pantalla sirve para "Todo". <span class="req">RT-03</span> <span class="req">RT-13</span></figcaption></figure>
+
+      <!-- E3 Producto -->
+      <figure class="wfig"><div class="wscale"><div class="web lado-mujer">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">ortiizmoda.com/p/mv-001</span></div>
+        <div class="wbody"><div class="wscroll">
+          <header class="wh" data-wh="Mujer" data-n="2"></header>
+          <div class="wc">
+            <p class="small muted" style="padding-top:20px">Inicio › Mujer › Otoño / Invierno › <b style="color:var(--ink)">Vestido color café</b></p>
+            <div class="wprod">
+              <div class="wgal">
+                <div class="th"><img class="on" src="img/vestido_cafe.jpg" alt="Foto 1"><img src="img/tortuga_blanca.jpg" alt="Foto 2"><img src="img/cardigan_beige.jpg" alt="Foto 3"></div>
+                <div class="main"><img src="img/vestido_cafe.jpg" alt="Vestido color café"><span class="cnt">1 / 3</span></div>
+              </div>
+              <div class="winfo">
+                <p class="eyebrow muted">Ref. MV-001 · Otoño / Invierno</p>
+                <h1 class="serif mt8" style="font-size:48px;line-height:50px">Vestido color café</h1>
+                <p class="price mt12" style="font-size:24px">₡3.500</p>
+                <p class="muted mt12">Tela stretch · Color café · Ajustado al cuerpo</p>
+                <div style="display:flex;justify-content:space-between;align-items:baseline" class="mt24"><span class="t3">Talla</span><a class="lnk">Guía de tallas</a></div>
+                <div class="tallas mt12"><span class="ta on">M</span><span class="ta">L</span><span class="ta ag">XL</span></div>
+                <a class="btn mt24"><i data-i="bag" class="s18"></i>Agregar a la bolsa · Talla M</a>
+                <a class="btn sec mt12"><i data-i="wa" class="s18"></i>Preguntar por WhatsApp</a>
+                <div class="caja" style="margin:20px 0 0">Pedidos por WhatsApp; pago por SINPE Móvil o en efectivo. ¿No está tu talla? Pregunta: a veces se trae por encargo.</div>
+                <p class="t3 mt24">Descripción</p>
+                <p class="muted mt4">Vestido de manga larga, cuello alto y largo a la rodilla. Tela que se ajusta al cuerpo sin apretar.</p>
+              </div>
+            </div>
+            <div class="wsh"><h2 class="t1">Del mismo catálogo</h2><a class="lnk">Ver catálogo</a></div>
+            <div class="wgrid g5" data-cards="rayas tortuga azul cardigan rojo"></div>
+          </div>
+          <footer class="wfoot" data-wfoot></footer>
+        </div></div>
+      </div></div>
+      <figcaption><b>E3 · Producto</b>Fotos a la izquierda con miniaturas para cambiar de foto; a la derecha los datos y los botones, que se quedan quietos mientras se mira la galería. Abajo, más prendas del mismo catálogo. <span class="req">RT-05</span> <span class="req">RT-06</span></figcaption></figure>
+
+      <!-- E4 Bolsa -->
+      <figure class="wfig"><div class="wscale"><div class="web lado-mujer">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">ortiizmoda.com/mujer/otono-invierno</span></div>
+        <div class="wbody"><div class="wscroll" style="overflow:hidden">
+          <header class="wh" data-wh="Mujer" data-n="5"></header>
+          <div class="whero" style="height:240px"><img src="img/portada_otono.jpg" alt=""><div class="ov"><h1 class="wtit">Otoño / Invierno</h1></div></div>
+          <div class="wc" style="padding-top:32px"><div class="wgrid" data-cards="vestido rayas tortuga azul cardigan rojo verde marron"></div></div>
+        </div>
+        <div class="scrim"></div>
+        <aside class="wdrawer lado-base">
+          <div class="dhd"><div><h2 class="t2">Tu bolsa</h2><p class="small muted">5 prendas</p></div><button class="ib" aria-label="Cerrar"><i data-i="x"></i></button></div>
+          <div class="dbody">
+            <div class="it"><img src="img/blusa_rayas.jpg" alt=""><div class="tx"><span>Blusa a rayas</span><span class="xs muted">Talla M · MB-002</span><span class="small" style="font-weight:600;margin-top:2px">₡3.500 <span class="pchip" style="position:static;margin-left:4px">3×2</span></span><div class="step"><button><i data-i="minus" class="s16"></i></button><span>2</span><button><i data-i="plus" class="s16"></i></button></div></div></div>
+            <div class="it"><img src="img/blusa_verde.jpg" alt=""><div class="tx"><span>Blusa verde</span><span class="xs muted">Talla L · MB-006</span><span class="small" style="font-weight:600;margin-top:2px">₡3.500 <span class="pchip" style="position:static;margin-left:4px">3×2</span></span><div class="step"><button><i data-i="minus" class="s16"></i></button><span>1</span><button><i data-i="plus" class="s16"></i></button></div></div></div>
+            <div class="it"><img src="img/camisa_volcom.jpg" alt=""><div class="tx"><span>Camiseta Volcom azul</span><span class="xs muted">Talla L · HT-128</span><span class="small" style="font-weight:600;margin-top:2px">₡7.500 <span class="promo" style="margin-left:4px">2 × ₡11.000</span></span><div class="step"><button><i data-i="minus" class="s16"></i></button><span>2</span><button><i data-i="plus" class="s16"></i></button></div></div></div>
+            <div class="pad mt12">
+              <div class="lin"><span class="muted">Precio de lista</span><span>₡25.500</span></div>
+              <div class="lin" style="color:var(--estado-ok)"><span>Promo 3×2 en blusas</span><span>−₡3.500</span></div>
+              <div class="lin" style="color:var(--estado-ok)"><span>Promo 2 × ₡11.000</span><span>−₡4.000</span></div>
+              <div class="lin" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px"><span class="t3">Total</span><span class="price">₡18.000</span></div>
+              <p class="xs muted">Ahorras ₡7.500.</p>
+              <p class="eyebrow muted mt24">Así se enviará tu pedido</p>
+              <div class="msg">Hola, quiero pedir:
+• 2 × Blusa a rayas (MB-002) · Talla M
+• Blusa verde (MB-006) · Talla L
+• 2 × Camiseta Volcom azul (HT-128) · Talla L
+Promo 3×2: −₡3.500 · Promo 2 × ₡11.000: −₡4.000
+Total: ₡18.000</div>
+            </div>
+          </div>
+          <div class="foot"><a class="btn"><i data-i="wa" class="s18"></i>Pedir por WhatsApp · ₡18.000</a><p class="xs muted mt8" style="text-align:center">Se abre WhatsApp Web o la app con el mensaje listo.</p></div>
+        </aside></div>
+      </div></div>
+      <figcaption><b>E4 · Bolsa</b>En la computadora la bolsa se abre como panel a la derecha, sin salir del catálogo. Mismo contenido que en el celular: promos aplicadas, total y el mensaje que se va a enviar. <span class="req">RT-08</span> <span class="req">RP-03</span></figcaption></figure>
+
+      <!-- E5 Catálogos Hombre -->
+      <figure class="wfig"><div class="wscale"><div class="web lado-hombre">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">ortiizmoda.com/hombre</span></div>
+        <div class="wbody"><div class="wscroll">
+          <header class="wh" data-wh="Hombre" data-n="0"></header>
+          <div class="wc">
+            <div class="wintro"><div><p class="small muted">Inicio › <b style="color:var(--ink)">Hombre</b></p><h1 class="wtit mt8">Catálogos de Hombre</h1><p class="muted mt8">3 catálogos · 12 prendas</p></div><div class="seg" style="width:260px"><a>Mujer</a><a class="on">Hombre</a></div></div>
+            <div class="whgrid">
+              <a class="cov wbig"><img src="img/portada_camisas.jpg" alt=""><div class="ov"><div class="eyebrow">Hombre · destacado</div><div class="nm">Camisas</div><div class="ct">8 prendas · Volcom, Hurley y más</div></div><span class="circ"><i data-i="arrow" class="s18"></i></span></a>
+              <div class="whcol" data-covers="polo deportivo" data-eyebrow></div>
+            </div>
+            <div class="wsh"><h2 class="t1">Todo de Hombre</h2><span class="chip">Ordenar: más nuevas<i data-i="down" class="s16"></i></span></div>
+            <div class="wgrid" data-cards="polo volcom hurley negro cuadros polo volcom hurley"></div>
+          </div>
+          <footer class="wfoot" data-wfoot></footer>
+        </div></div>
+      </div></div>
+      <figcaption><b>E5 · Explorar catálogos (Hombre)</b>El catálogo destacado ocupa la mitad con su portada; los demás al lado. Debajo, todas las prendas del lado. Hombre conserva el negro y dorado en claro y en oscuro. <span class="req">RT-02</span> <span class="req">D-014</span></figcaption></figure>
+
+      <!-- EP1 Ventas -->
+      <figure class="wfig"><div class="wscale"><div class="web lado-base">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">ortiizmoda.com/••••••/ventas</span></div>
+        <div class="wbody"><div class="pn">
+          <aside class="pside" data-pside="ventas"></aside>
+          <main class="pmain">
+            <div class="ptop"><h1 class="t1">Ventas</h1><div class="seg" style="width:300px"><a>Semana</a><a class="on">Diciembre</a><a>Año</a></div><a class="btn peq"><i data-i="plus" class="s18"></i>Registrar venta</a></div>
+            <div class="kpis wk">
+              <div class="kpi"><p class="xs muted">Vendido</p><p class="v">₡186.500</p><p class="delta">▲ 18 % vs noviembre</p></div>
+              <div class="kpi"><p class="xs muted">Prendas</p><p class="v">41</p><p class="xs muted">en 25 ventas</p></div>
+              <div class="kpi"><p class="xs muted">Venta promedio</p><p class="v">₡7.460</p><p class="delta baja">▼ 4 % vs noviembre</p></div>
+              <div class="kpi"><p class="xs muted">Por lado</p><div class="split mt8"><i style="flex:72"></i><i style="flex:28"></i></div><p class="xs muted mt4">Mujer 72 % · Hombre 28 %</p></div>
+            </div>
+            <div class="pgrid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:20px">
+              <div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Ventas por día</span><span class="xs muted">máx. ₡24.000 · 12 dic</span></div>
+                <div class="bars mt16" style="height:220px" data-bars="9000 4500 0 15500 11000 7000 3500 18000 6500 0 13500 24000 10500 14000"></div>
+                <div class="xs muted" style="display:flex;justify-content:space-between;margin-top:6px"><span>1 dic</span><span>14 dic</span></div></div>
+              <div class="pcard"><span class="t3">Lo más vendido</span>
+                <div class="top mt8">
+                  <div><img src="img/vestido_cafe.jpg" alt=""><div class="tx"><div class="small"><b>MV-001</b> Vestido color café</div><div class="trk"><i style="width:100%"></i></div></div><span class="small">9</span></div>
+                  <div><img src="img/camisa_volcom.jpg" alt=""><div class="tx"><div class="small"><b>HT-128</b> Camiseta Volcom azul</div><div class="trk"><i style="width:67%"></i></div></div><span class="small">6</span></div>
+                  <div><img src="img/blusa_rayas.jpg" alt=""><div class="tx"><div class="small"><b>MB-002</b> Blusa a rayas</div><div class="trk"><i style="width:56%"></i></div></div><span class="small">5</span></div>
+                  <div><img src="img/tortuga_blanca.jpg" alt=""><div class="tx"><div class="small"><b>MB-008</b> Blusa cuello tortuga</div><div class="trk"><i style="width:44%"></i></div></div><span class="small">4</span></div>
+                </div></div>
+            </div>
+            <div class="pgrid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-top:20px">
+              <div class="pcard" style="padding:0"><div style="display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 6px"><span class="t3">Últimas ventas</span><a class="lnk">Ver historial</a></div>
+                <table class="tbl"><thead><tr><th>Fecha</th><th>Clienta</th><th>Prendas</th><th>Pago</th><th style="text-align:right">Total</th></tr></thead><tbody>
+                  <tr><td>Hoy</td><td>Ana R.</td><td>MV-001 M · HT-128 L ×2</td><td>SINPE</td><td class="num">₡14.500</td></tr>
+                  <tr><td>Ayer</td><td class="muted">—</td><td>MB-002 M</td><td>Efectivo</td><td class="num">₡3.500</td></tr>
+                  <tr><td>12 dic</td><td>Karla M.</td><td>MB-006 L · MB-008 M</td><td>SINPE</td><td class="num">₡7.000</td></tr>
+                  <tr><td>12 dic</td><td class="muted">—</td><td>HS-138 M</td><td>SINPE</td><td class="num">₡7.500</td></tr>
+                  <tr><td>11 dic</td><td>Ana R.</td><td>MV-021 L</td><td>Efectivo</td><td class="num">₡5.000</td></tr>
+                </tbody></table></div>
+              <div style="display:grid;gap:20px;align-content:start">
+                <div class="caja" style="margin:0"><div style="display:flex;gap:10px;align-items:center"><i data-i="gift" class="s18"></i><b>Cerca del tatuaje de regalo</b></div><p class="mt4">Ana R. lleva 3 de 4 · Karla M. lleva 3 de 4</p></div>
+                <div class="pcard"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Pago</span><span class="xs muted">SINPE 80 % · Efectivo 20 %</span></div><div class="split mt8"><i style="flex:80"></i><i style="flex:20"></i></div></div>
+                <div class="pcard"><span class="t3">Por acabarse</span>
+                  <div class="opt small"><span><b>MV-001</b> Vestido color café · M</span><span>queda 1</span></div>
+                  <div class="opt small"><span><b>MB-002</b> Blusa a rayas · M</span><span>queda 1</span></div>
+                  <div class="opt small" style="border:0"><span><b>HT-128</b> Camiseta Volcom · M</span><span style="color:var(--estado-agotado)">agotada</span></div></div>
+              </div>
+            </div>
+          </main>
+        </div></div>
+      </div></div>
+      <figcaption><b>EP1 · Panel: resumen de ventas</b>En la computadora el menú del panel pasa a la izquierda y el resumen se ve completo sin deslizar: cifras, ventas por día, lo más vendido, últimas ventas, regalo, pago y tallas por acabarse. "Registrar venta" abre la misma pantalla del celular en una ventana. <span class="req">RV-06</span> <span class="req">RV-08</span></figcaption></figure>
+
+      <!-- EP2 Productos -->
+      <figure class="wfig"><div class="wscale"><div class="web lado-base">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">ortiizmoda.com/••••••/productos</span></div>
+        <div class="wbody"><div class="pn">
+          <aside class="pside" data-pside="productos"></aside>
+          <main class="pmain">
+            <div class="ptop"><h1 class="t1">Productos</h1><span class="muted">160 prendas</span><span style="flex:1"></span><a class="btn sec peq"><i data-i="printer" class="s18"></i>Imprimir etiquetas</a><a class="btn peq"><i data-i="plus" class="s18"></i>Producto</a></div>
+            <div class="wtools mt24"><div class="busca" style="margin:0;width:260px;flex:none;white-space:nowrap"><i data-i="search" class="s18"></i>Buscar por nombre o número</div>
+              <div class="chips" style="padding:0"><a class="chip on">Todos 160</a><a class="chip">Mujer 126</a><a class="chip">Hombre 34</a><a class="chip">Apartadas 4</a><a class="chip">Ocultos 1</a></div>
+              <span class="chip" style="margin-left:auto">Catálogo: todos<i data-i="down" class="s16"></i></span></div>
+            <div class="selbar mt16"><span class="ck on"><i data-i="check" class="s16"></i></span><b>3 seleccionadas</b><span style="flex:1"></span><a><i data-i="printer" class="s16"></i>Etiquetas</a><a><i data-i="grid" class="s16"></i>Agregar a catálogo</a><a><i data-i="eye" class="s16"></i>Ocultar</a></div>
+            <table class="tbl mt8"><thead><tr><th style="width:36px"></th><th style="width:56px"></th><th>Ref.</th><th>Nombre</th><th>Catálogo</th><th style="text-align:right">Precio</th><th>Existencias</th><th>Estado</th><th>Visible</th></tr></thead>
+              <tbody data-trows="vestido:M 1 · L 3 · XL 0:Disponible:1:1|rayas:M 1 · L 1:Disponible:1:1|volcom:M 0 · L 2:Disponible:1:1|tortuga:M 2:Disponible:1:0|verde:L 1:Apartada hasta 29 dic:1:0|marron:—:Por encargo · 3 a 5 días:1:0|azul:M 1 · L 1 · XL 1:Disponible:1:0|negro:L 1:Disponible:0:0"></tbody></table>
+            <p class="xs muted mt12">Mostrando 8 de 160 · Cargar más</p>
+          </main>
+        </div></div>
+      </div></div>
+      <figcaption><b>EP2 · Panel: productos</b>Tabla con foto, referencia, catálogo, precio, existencias por talla, estado y visible. Se marcan varias para imprimir etiquetas, agregarlas a un catálogo u ocultarlas de una vez. La búsqueda acepta el número de la etiqueta. <span class="req">RA-03</span> <span class="req">RA-14</span></figcaption></figure>
+
+      <!-- EP3 Editar producto -->
+      <figure class="wfig"><div class="wscale"><div class="web lado-base">
+        <div class="chrome"><span class="dots"><i></i><i></i><i></i></span><span class="url">ortiizmoda.com/••••••/productos/mv-001</span></div>
+        <div class="wbody"><div class="pn">
+          <aside class="pside" data-pside="productos"></aside>
+          <main class="pmain">
+            <p class="small muted">Productos › <b style="color:var(--ink)">MV-001</b></p>
+            <div class="ptop mt8"><h1 class="t1">Vestido color café</h1><span class="xs muted" style="display:flex;gap:6px;align-items:center"><i data-i="check" class="s16"></i>Guardado hace 1 min</span><a class="btn sec peq"><i data-i="store" class="s18"></i>Ver en la tienda</a><a class="btn peq">Guardar</a></div>
+            <div class="tabs mt16" style="padding:0"><a class="on">Datos y fotos</a><a>Ventas y existencias</a></div>
+            <div class="pgrid" style="grid-template-columns:minmax(0,5fr) minmax(0,7fr);margin-top:24px;align-items:start">
+              <div class="pcard">
+                <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="t3">Fotos</span><span class="xs muted">5 de 8</span></div>
+                <div class="fgrid mt12">
+                  <div class="sel"><img src="img/vestido_cafe.jpg" alt=""><span class="lbl"><i data-i="star" class="s16"></i>Principal</span></div>
+                  <div><img src="img/tortuga_blanca.jpg" alt=""></div>
+                  <div><img src="img/cardigan_beige.jpg" alt=""></div>
+                  <div><img src="img/blusa_marron.jpg" alt=""></div>
+                  <div><img src="img/abrigo_rojo.jpg" alt=""></div>
+                  <div class="add"><i data-i="upload"></i>Subir<br>varias</div>
+                </div>
+                <div class="drop mt12"><i data-i="image"></i><p class="small mt4"><b style="color:var(--ink)">Arrastra fotos aquí</b> o elige varias</p><p class="xs mt4">Se comprimen solas. Pasa el mouse sobre una foto para hacerla principal, encuadrarla o quitarla.</p></div>
+              </div>
+              <div class="pcard">
+                <div class="pgrid" style="grid-template-columns:1fr 1fr">
+                  <div class="fld" style="margin-top:0"><span class="lb">Lado</span><div class="seg"><a class="on">Mujer</a><a>Hombre</a></div></div>
+                  <div class="refbox" style="padding:10px 14px"><div><p class="xs muted">Referencia</p><p class="ref" style="font-size:26px;line-height:30px">MV-001</p></div><span class="xs muted">fija</span></div>
+                </div>
+                <div class="fld"><span class="lb">Tipo de prenda</span><div class="tipos-grid" style="grid-template-columns:repeat(6,1fr)"><a>A<small>Abrigo</small></a><a>B<small>Blusa</small></a><a>C<small>Camisa</small></a><a>E<small>Enterizo</small></a><a>F<small>Falda</small></a><a>J<small>Conjunto</small></a><a>P<small>Pantalón</small></a><a>R<small>Playa</small></a><a>S<small>Short</small></a><a>T<small>Camiseta</small></a><a class="on">V<small>Vestido</small></a><a>X<small>Accesorio</small></a></div></div>
+                <div class="pgrid" style="grid-template-columns:2fr 1fr">
+                  <label class="fld"><span class="lb">Nombre</span><div class="inp">Vestido color café</div></label>
+                  <label class="fld"><span class="lb">Precio</span><div class="inp"><span class="muted">₡</span>3.500</div></label>
+                  <label class="fld" style="margin-top:0"><span class="lb">Tela</span><div class="inp">Stretch</div></label>
+                  <label class="fld" style="margin-top:0"><span class="lb">Color</span><div class="inp">Café</div></label>
+                </div>
+                <div class="fld"><span class="lb">Tallas</span><div class="tallas"><span class="ta">XS</span><span class="ta">S</span><span class="ta on">M</span><span class="ta on">L</span><span class="ta on">XL</span><span class="ta">XXL</span><span class="ta w">+ Otra</span></div></div>
+                <div class="fld"><span class="lb">Catálogos</span><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="chip on"><i data-i="check" class="s16"></i>Otoño / Invierno</a><a class="chip">Verano</a><a class="chip">Fiesta</a><a class="chip">Básicos</a></div></div>
+                <div class="pgrid" style="grid-template-columns:1fr auto;align-items:end">
+                  <div class="fld"><span class="lb">Estado</span><div class="seg"><a class="on">Disponible</a><a>Apartada</a><a>Por encargo</a></div></div>
+                  <div class="fld" style="display:flex;gap:10px;align-items:center;height:42px"><span class="small">Visible</span><span class="sw on"></span></div>
+                </div>
+                <label class="fld"><span class="lb">Descripción</span><div class="inp area">Vestido de manga larga, cuello alto y largo a la rodilla.</div></label>
+              </div>
+            </div>
+          </main>
+        </div></div>
+      </div></div>
+      <figcaption><b>EP3 · Panel: editar producto</b>Fotos y datos lado a lado, sin pestañas de por medio. Las fotos se pueden arrastrar desde la computadora (varias a la vez) y el encuadre abre el mismo editor del celular en una ventana. Guardar queda arriba, siempre a la vista. <span class="req">RA-04</span> <span class="req">RIM-04</span> <span class="req">RA-11</span></figcaption></figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== SISTEMA ===================== -->
+  <section class="bloque" id="sistema">
+    <header><h2 class="t2">Sistema visual</h2><p class="muted mt4">Paleta, tokens, contraste y tipografía de la dirección A. Todo sale de las variables CSS de esta página, así que el interruptor claro / oscuro cambia esta sección también. Es la misma fuente que va a usar el código (#13).</p></header>
+    <div class="guia" style="grid-template-columns:1fr">
+      <div><p class="t3">Primitivos</p><p class="small muted mt4">Colores crudos. Nunca se usan directo en una pantalla: solo a través de los tokens.</p><div class="sw-fam mt16" id="primitivos"></div></div>
+      <div><p class="t3">Tokens por lado</p><p class="small muted mt4">Cada pantalla toma el juego de su lado. Hombre es igual en claro y oscuro.</p><div class="tok-grid mt16" id="tokens"></div></div>
+      <div><p class="t3">Contraste (WCAG 2.2, calculado en vivo)</p><p class="small muted mt4">Texto normal pide 4,5:1; texto grande y bordes de controles, 3:1.</p><table class="tipos contraste mt12" id="contraste"></table></div>
+      <div><p class="t3">Tipografía</p>
+        <div class="tipo-esp mt16">
+          <div><span class="xs muted">Título 1 · Cormorant Garamond 600 · 36/40</span><p class="t1">Otoño / Invierno</p></div>
+          <div><span class="xs muted">Título 2 · Cormorant Garamond 600 · 30/32</span><p class="t2">Nueva colección</p></div>
+          <div><span class="xs muted">Título 3 · DM Sans 600 · 16/22</span><p class="t3">Vestido color café</p></div>
+          <div><span class="xs muted">Cuerpo · DM Sans 400 · 15/22</span><p>Tela stretch, ajustado al cuerpo. Tallas M, L y XL.</p></div>
+          <div><span class="xs muted">Pequeño · DM Sans 400 · 13/18</span><p class="small">Mujer · 4 catálogos · 26 prendas</p></div>
+          <div><span class="xs muted">Etiqueta · DM Sans 500 · 11/14 · mayúsculas</span><p class="eyebrow">Catálogo 2026</p></div>
+          <div><span class="xs muted">Precio · DM Sans 700 · 20/24</span><p class="price">₡3.500</p></div>
+        </div>
+      </div>
+      <div><p class="t3">Direcciones evaluadas (issue #4)</p><p class="small muted mt4">Capturas de las exploraciones que se hicieron en Figma antes de pasar todo a local (D-023). Se eligió la A.</p>
+        <div class="dirs mt16">
+          <figure><img src="direcciones/a_boutique_editorial.jpg" alt="Dirección A, boutique editorial: cuatro pantallas en crema y café"><figcaption class="small"><b>A · Boutique editorial</b> · elegida</figcaption></figure>
+          <figure><img src="direcciones/b_guiada_tipo_app.jpg" alt="Dirección B, guiada tipo app: pasos visibles y barra inferior"><figcaption class="small"><b>B · Guiada tipo app</b></figcaption></figure>
+          <figure><img src="direcciones/c_lookbook_nocturno.jpg" alt="Dirección C, lookbook nocturno: fondo negro y acentos neón"><figcaption class="small"><b>C · Lookbook nocturno</b></figcaption></figure>
+          <figure><img src="direcciones/a_claro.jpg" alt="Dirección A en modo claro"><figcaption class="small"><b>A · claro</b> (primera versión)</figcaption></figure>
+          <figure><img src="direcciones/a_oscuro.jpg" alt="Dirección A en modo oscuro"><figcaption class="small"><b>A · oscuro</b> (primera versión)</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="xs muted" style="margin-top:64px">Fotos de prendas: recortes en baja resolución de los catálogos actuales, solo para maquetar. Portadas: Verano es la imagen de referencia; Otoño / Invierno, Fiesta y Camisas son ejemplos generados con IA. Nombres, precios y referencias salen de <code>datos/catalogo-actual.json</code>. Las ventas, las clientas y el número de WhatsApp son de ejemplo.</p>
+</div>
+
+<script>
+const P={
+  vestido:{n:'Vestido color café',p:3500,img:'vestido_cafe',l:'Mujer',c:'Otoño / Invierno',r:'MV-001'},
+  rayas:{n:'Blusa a rayas',p:3500,img:'blusa_rayas',l:'Mujer',c:'Verano',r:'MB-002'},
+  tortuga:{n:'Blusa cuello tortuga',p:3500,img:'tortuga_blanca',l:'Mujer',c:'Básicos',r:'MB-008'},
+  azul:{n:'Abrigo azul',p:3000,img:'abrigo_azul',l:'Mujer',c:'Otoño / Invierno',r:'MA-004'},
+  cardigan:{n:'Abrigo café claro',p:3000,img:'cardigan_beige',l:'Mujer',c:'Otoño / Invierno',r:'MA-007'},
+  rojo:{n:'Abrigo rojo y negro',p:2500,img:'abrigo_rojo',l:'Mujer',c:'Otoño / Invierno',r:'MA-010'},
+  verde:{n:'Blusa verde',p:3500,img:'blusa_verde',l:'Mujer',c:'Verano',r:'MB-006'},
+  marron:{n:'Blusa marrón',p:3500,img:'blusa_marron',l:'Mujer',c:'Verano',r:'MB-009'},
+  polo:{n:'Polo negro con ribete gris',p:7500,img:'polo_negro',l:'Hombre',c:'Tipo polo',r:'HT-131',promo:'2 × ₡11.000'},
+  volcom:{n:'Camiseta Volcom azul',p:7500,img:'camisa_volcom',l:'Hombre',c:'Camisas',r:'HT-128',promo:'2 × ₡11.000'},
+  hurley:{n:'Camiseta Hurley gris',p:7500,img:'camisa_hurley',l:'Hombre',c:'Camisas',r:'HT-129',promo:'2 × ₡11.000'},
+  negro:{n:'Suéter negro tejido',p:7500,img:'abrigo_negro',l:'Hombre',c:'Deportivo',r:'HA-161'},
+  cuadros:{n:'Camisa a cuadros',p:7500,img:'camisa_cuadros',l:'Hombre',c:'Camisas de botones',r:'HC-162'}
+};
+const C={
+  verano:{n:'Verano',l:'Mujer',k:14,img:'portada_verano'},
+  otono:{n:'Otoño / Invierno',l:'Mujer',k:12,img:'portada_otono'},
+  fiesta:{n:'Fiesta',l:'Mujer',k:8,img:'portada_fiesta'},
+  basicos:{n:'Básicos',l:'Mujer',k:6,col:['tortuga','rayas','marron']},
+  camisas:{n:'Camisas',l:'Hombre',k:8,img:'portada_camisas'},
+  polo:{n:'Tipo polo',l:'Hombre',k:4,col:['polo','volcom','hurley']},
+  deportivo:{n:'Deportivo',l:'Hombre',k:3,col:['negro','cuadros','polo']},
+  formal:{n:'Formal',l:'Mujer',k:3}
+};
+const fmt=n=>'₡'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const img=k=>`img/${P[k].img}.jpg`;
+const card=(k,meta)=>{const p=P[k];return `<a class="card"><div class="ph"><img src="${img(k)}" alt="${p.n}" loading="lazy"></div>${meta?`<div class="cm">${p.l} · ${p.c}</div>`:''}<div class="cn">${p.n}</div><div class="cp">${fmt(p.p)}${p.promo?`<span class="promo">${p.promo}</span>`:''}</div></a>`};
+const cover=(k,big,eyebrow)=>{const c=C[k];
+  const ov=`<div class="ov">${eyebrow||big?`<div class="eyebrow">${c.l}</div>`:''}<div class="nm">${c.n}</div><div class="ct">${c.k} prendas</div></div>`;
+  if(!c.img&&!c.col)return `<a class="cov tipo${big?' big':''}">${ov.replace('<div class="nm">','<div class="rule"></div><div class="nm">')}</a>`;
+  const media=c.img?`<img src="img/${c.img}.jpg" alt="" loading="lazy">`:`<div class="collage">${c.col.map(x=>`<img src="${img(x)}" alt="">`).join('')}</div>`;
+  return `<a class="cov${big?' big':''}">${media}${ov}${big?'<span class="circ"><i data-i="arrow" class="s18"></i></span>':''}</a>`};
+document.querySelectorAll('[data-cards]').forEach(el=>el.innerHTML=el.dataset.cards.split(' ').map(k=>card(k,'meta' in el.dataset)).join(''));
+document.querySelectorAll('[data-covers]').forEach(el=>el.innerHTML=el.dataset.covers.split(' ').map((k,i)=>cover(k,'big' in el.dataset&&i===0,'eyebrow' in el.dataset)).join(''));
+document.querySelectorAll('[data-sk]').forEach(el=>el.innerHTML=Array(+el.dataset.sk).fill('<div><div class="sk" style="aspect-ratio:4/5"></div><div class="sk mt8" style="width:80%;height:12px"></div><div class="sk mt8" style="width:40%;height:12px"></div></div>').join(''));
+document.querySelectorAll('[data-prows]').forEach(el=>{const orden='orden' in el.dataset;el.innerHTML=el.dataset.prows.split(' ').map(s=>{const[k,off]=s.split(':');const p=P[k];
+  return `<div class="pr${off?' off':''}">${orden?'<span class="drag"><i data-i="drag" class="s18"></i></span>':''}<img src="${img(k)}" alt=""><div class="tx"><div class="t3">${p.n}${off?'<span class="tag">Oculto</span>':''}</div><div class="xs muted">${p.r} · ${fmt(p.p)}</div>${orden?'':`<div class="xs muted">${p.c}</div>`}</div>${orden?'<button class="ib" aria-label="Quitar del catálogo" style="margin-right:-10px"><i data-i="x" class="s18"></i></button>':`<span class="sw${off?'':' on'}" role="switch" aria-checked="${!off}"></span>`}</div>`}).join('')});
+document.querySelectorAll('[data-crows]').forEach(el=>el.innerHTML=el.dataset.crows.split(' ').map(s=>{const[k,off]=s.split(':');const c=C[k];
+  const th=c.img?`<img src="img/${c.img}.jpg" alt="">`:`<div class="ph" style="aspect-ratio:auto"><div class="collage">${c.col.map(x=>`<img src="${img(x)}" alt="">`).join('')}</div></div>`;
+  return `<div class="pr${off?' off':''}"><span class="drag"><i data-i="drag" class="s18"></i></span>${th}<div class="tx"><div class="t3">${c.n}${off?'<span class="tag">Oculto</span>':''}</div><div class="xs muted">${c.k} prendas${c.img?'':' · sin portada'}</div></div><span class="sw${off?'':' on'}"></span></div>`}).join(''));
+const NAV=[['ventas','chart','Ventas'],['productos','hanger','Productos'],['catalogos','grid','Catálogos'],['promos','tag','Promos'],['ajustes','gear','Ajustes']];
+document.querySelectorAll('nav[data-nav]').forEach(n=>n.innerHTML=NAV.map(([k,i,t])=>`<a${k===n.dataset.nav?' class="on" aria-current="page"':''}><i data-i="${i}"></i>${t}</a>`).join(''));
+document.querySelectorAll('[data-bars]').forEach(el=>{const v=el.dataset.bars.split(' ').map(Number),m=Math.max(...v);el.innerHTML=v.map((x,d)=>`<i data-v="${x}" style="height:${Math.max(2,x/m*100)}%" title="${d+1} dic · ${fmt(x)}"></i>`).join('')});
+const ETQ=[['MV-001','Vestido color café','M',3500],['MV-001','Vestido color café','L',3500],['MV-001','Vestido color café','L',3500],['MV-001','Vestido color café','L',3500],['MB-002','Blusa a rayas','M',3500],['MB-002','Blusa a rayas','L',3500],['HT-128','Camiseta Volcom azul','M',7500]];
+['hoja','hoja2'].forEach(id=>{const h=document.getElementById(id);if(h)h.innerHTML=Array.from({length:12},(_,i)=>{const e=ETQ[i];return e?`<div class="etq"><span>ORTIIZ</span><span class="ref">${e[0]}</span><span>${e[1]}</span><span>Talla ${e[2]} · ${fmt(e[3])}</span></div>`:'<div class="etq vacia"></div>'}).join('')});
+// Escritorio: cabecera, pie, menú del panel, tabla y escala
+const WH=(on,n)=>`<a class="marca"><div class="logo">Ortiiz</div><div class="logo-sub">Moda Studio</div></a><nav>${['Mujer','Hombre','Todo','Catálogos'].map(t=>`<a${t===on?' class="on"':''}>${t}</a>`).join('')}</nav><div class="der"><div class="wbus"><i data-i="search" class="s18"></i>Buscar por nombre o número</div><button class="ib tema-btn" aria-label="Cambiar tema"><i data-i="moon" class="solo-claro"></i><i data-i="sun" class="solo-oscuro"></i></button><a class="ib" aria-label="Bolsa"><i data-i="bag"></i>${+n?`<b class="n">${n}</b>`:''}</a></div>`;
+document.querySelectorAll('[data-wh]').forEach(h=>h.innerHTML=WH(h.dataset.wh,h.dataset.n));
+document.querySelectorAll('[data-wfoot]').forEach(f=>f.innerHTML=`<div class="in"><div><div class="logo">Ortiiz</div><div class="logo-sub">Moda Studio</div><p class="small muted mt12">Pedidos por WhatsApp · Pago por SINPE Móvil o efectivo.</p></div><div><p class="eyebrow muted">Comprar</p><div class="mt8"><a>Mujer</a><a>Hombre</a><a>Todo</a><a>Catálogos</a></div></div><div><p class="eyebrow muted">Contacto</p><div class="redes mt12"><a aria-label="WhatsApp"><i data-i="wa" class="s18"></i></a><a aria-label="Instagram"><i data-i="ig" class="s18"></i></a></div></div></div>`);
+document.querySelectorAll('[data-pside]').forEach(a=>a.innerHTML=`<div class="marca"><div class="logo" style="font-size:24px">Ortiiz</div><div class="logo-sub">Panel</div></div>${NAV.map(([k,i,t])=>`<a${k===a.dataset.pside?' class="on" aria-current="page"':''}><i data-i="${i}" class="s18"></i>${t}</a>`).join('')}<span class="esp"></span><a><i data-i="store" class="s18"></i>Ver la tienda</a><a><i data-i="logout" class="s18"></i>Salir</a>`);
+document.querySelectorAll('[data-trows]').forEach(t=>t.innerHTML=t.dataset.trows.split('|').map(r=>{const[k,ex,es,vis,sel]=r.split(':');const p=P[k];const est=es==='Disponible'?`<span class="small muted">${es}</span>`:`<span class="tag" style="margin:0">${es}</span>`;
+  return `<tr class="${+sel?'sel':''}${+vis?'':' off'}"><td><span class="ck${+sel?' on':''}">${+sel?'<i data-i="check" class="s16"></i>':''}</span></td><td><img src="${img(k)}" alt=""></td><td><b>${p.r}</b></td><td>${p.n}${+vis?'':'<span class="tag">Oculto</span>'}</td><td class="small muted">${p.c}</td><td class="num">${fmt(p.p)}</td><td class="small">${ex}</td><td>${est}</td><td><span class="sw${+vis?' on':''}" role="switch" aria-checked="${!!+vis}"></span></td></tr>`}).join(''));
+const escala=()=>document.querySelectorAll('.wscale').forEach(s=>{s.firstElementChild.style.zoom=Math.min(1,s.clientWidth/1280)});
+escala();new ResizeObserver(escala).observe(document.querySelector('.doc'));
+// Sistema: todo se lee de las variables CSS
+(()=>{const cs=()=>getComputedStyle(document.documentElement);
+const FAM={blanco:['blanco'],crema:['50','100','200','300','400','500'],taupe:['300','500','600'],'café':['200','300','500','800'],espresso:['700','800','850','900','950'],'carbón':['100','300','650','700','800','850','875','900','925','950','975'],dorado:['200','400','900'],rojo:['200','600'],verde:['300','700']};
+const key=f=>f.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace('carbon','carbon');
+const prim=document.getElementById('primitivos');
+prim.innerHTML=Object.entries(FAM).map(([f,st])=>`<div class="sw-row"><b class="small">${f}</b><div>${st.map(n=>{const v=f==='blanco'?'--p-blanco':`--p-${key(f)}-${n}`;return `<div class="muestra"><i style="background:var(${v})"></i><span>${f==='blanco'?'':n}</span><code>${cs().getPropertyValue(v).trim()}</code></div>`}).join('')}</div></div>`).join('');
+const TK=['bg','surface','ink','muted','line','accent','on-accent','accent-soft'];
+const hex=v=>{const d=document.createElement('i');d.style.color=`var(${v})`;document.body.append(d);const c=getComputedStyle(d).color;d.remove();return c};
+const rgb2hex=c=>'#'+c.match(/\d+/g).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('').toUpperCase();
+const lum=c=>{const [r,g,b]=c.match(/\d+/g).slice(0,3).map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const [x,y]=[lum(hex(a)),lum(hex(b))].sort((m,n)=>n-m);return (x+.05)/(y+.05)};
+function pintar(){
+ document.getElementById('tokens').innerHTML=['base','mujer','hombre'].map(l=>`<div class="tok lado-${l}"><p class="eyebrow">${l==='base'?'Base (inicio, panel)':l[0].toUpperCase()+l.slice(1)}</p>${TK.map(t=>`<div class="fila"><i style="background:var(--${l}-${t})"></i>${t}<code>${rgb2hex(hex('--'+l+'-'+t))}</code></div>`).join('')}</div>`).join('');
+ const P=[];['base','mujer','hombre'].forEach(l=>{P.push([l,'texto / fondo',`--${l}-ink`,`--${l}-bg`,4.5],[l,'texto / superficie',`--${l}-ink`,`--${l}-surface`,4.5],[l,'secundario / fondo',`--${l}-muted`,`--${l}-bg`,4.5],[l,'botón',`--${l}-on-accent`,`--${l}-accent`,4.5])});
+ document.getElementById('contraste').innerHTML='<tr><td><b>Lado</b></td><td><b>Par</b></td><td><b>Contraste</b></td><td><b>Pide</b></td></tr>'+P.map(([l,n,a,b,min])=>{const r=ratio(a,b);return `<tr><td>${l}</td><td>${n}</td><td class="${r>=min?'ok':'no'}">${r.toFixed(2).replace('.',',')}:1 ${r>=min?'✓':'✗'}</td><td>${min.toString().replace('.',',')}:1</td></tr>`}).join('');
+}
+pintar();new MutationObserver(pintar).observe(document.documentElement,{attributes:true,attributeFilter:['data-tema']});
+})();
+const NOMBRE={back:'Volver',bag:'Bolsa',x:'Cerrar',minus:'Quitar uno',plus:'Agregar uno',trash:'Quitar',eye:'Ver en la tienda',store:'Ver la tienda',printer:'Imprimir etiquetas',search:'Buscar',sliders:'Ordenar y filtrar',moon:'Cambiar tema',sun:'Cambiar tema',wa:'WhatsApp',ig:'Instagram',drag:'Mover',upload:'Subir fotos',crop:'Encuadrar',rotate:'Girar',refresh:'Reintentar',logout:'Salir',calendar:'Fecha',down:'Más opciones',chev:'Abrir'};
+document.querySelectorAll('a,button').forEach(b=>{const i=b.querySelector('i[data-i]');if(i&&!b.textContent.trim()&&!b.getAttribute('aria-label')&&NOMBRE[i.dataset.i])b.setAttribute('aria-label',NOMBRE[i.dataset.i])});
+document.querySelectorAll('i[data-i]').forEach(e=>e.outerHTML=`<svg class="i ${e.className}" aria-hidden="true"><use href="#${e.dataset.i}"/></svg>`);
+document.querySelectorAll('.phone').forEach(p=>p.insertAdjacentHTML('afterbegin','<div class="sb">9:41</div>'));
+// Tema: interruptor de la página y el ícono del Inicio
+const setTema=t=>{document.documentElement.dataset.tema=t;try{localStorage.setItem('tema',t)}catch(e){}document.querySelectorAll('#tema a').forEach(a=>a.classList.toggle('on',a.dataset.t===t))};
+setTema(document.documentElement.dataset.tema);
+document.querySelectorAll('#tema a').forEach(a=>a.onclick=()=>setTema(a.dataset.t));
+document.querySelectorAll('.tema-btn').forEach(b=>b.onclick=()=>setTema(document.documentElement.dataset.tema==='oscuro'?'claro':'oscuro'));
+</script>
+</body>
+</html>
