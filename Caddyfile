@@ -1,0 +1,18 @@
+# HTTPS automático (Let's Encrypt), www → raíz, compresión y encabezados de seguridad (#30).
+# DOMINIO viene de compose.prod.yaml (ortiiz.com); para probar en local: DOMINIO=localhost
+www.{$DOMINIO} {
+	redir https://{$DOMINIO}{uri} permanent
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		-Server
+	}
+	reverse_proxy app:3000
+}

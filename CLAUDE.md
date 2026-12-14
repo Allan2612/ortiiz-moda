@@ -51,7 +51,7 @@ Catálogo web de ropa (tienda pública + panel admin) para **Ortiiz Ink Tatto ·
 docker compose up              # desarrollo: app en http://localhost:5173 + S3 local (RustFS) en :9001
 docker compose exec app npm test
 docker compose down -v         # apaga y borra volúmenes (node_modules y S3 local)
-docker compose -f compose.prod.yaml up -d --build   # producción en el droplet (llega con #30)
+bash scripts/deploy.sh         # publica main en https://ortiiz.com (droplet, ver docs/arquitectura.md)
 ```
 
 Sin Docker: `npm ci`, `npm run dev`, `npm test`, `npm run check`, `npm run build`, `npm run lint`.
