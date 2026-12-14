@@ -46,10 +46,10 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RI-01 | Ajuste global `inventario_modo` con tres valores: `apagado` (por defecto), `agotados`, `cantidades` | Cambiarlo no borra cantidades guardadas |
-| RI-02 | Con modo ≠ `apagado`, cada talla de un producto tiene una cantidad opcional | Cantidad vacía = disponible (no se trata como 0) |
-| RI-03 | Botones − / + por talla en la lista de productos | Un toque guarda |
-| RI-04 | Modo `agotados`: tallas en 0 se ven tachadas y no se pueden elegir; si todas están en 0 el producto muestra "Agotado" y no se puede agregar a la bolsa | |
+| RI-01 | Ajuste global `inventario_modo` con tres valores: `apagado` (por defecto), `agotados`, `cantidades` | Cambiarlo no borra cantidades guardadas (con modo `apagado` el formulario no manda cantidades y se conservan las guardadas) |
+| RI-02 | Con modo ≠ `apagado`, cada talla de un producto tiene una cantidad opcional | Cantidad vacía = disponible (no se trata como 0). En modo `cantidades` se escribe por talla (0 a 999); en modo `agotados` solo se marca cuál está agotada (D-033) |
+| RI-03 | Botones − / + por talla en la lista de productos | Un toque guarda. En modo `agotados` es un switch "disponible" por talla (D-033). Funciona sin JavaScript |
+| RI-04 | Modo `agotados`: tallas en 0 se ven tachadas y no se pueden elegir; si todas están en 0 el producto muestra "Agotado" y no se puede agregar a la bolsa | Reglas en `lib/inventario.ts` (#19); la tienda las usa en #22-#24 |
 | RI-05 | Modo `cantidades`: además muestra "Quedan N" cuando N ≤ 3 | |
 | RI-06 | Con modo `apagado` nada de inventario aparece ni en tienda ni en panel | |
 | RI-07 | **Movimientos de inventario**: ingreso (llegó mercadería), ajuste − / + con motivo (dañada, regalo, conteo), devolución. Cada uno queda con fecha, talla, cantidad y nota | Desde la ficha del producto en ≤ 3 toques |
