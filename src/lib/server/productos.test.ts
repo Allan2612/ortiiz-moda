@@ -11,7 +11,8 @@ import {
 	duplicarProducto,
 	filtrar,
 	listarProductos,
-	resumenParaBorrar
+	resumenParaBorrar,
+	ajustarExistencia
 } from './productos';
 
 const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
@@ -142,5 +143,21 @@ describe('acciones', () => {
 		);
 		expect(resumenParaBorrar(db, 9999)).toBeNull();
 		expect(db.select().from(producto).all()).toHaveLength(160);
+	});
+});
+
+describe('existencias desde la lista (RI-03)', () => {
+	it('− / + y agotada cambian una sola talla; una talla que no tiene no se toca', () => {
+		const db = base();
+		const p = listarProductos(db).find((x) => Object.keys(x.tallas).length >= 2)!;
+		const [t1, t2] = Object.keys(p.tallas);
+		expect(ajustarExistencia(db, p.numero, t1, { paso: 1 })?.[t1]).toBe(1);
+		expect(ajustarExistencia(db, p.numero, t1, { paso: 1 })?.[t1]).toBe(2);
+		expect(ajustarExistencia(db, p.numero, t2, { agotada: true })).toMatchObject({
+			[t1]: 2,
+			[t2]: 0
+		});
+		expect(ajustarExistencia(db, p.numero, 'inventada', { paso: 1 })).toBeNull();
+		expect(ajustarExistencia(db, 99999, t1, { paso: 1 })).toBeNull();
 	});
 });

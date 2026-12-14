@@ -2,10 +2,8 @@
 // Se guardan en la tabla clave/valor `ajuste`; lo que falta toma el valor por defecto.
 import { inArray } from 'drizzle-orm';
 import type { Db } from './db/conexion.ts';
+import { MODOS, type ModoInventario } from '../inventario.ts';
 import { ajuste } from './db/schema.ts';
-
-export const MODOS = ['apagado', 'agotados', 'cantidades'] as const;
-export type ModoInventario = (typeof MODOS)[number];
 
 export type Ajustes = {
 	/** Solo dígitos, con código de país: 50688887777 (el formato de wa.me) */
@@ -179,3 +177,6 @@ export function validarAjustes(
 		}
 	};
 }
+
+/** El modo de inventario, para las pantallas que solo necesitan eso. */
+export const modoInventario = (db: Db) => leerAjustes(db).inventario;

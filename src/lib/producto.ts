@@ -17,6 +17,13 @@ export type Valores = {
 	tallas: string[];
 	/** Tallas que no son de la lista, separadas por coma: "28, 30" */
 	tallasOtras: string;
+	/**
+	 * Inventario (#19), por talla: "" sin contar o la cantidad. null si el formulario no lo trajo
+	 * (inventario apagado): entonces se conservan las guardadas (RI-01).
+	 */
+	existencias: Record<string, string> | null;
+	/** Modo "agotados": tallas marcadas como agotadas */
+	agotadas: string[];
 	catalogos: number[];
 	visible: boolean;
 	/** Claves de las fotos en orden; la primera es la principal */

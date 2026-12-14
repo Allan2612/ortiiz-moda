@@ -2,6 +2,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { asc } from 'drizzle-orm';
 import { configS3 } from '#lib/server/almacen.ts';
+import { modoInventario } from '#lib/server/ajustes.ts';
 import { base } from '#lib/server/db/index.ts';
 import { catalogo, tipoPrenda } from '#lib/server/db/schema.ts';
 import { borrarArchivos, borrarObjeto } from '#lib/server/fotos.ts';
@@ -32,6 +33,7 @@ export function load({ params, url }) {
 	return {
 		nuevo: numero === null,
 		valores,
+		modo: modoInventario(base()),
 		tipos: base().select().from(tipoPrenda).orderBy(asc(tipoPrenda.nombre)).all(),
 		catalogos: base()
 			.select({ id: catalogo.id, lado: catalogo.lado, nombre: catalogo.nombre })

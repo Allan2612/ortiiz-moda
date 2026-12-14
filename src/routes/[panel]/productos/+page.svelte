@@ -24,6 +24,7 @@
 
 	const aviso = $derived.by(() => {
 		if (form?.error) return form.error;
+		if (form?.aviso) return form.aviso;
 		const ref = page.url.searchParams.get('ref');
 		switch (page.url.searchParams.get('aviso')) {
 			case 'duplicado':
@@ -47,6 +48,33 @@
 		const datos = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
 		if (!datos.get('q')) datos.delete('q');
 		return goto(`${lista}?${datos}`, { replace: true, reset: false });
+	}
+
+	// Existencias (#19): un toque guarda y se anuncia; el foco queda en el botón
+	let anuncio = $state('');
+	const recargar = () => {
+		return async ({
+			result,
+			update
+		}: {
+			result: { type: string; data?: Record<string, unknown> };
+			update: (o?: object) => Promise<void>;
+		}) => {
+			if (result.type === 'success') {
+				anuncio = String(result.data?.aviso ?? '');
+				await refreshAll();
+			} else await update({ reset: false, navigate: false });
+		};
+	};
+	/** "S 2 · M — · L 0" o "Agotada en M, L" */
+	function resumen(tallas: Record<string, number | null>) {
+		const entradas = Object.entries(tallas);
+		if (data.modo === 'cantidades') {
+			return entradas.map(([t, n]) => `${t} ${n ?? '—'}`).join(' · ');
+		}
+		const agotadas = entradas.filter(([, n]) => n === 0).map(([t]) => t);
+		if (!agotadas.length) return 'Todas las tallas disponibles';
+		return agotadas.length === entradas.length ? 'Agotada' : `Agotada en ${agotadas.join(', ')}`;
 	}
 
 	// El switch cambia al instante; si el servidor falla, vuelve a como estaba
@@ -122,7 +150,7 @@
 		{/each}
 	</nav>
 
-	<p class="aviso small" role="status">{aviso}</p>
+	<p class="aviso small" role="status">{anuncio || aviso}</p>
 
 	{#if data.cuentas.todos === 0}
 		<div class="vacio">
@@ -203,6 +231,61 @@
 							</a>
 						</div>
 					</details>
+
+					{#if data.modo !== 'apagado' && Object.keys(p.tallas).length}
+						<details class="existencias" open={form?.numero === p.numero}>
+							<summary>
+								<span class="small">{resumen(p.tallas)}</span>
+								<Icono nombre="abajo" tamano={16} />
+								<span class="solo-lectores">: existencias de {p.nombre}</span>
+							</summary>
+							<ul>
+								{#each Object.entries(p.tallas) as [t, n] (t)}
+									<li>
+										<span class="talla" class:agotada={n === 0}>{t}</span>
+										{#if data.modo === 'cantidades'}
+											<form method="POST" action="{aqui}&/existencia" use:enhance={recargar}>
+												<input type="hidden" name="numero" value={p.numero} />
+												<input type="hidden" name="talla" value={t} />
+												<button
+													class="paso"
+													name="paso"
+													value="-1"
+													disabled={!n}
+													aria-label="Una menos en talla {t}"
+												>
+													<Icono nombre="menos" tamano={16} />
+												</button>
+												<span class="num cuenta">{n ?? '—'}</span>
+												<button
+													class="paso"
+													name="paso"
+													value="1"
+													aria-label="Una más en talla {t}"
+												>
+													<Icono nombre="mas" tamano={16} />
+												</button>
+											</form>
+										{:else}
+											<form method="POST" action="{aqui}&/existencia" use:enhance={recargar}>
+												<input type="hidden" name="numero" value={p.numero} />
+												<input type="hidden" name="talla" value={t} />
+												<input type="hidden" name="agotada" value={n === 0 ? '0' : '1'} />
+												<button
+													class="switch"
+													role="switch"
+													aria-checked={n !== 0}
+													aria-label="Talla {t} disponible"
+												>
+													<span class="pastilla"></span>
+												</button>
+											</form>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+						</details>
+					{/if}
 				</li>
 			{/each}
 		</ul>
@@ -337,10 +420,67 @@
 	}
 	.fila {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 4px;
 		padding: 0 8px 0 16px;
 		border-bottom: 1px solid var(--line);
+	}
+	/* Debajo de la fila, alineado con el texto (foto de 52 + 12 de separación) */
+	.existencias {
+		flex-basis: 100%;
+		margin: -8px 0 8px 64px;
+	}
+	.existencias summary {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 44px;
+		color: var(--muted);
+		list-style: none;
+		cursor: pointer;
+	}
+	.existencias summary::-webkit-details-marker {
+		display: none;
+	}
+	.existencias[open] summary :global(svg) {
+		transform: rotate(180deg);
+	}
+	.existencias ul {
+		list-style: none;
+	}
+	.existencias li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 48px;
+		padding-right: 8px;
+		border-top: 1px solid var(--line);
+	}
+	.existencias form {
+		display: flex;
+		align-items: center;
+	}
+	.talla.agotada {
+		color: var(--estado-agotado);
+		text-decoration: line-through;
+	}
+	.paso {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+	}
+	.paso:disabled {
+		color: var(--muted);
+		opacity: 0.5;
+	}
+	.cuenta {
+		min-width: 40px;
+		text-align: center;
 	}
 	.datos {
 		display: flex;
