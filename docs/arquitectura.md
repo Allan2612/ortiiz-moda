@@ -92,7 +92,7 @@ src/
     inventario.ts  reglas de los 3 modos (puro, con tests)
     bolsa.ts       store de la bolsa en localStorage
     imagen.ts      compresión WebP en el navegador y subida directa a S3
-    ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias)
+    ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
     components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos)
   app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/
@@ -106,7 +106,8 @@ src/
       productos/                lista con búsqueda, visible, duplicar y borrar (lib/server/productos.ts)
       productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)
       catalogos/                lista por lado con "Todo" fijo, ordenar y visible (lib/server/catalogos.ts)
-      catalogos/[id]/           crear (nuevo) o editar un catálogo con su portada
+      catalogos/[id]/           crear (nuevo) o editar un catálogo con su portada; al editar, sus prendas en orden
+      catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
 docs/                           esta documentación
 ```
 
@@ -173,6 +174,7 @@ PUBLIC_IMG_URL=https://img.ejemplo.com
 - La lista de productos funciona sin JavaScript: la búsqueda y el filtro van en la URL (`?q=…&filtro=…`), cada acción es un formulario que lleva esa misma URL (`?q=…&/visible`) para volver a la lista como estaba, y la confirmación de borrar es un `<dialog>` que se abre con `?borrar=N`. Con JavaScript, la búsqueda filtra mientras se escribe y el switch guarda sin recargar ni mover el foco. Mientras no exista Ventas (fase 3b), el panel abre en Productos.
 - Crear o editar una prenda (`productos/nuevo`, `productos/130`): las fotos suben directo a S3/R2 apenas se eligen (#12) y el formulario solo manda sus claves en `<input type="hidden" name="foto">`, en orden. Al guardar, el servidor revisa cada clave (formato y que no sea de otra prenda), conserva las filas de las fotos que siguen (con su encuadre), agrega las nuevas y borra de S3 las que se quitaron. Los catálogos que no son del lado de la prenda se ignoran; en el formulario se esconden con CSS (`:has`), así que funciona sin JavaScript. Sin JavaScript se pueden editar todos los campos, pero no subir fotos.
 - Catálogos (`catalogos?lado=mujer`): el orden se cambia arrastrando el ⠿ (`lib/ordenar.ts`), con las flechas del teclado sobre el ⠿ o con Subir/Bajar en el menú de la fila; los dos primeros mandan el orden completo del lado (`?/ordenar`) y el servidor lo acepta solo si trae exactamente los catálogos de ese lado. La portada sube como las fotos de las prendas y al cambiarla o quitarla se borra la anterior de S3. El slug se fija al crear (D-031).
+- Prendas de un catálogo (`catalogos/3`, debajo del formulario): cada catálogo guarda su propio orden en `producto_catalogo.orden`. Ordenar, mover y quitar son acciones aparte del formulario (`?/ordenar`, `?/mover`, `?/quitar`) y guardan al instante; los campos del formulario viven en estado propio para que esas recargas no borren lo que se está escribiendo. Agregar (`catalogos/3/agregar`) muestra las prendas del lado que faltan; la búsqueda esconde filas sin quitarlas, así lo marcado se conserva, y sin JavaScript filtra con `?q=`. La búsqueda por nombre o referencia es `coincide()` en `lib/producto.ts`, la misma de la lista de productos.
 - Detrás de Caddy, adapter-node necesita `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1`: sin eso todas las visitas comparten la IP del proxy y el límite de intentos bloquearía a todos (#30).
 - El servidor no arranca si falta `ADMIN_PATH` o si en producción `ADMIN_PASSWORD` sigue con el valor de ejemplo.
 - CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.
