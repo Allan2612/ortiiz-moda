@@ -1,6 +1,7 @@
 // Crear y editar una prenda (RA-04): leer el formulario, validarlo y guardarlo con sus catálogos y fotos.
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { precio } from '../precio.ts';
+import { CANTIDAD_MAX, type Existencias } from '../inventario.ts';
 import { MAX_FOTOS, miniDe, TALLAS, type Errores, type Valores } from '../producto.ts';
 import type { Lado } from '../referencia.ts';
 import type { Db } from './db/conexion.ts';
@@ -17,6 +18,8 @@ export type Datos = {
 	colores: string | null;
 	descripcion: string | null;
 	tallas: string[];
+	/** null: no vino en el formulario y se conservan las guardadas */
+	existencias: Existencias | null;
 	catalogos: number[];
 	visible: boolean;
 	fotos: string[];
@@ -38,6 +41,15 @@ export function valoresDe(fd: FormData): Valores {
 		descripcion: texto('descripcion'),
 		tallas: fd.getAll('talla').map(String),
 		tallasOtras: texto('tallasOtras'),
+		// Los campos de inventario solo vienen si el modo no es "apagado" (marca: inventario)
+		existencias: fd.has('inventario')
+			? Object.fromEntries(
+					[...fd.entries()]
+						.filter(([k]) => k.startsWith('existencia:'))
+						.map(([k, v]) => [k.slice('existencia:'.length), String(v).trim()])
+				)
+			: null,
+		agotadas: fd.getAll('agotada').map(String),
 		catalogos: fd.getAll('catalogo').map(Number).filter(Number.isInteger),
 		visible: fd.get('visible') === 'on',
 		fotos: fd.getAll('foto').map(String)
@@ -81,6 +93,18 @@ export function validar(v: Valores, tipos: string[]): { datos: Datos } | { error
 	const tallas = [...new Set([...TALLAS.filter((t) => v.tallas.includes(t)), ...otras])];
 	if (tallas.length > 15) e.tallasOtras = 'Son demasiadas tallas (máximo 15)';
 
+	// "Agotada" manda sobre la cantidad: en modo agotados, la cantidad oculta es la que había antes
+	let existencias: Existencias | null = null;
+	if (v.existencias) {
+		const ex = v.existencias;
+		if (Object.values(ex).some((n) => n && (!/^\d{1,3}$/.test(n) || Number(n) > CANTIDAD_MAX))) {
+			e.existencias = `Las cantidades van de 0 a ${CANTIDAD_MAX}, o vacías si no se cuentan`;
+		}
+		existencias = Object.fromEntries(
+			tallas.map((t) => [t, v.agotadas.includes(t) ? 0 : ex[t] ? Number(ex[t]) : null])
+		);
+	}
+
 	if (v.fotos.length > MAX_FOTOS) e.fotos = `Puede tener hasta ${MAX_FOTOS} fotos`;
 	else if (v.fotos.some((f) => !CLAVE_FOTO.test(f))) e.fotos = 'Una de las fotos no es válida';
 	else if (new Set(v.fotos).size !== v.fotos.length) e.fotos = 'Hay una foto repetida';
@@ -97,6 +121,7 @@ export function validar(v: Valores, tipos: string[]): { datos: Datos } | { error
 			colores: v.colores || null,
 			descripcion: v.descripcion || null,
 			tallas,
+			existencias,
 			catalogos: [...new Set(v.catalogos)],
 			visible: v.visible,
 			fotos: v.fotos
@@ -124,6 +149,8 @@ export function valoresNuevos(db: Db, lado: Lado): Valores {
 		descripcion: '',
 		tallas: [],
 		tallasOtras: '',
+		existencias: {},
+		agotadas: [],
 		catalogos: [],
 		visible: true,
 		fotos: []
@@ -145,6 +172,10 @@ export function valoresDeProducto(db: Db, numero: number): Valores | null {
 		descripcion: p.descripcion ?? '',
 		tallas: tallas.filter((t) => (TALLAS as readonly string[]).includes(t)),
 		tallasOtras: tallas.filter((t) => !(TALLAS as readonly string[]).includes(t)).join(', '),
+		existencias: Object.fromEntries(
+			Object.entries(p.tallas).map(([t, n]) => [t, n === null ? '' : String(n)])
+		),
+		agotadas: tallas.filter((t) => p.tallas[t] === 0),
 		catalogos: db
 			.select({ id: productoCatalogo.catalogoId })
 			.from(productoCatalogo)
@@ -184,8 +215,13 @@ export function guardarProducto(db: Db, d: Datos, actual: number | null): Result
 				return { errores: { fotos: 'Una de las fotos es de otra prenda' } };
 		}
 
-		// Las existencias por talla (inventario, #19) se conservan en las tallas que siguen
-		const tallas = Object.fromEntries(d.tallas.map((t) => [t, previo?.tallas[t] ?? null]));
+		// Inventario: lo del formulario, o si no vino (modo apagado) lo guardado, en las tallas que siguen
+		const tallas = Object.fromEntries(
+			d.tallas.map((t) => [
+				t,
+				d.existencias ? (d.existencias[t] ?? null) : (previo?.tallas[t] ?? null)
+			])
+		);
 		const campos = {
 			lado: d.lado,
 			tipo: d.tipo,

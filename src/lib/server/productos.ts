@@ -1,5 +1,6 @@
 // Productos en el panel (RA-03, RA-05): lista con búsqueda, visible/oculto y duplicar.
 import { asc, desc, eq, sql } from 'drizzle-orm';
+import { cambiarExistencia, type Cambio, type Existencias } from '../inventario.ts';
 import { coincide } from '../producto.ts';
 import { referencia, type Lado } from '../referencia.ts';
 import type { Db } from './db/conexion.ts';
@@ -14,6 +15,8 @@ export type FilaProducto = {
 	lado: Lado;
 	precio: number | null;
 	visible: boolean;
+	/** Cantidad por talla (inventario, #19) */
+	tallas: Existencias;
 	/** Clave de la miniatura de la foto principal, si tiene */
 	mini: string | null;
 	catalogos: string[];
@@ -51,6 +54,7 @@ export function listarProductos(db: Db): FilaProducto[] {
 			lado: p.lado,
 			precio: p.precio,
 			visible: p.visible,
+			tallas: p.tallas,
 			mini: minis.get(p.id) ?? null,
 			catalogos: catalogos.get(p.id) ?? []
 		}));
@@ -83,6 +87,22 @@ export function buscarPorNumero(db: Db, numero: number) {
 
 export function cambiarVisible(db: Db, numero: number, visible: boolean): boolean {
 	return db.update(producto).set({ visible }).where(eq(producto.numero, numero)).run().changes > 0;
+}
+
+/** − / + o "Agotada" de una talla desde la lista (RI-03). Devuelve las tallas nuevas, o null si no existe. */
+export function ajustarExistencia(
+	db: Db,
+	numero: number,
+	talla: string,
+	cambio: Cambio
+): Existencias | null {
+	return db.transaction((tx) => {
+		const p = tx.select().from(producto).where(eq(producto.numero, numero)).get();
+		if (!p || !(talla in p.tallas)) return null;
+		const tallas = { ...p.tallas, [talla]: cambiarExistencia(p.tallas[talla], cambio) };
+		tx.update(producto).set({ tallas }).where(eq(producto.id, p.id)).run();
+		return tallas;
+	});
 }
 
 /**

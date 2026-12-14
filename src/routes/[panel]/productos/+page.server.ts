@@ -1,8 +1,11 @@
 import { fail, redirect } from '@sveltejs/kit';
+import type { Cambio } from '#lib/inventario.ts';
 import { configS3 } from '#lib/server/almacen.ts';
+import { modoInventario } from '#lib/server/ajustes.ts';
 import { base } from '#lib/server/db/index.ts';
 import { borrarObjeto, borrarProducto } from '#lib/server/fotos.ts';
 import {
+	ajustarExistencia,
 	buscarPorNumero,
 	cambiarVisible,
 	contar,
@@ -26,7 +29,8 @@ export function load({ url }) {
 		filtro,
 		cuentas: contar(todos),
 		productos: filtrar(todos, q, filtro),
-		borrar: borrar ? resumenParaBorrar(base(), borrar) : null
+		borrar: borrar ? resumenParaBorrar(base(), borrar) : null,
+		modo: modoInventario(base())
 	};
 }
 
@@ -53,6 +57,34 @@ export const actions = {
 			return fail(400, { error: 'No se encontró la prenda' });
 		}
 		return { ok: true };
+	},
+
+	// − / + o "Agotada" de una talla (RI-03): un toque guarda
+	existencia: async ({ request }) => {
+		const { datos, numero } = await leer(request);
+		const talla = String(datos.get('talla') ?? '');
+		const CAMBIOS: Record<string, Cambio> = {
+			'paso:1': { paso: 1 },
+			'paso:-1': { paso: -1 },
+			'agotada:1': { agotada: true },
+			'agotada:0': { agotada: false }
+		};
+		const clave = datos.has('paso')
+			? `paso:${datos.get('paso')}`
+			: `agotada:${datos.get('agotada')}`;
+		const cambio = CAMBIOS[clave];
+		if (!numero || !cambio) return fail(400, { error: 'No se pudo cambiar la existencia' });
+		if (modoInventario(base()) === 'apagado') {
+			return fail(400, { error: 'El inventario está apagado (Ajustes)' });
+		}
+		const tallas = ajustarExistencia(base(), numero, talla, cambio);
+		if (!tallas) return fail(400, { error: 'No se encontró la prenda o la talla' });
+		const n = tallas[talla];
+		// numero: sin JavaScript la página vuelve con las existencias de esa prenda abiertas
+		return {
+			numero,
+			aviso: `Talla ${talla}: ${n === null ? 'sin contar' : n === 0 ? 'agotada' : n}`
+		};
 	},
 
 	duplicar: async ({ request, url }) => {
