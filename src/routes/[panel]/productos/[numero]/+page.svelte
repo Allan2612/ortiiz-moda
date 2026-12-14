@@ -34,6 +34,29 @@
 		}
 	});
 
+	// Tallas elegidas, para pedir la cantidad de cada una (inventario, #19)
+	// svelte-ignore state_referenced_locally
+	const inicial = form?.valores ?? data.valores;
+	let elegidas = $state([...inicial.tallas]);
+	let otras = $state(inicial.tallasOtras);
+	const tallasForm = $derived([
+		...new Set([
+			...TALLAS.filter((t) => elegidas.includes(t)),
+			...otras
+				.split(',')
+				.map((t) => t.trim())
+				.filter(Boolean)
+		])
+	]);
+	/** Modo agotados: lo que había antes, para no borrarlo al quitar "Agotada" (RI-01) */
+	const previa = (t: string) => {
+		const n = Number(v.existencias?.[t]);
+		return n > 0 ? String(n) : '';
+	};
+
+	// Solo se marca (y recibe el foco) la cantidad que está mal; el servidor da un solo mensaje
+	const cantidadValida = (n = '') => /^\d{0,3}$/.test(n.trim());
+
 	let pendientes = $state(0);
 	let enviando = $state(false);
 	let espera = $state('');
@@ -210,7 +233,7 @@
 				<div class="tallas">
 					{#each TALLAS as t (t)}
 						<label class:ancha={t.length > 3}>
-							<input type="checkbox" name="talla" value={t} checked={v.tallas.includes(t)} />{t}
+							<input type="checkbox" name="talla" value={t} bind:group={elegidas} />{t}
 						</label>
 					{/each}
 				</div>
@@ -223,13 +246,71 @@
 					id="tallasOtras"
 					name="tallasOtras"
 					class="entrada"
-					value={v.tallasOtras}
+					bind:value={otras}
 					placeholder="Ej.: 28, 30, 32"
 					aria-invalid={!!e.tallasOtras}
 					aria-describedby={ayuda('tallasOtras')}
 				/>
 				{#if e.tallasOtras}<p id="tallasOtras-error" class="error">{e.tallasOtras}</p>{/if}
 			</div>
+
+			{#if data.modo === 'apagado'}
+				<p class="small muted">Con el inventario apagado no se piden cantidades.</p>
+			{:else}
+				<div
+					class="campo"
+					role="group"
+					aria-labelledby="existencias-titulo"
+					aria-describedby="existencias-ayuda{e.existencias ? ' existencias-error' : ''}"
+				>
+					<input type="hidden" name="inventario" value="1" />
+					<p id="existencias-titulo" class="etiqueta">
+						{data.modo === 'cantidades' ? 'Cantidad por talla' : 'Tallas agotadas'}
+					</p>
+					{#if tallasForm.length === 0}
+						<p class="small muted">Elija las tallas primero.</p>
+					{:else if data.modo === 'cantidades'}
+						<div class="existencias">
+							{#each tallasForm as t (t)}
+								<label>
+									<span>{t}</span>
+									<input
+										class="entrada"
+										name="existencia:{t}"
+										inputmode="numeric"
+										maxlength="3"
+										placeholder="—"
+										value={v.existencias?.[t] ?? ''}
+										aria-label="Cantidad en talla {t}"
+										aria-invalid={!!e.existencias && !cantidadValida(v.existencias?.[t])}
+									/>
+								</label>
+							{/each}
+						</div>
+					{:else}
+						<div class="tallas agotadas">
+							{#each tallasForm as t (t)}
+								<label class:ancha={t.length > 3}>
+									<input
+										type="checkbox"
+										name="agotada"
+										value={t}
+										checked={v.agotadas.includes(t)}
+										aria-label="Talla {t} agotada"
+									/>{t}
+								</label>
+								<input type="hidden" name="existencia:{t}" value={previa(t)} />
+							{/each}
+						</div>
+					{/if}
+					<p id="existencias-ayuda" class="small muted">
+						{data.modo === 'cantidades'
+							? 'Vacía: disponible, sin contar. En 0 se ve agotada en la tienda.'
+							: 'Las marcadas se ven tachadas en la tienda y no se pueden pedir.'}
+					</p>
+					{#if e.existencias}<p id="existencias-error" class="error">{e.existencias}</p>{/if}
+				</div>
+			{/if}
 		</section>
 
 		<section class="grupo">
@@ -397,6 +478,28 @@
 	}
 	.tallas .ancha {
 		padding: 0 14px;
+	}
+	/* Agotada: tachada y con borde punteado, se distingue sin depender del color */
+	.tallas.agotadas label:has(:checked) {
+		background: var(--surface);
+		border: 1px dashed var(--estado-agotado);
+		color: var(--estado-agotado);
+		text-decoration: line-through;
+	}
+	.existencias {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+		gap: 8px;
+	}
+	.existencias label {
+		display: grid;
+		gap: 4px;
+		font:
+			500 14px/1 'DM Sans',
+			sans-serif;
+	}
+	.existencias .entrada {
+		text-align: center;
 	}
 	.tallas label:has(:checked),
 	.chip:has(:checked) {

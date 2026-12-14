@@ -38,6 +38,8 @@ const valores = (cambios: Partial<Valores> = {}): Valores => ({
 	descripcion: '',
 	tallas: ['S', 'M'],
 	tallasOtras: '',
+	existencias: null,
+	agotadas: [],
 	catalogos: [],
 	visible: true,
 	fotos: [],
@@ -258,5 +260,41 @@ describe('guardar', () => {
 		guardarProducto(db, datos({ tallas: ['M'], tallasOtras: '28, 30' }), null);
 		expect(valoresDeProducto(db, 500)).toMatchObject({ tallas: ['M'], tallasOtras: '28, 30' });
 		expect(letrasDeTipo(db)).toHaveLength(12);
+	});
+});
+
+describe('inventario en el formulario (#19)', () => {
+	it('guarda cantidades y agotadas; sin campos de inventario conserva lo guardado (RI-01)', () => {
+		const db = base();
+		guardarProducto(
+			db,
+			datos({ tallas: ['S', 'M', 'L'], existencias: { S: '2', M: '', L: '5' }, agotadas: ['L'] }),
+			null
+		);
+		const p = () => db.select().from(producto).where(eq(producto.numero, 500)).get()!.tallas;
+		expect(p()).toEqual({ S: 2, M: null, L: 0 });
+		// Modo apagado: el formulario no trae inventario y nada se borra
+		guardarProducto(db, datos({ tallas: ['S', 'M', 'L', 'XL'] }), 500);
+		expect(p()).toEqual({ S: 2, M: null, L: 0, XL: null });
+		expect(valoresDeProducto(db, 500)).toMatchObject({
+			existencias: { S: '2', M: '', L: '0', XL: '' },
+			agotadas: ['L']
+		});
+	});
+
+	it('rechaza cantidades que no son números de 0 a 999', () => {
+		expect(errores({ existencias: { S: '-1' } }).existencias).toBeTruthy();
+		expect(errores({ existencias: { S: '1000' } }).existencias).toBeTruthy();
+		expect(errores({ existencias: { S: 'dos' } }).existencias).toBeTruthy();
+		expect(errores({ existencias: { S: '0', M: '' } }).existencias).toBeUndefined();
+	});
+
+	it('lee el formulario: sin la marca "inventario" no hay existencias', () => {
+		const fd = new FormData();
+		fd.append('existencia:S', '3');
+		expect(valoresDe(fd).existencias).toBeNull();
+		fd.append('inventario', '1');
+		fd.append('agotada', 'M');
+		expect(valoresDe(fd)).toMatchObject({ existencias: { S: '3' }, agotadas: ['M'] });
 	});
 });
