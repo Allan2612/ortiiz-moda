@@ -1,0 +1,120 @@
+<!-- Barra de ubicación (RT-06): atrás, migas y bolsa con contador. -->
+<script lang="ts">
+	import Icono from './Icono.svelte';
+
+	type Miga = { texto: string; href?: string };
+	let {
+		atras,
+		migas,
+		enBolsa = 0,
+		hrefBolsa = '/bolsa'
+	}: { atras?: string; migas: Miga[]; enBolsa?: number; hrefBolsa?: string } = $props();
+</script>
+
+<header class="barra">
+	{#if atras}
+		<a class="icono" href={atras} aria-label="Volver"><Icono nombre="atras" /></a>
+	{:else}
+		<span class="icono" aria-hidden="true"></span>
+	{/if}
+
+	<nav aria-label="Estás en">
+		<ol>
+			{#each migas as miga, i (i)}
+				<li>
+					{#if i === migas.length - 1}
+						<b aria-current="page">{miga.texto}</b>
+					{:else if miga.href}
+						<a href={miga.href}>{miga.texto}</a>
+					{:else}
+						{miga.texto}
+					{/if}
+				</li>
+			{/each}
+		</ol>
+	</nav>
+
+	<a
+		class="icono"
+		href={hrefBolsa}
+		aria-label={enBolsa ? `Bolsa, ${enBolsa} ${enBolsa === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
+	>
+		<Icono nombre="bolsa" />
+		{#if enBolsa}<span class="contador" aria-hidden="true">{enBolsa}</span>{/if}
+	</a>
+</header>
+
+<style>
+	.barra {
+		position: sticky;
+		top: 0;
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		height: 52px;
+		padding: 0 6px;
+		padding-top: env(safe-area-inset-top);
+		box-sizing: content-box;
+		background: var(--bg);
+	}
+	.icono {
+		position: relative;
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 44px;
+		height: 44px;
+	}
+	nav {
+		flex: 1;
+		min-width: 0;
+	}
+	ol {
+		display: flex;
+		list-style: none;
+		font-size: 13px;
+		color: var(--muted);
+		white-space: nowrap;
+		overflow: hidden;
+	}
+	li {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	/* La miga actual nunca se corta antes que las anteriores */
+	li:last-child {
+		flex: none;
+		max-width: 100%;
+	}
+	li + li::before {
+		content: '›';
+		margin: 0 4px;
+	}
+	li a {
+		/* Área táctil de 44 px sin mover la barra */
+		display: inline-block;
+		padding: 13px 0;
+		margin: -13px 0;
+	}
+	b {
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.contador {
+		position: absolute;
+		top: 6px;
+		right: 5px;
+		min-width: 17px;
+		height: 17px;
+		padding: 0 4px;
+		border-radius: 9px;
+		background: var(--accent);
+		color: var(--on-accent);
+		font:
+			700 10px/17px 'DM Sans',
+			sans-serif;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+</style>

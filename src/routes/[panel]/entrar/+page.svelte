@@ -16,45 +16,46 @@
 	<title>Entrar · Ortiiz Moda</title>
 </svelte:head>
 
-<main>
-	<h1>Hola de nuevo</h1>
-	<form method="POST">
-		<label for="contrasena">Contraseña</label>
-		<input
-			id="contrasena"
-			name="contrasena"
-			type="password"
-			autocomplete="current-password"
-			required
-			aria-invalid={mensaje ? 'true' : undefined}
-			aria-describedby={mensaje ? 'error-entrar' : undefined}
-		/>
-		{#if mensaje}
-			<p id="error-entrar" role="alert">{mensaje}</p>
-		{/if}
-		<button>Entrar</button>
-	</form>
+<main class="lado-base">
+	<div class="caja">
+		<p class="marca">Ortiiz</p>
+		<p class="eyebrow muted">Moda Studio · Panel</p>
+		<h1 class="t1">Hola de nuevo</h1>
+		<form method="POST" class="campo">
+			<label for="contrasena">Contraseña</label>
+			<input
+				id="contrasena"
+				name="contrasena"
+				class="entrada"
+				type="password"
+				autocomplete="current-password"
+				required
+				aria-invalid={mensaje ? 'true' : undefined}
+				aria-describedby={mensaje ? 'error-entrar' : undefined}
+			/>
+			{#if mensaje}
+				<p id="error-entrar" class="error" role="alert">{mensaje}</p>
+			{/if}
+			<button class="btn">Entrar</button>
+		</form>
+	</div>
 </main>
 
 <style>
-	/* Solo estructura; colores y tipografía llegan con los tokens de #13 */
-	main {
+	.caja {
 		max-width: 22rem;
 		margin: 0 auto;
-		padding: 3rem 1.25rem;
+		padding: 4rem 1.25rem;
 	}
-	form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
+	.marca {
+		font:
+			600 28px/28px 'Cormorant Garamond',
+			serif;
 	}
-	input,
-	button {
-		min-height: 44px;
-		font: inherit;
-		font-size: 1rem;
+	h1 {
+		margin: 2rem 0 1.5rem;
 	}
-	button {
-		margin-top: 0.75rem;
+	.btn {
+		margin-top: 1rem;
 	}
 </style>
