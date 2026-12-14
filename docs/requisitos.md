@@ -29,13 +29,13 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 |---|---|---|
 | RA-01 | **Entrada oculta**: el panel vive en una ruta definida por `ADMIN_PATH` y pide contraseña | Sin sesión, toda ruta bajo `ADMIN_PATH` lleva al login; rutas como `/admin` o `/login` dan 404 igual que cualquier página inexistente |
 | RA-02 | **Seguridad de login**: hash scrypt, máximo 5 intentos por 15 min por IP, sesión de 30 días en cookie `HttpOnly; Secure; SameSite=Lax` | Probado con tests |
-| RA-03 | **Lista de productos** con búsqueda por nombre/referencia, foto miniatura, precio, catálogos y switch visible/oculto | El switch guarda al tocar, sin abrir el producto |
-| RA-04 | **Crear/editar producto**: fotos (ver RIM), nombre, lado, tipo de prenda, referencia, tela, tallas (botones XS-XXL + libre), colores, precio en colones, descripción, catálogos (selección múltiple), estado, visible | Se puede crear un producto completo con una mano en el celular |
-| RA-05 | **Duplicar producto** | Copia todo menos fotos y referencia (nueva referencia) |
+| RA-03 | **Lista de productos** con búsqueda por nombre/referencia, foto miniatura, precio, catálogos y switch visible/oculto | El switch guarda al tocar, sin abrir el producto. La búsqueda ignora tildes y acepta `130`, `0130` o `MV-130` |
+| RA-04 | **Crear/editar producto**: fotos (ver RIM), nombre, lado, tipo de prenda, referencia, tela, tallas (botones XS-XXL + libre), colores, precio en colones, descripción, catálogos (selección múltiple), estado, visible | Se puede crear un producto completo con una mano en el celular. El número se propone solo y solo se edita al crear. Fotos: hasta 8, la primera es la principal. Estado (apartada, por encargo) llega con #38 |
+| RA-05 | **Duplicar producto** | Copia todo menos fotos y referencia (nueva referencia). La copia queda oculta y al final de los mismos catálogos |
 | RA-06 | **Borrar producto** con confirmación | Borra también sus fotos en R2 |
-| RA-07 | **Catálogos**: crear, editar (nombre, lado, descripción, portada alusiva), prender/apagar, ordenar arrastrando | Cambios se reflejan en la tienda al instante; al subir la portada se ve cómo queda en tarjeta (4:5) y destacado (4:3) |
-| RA-08 | **Orden de productos dentro de un catálogo** arrastrando | El orden es por catálogo (un producto puede ir 1º en uno y 5º en otro) |
-| RA-09 | **Ajustes**: SINPE, WhatsApp, Instagram, Facebook, TikTok, texto de promo, modo de inventario, cambiar contraseña | Validación del número de WhatsApp (formato internacional, Costa Rica +506 por defecto) |
+| RA-07 | **Catálogos**: crear, editar (nombre, lado, descripción, portada alusiva), prender/apagar, ordenar arrastrando | Cambios se reflejan en la tienda al instante; al subir la portada se ve cómo queda en tarjeta (4:5) y destacado (4:3). "Todo" va fijo arriba de cada lado. Se ordena arrastrando, con las flechas del teclado o con Subir/Bajar (estos funcionan sin JavaScript). Un catálogo con prendas no cambia de lado. Se ocultan, no se borran (D-031) |
+| RA-08 | **Orden de productos dentro de un catálogo** arrastrando | El orden es por catálogo (un producto puede ir 1º en uno y 5º en otro). Se ordena arrastrando (la página se desplaza sola en listas largas), con las flechas del teclado o con el menú de cada fila (Subir, Bajar, Al principio, Al final), que funciona sin JavaScript. Desde ahí se agregan prendas del mismo lado (entran al final) y se quitan, sin borrarlas |
+| RA-09 | **Ajustes**: SINPE, WhatsApp, Instagram, Facebook, TikTok, texto de promo, modo de inventario, cambiar contraseña | Validación del número de WhatsApp (formato internacional, Costa Rica +506 por defecto). Las redes aceptan el usuario con o sin @ o el link del perfil. Cambiar la contraseña pide la actual y cierra las demás sesiones (D-032). Cerrar sesión está en Ajustes |
 | RA-10 | **Instalable como app** (PWA) en el celular de la dueña | Ícono en pantalla de inicio abre directo el panel |
 | RA-11 | **Referencia** con el estándar de [etiquetado.md](etiquetado.md): lado + tipo + número único (`MV-130`). El panel propone el siguiente número; editable al crear, fija después | Nunca hay dos productos con el mismo número; buscar `130` encuentra `MV-130` |
 | RA-12 | **Tipos de prenda** (letra + nombre) editables en Ajustes; vienen cargados los 12 de etiquetado.md | Una letra en uso no se puede borrar |
@@ -46,10 +46,10 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RI-01 | Ajuste global `inventario_modo` con tres valores: `apagado` (por defecto), `agotados`, `cantidades` | Cambiarlo no borra cantidades guardadas |
-| RI-02 | Con modo ≠ `apagado`, cada talla de un producto tiene una cantidad opcional | Cantidad vacía = disponible (no se trata como 0) |
-| RI-03 | Botones − / + por talla en la lista de productos | Un toque guarda |
-| RI-04 | Modo `agotados`: tallas en 0 se ven tachadas y no se pueden elegir; si todas están en 0 el producto muestra "Agotado" y no se puede agregar a la bolsa | |
+| RI-01 | Ajuste global `inventario_modo` con tres valores: `apagado` (por defecto), `agotados`, `cantidades` | Cambiarlo no borra cantidades guardadas (con modo `apagado` el formulario no manda cantidades y se conservan las guardadas) |
+| RI-02 | Con modo ≠ `apagado`, cada talla de un producto tiene una cantidad opcional | Cantidad vacía = disponible (no se trata como 0). En modo `cantidades` se escribe por talla (0 a 999); en modo `agotados` solo se marca cuál está agotada (D-033) |
+| RI-03 | Botones − / + por talla en la lista de productos | Un toque guarda. En modo `agotados` es un switch "disponible" por talla (D-033). Funciona sin JavaScript |
+| RI-04 | Modo `agotados`: tallas en 0 se ven tachadas y no se pueden elegir; si todas están en 0 el producto muestra "Agotado" y no se puede agregar a la bolsa | Reglas en `lib/inventario.ts` (#19); la tienda las usa en #22-#24 |
 | RI-05 | Modo `cantidades`: además muestra "Quedan N" cuando N ≤ 3 | |
 | RI-06 | Con modo `apagado` nada de inventario aparece ni en tienda ni en panel | |
 | RI-07 | **Movimientos de inventario**: ingreso (llegó mercadería), ajuste − / + con motivo (dañada, regalo, conteo), devolución. Cada uno queda con fecha, talla, cantidad y nota | Desde la ficha del producto en ≤ 3 toques |
@@ -61,7 +61,7 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 |---|---|---|
 | RIM-01 | Compresión en el navegador antes de subir: WebP, lado mayor 1600 px + miniatura 600 px | Foto de celular de ~4 MB queda en < 400 KB |
 | RIM-02 | Subida directa del navegador a R2 con URL firmada (el archivo no pasa por el servidor) | URL firmada vence en 5 min y solo permite `image/webp` |
-| RIM-03 | Imágenes servidas desde `img.<dominio>` con caché larga | |
+| RIM-03 | Imágenes servidas desde `img.<dominio>` con caché larga | `img.ortiiz.com` con la caché de Cloudflare (#29) |
 | RIM-04 | **Subir varias fotos a la vez** desde la galería (o una con la cámara), con progreso por foto | Si una falla, se reintenta solo esa |
 | RIM-05 | **Cambiar la foto principal** con un toque ("Hacer principal") o arrastrándola al primer lugar | La tienda usa la principal en tarjetas, portadas automáticas y vista previa al compartir |
 | RIM-06 | **Encuadre sencillo**: recortar a 4:5 moviendo con el dedo y con zoom, centrar y girar 90°. Se guarda como encuadre (x, y, zoom, giro), sin perder la foto original | Se puede volver a encuadrar las veces que se quiera sin perder calidad; la miniatura se regenera |
@@ -98,7 +98,7 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 | RNF-01 | Celular primero: diseñado y probado a 375 px; funciona de 320 px a escritorio |
 | RNF-02 | Lighthouse móvil ≥ 90 en rendimiento, accesibilidad, buenas prácticas y SEO en inicio, catálogo y producto |
 | RNF-03 | Accesibilidad WCAG 2.2 AA: contraste, foco visible, áreas táctiles ≥ 44 px, textos alternativos |
-| RNF-04 | Corre en un droplet de 1 vCPU / 1 GB RAM con al menos 50 % de RAM libre en uso normal |
+| RNF-04 | Corre en un droplet de 1 vCPU / 1 GB RAM con al menos 50 % de RAM libre en uso normal | Medido al publicar (#30): 56 % libre |
 | RNF-05 | Respaldo diario de la base de datos a R2, con 30 días de retención y restauración probada |
 | RNF-06 | Ningún secreto en el repositorio (repo público) |
 | RNF-07 | Mismo entorno de desarrollo para todo el equipo vía Docker |

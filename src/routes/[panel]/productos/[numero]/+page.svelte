@@ -1,0 +1,562 @@
+<!-- A3 · Producto, crear o editar (RA-04). Una columna, guardar fijo abajo. Sin JavaScript funciona
+     todo menos subir fotos: los catálogos del otro lado se esconden con CSS, no con código. -->
+<script lang="ts">
+	import { tick } from 'svelte';
+	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
+	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import Icono from '#lib/components/Icono.svelte';
+	import { TALLAS } from '#lib/producto.ts';
+	import { referencia } from '#lib/referencia.ts';
+	import Fotos from './Fotos.svelte';
+
+	let { data, form } = $props();
+
+	const panel = $derived(`/${page.params.panel}`);
+	const lista = $derived(`${panel}/productos`);
+	// Si el servidor devolvió errores, se muestra lo que se había escrito
+	const v = $derived(form?.valores ?? data.valores);
+	const e = $derived(form?.errores ?? {});
+
+	// Para la referencia en vivo; se inician con lo guardado
+	// svelte-ignore state_referenced_locally
+	let lado = $state(data.valores.lado);
+	// svelte-ignore state_referenced_locally
+	let tipo = $state(data.valores.tipo);
+	// svelte-ignore state_referenced_locally
+	let numero = $state(data.valores.numero);
+
+	const ref = $derived.by(() => {
+		try {
+			return referencia(lado, tipo, Number(numero));
+		} catch {
+			return '';
+		}
+	});
+
+	// Tallas elegidas, para pedir la cantidad de cada una (inventario, #19)
+	// svelte-ignore state_referenced_locally
+	const inicial = form?.valores ?? data.valores;
+	let elegidas = $state([...inicial.tallas]);
+	let otras = $state(inicial.tallasOtras);
+	const tallasForm = $derived([
+		...new Set([
+			...TALLAS.filter((t) => elegidas.includes(t)),
+			...otras
+				.split(',')
+				.map((t) => t.trim())
+				.filter(Boolean)
+		])
+	]);
+	/** Modo agotados: lo que había antes, para no borrarlo al quitar "Agotada" (RI-01) */
+	const previa = (t: string) => {
+		const n = Number(v.existencias?.[t]);
+		return n > 0 ? String(n) : '';
+	};
+
+	// Solo se marca (y recibe el foco) la cantidad que está mal; el servidor da un solo mensaje
+	const cantidadValida = (n = '') => /^\d{0,3}$/.test(n.trim());
+
+	let pendientes = $state(0);
+	let enviando = $state(false);
+	let espera = $state('');
+
+	const ayuda = (campo: keyof typeof e & string) => (e[campo] ? `${campo}-error` : undefined);
+</script>
+
+<svelte:head>
+	<title>{data.nuevo ? 'Nuevo producto' : `Editar ${data.valores.nombre}`} · Panel</title>
+</svelte:head>
+
+<main class="lado-base">
+	<header class="cabeza">
+		<a class="icono" href={lista} aria-label="Volver a productos sin guardar">
+			<Icono nombre="cerrar" />
+		</a>
+		<h1 class="fuerte">{data.nuevo ? 'Nuevo producto' : 'Editar producto'}</h1>
+	</header>
+
+	<form
+		method="POST"
+		novalidate
+		use:enhance={({ cancel }) => {
+			if (pendientes) {
+				espera = 'Espere a que terminen de subir las fotos.';
+				cancel();
+				return;
+			}
+			espera = '';
+			enviando = true;
+			return async ({ update }) => {
+				await update({ reset: false });
+				enviando = false;
+				await tick();
+				document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+			};
+		}}
+	>
+		{#if e.general}<p class="error general" role="alert">{e.general}</p>{/if}
+
+		<Fotos {panel} inicial={v.fotos} error={e.fotos} bind:pendientes />
+
+		<section class="grupo">
+			<div class="campo">
+				<label for="nombre">Nombre</label>
+				<input
+					id="nombre"
+					name="nombre"
+					class="entrada"
+					value={v.nombre}
+					maxlength="120"
+					autocomplete="off"
+					aria-invalid={!!e.nombre}
+					aria-describedby={ayuda('nombre')}
+				/>
+				{#if e.nombre}<p id="nombre-error" class="error">{e.nombre}</p>{/if}
+			</div>
+
+			<fieldset class="campo">
+				<legend>Lado</legend>
+				<div class="seg">
+					<label><input type="radio" name="lado" value="mujer" bind:group={lado} />Mujer</label>
+					<label><input type="radio" name="lado" value="hombre" bind:group={lado} />Hombre</label>
+				</div>
+			</fieldset>
+
+			<div class="campo">
+				<label for="tipo">Tipo de prenda</label>
+				<select
+					id="tipo"
+					name="tipo"
+					class="entrada"
+					bind:value={tipo}
+					aria-invalid={!!e.tipo}
+					aria-describedby={ayuda('tipo')}
+				>
+					<option value="" disabled>Elegir…</option>
+					{#each data.tipos as t (t.letra)}
+						<option value={t.letra}>{t.nombre}</option>
+					{/each}
+				</select>
+				{#if e.tipo}<p id="tipo-error" class="error">{e.tipo}</p>{/if}
+			</div>
+
+			<div class="dos">
+				<div class="campo">
+					{#if data.nuevo}
+						<label for="numero">Número</label>
+						<input
+							id="numero"
+							name="numero"
+							class="entrada num"
+							inputmode="numeric"
+							bind:value={numero}
+							aria-invalid={!!e.numero}
+							aria-describedby={e.numero ? 'numero-error' : 'numero-ref'}
+						/>
+					{:else}
+						<span class="etiqueta" id="numero-etiqueta">Número</span>
+						<p class="entrada fija num" aria-labelledby="numero-etiqueta">{numero}</p>
+					{/if}
+					<p id="numero-ref" class="small muted">
+						{#if ref}Referencia <b class="num">{ref}</b>{:else}Elija el tipo para ver la referencia{/if}
+					</p>
+					{#if e.numero}<p id="numero-error" class="error">{e.numero}</p>{/if}
+				</div>
+				<div class="campo">
+					<label for="precio">Precio</label>
+					<div class="con-signo">
+						<span aria-hidden="true">₡</span>
+						<input
+							id="precio"
+							name="precio"
+							class="entrada num"
+							inputmode="numeric"
+							value={v.precio}
+							placeholder="3500"
+							aria-invalid={!!e.precio}
+							aria-describedby={ayuda('precio')}
+						/>
+					</div>
+					{#if e.precio}<p id="precio-error" class="error">{e.precio}</p>{/if}
+				</div>
+			</div>
+			{#if !data.nuevo}<p class="small muted">
+					El número no cambia. Si cambia el lado o el tipo, cambia la letra de la referencia.
+				</p>{/if}
+
+			<div class="dos">
+				<div class="campo">
+					<label for="tela">Tela <span class="muted">(opcional)</span></label>
+					<input
+						id="tela"
+						name="tela"
+						class="entrada"
+						value={v.tela}
+						maxlength="60"
+						aria-invalid={!!e.tela}
+					/>
+					{#if e.tela}<p class="error">{e.tela}</p>{/if}
+				</div>
+				<div class="campo">
+					<label for="colores">Color <span class="muted">(opcional)</span></label>
+					<input
+						id="colores"
+						name="colores"
+						class="entrada"
+						value={v.colores}
+						maxlength="60"
+						aria-invalid={!!e.colores}
+					/>
+					{#if e.colores}<p class="error">{e.colores}</p>{/if}
+				</div>
+			</div>
+
+			<div class="campo">
+				<label for="descripcion">Detalles <span class="muted">(opcional)</span></label>
+				<textarea
+					id="descripcion"
+					name="descripcion"
+					class="entrada"
+					rows="3"
+					maxlength="1000"
+					aria-invalid={!!e.descripcion}
+					aria-describedby={ayuda('descripcion')}>{v.descripcion}</textarea
+				>
+				{#if e.descripcion}<p id="descripcion-error" class="error">{e.descripcion}</p>{/if}
+			</div>
+		</section>
+
+		<section class="grupo">
+			<fieldset>
+				<legend class="t3">Tallas</legend>
+				<div class="tallas">
+					{#each TALLAS as t (t)}
+						<label class:ancha={t.length > 3}>
+							<input type="checkbox" name="talla" value={t} bind:group={elegidas} />{t}
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+			<div class="campo">
+				<label for="tallasOtras">
+					Otras tallas <span class="muted">(separadas por coma)</span>
+				</label>
+				<input
+					id="tallasOtras"
+					name="tallasOtras"
+					class="entrada"
+					bind:value={otras}
+					placeholder="Ej.: 28, 30, 32"
+					aria-invalid={!!e.tallasOtras}
+					aria-describedby={ayuda('tallasOtras')}
+				/>
+				{#if e.tallasOtras}<p id="tallasOtras-error" class="error">{e.tallasOtras}</p>{/if}
+			</div>
+
+			{#if data.modo === 'apagado'}
+				<p class="small muted">Con el inventario apagado no se piden cantidades.</p>
+			{:else}
+				<div
+					class="campo"
+					role="group"
+					aria-labelledby="existencias-titulo"
+					aria-describedby="existencias-ayuda{e.existencias ? ' existencias-error' : ''}"
+				>
+					<input type="hidden" name="inventario" value="1" />
+					<p id="existencias-titulo" class="etiqueta">
+						{data.modo === 'cantidades' ? 'Cantidad por talla' : 'Tallas agotadas'}
+					</p>
+					{#if tallasForm.length === 0}
+						<p class="small muted">Elija las tallas primero.</p>
+					{:else if data.modo === 'cantidades'}
+						<div class="existencias">
+							{#each tallasForm as t (t)}
+								<label>
+									<span>{t}</span>
+									<input
+										class="entrada"
+										name="existencia:{t}"
+										inputmode="numeric"
+										maxlength="3"
+										placeholder="—"
+										value={v.existencias?.[t] ?? ''}
+										aria-label="Cantidad en talla {t}"
+										aria-invalid={!!e.existencias && !cantidadValida(v.existencias?.[t])}
+									/>
+								</label>
+							{/each}
+						</div>
+					{:else}
+						<div class="tallas agotadas">
+							{#each tallasForm as t (t)}
+								<label class:ancha={t.length > 3}>
+									<input
+										type="checkbox"
+										name="agotada"
+										value={t}
+										checked={v.agotadas.includes(t)}
+										aria-label="Talla {t} agotada"
+									/>{t}
+								</label>
+								<input type="hidden" name="existencia:{t}" value={previa(t)} />
+							{/each}
+						</div>
+					{/if}
+					<p id="existencias-ayuda" class="small muted">
+						{data.modo === 'cantidades'
+							? 'Vacía: disponible, sin contar. En 0 se ve agotada en la tienda.'
+							: 'Las marcadas se ven tachadas en la tienda y no se pueden pedir.'}
+					</p>
+					{#if e.existencias}<p id="existencias-error" class="error">{e.existencias}</p>{/if}
+				</div>
+			{/if}
+		</section>
+
+		<section class="grupo">
+			<fieldset>
+				<legend class="t3">Catálogos</legend>
+				<p class="small muted">Puede estar en varios. "Todo" es automático.</p>
+				<div class="chips">
+					{#each data.catalogos as c (c.id)}
+						<label class="chip" data-lado={c.lado}>
+							<input
+								type="checkbox"
+								name="catalogo"
+								value={c.id}
+								checked={v.catalogos.includes(c.id)}
+							/><Icono nombre="check" tamano={16} />{c.nombre}
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+		</section>
+
+		<section class="grupo ultimo">
+			<label class="opcion">
+				<span>
+					<span class="t3">Visible en la tienda</span>
+					<span class="small muted">Apagado: nadie la ve, pero no se borra</span>
+				</span>
+				<input
+					type="checkbox"
+					role="switch"
+					name="visible"
+					class="interruptor"
+					checked={v.visible}
+				/>
+			</label>
+			{#if !data.nuevo}
+				<a
+					class="btn sec eliminar"
+					href="{lista}?q={data.valores.numero}&borrar={data.valores.numero}"
+				>
+					Eliminar producto
+				</a>
+			{/if}
+		</section>
+
+		<BarraInferior>
+			<div class="acciones">
+				{#if espera}<p class="error" role="alert">{espera}</p>{/if}
+				<button class="btn" disabled={enviando}>
+					{enviando ? 'Guardando…' : data.nuevo ? 'Crear producto' : 'Guardar cambios'}
+				</button>
+			</div>
+		</BarraInferior>
+	</form>
+</main>
+
+<style>
+	.cabeza {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		height: 52px;
+		padding: 0 8px;
+		border-bottom: 1px solid var(--line);
+	}
+	.cabeza h1 {
+		font-size: 16px;
+	}
+	.icono {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+	}
+	fieldset {
+		border: 0;
+	}
+	legend {
+		margin-bottom: 8px;
+		font-weight: 600;
+	}
+	legend.t3 {
+		margin-bottom: 4px;
+	}
+	.general {
+		margin: 16px 16px 0;
+	}
+	.dos {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 12px;
+	}
+	.fija {
+		display: flex;
+		align-items: center;
+		background: var(--soft);
+		border-color: var(--line);
+	}
+	textarea.entrada {
+		min-height: 88px;
+		resize: vertical;
+	}
+	.con-signo {
+		position: relative;
+	}
+	.con-signo span {
+		position: absolute;
+		left: 14px;
+		top: 50%;
+		translate: 0 -50%;
+		color: var(--muted);
+	}
+	.con-signo input {
+		padding-left: 30px;
+	}
+	/* Lado: dos botones juntos */
+	.seg {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		border: 1px solid var(--muted);
+		border-radius: 2px;
+	}
+	.seg label {
+		display: grid;
+		place-items: center;
+		height: 46px;
+		cursor: pointer;
+	}
+	.seg label:has(:checked) {
+		background: var(--accent);
+		color: var(--on-accent);
+		font-weight: 600;
+	}
+	.seg label:has(:focus-visible),
+	.tallas label:has(:focus-visible),
+	.chip:has(:focus-visible) {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.seg input,
+	.tallas input,
+	.chip input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.tallas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.tallas label {
+		display: grid;
+		place-items: center;
+		min-width: 48px;
+		height: 48px;
+		padding: 0 6px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+		font:
+			500 14px/1 'DM Sans',
+			sans-serif;
+		cursor: pointer;
+	}
+	.tallas .ancha {
+		padding: 0 14px;
+	}
+	/* Agotada: tachada y con borde punteado, se distingue sin depender del color */
+	.tallas.agotadas label:has(:checked) {
+		background: var(--surface);
+		border: 1px dashed var(--estado-agotado);
+		color: var(--estado-agotado);
+		text-decoration: line-through;
+	}
+	.existencias {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+		gap: 8px;
+	}
+	.existencias label {
+		display: grid;
+		gap: 4px;
+		font:
+			500 14px/1 'DM Sans',
+			sans-serif;
+	}
+	.existencias .entrada {
+		text-align: center;
+	}
+	.tallas label:has(:checked),
+	.chip:has(:checked) {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 12px;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 44px;
+		padding: 0 14px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+		font-size: 14px;
+		cursor: pointer;
+	}
+	.chip :global(svg) {
+		display: none;
+	}
+	.chip:has(:checked) :global(svg) {
+		display: block;
+	}
+	/* Solo los catálogos del lado elegido; sin JavaScript también */
+	form:has(input[name='lado'][value='mujer']:checked) .chip[data-lado='hombre'],
+	form:has(input[name='lado'][value='hombre']:checked) .chip[data-lado='mujer'] {
+		display: none;
+	}
+	.opcion {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		min-height: 44px;
+		cursor: pointer;
+	}
+	.opcion > span {
+		display: grid;
+	}
+	.eliminar {
+		color: var(--estado-agotado);
+		box-shadow: inset 0 0 0 1px var(--estado-agotado);
+	}
+	.acciones {
+		display: grid;
+		gap: 8px;
+		width: 100%;
+	}
+	.acciones .btn {
+		width: 100%;
+	}
+</style>

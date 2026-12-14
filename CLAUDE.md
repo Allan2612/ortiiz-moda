@@ -28,7 +28,9 @@ Catálogo web de ropa (tienda pública + panel admin) para **Ortiiz Ink Tatto ·
 
 ## Flujo de trabajo
 
-- Una rama por issue: `issue-<N>-descripcion-corta` desde `main`.
+- Ramas (D-028): `develop` es la rama de trabajo y la de por defecto; `main` es producción.
+- Una rama por issue: `issue-<N>-descripcion-corta` desde `develop`, con PR a `develop`.
+- A `main` solo se pasa con un PR `develop` → `main` cuando se quiere publicar.
 - PR pequeño que cita el issue y los IDs de requisito (`RT-07`, `RA-04`…).
 - Sin GitHub Actions (decisión D-009): las pruebas se corren en local antes del PR.
 - Commits en español, en imperativo, sin co-autores ni firmas de IA.
@@ -49,7 +51,7 @@ Catálogo web de ropa (tienda pública + panel admin) para **Ortiiz Ink Tatto ·
 docker compose up              # desarrollo: app en http://localhost:5173 + S3 local (RustFS) en :9001
 docker compose exec app npm test
 docker compose down -v         # apaga y borra volúmenes (node_modules y S3 local)
-docker compose -f compose.prod.yaml up -d --build   # producción en el droplet (llega con #30)
+bash scripts/deploy.sh         # publica main en https://ortiiz.com (droplet, ver docs/arquitectura.md)
 ```
 
 Sin Docker: `npm ci`, `npm run dev`, `npm test`, `npm run check`, `npm run build`, `npm run lint`.

@@ -1,0 +1,571 @@
+<!-- A2 · Productos (RA-03, RA-05, RA-06). Todo funciona también sin JavaScript:
+     búsqueda y filtro van en la URL, el switch es un formulario y borrar abre una confirmación. -->
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import { goto, refreshAll } from '$app/navigation';
+	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import { page } from '$app/state';
+	import Icono from '#lib/components/Icono.svelte';
+	import NavPanel from '#lib/components/NavPanel.svelte';
+	import { precio } from '#lib/precio.ts';
+
+	let { data, form } = $props();
+
+	const panel = $derived(`/${page.params.panel}`);
+	const lista = $derived(`${panel}/productos`);
+	// La lista tal como está ahora (para volver a ella después de cada acción)
+	const aqui = $derived(
+		`${lista}?${new URLSearchParams({ q: data.q, filtro: data.filtro }).toString()}`
+	);
+	const enlaceFiltro = (filtro: string) =>
+		`${lista}?${new URLSearchParams(data.q ? { q: data.q, filtro } : { filtro }).toString()}`;
+
+	const NOMBRES = { todos: 'Todos', mujer: 'Mujer', hombre: 'Hombre', ocultos: 'Ocultos' } as const;
+
+	const aviso = $derived.by(() => {
+		if (form?.error) return form.error;
+		if (form?.aviso) return form.aviso;
+		const ref = page.url.searchParams.get('ref');
+		switch (page.url.searchParams.get('aviso')) {
+			case 'duplicado':
+				return `Se duplicó como ${ref}. Quedó oculta hasta que le agregue fotos.`;
+			case 'creado':
+				return `Se creó ${ref}.`;
+			case 'guardado':
+				return `Se guardaron los cambios de ${ref}.`;
+			case 'eliminado':
+				return `Se eliminó ${ref}.`;
+			default:
+				return '';
+		}
+	});
+
+	// Búsqueda mientras se escribe. goto con reset: false deja el foco en el campo
+	// (el atributo data-sveltekit-keepfocus no lo conserva al enviar el formulario)
+	let espera: ReturnType<typeof setTimeout>;
+	function buscar(form: HTMLFormElement) {
+		clearTimeout(espera);
+		const datos = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
+		if (!datos.get('q')) datos.delete('q');
+		return goto(`${lista}?${datos}`, { replace: true, reset: false });
+	}
+
+	// Existencias (#19): un toque guarda y se anuncia; el foco queda en el botón
+	let anuncio = $state('');
+	const recargar = () => {
+		return async ({
+			result,
+			update
+		}: {
+			result: { type: string; data?: Record<string, unknown> };
+			update: (o?: object) => Promise<void>;
+		}) => {
+			if (result.type === 'success') {
+				anuncio = String(result.data?.aviso ?? '');
+				await refreshAll();
+			} else await update({ reset: false, navigate: false });
+		};
+	};
+	/** "S 2 · M — · L 0" o "Agotada en M, L" */
+	function resumen(tallas: Record<string, number | null>) {
+		const entradas = Object.entries(tallas);
+		if (data.modo === 'cantidades') {
+			return entradas.map(([t, n]) => `${t} ${n ?? '—'}`).join(' · ');
+		}
+		const agotadas = entradas.filter(([, n]) => n === 0).map(([t]) => t);
+		if (!agotadas.length) return 'Todas las tallas disponibles';
+		return agotadas.length === entradas.length ? 'Agotada' : `Agotada en ${agotadas.join(', ')}`;
+	}
+
+	// El switch cambia al instante; si el servidor falla, vuelve a como estaba
+	let cambiando = $state<Record<number, boolean>>({});
+
+	let dialogo = $state<HTMLDialogElement>();
+	$effect(() => {
+		if (!dialogo || !data.borrar) return;
+		// Sin JavaScript se ve abierto (atributo open); con JavaScript pasa a modal
+		// removeAttribute en vez de close(): close() dispararía onclose y lo cerraría del todo
+		dialogo.removeAttribute('open');
+		dialogo.showModal();
+	});
+	// El filtro elegido se ve aunque los chips no quepan (a 320 px Ocultos queda fuera)
+	let chips = $state<HTMLElement>();
+	$effect(() => {
+		void data.filtro;
+		chips?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+	});
+
+	const cerrarDialogo = () => goto(aqui, { replace: true, reset: false });
+</script>
+
+<svelte:head>
+	<title>Productos · Panel</title>
+</svelte:head>
+
+<main class="lado-base">
+	<header class="cabeza">
+		<h1 class="t1">Productos</h1>
+		<a class="icono" href="/" target="_blank" rel="noopener" aria-label="Ver la tienda">
+			<Icono nombre="tienda" />
+		</a>
+	</header>
+
+	<form
+		class="busca"
+		role="search"
+		onsubmit={(e) => {
+			e.preventDefault();
+			buscar(e.currentTarget);
+		}}
+	>
+		<Icono nombre="buscar" tamano={18} />
+		<label class="solo-lectores" for="q">Buscar por nombre o número</label>
+		<input
+			id="q"
+			name="q"
+			type="search"
+			value={data.q}
+			placeholder="Buscar por nombre o número"
+			autocomplete="off"
+			oninput={(e) => {
+				const form = e.currentTarget.form!;
+				clearTimeout(espera);
+				espera = setTimeout(() => buscar(form), 250);
+			}}
+		/>
+		{#if data.filtro !== 'todos'}<input type="hidden" name="filtro" value={data.filtro} />{/if}
+	</form>
+
+	<nav class="chips" aria-label="Filtrar" bind:this={chips}>
+		{#each Object.entries(NOMBRES) as [filtro, nombre] (filtro)}
+			<a
+				class="chip"
+				href={enlaceFiltro(filtro)}
+				aria-current={data.filtro === filtro ? 'page' : undefined}
+				data-sveltekit-replacestate
+				data-sveltekit-reset="false"
+			>
+				{nombre} · <span class="num">{data.cuentas[filtro as keyof typeof NOMBRES]}</span>
+			</a>
+		{/each}
+	</nav>
+
+	<p class="aviso small" role="status">{anuncio || aviso}</p>
+
+	{#if data.cuentas.todos === 0}
+		<div class="vacio">
+			<p class="t2">Todavía no hay prendas</p>
+			<p class="muted">Empiece con la primera: una foto, el nombre y el precio.</p>
+			<a class="btn" href="{lista}/nuevo">Agregar la primera prenda</a>
+		</div>
+	{:else if data.productos.length === 0}
+		<div class="vacio">
+			<p class="t3">No hay prendas que coincidan{data.q ? ` con "${data.q}"` : ''}.</p>
+			<a class="lnk" href={lista}>Ver todas</a>
+		</div>
+	{:else}
+		<ul class="lista">
+			{#each data.productos as p (p.numero)}
+				{@const visible = cambiando[p.numero] ?? p.visible}
+				<li class="fila" class:oculto={!visible}>
+					<a class="datos" href="{lista}/{p.numero}">
+						{#if p.mini && PUBLIC_IMG_URL}
+							<img src="{PUBLIC_IMG_URL}/{p.mini}" alt="" width="52" height="65" loading="lazy" />
+						{:else}
+							<span class="sin-foto" aria-hidden="true">O</span>
+						{/if}
+						<span class="texto">
+							<span class="t3 nombre">{p.nombre}</span>
+							<span class="meta num">
+								{p.referencia} · {p.precio == null ? 'Sin precio' : precio(p.precio)}
+							</span>
+							{#if !visible || p.catalogos.length}
+								<span class="meta">
+									{#if !visible}<span class="tag">Oculto</span>{/if}{p.catalogos.join(', ')}
+								</span>
+							{/if}
+						</span>
+					</a>
+
+					<form
+						method="POST"
+						action="{aqui}&/visible"
+						use:enhance={() => {
+							cambiando[p.numero] = !visible;
+							// Si sale bien solo se recargan los datos: update() movería el foco al inicio
+							return async ({ result, update }) => {
+								if (result.type === 'success') await refreshAll();
+								else await update({ reset: false, navigate: false });
+								delete cambiando[p.numero];
+							};
+						}}
+					>
+						<input type="hidden" name="numero" value={p.numero} />
+						<input type="hidden" name="visible" value={visible ? '0' : '1'} />
+						<button
+							class="switch"
+							role="switch"
+							aria-checked={visible}
+							aria-label="Visible en la tienda: {p.nombre}"
+						>
+							<span class="pastilla"></span>
+						</button>
+					</form>
+
+					<details class="mas">
+						<summary aria-label="Más opciones para {p.nombre}">
+							<Icono nombre="abajo" tamano={18} />
+						</summary>
+						<div class="menu">
+							<form method="POST" action="{aqui}&/duplicar">
+								<input type="hidden" name="numero" value={p.numero} />
+								<button>Duplicar</button>
+							</form>
+							<a
+								class="peligro"
+								href="{aqui}&borrar={p.numero}"
+								data-sveltekit-reset="false"
+								data-sveltekit-replacestate
+							>
+								Eliminar…
+							</a>
+						</div>
+					</details>
+
+					{#if data.modo !== 'apagado' && Object.keys(p.tallas).length}
+						<details class="existencias" open={form?.numero === p.numero}>
+							<summary>
+								<span class="small">{resumen(p.tallas)}</span>
+								<Icono nombre="abajo" tamano={16} />
+								<span class="solo-lectores">: existencias de {p.nombre}</span>
+							</summary>
+							<ul>
+								{#each Object.entries(p.tallas) as [t, n] (t)}
+									<li>
+										<span class="talla" class:agotada={n === 0}>{t}</span>
+										{#if data.modo === 'cantidades'}
+											<form method="POST" action="{aqui}&/existencia" use:enhance={recargar}>
+												<input type="hidden" name="numero" value={p.numero} />
+												<input type="hidden" name="talla" value={t} />
+												<button
+													class="paso"
+													name="paso"
+													value="-1"
+													disabled={!n}
+													aria-label="Una menos en talla {t}"
+												>
+													<Icono nombre="menos" tamano={16} />
+												</button>
+												<span class="num cuenta">{n ?? '—'}</span>
+												<button
+													class="paso"
+													name="paso"
+													value="1"
+													aria-label="Una más en talla {t}"
+												>
+													<Icono nombre="mas" tamano={16} />
+												</button>
+											</form>
+										{:else}
+											<form method="POST" action="{aqui}&/existencia" use:enhance={recargar}>
+												<input type="hidden" name="numero" value={p.numero} />
+												<input type="hidden" name="talla" value={t} />
+												<input type="hidden" name="agotada" value={n === 0 ? '0' : '1'} />
+												<button
+													class="switch"
+													role="switch"
+													aria-checked={n !== 0}
+													aria-label="Talla {t} disponible"
+												>
+													<span class="pastilla"></span>
+												</button>
+											</form>
+										{/if}
+									</li>
+								{/each}
+							</ul>
+						</details>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+
+	<!-- El panel vacío tiene un solo paso (A7) -->
+	{#if data.cuentas.todos}
+		<a
+			class="fab"
+			href="{lista}/nuevo{data.filtro === 'mujer' || data.filtro === 'hombre'
+				? `?lado=${data.filtro}`
+				: ''}"
+		>
+			<Icono nombre="mas" tamano={18} />Producto
+		</a>
+	{/if}
+
+	<NavPanel />
+
+	{#if data.borrar}
+		{@const b = data.borrar}
+		<dialog
+			bind:this={dialogo}
+			open
+			aria-labelledby="borrar-titulo"
+			aria-describedby="borrar-texto"
+			onclose={cerrarDialogo}
+		>
+			<h2 id="borrar-titulo" class="t3">¿Eliminar "{b.nombre}"?</h2>
+			<p id="borrar-texto" class="small muted">
+				{b.referencia}{b.catalogos
+					? ` se quita de ${b.catalogos} ${b.catalogos === 1 ? 'catálogo' : 'catálogos'}`
+					: ''}{b.fotos
+					? `${b.catalogos ? ' y' : ''} se borran sus ${b.fotos} ${b.fotos === 1 ? 'foto' : 'fotos'}`
+					: ''}{b.catalogos || b.fotos ? '. ' : ': '}No se puede deshacer. Si solo quiere
+				esconderla, apague "Visible".
+			</p>
+			<form method="POST" action="{aqui}&/borrar">
+				<input type="hidden" name="numero" value={b.numero} />
+				<button class="btn eliminar">Eliminar</button>
+			</form>
+			<!-- Empieza en Cancelar: lo seguro -->
+			<!-- svelte-ignore a11y_autofocus -->
+			<a
+				autofocus
+				class="btn sec"
+				href={aqui}
+				data-sveltekit-replacestate
+				data-sveltekit-reset="false"
+			>
+				Cancelar
+			</a>
+		</dialog>
+	{/if}
+</main>
+
+<style>
+	main {
+		/* barra de secciones (61 px) + botón flotante */
+		padding-bottom: calc(140px + env(safe-area-inset-bottom));
+	}
+	.cabeza {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 16px 8px 0 16px;
+	}
+	.cabeza h1 {
+		flex: 1;
+	}
+	.icono {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+	}
+	.busca {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 8px 16px 0;
+		padding: 0 14px;
+		border: 1px solid var(--muted);
+		border-radius: 2px;
+		background: var(--surface);
+		color: var(--muted);
+	}
+	.busca:focus-within {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.busca input {
+		flex: 1;
+		min-width: 0;
+		height: 46px;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--ink);
+		font-size: 16px;
+	}
+	.chips {
+		display: flex;
+		gap: 8px;
+		margin-top: 12px;
+		padding: 0 16px;
+		overflow-x: auto;
+		scrollbar-width: none;
+		scroll-padding-inline: 16px;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		flex: none;
+		height: 44px;
+		padding: 0 14px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+		font-size: 13px;
+		white-space: nowrap;
+	}
+	.chip[aria-current='page'] {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
+	}
+	.lista {
+		list-style: none;
+		margin-top: 12px;
+		border-top: 1px solid var(--line);
+	}
+	.fila {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px;
+		padding: 0 8px 0 16px;
+		border-bottom: 1px solid var(--line);
+	}
+	/* Debajo de la fila, alineado con el texto (foto de 52 + 12 de separación) */
+	.existencias {
+		flex-basis: 100%;
+		margin: -8px 0 8px 64px;
+	}
+	.existencias summary {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 44px;
+		color: var(--muted);
+		list-style: none;
+		cursor: pointer;
+	}
+	.existencias summary::-webkit-details-marker {
+		display: none;
+	}
+	.existencias[open] summary :global(svg) {
+		transform: rotate(180deg);
+	}
+	.existencias ul {
+		list-style: none;
+	}
+	.existencias li {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 48px;
+		padding-right: 8px;
+		border-top: 1px solid var(--line);
+	}
+	.existencias form {
+		display: flex;
+		align-items: center;
+	}
+	.talla.agotada {
+		color: var(--estado-agotado);
+		text-decoration: line-through;
+	}
+	.paso {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+	}
+	.paso:disabled {
+		color: var(--muted);
+		opacity: 0.5;
+	}
+	.cuenta {
+		min-width: 40px;
+		text-align: center;
+	}
+	.datos {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex: 1;
+		min-width: 0;
+		padding: 12px 0;
+	}
+	.datos img,
+	.sin-foto {
+		flex: none;
+		width: 52px;
+		height: 65px;
+		border-radius: 2px;
+		object-fit: cover;
+		background: var(--soft);
+	}
+	.sin-foto {
+		display: grid;
+		place-items: center;
+		color: var(--muted);
+		font:
+			italic 500 24px/1 'Cormorant Garamond',
+			serif;
+	}
+	.oculto img {
+		opacity: 0.4;
+	}
+	.texto {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		min-width: 0;
+	}
+	.nombre,
+	.meta {
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	.meta {
+		color: var(--muted);
+		font-size: 12px;
+		line-height: 16px;
+	}
+	.peligro {
+		color: var(--estado-agotado);
+		border-top: 1px solid var(--line);
+	}
+	.vacio {
+		display: grid;
+		gap: 12px;
+		justify-items: start;
+		padding: 32px 16px;
+	}
+	dialog {
+		inset: auto 0 0;
+		width: 100%;
+		max-width: 480px;
+		margin: 0 auto;
+		padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+		border: 0;
+		border-radius: 2px 2px 0 0;
+		background: var(--surface);
+		color: var(--ink);
+		display: grid;
+		gap: 8px;
+	}
+	dialog:not([open]) {
+		display: none;
+	}
+	dialog:not(:modal) {
+		position: fixed;
+		z-index: 10;
+		box-shadow: 0 0 0 100vmax var(--scrim);
+	}
+	dialog::backdrop {
+		background: var(--scrim);
+	}
+	dialog p {
+		margin-bottom: 8px;
+	}
+	.eliminar {
+		background: var(--estado-agotado);
+		color: var(--base-surface);
+	}
+</style>

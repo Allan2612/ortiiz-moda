@@ -15,7 +15,7 @@
  │                    cron diario: copia SQLite ──────────────┐           │
  └────────────────────────────────────────────────────────────┼───────────┘
                                                               ▼
- Navegador ── sube WebP con URL firmada ──▶  Cloudflare R2  (img.<dominio>)
+ Navegador ── sube WebP con URL firmada ──▶  Cloudflare R2  (img.ortiiz.com)
  Navegador ◀── lee fotos con caché de Cloudflare ──┘
 ```
 
@@ -28,7 +28,7 @@ Las fotos nunca pasan por el droplet: se suben directo a R2 y se sirven desde Cl
 | Lenguaje | TypeScript | Un lenguaje en front y back |
 | Framework | **SvelteKit** + adapter-node | Tienda, panel y API en un solo proceso; HTML desde el servidor; poco JS en el celular |
 | Base de datos | **SQLite** (better-sqlite3) + **Drizzle ORM** | Un archivo, sin servidor de BD; sobra para miles de productos |
-| Imágenes | **Cloudflare R2** (API S3, `@aws-sdk/client-s3` + presigner) | 10 GB gratis, sin cobro por tráfico |
+| Imágenes | **Cloudflare R2** (API S3; URLs firmadas con SigV4 propio, sin `@aws-sdk`, D-029) | 10 GB gratis, sin cobro por tráfico |
 | R2 en desarrollo | **RustFS** en Docker (D-025) | Misma API S3; no hace falta cuenta de Cloudflare para programar |
 | Estilos | CSS propio con variables (tokens del diseño) | Sin framework CSS; el diseño es a medida |
 | Tests | Vitest (lógica) + Playwright (flujos clave) | Ver "Pruebas" |
@@ -58,6 +58,36 @@ DigitalOcean Basic $6: **1 vCPU, 1 GB RAM, 25 GB SSD, 1 TB de transferencia/mes*
 
 Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 
+## Servidor (#28, D-034)
+
+- DigitalOcean Basic Regular de $6 en **NYC3**, Ubuntu 24.04 LTS. Latencia medida desde Costa Rica: 84 ms a NYC3 y 127 ms a San Francisco. Atlanta (ATL1) midió 64 ms; vale la pena si algún día se cambia de droplet.
+- Acceso: solo el usuario `ortiiz` y solo con llave SSH. Root y contraseñas están apagados en `/etc/ssh/sshd_config.d/00-ortiiz.conf` (`AllowUsers ortiiz`, `MaxAuthTries 3`). `sudo` no pide contraseña: el usuario no tiene ninguna que se pueda adivinar por SSH.
+- Dos firewalls con las mismas reglas de entrada (22 y 80 TCP, 443 TCP y UDP para HTTP/3):
+  - el **Cloud Firewall** de DigitalOcean (`ortiiz-moda`), que filtra antes de llegar al droplet y además deja pasar ICMP;
+  - `ufw` dentro del servidor, con límite de intentos en el 22.
+  Docker se salta `ufw` en los puertos que publica: `compose.prod.yaml` solo debe publicar 80 y 443 de Caddy, y el Cloud Firewall cubre cualquier error.
+- 2 GB de swap (`vm.swappiness=10`) para compilar. Zona horaria `America/Costa_Rica`.
+- Docker Engine y el plugin Compose desde el repositorio oficial de Docker (huella de la llave verificada). Los logs de los contenedores tienen tope de 10 MB × 3 (`/etc/docker/daemon.json`).
+- `unattended-upgrades` instala las actualizaciones de seguridad cada día y, si piden reinicio, reinicia a las 04:00.
+- En reposo, sin la app: ~330 MB de RAM y 4,7 GB de disco ocupados.
+
+## Dominio y Cloudflare (#29, D-035)
+
+`ortiiz.com` usa los nameservers de Cloudflare. Registros:
+
+| Registro | Apunta a | Proxy |
+|---|---|---|
+| `A` y `AAAA` de `ortiiz.com` | el droplet (IPv4 e IPv6) | DNS only (gris) |
+| `CNAME` de `www` | `ortiiz.com` (Caddy redirigirá `www` a la raíz, #30) | DNS only (gris) |
+| `img.ortiiz.com` | bucket R2 `ortiiz-img` (dominio propio del bucket, lo crea R2) | Proxied (naranja) |
+| `TXT` de `ortiiz.com` | `v=spf1 -all` | — |
+| `TXT` de `_dmarc` | `v=DMARC1; p=reject;` | — |
+
+- La tienda va en gris: Caddy saca el certificado directo con Let's Encrypt y la app ve la IP real de cada visita (límite de intentos del panel). Las fotos sí pasan por la caché de Cloudflare.
+- SPF y DMARC estrictos porque el dominio no manda correo: nadie puede mandar correos falsos como `@ortiiz.com`. Si un día se usa correo con el dominio, hay que cambiarlos.
+- Bucket `ortiiz-img`, clase Standard. CORS: solo `PUT` desde `https://ortiiz.com` con los encabezados `content-type` y `cache-control` (igual que `s3-init` en desarrollo). Para ver las fotos no hace falta CORS. La caché larga sale del `cache-control` de un año con que se sube cada foto.
+- Token de R2 con permiso Object Read & Write solo sobre `ortiiz-img`. Lo guarda la dueña y va al `.env` del droplet en #30; nunca al repo.
+
 ## Docker
 
 **Sí usamos Docker**, en dos formas:
@@ -66,9 +96,18 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 |---|---|
 | `compose.yaml` | **Desarrollo**: `app` (Vite dev con recarga) + `s3` (RustFS, hace de R2) + `s3-init` (crea el bucket con lectura pública) |
 | `Dockerfile` | Etapa `dev` para `compose.yaml` y etapa final de producción: `node:24-bookworm-slim`, usuario `node` (no root), base de datos en el volumen `/data` |
-| `compose.prod.yaml` | **Producción** (#30): `app` + `caddy`, volúmenes para SQLite y certificados |
+| `compose.prod.yaml` + `Caddyfile` | **Producción** (#30): `app` + `caddy` (2.11.9), volúmenes para SQLite (`datos`) y certificados (`caddy_data`). Ver Despliegue |
 
-**Producción sale de `main`** (D-022): el droplet tiene un clon del repo y el deploy es manual (`git pull` de `main` + `docker compose -f compose.prod.yaml up -d --build`). Lo que no está listo para producción se queda en su rama hasta el PR.
+**Producción sale de `main`** (D-022): el droplet tiene un clon del repo en `~/ortiiz-moda` y se publica con `scripts/deploy.sh` (ver Despliegue). El trabajo se integra en `develop` (D-028) y llega a `main` solo con un PR `develop` → `main` cuando se quiere publicar.
+
+## Despliegue (#30, D-036)
+
+- **Publicar** (desde la compu, en Git Bash o WSL): `bash scripts/deploy.sh`. Entra por SSH a `ortiiz@ortiiz.com`, trae `main`, reconstruye y levanta (`docker compose -f compose.prod.yaml up -d --build`), borra las imágenes viejas y muestra el estado y la RAM. El build tarda ~80 s en el droplet.
+- **SSH**: en `~/.ssh/config` de la compu, `Host ortiiz.com` con `User ortiiz` e `IdentityFile ~/.ssh/ortiiz_droplet`.
+- **`.env` de producción**: solo existe en el droplet (permiso 600). Se crea una vez con `ssh -t ortiiz@ortiiz.com 'cd ~/ortiiz-moda && sh scripts/env-produccion.sh'`, que pide la contraseña del panel y las claves de R2 sin mostrarlas e inventa la dirección del panel (`/panel-` + 12 letras y números al azar). Ni las claves ni la dirección pasan por el repo.
+- **Caddy** (`Caddyfile`): certificados de Let's Encrypt automáticos para `ortiiz.com` y `www` (se renuevan solos), `www` → raíz con la misma ruta, HTTP → HTTPS, compresión zstd/gzip, HTTP/3 y encabezados de seguridad (ver Seguridad). Para probar en local: `DOMINIO=localhost`.
+- `compose.prod.yaml` fija `DATABASE_PATH=/data/ortiiz.db` (gana al `.env`): si la base quedara fuera del volumen, cada deploy la borraría.
+- Medido en el droplet con la app publicada: 415 MB de RAM usados de 961 MB (56 % libre, RNF-04), Caddy ~60 MB, app ~26 MB; 5,4 GB de disco.
 
 Motivos: mismo entorno para el equipo (Windows/Mac/Linux), se puede trabajar sin droplet, y el día que exista el droplet se levanta con un comando. Se usa imagen Debian slim (no Alpine) porque `better-sqlite3` es nativo; la versión 13 trae los binarios compilados para Linux, Mac y Windows, así que no se compila nada al instalar.
 
@@ -84,13 +123,17 @@ src/
     server/
       db/          schema.ts (Drizzle), migraciones.ts (SQL), conexion.ts, numeros.ts, seed.ts
       auth.ts      sesiones, scrypt, límite de intentos
-      r2.ts        URLs firmadas, borrar fotos
-      ajustes.ts
+      s3.ts        firma SigV4 (probada con el ejemplo oficial de AWS)
+      fotos.ts     URLs de subida, borrar fotos y prendas con sus archivos
+      almacen.ts   configuración S3 desde las variables de entorno
+      ajustes.ts   contacto, promo e inventario en la tabla `ajuste`, con sus formatos (WhatsApp, SINPE, redes)
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
     bolsa.ts       store de la bolsa en localStorage
-    imagen.ts      compresión WebP en el navegador
-    components/    UI compartida (migas, tarjeta, galería…)
+    imagen.ts      compresión WebP en el navegador y subida directa a S3
+    ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
+    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos)
+  app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/
     +page.svelte                inicio
     [lado=lado]/                mujer | hombre (con matcher, para no chocar con [panel])
@@ -99,6 +142,13 @@ src/
     p/[ref]/                    detalle de producto
     bolsa/
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
+      productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
+      productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)
+      catalogos/                lista por lado con "Todo" fijo, ordenar y visible (lib/server/catalogos.ts)
+      catalogos/[id]/           crear (nuevo) o editar un catálogo con su portada; al editar, sus prendas en orden
+      catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
+      ajustes/                  contacto, promo, modo de inventario y cerrar sesión (lib/server/ajustes.ts)
+      ajustes/contrasena/       cambiar la contraseña (pide la actual)
 docs/                           esta documentación
 ```
 
@@ -132,6 +182,7 @@ intento_login      ip, momento
 - `tallas` es JSON: `{"S": null, "M": 2, "L": 0}`. Valor `null` = sin cantidad (disponible).
 - Lado de un producto = lados de sus catálogos. "Todo" es una consulta, no una tabla.
 - Un solo admin: el hash scrypt de la contraseña vive en `ajuste.admin_hash`. La primera contraseña sale de `ADMIN_PASSWORD` en `.env` al iniciar si no existe hash.
+- Ajustes en `ajuste` (clave/valor): `whatsapp` (dígitos con código de país, como lo pide wa.me), `sinpe` (8 dígitos), `instagram`, `facebook`, `tiktok` (solo el usuario), `promo_activa` (`1`/`0`), `promo_texto` e `inventario_modo` (`apagado` si no existe, RI-01).
 - Referencia = `lado` + `tipo` + `numero` con 3 cifras (`MV-130`), calculada, no guardada como texto; `numero` es único en toda la tienda y nunca se reutiliza (ver [etiquetado.md](etiquetado.md)).
 - `orden = 0` en `foto` es la principal. `encuadre` = `{"x":0.5,"y":0.4,"zoom":1.2,"giro":0}`; la tienda lo aplica con CSS y la miniatura se regenera en el navegador al cambiarlo.
 - `tallas` guarda las existencias actuales y se actualiza en la misma transacción que cada `movimiento`, que es el historial.
@@ -148,26 +199,41 @@ ADMIN_PATH=/panel-cambiar-esto
 ADMIN_PASSWORD=solo-para-el-primer-arranque
 DATABASE_PATH=/data/ortiiz.db
 S3_ENDPOINT=https://<cuenta>.r2.cloudflarestorage.com
+S3_REGION=auto
 S3_BUCKET=ortiiz-img
 S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=
 PUBLIC_IMG_URL=https://img.ejemplo.com
 ```
 
+En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz.com`.
+
 ## Seguridad
 
 - Ruta del panel no adivinable + contraseña + límite de intentos (RA-01, RA-02), en `src/lib/server/auth.ts`:
   - contraseña con scrypt (N=16384, sal aleatoria) en `ajuste.admin_hash`; `ADMIN_PASSWORD` solo se usa si todavía no hay una guardada;
   - sesión: token aleatorio de 32 bytes en la cookie `sesion` (`HttpOnly; Secure; SameSite=Lax`, 30 días, solo bajo `ADMIN_PATH`); la base guarda solo su SHA-256;
-  - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana.
+  - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana;
+  - cambiar la contraseña (`ajustes/contrasena`) pide la actual, que cuenta como intento si está mal, exige 10 caracteres o más y cierra todas las demás sesiones (D-032).
 - El panel es la carpeta `src/routes/[panel]` (D-027). `hooks.server.ts` revisa en cada petición, incluidas las acciones POST, que el segmento sea `ADMIN_PATH` y que haya sesión; si no es la dirección secreta, responde el mismo 404 que cualquier página inexistente. Las respuestas del panel llevan `X-Robots-Tag: noindex` y `Cache-Control: no-store`.
-- Detrás de Caddy, adapter-node necesita `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1`: sin eso todas las visitas comparten la IP del proxy y el límite de intentos bloquearía a todos (#30).
+- La lista de productos funciona sin JavaScript: la búsqueda y el filtro van en la URL (`?q=…&filtro=…`), cada acción es un formulario que lleva esa misma URL (`?q=…&/visible`) para volver a la lista como estaba, y la confirmación de borrar es un `<dialog>` que se abre con `?borrar=N`. Con JavaScript, la búsqueda filtra mientras se escribe y el switch guarda sin recargar ni mover el foco. Mientras no exista Ventas (fase 3b), el panel abre en Productos.
+- Crear o editar una prenda (`productos/nuevo`, `productos/130`): las fotos suben directo a S3/R2 apenas se eligen (#12) y el formulario solo manda sus claves en `<input type="hidden" name="foto">`, en orden. Al guardar, el servidor revisa cada clave (formato y que no sea de otra prenda), conserva las filas de las fotos que siguen (con su encuadre), agrega las nuevas y borra de S3 las que se quitaron. Los catálogos que no son del lado de la prenda se ignoran; en el formulario se esconden con CSS (`:has`), así que funciona sin JavaScript. Sin JavaScript se pueden editar todos los campos, pero no subir fotos.
+- Inventario (#19, RI-01 a RI-06, D-033): `producto.tallas` guarda la cantidad por talla (`{"S": null, "M": 2, "L": 0}`, null = sin contar = disponible). `lib/inventario.ts` es puro y lo comparten panel y tienda: `estadoTallas` (agotada, "Quedan N"), `productoAgotado` y `cambiarExistencia`. Con modo ≠ `apagado` el formulario manda `inventario=1` y `existencia:<talla>` (más `agotada` en modo agotados); si no viene `inventario`, se conservan las guardadas. En la lista, `?/existencia` cambia una talla de un toque (−/+ o switch disponible).
+- Catálogos (`catalogos?lado=mujer`): el orden se cambia arrastrando el ⠿ (`lib/ordenar.ts`), con las flechas del teclado sobre el ⠿ o con Subir/Bajar en el menú de la fila; los dos primeros mandan el orden completo del lado (`?/ordenar`) y el servidor lo acepta solo si trae exactamente los catálogos de ese lado. La portada sube como las fotos de las prendas y al cambiarla o quitarla se borra la anterior de S3. El slug se fija al crear (D-031).
+- Prendas de un catálogo (`catalogos/3`, debajo del formulario): cada catálogo guarda su propio orden en `producto_catalogo.orden`. Ordenar, mover y quitar son acciones aparte del formulario (`?/ordenar`, `?/mover`, `?/quitar`) y guardan al instante; los campos del formulario viven en estado propio para que esas recargas no borren lo que se está escribiendo. Agregar (`catalogos/3/agregar`) muestra las prendas del lado que faltan; la búsqueda esconde filas sin quitarlas, así lo marcado se conserva, y sin JavaScript filtra con `?q=`. La búsqueda por nombre o referencia es `coincide()` en `lib/producto.ts`, la misma de la lista de productos.
+- Detrás de Caddy, adapter-node usa `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1` (en `compose.prod.yaml`): sin eso todas las visitas compartirían la IP del proxy y el límite de intentos bloquearía a todos. Comprobado: los intentos guardan la IP del cliente, no la de Caddy.
 - El servidor no arranca si falta `ADMIN_PATH` o si en producción `ADMIN_PASSWORD` sigue con el valor de ejemplo.
 - CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.
-- URLs firmadas de subida: 5 min, solo `image/webp`, tamaño máximo 2 MB, ruta generada por el servidor.
+- Fotos (#12):
+  - El navegador comprime a WebP (1600 px + miniatura de 600 px) y pide a `ADMIN_PATH/fotos` (solo con sesión) dos URLs firmadas para PUT.
+  - Cada URL vence en 5 min y firma `content-type: image/webp`, el tamaño exacto declarado (máx. 2 MB) y `cache-control` de un año. Cualquier otro tipo o tamaño da 403 en S3.
+  - La clave (`fotos/<aleatorio>.webp`) la elige el servidor. `foto.url` y `foto.url_mini` guardan la clave; la dirección pública es `PUBLIC_IMG_URL/<clave>`.
+  - Al borrar una foto o una prenda se borra primero la fila y después los archivos: si S3 falla queda un archivo suelto, nunca una foto rota.
+  - El bucket necesita CORS que permita `PUT` desde `ORIGIN` con los encabezados `content-type` y `cache-control`. En desarrollo lo pone `s3-init`; en R2 se configura en Cloudflare (#30).
 - Validación de entradas en el servidor (precios enteros ≥ 0, textos con largo máximo).
-- Encabezados: CSP, `X-Content-Type-Options`, `Referrer-Policy` (vía Caddy / hooks).
+- Encabezados (Caddy, #30): `Strict-Transport-Security` (1 año), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (sin cámara, micrófono, ubicación ni pagos) y una CSP mínima (`frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`). Sin el encabezado `Server`. Una CSP completa para scripts necesita los nonces de SvelteKit (`kit.csp`) y probar cada pantalla: queda pendiente.
 - `.env` fuera del repo. El repo es público.
+- Servidor: solo SSH con llave, sin root, dos firewalls y actualizaciones automáticas (ver Servidor).
 
 ## Respaldo
 

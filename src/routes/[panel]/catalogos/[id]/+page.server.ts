@@ -1,0 +1,95 @@
+// Crear (/catalogos/nuevo) o editar (/catalogos/3) un catálogo (RA-07) y ordenar sus prendas (RA-08).
+import { error, fail, redirect } from '@sveltejs/kit';
+import { configS3 } from '#lib/server/almacen.ts';
+import {
+	guardarCatalogo,
+	moverPrenda,
+	ordenarPrendas,
+	PASOS,
+	prendasDelCatalogo,
+	quitarPrenda,
+	valoresDeCatalogo,
+	valoresDeFormulario,
+	type Paso
+} from '#lib/server/catalogos.ts';
+import { base } from '#lib/server/db/index.ts';
+import { borrarArchivos, borrarObjeto } from '#lib/server/fotos.ts';
+
+function idDe(param: string) {
+	if (param === 'nuevo') return null;
+	if (!/^\d{1,9}$/.test(param)) error(404, 'Not Found');
+	return Number(param);
+}
+
+/** Las acciones de prendas solo existen al editar */
+function catalogoDe(param: string) {
+	const id = idDe(param);
+	if (id === null || !valoresDeCatalogo(base(), id)) error(404, 'Not Found');
+	return id;
+}
+
+export function load({ params, url }) {
+	const id = idDe(params.id);
+	const valores =
+		id === null
+			? {
+					nombre: '',
+					lado:
+						url.searchParams.get('lado') === 'hombre' ? ('hombre' as const) : ('mujer' as const),
+					descripcion: '',
+					visible: true,
+					portada: ''
+				}
+			: valoresDeCatalogo(base(), id);
+	if (!valores) error(404, 'Not Found');
+	return {
+		nuevo: id === null,
+		valores,
+		prendas: id === null ? [] : prendasDelCatalogo(base(), id)
+	};
+}
+
+const NO_ESTA = 'Esa prenda ya no está en el catálogo. Recargue la página.';
+
+export const actions = {
+	guardar: async ({ request, params }) => {
+		const id = idDe(params.id);
+		const valores = valoresDeFormulario(await request.formData());
+		const r = guardarCatalogo(base(), valores, id);
+		if (r.errores) return fail(400, { valores, errores: r.errores });
+		// shortcut: si S3 falla, la portada vieja queda suelta en el bucket; ver pedirSubida
+		if (r.quitadas.length) await borrarArchivos(r.quitadas, (k) => borrarObjeto(configS3(), k));
+		redirect(
+			303,
+			`/${params.panel}/catalogos?lado=${valores.lado}&aviso=${id === null ? 'creado' : 'guardado'}&nombre=${encodeURIComponent(valores.nombre)}`
+		);
+	},
+	// Subir, bajar, al principio o al final: funciona sin JavaScript
+	mover: async ({ request, params }) => {
+		const id = catalogoDe(params.id);
+		const datos = await request.formData();
+		const paso = String(datos.get('paso')) as Paso;
+		if (!PASOS.includes(paso) || !moverPrenda(base(), id, Number(datos.get('producto')), paso)) {
+			return fail(400, { error: NO_ESTA });
+		}
+		return { ok: true };
+	},
+	// Al soltar después de arrastrar, o con las flechas del teclado
+	ordenar: async ({ request, params }) => {
+		const id = catalogoDe(params.id);
+		const ids = (await request.formData()).getAll('producto').map(Number);
+		if (!ordenarPrendas(base(), id, ids)) {
+			return fail(400, {
+				error: 'No se pudo guardar el orden. Recargue la página e intente de nuevo.'
+			});
+		}
+		return { ok: true };
+	},
+	quitar: async ({ request, params }) => {
+		const id = catalogoDe(params.id);
+		const producto = Number((await request.formData()).get('producto'));
+		const nombre = prendasDelCatalogo(base(), id).find((p) => p.id === producto)?.nombre;
+		if (!nombre || !quitarPrenda(base(), id, producto)) return fail(400, { error: NO_ESTA });
+		return { aviso: `Se quitó "${nombre}" del catálogo; la prenda no se borra.` };
+	}
+};

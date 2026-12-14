@@ -1,0 +1,550 @@
+/* Diseño A (D-012) con modo claro y oscuro (D-013). Valores y nombres: docs/diseno.md.
+   Tres capas: primitivos (nadie los usa directo), tokens por lado y modo, y el juego activo
+   (--bg, --ink…) que toma cada pantalla con .lado-base, .lado-mujer o .lado-hombre. */
+
+/* ---------- Fuentes (autoalojadas, solo latín) ----------
+   DM Sans no tiene ₡ (U+20A1): ese signo sale de la fuente del sistema. */
+@font-face {
+	font-family: 'DM Sans';
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+	unicode-range:
+		U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Cormorant Garamond';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('/fonts/cormorant-garamond-600-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+	font-family: 'Cormorant Garamond';
+	font-style: italic;
+	font-weight: 500;
+	font-display: swap;
+	src: url('/fonts/cormorant-garamond-500-italic-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+
+/* ---------- 1. Primitivos ---------- */
+:root {
+	--p-blanco: #ffffff;
+	--p-crema-50: #fbf7f2;
+	--p-crema-100: #f7f3ee;
+	--p-crema-200: #f4ece3;
+	--p-crema-300: #efe3d6;
+	--p-crema-400: #e6ddd3;
+	--p-crema-500: #e3d5c6;
+	--p-taupe-300: #b5a08f;
+	--p-taupe-500: #7d6656;
+	--p-taupe-600: #6e645c;
+	--p-cafe-200: #e0b48f;
+	--p-cafe-300: #c8936e;
+	--p-cafe-500: #8a5a3b;
+	--p-cafe-800: #3b2a20;
+	--p-espresso-700: #43342b;
+	--p-espresso-800: #33251d;
+	--p-espresso-850: #241b17;
+	--p-espresso-900: #1e1612;
+	--p-espresso-950: #1a1310;
+	--p-carbon-100: #f3eee4;
+	--p-carbon-300: #a39d92;
+	--p-carbon-650: #2e2a28;
+	--p-carbon-700: #2c2b2a;
+	--p-carbon-800: #262122;
+	--p-carbon-850: #1c1714;
+	--p-carbon-875: #1c191a;
+	--p-carbon-900: #1a1a1c;
+	--p-carbon-925: #121011;
+	--p-carbon-950: #0e0e0f;
+	--p-carbon-975: #141414;
+	--p-dorado-200: #e6cb8a;
+	--p-dorado-400: #d4af5a;
+	--p-dorado-900: #2a2416;
+	--p-neon-rosa: #ff3ea5;
+	--p-neon-cian: #3fe0ff;
+	--p-rojo-200: #f2b8b5;
+	--p-rojo-600: #b3261e;
+	--p-verde-300: #7fd1a0;
+	--p-verde-700: #2e7d4f;
+}
+
+/* ---------- 2. Tokens, modo claro ---------- */
+:root {
+	color-scheme: light;
+	--base-bg: var(--p-crema-100);
+	--base-surface: var(--p-blanco);
+	--base-ink: var(--p-carbon-850);
+	--base-muted: var(--p-taupe-600);
+	--base-line: var(--p-crema-400);
+	--base-accent: var(--p-carbon-850);
+	--base-on-accent: var(--p-blanco);
+	--base-accent-soft: var(--p-crema-300);
+
+	--mujer-bg: var(--p-crema-200);
+	--mujer-surface: var(--p-crema-50);
+	--mujer-ink: var(--p-cafe-800);
+	--mujer-muted: var(--p-taupe-500);
+	--mujer-line: var(--p-crema-500);
+	--mujer-accent: var(--p-cafe-500);
+	--mujer-on-accent: var(--p-blanco);
+	--mujer-accent-soft: var(--p-crema-300);
+	--mujer-focus: var(--p-cafe-500);
+	--mujer-deep: var(--p-espresso-900);
+
+	/* Hombre es igual en los dos modos */
+	--hombre-bg: var(--p-carbon-950);
+	--hombre-surface: var(--p-carbon-900);
+	--hombre-ink: var(--p-carbon-100);
+	--hombre-muted: var(--p-carbon-300);
+	--hombre-line: var(--p-carbon-700);
+	--hombre-accent: var(--p-dorado-400);
+	--hombre-on-accent: var(--p-carbon-975);
+	--hombre-accent-soft: var(--p-dorado-900);
+	--hombre-focus: var(--p-dorado-200);
+
+	--estado-agotado: var(--p-rojo-600);
+	--estado-ok: var(--p-verde-700);
+	--foto-texto: var(--p-blanco);
+	--neon-rosa: var(--p-neon-rosa);
+	--neon-cian: var(--p-neon-cian);
+	--sombra: color-mix(in srgb, var(--p-carbon-950) 18%, transparent);
+	--scrim: color-mix(in srgb, var(--p-carbon-950) 72%, transparent);
+}
+
+/* ---------- 3. Tokens, modo oscuro (mismos nombres) ---------- */
+[data-tema='oscuro'] {
+	color-scheme: dark;
+	--base-bg: var(--p-carbon-925);
+	--base-surface: var(--p-carbon-875);
+	--base-ink: var(--p-carbon-100);
+	--base-muted: var(--p-carbon-300);
+	--base-line: var(--p-carbon-650);
+	--base-accent: var(--p-carbon-100);
+	--base-on-accent: var(--p-carbon-925);
+	--base-accent-soft: var(--p-carbon-800);
+
+	--mujer-bg: var(--p-espresso-950);
+	--mujer-surface: var(--p-espresso-850);
+	--mujer-ink: var(--p-crema-200);
+	--mujer-muted: var(--p-taupe-300);
+	--mujer-line: var(--p-espresso-700);
+	--mujer-accent: var(--p-cafe-300);
+	--mujer-on-accent: var(--p-espresso-900);
+	--mujer-accent-soft: var(--p-espresso-800);
+	--mujer-focus: var(--p-cafe-200);
+
+	--estado-agotado: var(--p-rojo-200);
+	--estado-ok: var(--p-verde-300);
+	--sombra: color-mix(in srgb, var(--p-carbon-950) 60%, transparent);
+}
+
+/* ---------- Juego activo por lado ---------- */
+:root,
+.lado-base {
+	--bg: var(--base-bg);
+	--surface: var(--base-surface);
+	--ink: var(--base-ink);
+	--muted: var(--base-muted);
+	--line: var(--base-line);
+	--accent: var(--base-accent);
+	--on-accent: var(--base-on-accent);
+	--soft: var(--base-accent-soft);
+	--focus: var(--base-ink);
+}
+.lado-mujer {
+	--bg: var(--mujer-bg);
+	--surface: var(--mujer-surface);
+	--ink: var(--mujer-ink);
+	--muted: var(--mujer-muted);
+	--line: var(--mujer-line);
+	--accent: var(--mujer-accent);
+	--on-accent: var(--mujer-on-accent);
+	--soft: var(--mujer-accent-soft);
+	--focus: var(--mujer-focus);
+}
+.lado-hombre {
+	color-scheme: dark;
+	--bg: var(--hombre-bg);
+	--surface: var(--hombre-surface);
+	--ink: var(--hombre-ink);
+	--muted: var(--hombre-muted);
+	--line: var(--hombre-line);
+	--accent: var(--hombre-accent);
+	--on-accent: var(--hombre-on-accent);
+	--soft: var(--hombre-accent-soft);
+	--focus: var(--hombre-focus);
+}
+.lado-base,
+.lado-mujer,
+.lado-hombre {
+	min-height: 100dvh;
+	background: var(--bg);
+	color: var(--ink);
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+body {
+	font:
+		15px/22px 'DM Sans',
+		system-ui,
+		sans-serif;
+	background: var(--bg);
+	color: var(--ink);
+	-webkit-font-smoothing: antialiased;
+	-webkit-text-size-adjust: 100%;
+}
+a {
+	color: inherit;
+	text-decoration: none;
+}
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+button {
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+img,
+svg {
+	display: block;
+}
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* ---------- Tipografía (docs/diseno.md, Tipografía) ---------- */
+.display {
+	font:
+		italic 500 44px/46px 'Cormorant Garamond',
+		serif;
+	letter-spacing: -0.01em;
+}
+.t1 {
+	font:
+		600 36px/40px 'Cormorant Garamond',
+		serif;
+	text-wrap: balance;
+}
+.t2 {
+	font:
+		600 30px/32px 'Cormorant Garamond',
+		serif;
+	text-wrap: balance;
+}
+.t3 {
+	font:
+		600 16px/22px 'DM Sans',
+		sans-serif;
+}
+.fuerte {
+	font-weight: 600;
+}
+.small {
+	font-size: 13px;
+	line-height: 18px;
+}
+.muted {
+	color: var(--muted);
+}
+.eyebrow {
+	font:
+		500 11px/14px 'DM Sans',
+		sans-serif;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+.price {
+	font:
+		700 20px/24px 'DM Sans',
+		sans-serif;
+}
+.price,
+.num {
+	font-variant-numeric: tabular-nums;
+}
+/* Enlace de texto con área táctil de 44 px sin mover el diseño */
+.lnk {
+	display: inline-block;
+	padding: 13px 0;
+	margin: -13px 0;
+	font:
+		500 13px/18px 'DM Sans',
+		sans-serif;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.solo-lectores {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- Botones ---------- */
+.btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 52px;
+	padding: 0 18px;
+	border-radius: 2px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font:
+		600 15px/20px 'DM Sans',
+		sans-serif;
+	text-align: center;
+}
+.btn.sec {
+	background: transparent;
+	color: var(--ink);
+	box-shadow: inset 0 0 0 1px var(--ink);
+}
+/* No disponible: como las tallas agotadas (muted nunca sobre soft, regla 11) */
+.btn:disabled,
+.btn[aria-disabled='true'] {
+	background: transparent;
+	box-shadow: inset 0 0 0 1px var(--line);
+	outline: 1px dashed var(--muted);
+	outline-offset: -1px;
+	color: var(--muted);
+	cursor: not-allowed;
+}
+.btn.peq {
+	width: auto;
+	min-height: 44px;
+	font-size: 14px;
+}
+
+/* ---------- Formularios ---------- */
+.campo {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.campo label,
+.campo .etiqueta {
+	font-weight: 500;
+	font-size: 14px;
+}
+.entrada {
+	width: 100%;
+	min-height: 48px;
+	padding: 0 14px;
+	border: 1px solid var(--muted); /* muted y no line: 3:1 contra el fondo */
+	border-radius: 2px;
+	background: var(--surface);
+	font-size: 16px; /* 16 px evita que iOS haga zoom al escribir */
+}
+.entrada[aria-invalid='true'] {
+	border-color: var(--estado-agotado);
+}
+.error {
+	color: var(--estado-agotado);
+	font-size: 13px;
+	line-height: 18px;
+}
+
+/* ---------- Etiqueta de promo ---------- */
+.promo {
+	display: inline-block;
+	padding: 1px 6px;
+	border: 1px solid var(--accent);
+	border-radius: 2px;
+	color: var(--accent);
+	font:
+		500 11px/16px 'DM Sans',
+		sans-serif;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+/* Interruptor: un checkbox de verdad (role="switch") con forma de pastilla.
+   Mide 46 × 28; el área táctil la da la etiqueta que lo rodea. */
+.interruptor {
+	appearance: none;
+	position: relative;
+	flex: none;
+	width: 46px;
+	height: 28px;
+	margin: 0;
+	border-radius: 14px;
+	background: var(--muted);
+	cursor: pointer;
+	transition: background 0.15s;
+}
+.interruptor::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--surface);
+	transition: left 0.15s;
+}
+.interruptor:checked {
+	background: var(--accent);
+}
+.interruptor:checked::after {
+	left: 21px;
+	background: var(--on-accent);
+}
+
+/* Formularios del panel: bloques separados por una franja (maqueta A3) */
+.grupo {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr); /* que un campo ancho no estire la columna a 320 px */
+	gap: 16px;
+	padding: 20px 16px;
+	border-bottom: 8px solid var(--soft);
+}
+.grupo.ultimo {
+	border-bottom: 0;
+}
+
+/* Listas del panel: aviso, etiqueta, interruptor que guarda al tocar, menú "más" y botón flotante */
+.aviso:not(:empty) {
+	margin: 12px 16px 0;
+	padding: 12px 14px;
+	border-left: 3px solid var(--estado-ok);
+	background: var(--surface);
+}
+.tag {
+	margin-right: 6px;
+	padding: 2px 6px;
+	border-radius: 2px;
+	background: var(--soft);
+	color: var(--ink); /* ink sobre soft (regla 11) */
+	font:
+		600 11px/14px 'DM Sans',
+		sans-serif;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	vertical-align: middle;
+}
+/* La pastilla mide 46 × 28; el botón, 52 × 44 de área táctil */
+.switch {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 52px;
+	height: 44px;
+}
+.pastilla {
+	position: relative;
+	width: 46px;
+	height: 28px;
+	border-radius: 14px;
+	background: var(--muted);
+	transition: background 0.15s;
+}
+.pastilla::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--surface);
+	transition: left 0.15s;
+}
+[aria-checked='true'] > .pastilla {
+	background: var(--accent);
+}
+[aria-checked='true'] > .pastilla::after {
+	left: 21px;
+	background: var(--on-accent);
+}
+.mas {
+	position: relative;
+}
+.mas summary {
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	list-style: none;
+	color: var(--muted);
+	cursor: pointer;
+}
+.mas summary::-webkit-details-marker {
+	display: none;
+}
+.menu {
+	position: absolute;
+	right: 0;
+	top: 44px;
+	z-index: 4;
+	display: grid;
+	min-width: 160px;
+	border: 1px solid var(--line);
+	border-radius: 2px;
+	background: var(--surface);
+	box-shadow: 0 12px 30px -12px var(--sombra);
+}
+.menu button,
+.menu a {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	padding: 0 16px;
+	line-height: 44px;
+	text-align: left;
+}
+.menu button:disabled {
+	color: var(--muted);
+}
+/* Encima de la barra de secciones (NavPanel) */
+.fab {
+	position: fixed;
+	right: 16px;
+	bottom: calc(77px + env(safe-area-inset-bottom));
+	z-index: 6;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 52px;
+	padding: 0 20px 0 16px;
+	border-radius: 999px;
+	background: var(--accent);
+	color: var(--on-accent);
+	font:
+		600 14px/1 'DM Sans',
+		sans-serif;
+	box-shadow: 0 12px 30px -12px var(--sombra);
+}
