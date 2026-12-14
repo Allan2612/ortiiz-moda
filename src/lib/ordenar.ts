@@ -3,7 +3,7 @@
 
 /**
  * Llamar desde onpointerdown del asa (el ⠿). `lista` es el elemento cuyos hijos son las filas.
- * shortcut: no desplaza la página sola al llegar al borde; sobra con listas de una pantalla, agregarlo si crecen
+ * Cerca del borde de arriba o de abajo la página se desplaza sola, para listas largas (un catálogo con 60 prendas).
  */
 export function arrastrar(
 	e: PointerEvent,
@@ -21,11 +21,13 @@ export function arrastrar(
 	e.preventDefault();
 	let i = desde;
 	let movio = false;
-	const alMover = (ev: PointerEvent) => {
+	let y = e.clientY;
+	let arrastrando = true;
+	const buscar = () => {
 		const filas = [...lista.children] as HTMLElement[];
 		const j = filas.findIndex((f) => {
 			const r = f.getBoundingClientRect();
-			return ev.clientY >= r.top && ev.clientY < r.bottom;
+			return y >= r.top && y < r.bottom;
 		});
 		if (j >= 0 && j !== i) {
 			mover(i, j);
@@ -33,9 +35,25 @@ export function arrastrar(
 			movio = true;
 		}
 	};
+	const alMover = (ev: PointerEvent) => {
+		y = ev.clientY;
+		buscar();
+	};
+	// Abajo el margen es mayor: ahí están las barras fijas del panel
+	const desplazar = () => {
+		if (!arrastrando) return;
+		const v = y < 80 ? -12 : y > innerHeight - 140 ? 12 : 0;
+		if (v) {
+			scrollBy(0, v);
+			buscar();
+		}
+		requestAnimationFrame(desplazar);
+	};
+	requestAnimationFrame(desplazar);
 	// Al soltar también cuenta dónde quedó el dedo: puede no haber un pointermove ahí
 	const fin = (ev: PointerEvent) => {
 		alMover(ev);
+		arrastrando = false;
 		asa.removeEventListener('pointermove', alMover);
 		asa.removeEventListener('pointerup', fin);
 		asa.removeEventListener('pointercancel', fin);

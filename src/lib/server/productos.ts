@@ -1,6 +1,7 @@
 // Productos en el panel (RA-03, RA-05): lista con búsqueda, visible/oculto y duplicar.
 import { asc, desc, eq, sql } from 'drizzle-orm';
-import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
+import { coincide } from '../producto.ts';
+import { referencia, type Lado } from '../referencia.ts';
 import type { Db } from './db/conexion.ts';
 import { registrarNumero, siguienteNumero } from './db/numeros.ts';
 import { catalogo, foto, producto, productoCatalogo } from './db/schema.ts';
@@ -55,20 +56,15 @@ export function listarProductos(db: Db): FilaProducto[] {
 		}));
 }
 
-// "Café" se encuentra escribiendo "cafe"
-const normal = (texto: string) => texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 /**
- * Busca por nombre (sin importar tildes) o por número o referencia: "130", "0130" o "MV-130".
+ * Busca con `coincide` y filtra por lado u ocultos.
  * shortcut: filtra en memoria; sobra para unos miles de prendas, pasar a SQL si crecen mucho más.
  */
 export function filtrar(lista: FilaProducto[], q: string, filtro: Filtro): FilaProducto[] {
-	const numero = numeroDeReferencia(q);
-	const texto = normal(q.trim());
 	return lista.filter(
 		(p) =>
 			(filtro === 'todos' || (filtro === 'ocultos' ? !p.visible : p.lado === filtro)) &&
-			(!texto || p.numero === numero || normal(p.nombre).includes(texto))
+			coincide(p, q)
 	);
 }
 

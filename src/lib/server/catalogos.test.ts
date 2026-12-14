@@ -2,12 +2,18 @@ import { readFileSync } from 'node:fs';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
+	agregarPrendas,
 	cambiarVisibleCatalogo,
 	guardarCatalogo,
 	listarCatalogos,
 	moverCatalogo,
 	ordenarCatalogos,
+	ordenarPrendas,
+	prendasDelCatalogo,
+	prendasParaAgregar,
 	prendasVisibles,
+	quitarPrenda,
+	moverPrenda,
 	valoresDeCatalogo,
 	valoresDeFormulario,
 	type ValoresCatalogo
@@ -219,5 +225,69 @@ describe('guardar', () => {
 			visible: true,
 			portada: P1
 		});
+	});
+});
+
+describe('prendas del catálogo (RA-08)', () => {
+	const ids = (db: ReturnType<typeof base>, c: number) =>
+		prendasDelCatalogo(db, c).map((p) => p.id);
+	const conPrendas = (db: ReturnType<typeof base>) =>
+		listarCatalogos(db, 'mujer').find((c) => c.prendas >= 3)!.id;
+
+	it('cada catálogo tiene su propio orden', () => {
+		const db = base();
+		const c = conPrendas(db);
+		const antes = ids(db, c);
+		expect(ordenarPrendas(db, c, [...antes].reverse())).toBe(true);
+		expect(ids(db, c)).toEqual([...antes].reverse());
+		// La misma prenda en otro catálogo no se mueve
+		const otro = listarCatalogos(db, 'mujer').find((x) => x.id !== c && x.prendas > 1)!.id;
+		const delOtro = ids(db, otro);
+		ordenarPrendas(db, c, antes);
+		expect(ids(db, otro)).toEqual(delOtro);
+	});
+
+	it('no acepta un orden que no traiga exactamente sus prendas', () => {
+		const db = base();
+		const c = conPrendas(db);
+		const antes = ids(db, c);
+		expect(ordenarPrendas(db, c, antes.slice(1))).toBe(false);
+		expect(ordenarPrendas(db, c, [...antes.slice(1), 99999])).toBe(false);
+		expect(ids(db, c)).toEqual(antes);
+	});
+
+	it('sube, baja, al principio y al final; en los bordes no cambia nada', () => {
+		const db = base();
+		const c = conPrendas(db);
+		const [a, b, x] = ids(db, c);
+		expect(moverPrenda(db, c, b, 'arriba')).toBe(true);
+		expect(ids(db, c).slice(0, 2)).toEqual([b, a]);
+		moverPrenda(db, c, b, 'arriba');
+		expect(ids(db, c)[0]).toBe(b);
+		moverPrenda(db, c, x, 'fin');
+		expect(ids(db, c).at(-1)).toBe(x);
+		moverPrenda(db, c, x, 'inicio');
+		expect(ids(db, c)[0]).toBe(x);
+		moverPrenda(db, c, x, 'abajo');
+		expect(ids(db, c)[1]).toBe(x);
+		expect(moverPrenda(db, c, 99999, 'abajo')).toBe(false);
+	});
+
+	it('agrega al final solo prendas del lado que no estén, y quita', () => {
+		const db = base();
+		const c = conPrendas(db);
+		const antes = ids(db, c);
+		const candidatas = prendasParaAgregar(db, c);
+		expect(candidatas.every((p) => p.lado === 'mujer' && !antes.includes(p.id))).toBe(true);
+		const hombre = listarCatalogos(db, 'hombre')[0].id;
+		const deHombre = ids(db, hombre)[0];
+		const [n1, n2] = candidatas.map((p) => p.id);
+		expect(agregarPrendas(db, c, [n2, n1, n2, antes[0], deHombre])).toBe(2);
+		expect(ids(db, c)).toEqual([...antes, n2, n1]);
+		expect(prendasParaAgregar(db, c).some((p) => p.id === n1)).toBe(false);
+		expect(agregarPrendas(db, 99999, [n1])).toBeNull();
+		expect(quitarPrenda(db, c, n2)).toBe(true);
+		expect(quitarPrenda(db, c, n2)).toBe(false);
+		expect(ids(db, c)).toEqual([...antes, n1]);
 	});
 });

@@ -1,5 +1,5 @@
 // Lo que comparten el formulario de producto (navegador) y el servidor (RA-04).
-import type { Lado } from './referencia.ts';
+import { numeroDeReferencia, type Lado } from './referencia.ts';
 
 export const TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Única'] as const;
 export const MAX_FOTOS = 8;
@@ -27,3 +27,16 @@ export type Errores = Partial<Record<keyof Valores | 'general', string>>;
 
 /** fotos/abc.webp → fotos/abc-mini.webp (así las nombra pedirSubida). */
 export const miniDe = (clave: string) => clave.replace(/\.webp$/, '-mini.webp');
+
+// "Café" se encuentra escribiendo "cafe"
+const normal = (texto: string) =>
+	texto
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase();
+
+/** Busca por nombre (sin importar tildes) o por número o referencia: "130", "0130" o "MV-130". */
+export function coincide(p: { numero: number; nombre: string }, q: string): boolean {
+	const texto = normal(q.trim());
+	return !texto || p.numero === numeroDeReferencia(q) || normal(p.nombre).includes(texto);
+}
