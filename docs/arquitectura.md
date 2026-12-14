@@ -28,7 +28,7 @@ Las fotos nunca pasan por el droplet: se suben directo a R2 y se sirven desde Cl
 | Lenguaje | TypeScript | Un lenguaje en front y back |
 | Framework | **SvelteKit** + adapter-node | Tienda, panel y API en un solo proceso; HTML desde el servidor; poco JS en el celular |
 | Base de datos | **SQLite** (better-sqlite3) + **Drizzle ORM** | Un archivo, sin servidor de BD; sobra para miles de productos |
-| Imágenes | **Cloudflare R2** (API S3, `@aws-sdk/client-s3` + presigner) | 10 GB gratis, sin cobro por tráfico |
+| Imágenes | **Cloudflare R2** (API S3; URLs firmadas con SigV4 propio, sin `@aws-sdk`, D-029) | 10 GB gratis, sin cobro por tráfico |
 | R2 en desarrollo | **RustFS** en Docker (D-025) | Misma API S3; no hace falta cuenta de Cloudflare para programar |
 | Estilos | CSS propio con variables (tokens del diseño) | Sin framework CSS; el diseño es a medida |
 | Tests | Vitest (lógica) + Playwright (flujos clave) | Ver "Pruebas" |
@@ -84,12 +84,14 @@ src/
     server/
       db/          schema.ts (Drizzle), migraciones.ts (SQL), conexion.ts, numeros.ts, seed.ts
       auth.ts      sesiones, scrypt, límite de intentos
-      r2.ts        URLs firmadas, borrar fotos
+      s3.ts        firma SigV4 (probada con el ejemplo oficial de AWS)
+      fotos.ts     URLs de subida, borrar fotos y prendas con sus archivos
+      almacen.ts   configuración S3 desde las variables de entorno
       ajustes.ts
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
     bolsa.ts       store de la bolsa en localStorage
-    imagen.ts      compresión WebP en el navegador
+    imagen.ts      compresión WebP en el navegador y subida directa a S3
     components/    UI compartida (migas, tarjeta, galería…)
   routes/
     +page.svelte                inicio
@@ -148,6 +150,7 @@ ADMIN_PATH=/panel-cambiar-esto
 ADMIN_PASSWORD=solo-para-el-primer-arranque
 DATABASE_PATH=/data/ortiiz.db
 S3_ENDPOINT=https://<cuenta>.r2.cloudflarestorage.com
+S3_REGION=auto
 S3_BUCKET=ortiiz-img
 S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=
@@ -164,7 +167,12 @@ PUBLIC_IMG_URL=https://img.ejemplo.com
 - Detrás de Caddy, adapter-node necesita `ADDRESS_HEADER=X-Forwarded-For` y `XFF_DEPTH=1`: sin eso todas las visitas comparten la IP del proxy y el límite de intentos bloquearía a todos (#30).
 - El servidor no arranca si falta `ADMIN_PATH` o si en producción `ADMIN_PASSWORD` sigue con el valor de ejemplo.
 - CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.
-- URLs firmadas de subida: 5 min, solo `image/webp`, tamaño máximo 2 MB, ruta generada por el servidor.
+- Fotos (#12):
+  - El navegador comprime a WebP (1600 px + miniatura de 600 px) y pide a `ADMIN_PATH/fotos` (solo con sesión) dos URLs firmadas para PUT.
+  - Cada URL vence en 5 min y firma `content-type: image/webp`, el tamaño exacto declarado (máx. 2 MB) y `cache-control` de un año. Cualquier otro tipo o tamaño da 403 en S3.
+  - La clave (`fotos/<aleatorio>.webp`) la elige el servidor. `foto.url` y `foto.url_mini` guardan la clave; la dirección pública es `PUBLIC_IMG_URL/<clave>`.
+  - Al borrar una foto o una prenda se borra primero la fila y después los archivos: si S3 falla queda un archivo suelto, nunca una foto rota.
+  - El bucket necesita CORS que permita `PUT` desde `ORIGIN` con los encabezados `content-type` y `cache-control`. En desarrollo lo pone `s3-init`; en R2 se configura en Cloudflare (#30).
 - Validación de entradas en el servidor (precios enteros ≥ 0, textos con largo máximo).
 - Encabezados: CSP, `X-Content-Type-Options`, `Referrer-Policy` (vía Caddy / hooks).
 - `.env` fuera del repo. El repo es público.
