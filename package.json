@@ -18,12 +18,14 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
 		"format": "prettier --write .",
-		"lint": "prettier --check ."
+		"lint": "prettier --check .",
+		"seed": "node --env-file-if-exists=.env scripts/seed.ts"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-node": "6.0.7",
 		"@sveltejs/kit": "3.5.2",
 		"@sveltejs/vite-plugin-svelte": "7.3.3",
+		"@types/better-sqlite3": "9.6.0",
 		"@types/node": "24.19.5",
 		"prettier": "3.10.2",
 		"prettier-plugin-svelte": "4.2.0",
@@ -32,5 +34,9 @@
 		"typescript": "6.0.3",
 		"vite": "8.4.2",
 		"vitest": "5.1.2"
+	},
+	"dependencies": {
+		"better-sqlite3": "13.2.0",
+		"drizzle-orm": "0.45.4"
 	}
 }

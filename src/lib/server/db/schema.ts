@@ -1,0 +1,94 @@
+// Tablas de la base (docs/arquitectura.md · Modelo de datos). El SQL vive en migraciones.ts;
+// un test comprueba que los dos digan lo mismo.
+import { sql } from 'drizzle-orm';
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+const creado = () =>
+	text('creado')
+		.notNull()
+		.default(sql`(datetime('now'))`);
+
+export const catalogo = sqliteTable('catalogo', {
+	id: integer('id').primaryKey(),
+	lado: text('lado', { enum: ['mujer', 'hombre'] }).notNull(),
+	nombre: text('nombre').notNull(),
+	slug: text('slug').notNull(),
+	descripcion: text('descripcion'),
+	portadaUrl: text('portada_url'),
+	visible: integer('visible', { mode: 'boolean' }).notNull().default(true),
+	orden: integer('orden').notNull().default(0),
+	creado: creado()
+});
+
+export const tipoPrenda = sqliteTable('tipo_prenda', {
+	letra: text('letra').primaryKey(),
+	nombre: text('nombre').notNull()
+});
+
+/** Talla → unidades en existencia; null = sin contar (inventario apagado). */
+export type Tallas = Record<string, number | null>;
+
+export const producto = sqliteTable('producto', {
+	id: integer('id').primaryKey(),
+	numero: integer('numero').notNull().unique(),
+	lado: text('lado', { enum: ['mujer', 'hombre'] }).notNull(),
+	tipo: text('tipo')
+		.notNull()
+		.references(() => tipoPrenda.letra),
+	nombre: text('nombre').notNull(),
+	descripcion: text('descripcion'),
+	tela: text('tela'),
+	colores: text('colores'),
+	precio: integer('precio'),
+	tallas: text('tallas', { mode: 'json' }).$type<Tallas>().notNull().default({}),
+	estado: text('estado', { enum: ['disponible', 'apartado', 'encargo'] })
+		.notNull()
+		.default('disponible'),
+	apartadoHasta: text('apartado_hasta'),
+	encargoDias: text('encargo_dias'),
+	visible: integer('visible', { mode: 'boolean' }).notNull().default(true),
+	creado: creado()
+});
+
+export const productoCatalogo = sqliteTable(
+	'producto_catalogo',
+	{
+		productoId: integer('producto_id')
+			.notNull()
+			.references(() => producto.id, { onDelete: 'cascade' }),
+		catalogoId: integer('catalogo_id')
+			.notNull()
+			.references(() => catalogo.id, { onDelete: 'cascade' }),
+		orden: integer('orden').notNull().default(0)
+	},
+	(t) => [primaryKey({ columns: [t.productoId, t.catalogoId] })]
+);
+
+/** Encuadre de la foto: centro (0-1), zoom y giro en grados. */
+export type Encuadre = { x: number; y: number; zoom: number; giro: number };
+
+export const foto = sqliteTable('foto', {
+	id: integer('id').primaryKey(),
+	productoId: integer('producto_id')
+		.notNull()
+		.references(() => producto.id, { onDelete: 'cascade' }),
+	url: text('url').notNull(),
+	urlMini: text('url_mini').notNull(),
+	orden: integer('orden').notNull().default(0),
+	encuadre: text('encuadre', { mode: 'json' }).$type<Encuadre>()
+});
+
+export const ajuste = sqliteTable('ajuste', {
+	clave: text('clave').primaryKey(),
+	valor: text('valor').notNull()
+});
+
+export const sesion = sqliteTable('sesion', {
+	id: text('id').primaryKey(),
+	expira: integer('expira').notNull()
+});
+
+export const intentoLogin = sqliteTable('intento_login', {
+	ip: text('ip').notNull(),
+	momento: integer('momento').notNull()
+});
