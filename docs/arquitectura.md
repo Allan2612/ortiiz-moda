@@ -29,7 +29,7 @@ Las fotos nunca pasan por el droplet: se suben directo a R2 y se sirven desde Cl
 | Framework | **SvelteKit** + adapter-node | Tienda, panel y API en un solo proceso; HTML desde el servidor; poco JS en el celular |
 | Base de datos | **SQLite** (better-sqlite3) + **Drizzle ORM** | Un archivo, sin servidor de BD; sobra para miles de productos |
 | Imágenes | **Cloudflare R2** (API S3, `@aws-sdk/client-s3` + presigner) | 10 GB gratis, sin cobro por tráfico |
-| R2 en desarrollo | **MinIO** en Docker | Misma API S3; no hace falta cuenta de Cloudflare para programar |
+| R2 en desarrollo | **RustFS** en Docker (D-025) | Misma API S3; no hace falta cuenta de Cloudflare para programar |
 | Estilos | CSS propio con variables (tokens del diseño) | Sin framework CSS; el diseño es a medida |
 | Tests | Vitest (lógica) + Playwright (flujos clave) | Ver "Pruebas" |
 | Proxy / HTTPS | **Caddy** | Certificados automáticos, config de 5 líneas |
@@ -64,15 +64,17 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 
 | Archivo | Uso |
 |---|---|
-| `compose.yaml` | **Desarrollo**: `app` (Vite dev con recarga) + `minio` (R2 local) + `minio-init` (crea el bucket) |
-| `Dockerfile` | Imagen de producción multi-etapa (build → runtime `node:22-bookworm-slim`) |
-| `compose.prod.yaml` | **Producción**: `app` + `caddy`, volúmenes para SQLite y certificados |
+| `compose.yaml` | **Desarrollo**: `app` (Vite dev con recarga) + `s3` (RustFS, hace de R2) + `s3-init` (crea el bucket con lectura pública) |
+| `Dockerfile` | Etapa `dev` para `compose.yaml` y etapa final de producción: `node:24-bookworm-slim`, usuario `node` (no root), base de datos en el volumen `/data` |
+| `compose.prod.yaml` | **Producción** (#30): `app` + `caddy`, volúmenes para SQLite y certificados |
 
 **Producción sale de `main`** (D-022): el droplet tiene un clon del repo y el deploy es manual (`git pull` de `main` + `docker compose -f compose.prod.yaml up -d --build`). Lo que no está listo para producción se queda en su rama hasta el PR.
 
 Motivos: mismo entorno para el equipo (Windows/Mac/Linux), se puede trabajar sin droplet, y el día que exista el droplet se levanta con un comando. Se usa imagen Debian slim (no Alpine) porque `better-sqlite3` es nativo y en Alpine da problemas.
 
-Nota Windows: con el código en el disco de Windows, la recarga en caliente dentro de Docker necesita `usePolling` en Vite (ya configurado por variable `CHOKIDAR_USEPOLLING`). Si va lento, clonar el repo dentro de WSL2.
+Nota Windows: con el código en el disco de Windows, la recarga en caliente dentro de Docker necesita `usePolling` en Vite (`vite.config.ts` lo activa con `CHOKIDAR_USEPOLLING=true`, que pone `compose.yaml`). Si va lento, clonar el repo dentro de WSL2.
+
+En desarrollo, `node_modules` vive en un volumen de Docker (no en la carpeta del proyecto), porque las dependencias nativas de Windows no sirven en Linux. Se reinstala con `npm ci` al arrancar el contenedor.
 
 ## Estructura de carpetas (prevista)
 

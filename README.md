@@ -31,7 +31,11 @@ cp .env.example .env
 docker compose up
 ```
 
-(`docker compose` llega con #9.) Mientras tanto, con Node 24:
+- App: http://localhost:5173, con recarga al guardar (también en Windows).
+- S3 local (RustFS, hace de R2): http://localhost:9001, con las claves de `.env`. El bucket se crea solo.
+- La primera vez tarda un poco más porque instala dependencias dentro del contenedor.
+
+Para correr comandos dentro del contenedor: `docker compose exec app npm test`. Sin Docker, con Node 24:
 
 ```
 npm ci
