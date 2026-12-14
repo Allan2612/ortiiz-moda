@@ -28,10 +28,11 @@ Reemplazar los catálogos en PDF (Canva + Heyzine) de **Ortiiz Ink Tatto · Moda
 3. La tienda carga en menos de 2,5 s en un celular con 4G (LCP) y saca 90+ en Lighthouse móvil.
 4. Costo de operación: droplet de $6/mes + dominio. Nada más.
 5. Nunca más se usa Canva para publicar el catálogo.
+6. Registrar una venta en el panel toma menos de 20 segundos, y el resumen dice qué se vende más sin hacer cuentas a mano.
 
 ## Alcance v1
 
-Tienda pública (Mujer, Hombre, catálogos, catálogo "Todo", producto, bolsa → WhatsApp) y panel admin privado (productos, catálogos, fotos, visibilidad, inventario opcional, ajustes). Detalle en [requisitos.md](requisitos.md).
+Tienda pública (Mujer, Hombre, catálogos, catálogo "Todo", producto, bolsa → WhatsApp) y panel admin privado (productos, catálogos, fotos, visibilidad, inventario opcional, ajustes), más referencias y etiquetas, promociones, registro manual de ventas y un resumen de ventas (D-016 a D-018). Detalle en [requisitos.md](requisitos.md).
 
 ## Fuera de alcance (v1)
 
@@ -41,8 +42,7 @@ No se hace, y si alguien lo pide se anota como idea para v2 en [decisiones.md](d
 - Cuentas de clientes, historial de pedidos, envíos.
 - Más de un usuario administrador o roles.
 - Inglés u otros idiomas.
-- Modo claro/oscuro.
-- Estadísticas o analítica propia.
+- Analítica de visitas (qué se ve más en la tienda).
 - Descuento automático de inventario al pedir (el pedido no se confirma en el sitio).
 
 ## Principios

@@ -101,10 +101,21 @@ docs/                           esta documentación
 ```
 catalogo           id, lado ('mujer'|'hombre'), nombre, slug, descripcion,
                    portada_url, visible, orden, creado
-producto           id, referencia (única), nombre, descripcion, tela, colores,
-                   precio (entero, colones), promo, tallas (JSON), visible, creado
+tipo_prenda        letra (PK), nombre                         -- A Abrigo, B Blusa, V Vestido…
+producto           id, numero (único), lado, tipo → tipo_prenda, nombre, descripcion,
+                   tela, colores, precio (entero, colones), tallas (JSON),
+                   estado ('disponible'|'apartado'|'encargo'), apartado_hasta,
+                   encargo_dias, visible, creado
 producto_catalogo  producto_id, catalogo_id, orden            -- PK (producto_id, catalogo_id)
-foto               id, producto_id, url, url_mini, orden
+foto               id, producto_id, url, url_mini, orden, encuadre (JSON)
+promo              id, nombre, tipo ('rebaja'|'nxm'|'combo'|'regalo'), params (JSON),
+                   alcance ('todo'|'catalogos'|'productos'), desde, hasta, activa
+promo_objetivo     promo_id, catalogo_id | producto_id
+venta              id, fecha, clienta, metodo_pago, descuento, total, nota, anulada, creado
+venta_item         id, venta_id, producto_id, talla, cantidad, precio_lista,
+                   precio_pagado, promo_id
+movimiento         id, producto_id, talla, cantidad (+/−), motivo ('venta'|'ingreso'|
+                   'ajuste'|'devolucion'|'anulacion'), venta_id, nota, fecha
 ajuste             clave (PK), valor
 sesion             id (token aleatorio, guardado como hash), expira
 intento_login      ip, momento
@@ -113,7 +124,11 @@ intento_login      ip, momento
 - `tallas` es JSON: `{"S": null, "M": 2, "L": 0}`. Valor `null` = sin cantidad (disponible).
 - Lado de un producto = lados de sus catálogos. "Todo" es una consulta, no una tabla.
 - Un solo admin: el hash scrypt de la contraseña vive en `ajuste.admin_hash`. La primera contraseña sale de `ADMIN_PASSWORD` en `.env` al iniciar si no existe hash.
-- Referencia automática: `M-001`, `H-001` según el lado del primer catálogo, o `P-001` si no tiene; editable.
+- Referencia = `lado` + `tipo` + `numero` con 3 cifras (`MV-130`), calculada, no guardada como texto; `numero` es único en toda la tienda y nunca se reutiliza (ver [etiquetado.md](etiquetado.md)).
+- `orden = 0` en `foto` es la principal. `encuadre` = `{"x":0.5,"y":0.4,"zoom":1.2,"giro":0}`; la tienda lo aplica con CSS y la miniatura se regenera en el navegador al cambiarlo.
+- `tallas` guarda las existencias actuales y se actualiza en la misma transacción que cada `movimiento`, que es el historial.
+- `params` de promo: rebaja `{"precio":4000}` o `{"porcentaje":20}`; nxm `{"lleva":3,"paga":2}`; combo `{"cantidad":2,"precio":11000}`; regalo `{"cantidad":4,"periodo":"mes","texto":"…"}`. El cálculo vive en un solo módulo compartido por la bolsa y el registro de ventas.
+- El resumen de ventas es SQL con agregados sobre `venta`/`venta_item`; con el volumen de una tienda pequeña no hace falta precalcular.
 
 ## Variables de entorno
 

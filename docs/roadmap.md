@@ -5,11 +5,11 @@ Fuente de verdad del avance: los **issues y milestones de GitHub**. Este doc da 
 ## Estado actual
 
 **Fecha:** 2026-12-14
-**Fase:** 0 · Preparación → 1 · Diseño
-**Hecho:** plan, documentación base, repo público, issues de todo el proyecto.
-**En curso:** nada.
-**Sigue:** #3 Figma: sistema visual, y #4 direcciones visuales.
-**Bloqueos:** #1 material de la marca (logos, contacto) y #2 cuentas: ambos dependen de la dueña. El diseño puede empezar con el logo de los PDF como referencia.
+**Fase:** 1 · Diseño
+**Hecho:** dirección A con modo claro y oscuro (D-012, D-013). Todo el diseño está en local (D-023): sistema visual, tienda completa (#5), estados y panel (#6) en `design/maquetas.html`, también en escritorio y revisadas en accesibilidad (áreas de 44 px, contraste AA, nombres en botones de ícono), más la guía de portadas (D-014) y el nuevo "Todo" (D-015). Extraídas las 160 prendas de los catálogos actuales (`datos/catalogo-actual.json`, D-021). Estándar de referencias y etiquetas `MV-130` (D-016, docs/etiquetado.md). Definidos y maquetados ventas manuales con resumen, movimientos de inventario, promos, fotos con encuadre y estados de prenda (D-017 a D-020); hito nuevo 3b con #37-#45.
+**En curso:** revisión de las maquetas con la dueña (#5, #6), incluido el formato de referencia.
+**Sigue:** cerrar #3, #5 y #6 con lo que diga la dueña; confirmar RT-13 (ordenar y filtrar) y D-022 (ramas). Luego arranca la fase 2 Base (#8-#12).
+**Bloqueos:** #1 material de la marca (logos, fotos originales, portadas reales) y #2 cuentas siguen pendientes (dueña).
 
 ## Fases
 
@@ -17,8 +17,8 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 
 ```
 1 Diseño ─────────▶ #7 aprobado ─┐
-2 Base #8-#12 (en paralelo) ─────┼─▶ #13 componentes ─▶ 3 Panel ─▶ 4 Tienda ─┐
-0 Preparación ─▶ 5 Despliegue (cuando existan las cuentas) ──────────────────┴─▶ 6 Lanzamiento
+2 Base #8-#12 (en paralelo) ─────┼─▶ #13 componentes ─▶ 3 Panel ─▶ 3b Ventas ─▶ 4 Tienda ─┐
+0 Preparación ─▶ 5 Despliegue (cuando existan las cuentas) ───────────────────────────────┴─▶ 6 Lanzamiento
 ```
 
 ### 0 · Preparación
@@ -30,10 +30,10 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 ### 1 · Diseño
 | # | Issue | Depende de |
 |---|---|---|
-| #3 | Figma: archivo y sistema visual | |
-| #4 | Figma: 2-3 direcciones visuales | #3 |
-| #5 | Figma: pantallas de la tienda | #4 |
-| #6 | Figma: pantallas del panel | #3 |
+| #3 | Sistema visual | |
+| #4 | 2-3 direcciones visuales | #3 |
+| #5 | Pantallas de la tienda | #4 |
+| #6 | Pantallas del panel | #3 |
 | #7 | Aprobación del diseño con la dueña | #5, #6 |
 
 ### 2 · Base
@@ -56,6 +56,19 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 | #18 | Ajustes y cambio de contraseña | #11 |
 | #19 | Inventario opcional (3 modos) | #14, #15, #18 |
 | #20 | Panel instalable (PWA) | #11 |
+
+### 3b · Ventas, promos y etiquetas
+| # | Issue | Depende de |
+|---|---|---|
+| #37 | Referencias MV-130 y tipos de prenda | #10, #15 |
+| #38 | Estados de prenda: apartada y por encargo | #15, #23 |
+| #39 | Fotos: subir varias, principal y encuadre | #12, #15 |
+| #40 | Imprimir etiquetas | #37 |
+| #41 | Movimientos de inventario | #19 |
+| #42 | Registrar ventas | #14, #41, #44 |
+| #43 | Resumen de ventas y ficha por artículo | #42 |
+| #44 | Promos en el panel | #14, #16 |
+| #45 | Promos en la tienda y la bolsa | #22, #24, #44 |
 
 ### 4 · Tienda
 | # | Issue | Depende de |
@@ -90,3 +103,10 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 | Fecha | Qué pasó |
 |---|---|
 | 2026-12-14 | Revisión de los flipbooks actuales; plan, documentación, repo y 36 issues creados |
+| 2026-12-14 | Figma: sistema visual borrador y 3 direcciones (A editorial, B guiada, C nocturna) |
+| 2026-12-14 | Elegida la dirección A; paleta definitiva con modo claro y oscuro |
+| 2026-12-14 | Modo oscuro aprobado. Maquetas HTML de toda la tienda, estados y panel; portadas alusivas |
+| 2026-12-14 | Datos reales de los catálogos, referencias MV-130, ventas, inventario, promos y fotos definidos y maquetados; issues #37-#45 |
+| 2026-12-14 | Diseño pasado a local (D-023): sección Sistema y capturas de las direcciones; Figma ya no se usa |
+| 2026-12-14 | Maquetas de escritorio (tienda y panel) y maquetas publicadas en un link para la dueña |
+| 2026-12-14 | Revisión de interfaz y accesibilidad de las maquetas: áreas de 44 px, nombres en botones de ícono, letra mínima 11 px, contraste AA en claro y oscuro, tallas visibles en el producto |

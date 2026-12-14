@@ -1,30 +1,156 @@
 # Diseño
 
-## Dirección
+## Dirección elegida: A · Boutique editorial
 
-Inspirado en los catálogos actuales, **no una copia**. Se toma el tono de cada lado y se lleva a una interfaz moderna, limpia y cómoda con el pulgar.
+Elegida el 2026-12-14 (D-012). Se inspira en los catálogos actuales sin copiarlos: tiene el tono de una revista de moda, es clara, con mucho aire, títulos en serif y las fotos como protagonistas.
 
 | | Mujer | Hombre |
 |---|---|---|
-| Fondo | Crema / hueso | Negro carbón |
-| Acento | Café / caramelo | Dorado |
-| Títulos | Serif elegante | Serif o display con dorado |
-| Sensación | Boutique cálida | Urbano, nocturno, neón suave (guiño al logo) |
+| Fondo (claro) | Crema | Negro carbón |
+| Fondo (oscuro) | Espresso | Negro carbón (igual) |
+| Acento | Café (claro) / caramelo (oscuro) | Dorado |
+| Títulos | Cormorant Garamond | Cormorant Garamond |
+| Sensación | Boutique cálida | Urbano, nocturno |
 
-El inicio y la bolsa usan una base neutra que convive con los dos lados. El logo de neón del estudio es el punto de color más fuerte; la interfaz no compite con él.
+El inicio y la bolsa usan una base neutra (crema en claro y carbón cálido en oscuro) que convive con los dos lados. El logo de neón es el punto de color más fuerte y la interfaz no compite con él: el neón solo se usa en detalles mínimos.
 
-Las paletas exactas, las fuentes (Google Fonts, máximo 2 familias) y los componentes se definen en Figma y se pasan a variables CSS en `src/app.css`. Este documento se actualiza con los valores finales cuando el diseño se apruebe.
+### Patrones de la dirección A
+
+- **Inicio**: marca arriba, título "Nueva colección" en itálica, dos bloques grandes con foto (Mujer y Hombre), "Ver todo" y una franja con la promo vigente.
+- **Catálogo**: migas arriba; título en serif; pestañas con los otros catálogos del mismo lado; cuadrícula de 2 columnas con fotos en 4:5; barra flotante de la bolsa ("2 prendas · ₡7.000 · Ver bolsa").
+- **Producto**: foto a lo ancho con contador `1 / 3`, referencia, nombre en serif y precio; tela y color en una línea; tallas como botones cuadrados; botón fijo "Agregar a la bolsa".
+- Esquinas casi rectas (radio 2 px); las únicas piezas redondeadas son la barra flotante, los contadores y los círculos sobre fotos.
+
+## Modo claro y oscuro (D-013)
+
+- **Claro** es el diseño tal como fue aprobado.
+- **Oscuro**: el inicio pasa a carbón cálido y Mujer a espresso con acento caramelo. Hombre no cambia, porque ya es oscuro.
+- Comportamiento: sigue la configuración del celular (`prefers-color-scheme`) y el ícono de luna/sol del Inicio lo cambia a mano; la elección se guarda en el navegador. Se aplica antes de pintar para que no parpadee (RNF-10).
+- En código: variables CSS con los nombres de los tokens; `:root` tiene los valores claros y `[data-tema="oscuro"]` los oscuros. Cada pantalla toma su juego con `.lado-base`, `.lado-mujer` o `.lado-hombre` (así está hecho en `design/maquetas.html`).
+- Bordes de campos de formulario: `muted`, no `line`, para llegar a 3:1 contra el fondo.
+
+## Paleta
+
+Tres capas de variables CSS (en `design/maquetas.html` y, después, en el código):
+
+1. **Primitivos**: la paleta cruda. Nadie la usa directo en pantallas.
+2. **Tema claro** y 3. **Tema oscuro**: tokens con **el mismo nombre** en los dos, que apuntan a primitivos. El oscuro se activa con `[data-tema="oscuro"]` en `<html>`.
+
+### Primitivos
+
+| Familia | Tonos |
+|---|---|
+| blanco | `#FFFFFF` |
+| crema | 50 `#FBF7F2` · 100 `#F7F3EE` · 200 `#F4ECE3` · 300 `#EFE3D6` · 400 `#E6DDD3` · 500 `#E3D5C6` |
+| taupe | 300 `#B5A08F` · 500 `#7D6656` · 600 `#6E645C` |
+| cafe | 200 `#E0B48F` · 300 `#C8936E` · 500 `#8A5A3B` · 800 `#3B2A20` |
+| espresso | 700 `#43342B` · 800 `#33251D` · 850 `#241B17` · 900 `#1E1612` · 950 `#1A1310` |
+| carbon | 100 `#F3EEE4` · 300 `#A39D92` · 650 `#2E2A28` · 700 `#2C2B2A` · 800 `#262122` · 850 `#1C1714` · 875 `#1C191A` · 900 `#1A1A1C` · 925 `#121011` · 950 `#0E0E0F` · 975 `#141414` |
+| dorado | 200 `#E6CB8A` · 400 `#D4AF5A` · 900 `#2A2416` |
+| neon | rosa `#FF3EA5` · cian `#3FE0FF` |
+| rojo | 200 `#F2B8B5` · 600 `#B3261E` |
+| verde | 300 `#7FD1A0` · 700 `#2E7D4F` |
+
+### Tokens
+
+Cada lado (`base`, `mujer`, `hombre`) tiene el mismo juego de tokens:
+
+| Token | Uso |
+|---|---|
+| `bg` | Fondo de pantalla |
+| `surface` | Tarjetas, barras, hojas |
+| `ink` | Texto principal |
+| `muted` | Texto secundario |
+| `line` | Bordes y divisores |
+| `accent` | Botones, pestaña activa, contador |
+| `on-accent` | Texto o ícono sobre `accent` |
+| `accent-soft` | Fondos suaves (chips, avisos) |
+| `focus` | Anillo de foco (teclado); solo `mujer` y `hombre`, `base` usa `ink` |
+
+| Token | Claro | Oscuro |
+|---|---|---|
+| `base/bg` | crema/100 `#F7F3EE` | carbon/925 `#121011` |
+| `base/surface` | blanco `#FFFFFF` | carbon/875 `#1C191A` |
+| `base/ink` | carbon/850 `#1C1714` | carbon/100 `#F3EEE4` |
+| `base/muted` | taupe/600 `#6E645C` | carbon/300 `#A39D92` |
+| `base/line` | crema/400 `#E6DDD3` | carbon/650 `#2E2A28` |
+| `base/accent` | carbon/850 `#1C1714` | carbon/100 `#F3EEE4` |
+| `base/on-accent` | blanco `#FFFFFF` | carbon/925 `#121011` |
+| `base/accent-soft` | crema/300 `#EFE3D6` | carbon/800 `#262122` |
+| `mujer/bg` | crema/200 `#F4ECE3` | espresso/950 `#1A1310` |
+| `mujer/surface` | crema/50 `#FBF7F2` | espresso/850 `#241B17` |
+| `mujer/ink` | cafe/800 `#3B2A20` | crema/200 `#F4ECE3` |
+| `mujer/muted` | taupe/500 `#7D6656` | taupe/300 `#B5A08F` |
+| `mujer/line` | crema/500 `#E3D5C6` | espresso/700 `#43342B` |
+| `mujer/accent` | cafe/500 `#8A5A3B` | cafe/300 `#C8936E` |
+| `mujer/on-accent` | blanco `#FFFFFF` | espresso/900 `#1E1612` |
+| `mujer/accent-soft` | crema/300 `#EFE3D6` | espresso/800 `#33251D` |
+| `mujer/focus` | cafe/500 `#8A5A3B` | cafe/200 `#E0B48F` |
+| `mujer/deep` | espresso/900 `#1E1612` | espresso/900 `#1E1612` |
+| `hombre/bg` | carbon/950 `#0E0E0F` | igual |
+| `hombre/surface` | carbon/900 `#1A1A1C` | igual |
+| `hombre/ink` | carbon/100 `#F3EEE4` | igual |
+| `hombre/muted` | carbon/300 `#A39D92` | igual |
+| `hombre/line` | carbon/700 `#2C2B2A` | igual |
+| `hombre/accent` | dorado/400 `#D4AF5A` | igual |
+| `hombre/on-accent` | carbon/975 `#141414` | igual |
+| `hombre/accent-soft` | dorado/900 `#2A2416` | igual |
+| `hombre/focus` | dorado/200 `#E6CB8A` | igual |
+| `estado/agotado` | rojo/600 `#B3261E` | rojo/200 `#F2B8B5` |
+| `estado/ok` | verde/700 `#2E7D4F` | verde/300 `#7FD1A0` |
+| `foto/texto` | blanco | blanco (texto encima de fotos, no cambia) |
+| `neon/rosa`, `neon/cian` | detalles del logo, uso mínimo | igual |
+
+### Contraste (WCAG 2.2)
+
+Se midieron 20 pares de texto en los dos modos (`ink`, `muted`, `accent` y `on-accent` sobre `bg`/`surface`/`accent` de cada lado, más `estado/agotado`). **Todos pasan AA (≥ 4.5:1).**
+
+- El par más justo es `mujer/muted` sobre `mujer/bg` en claro: **4.6:1**. No se debe aclarar más ese texto.
+- `mujer/accent` sobre `mujer/bg` en claro da 4.98:1. Sirve para texto (enlaces como "Guía de tallas").
+- En oscuro, todos los pares dan 6.3:1 o más.
+
+## Tipografía
+
+**Cormorant Garamond** (títulos) + **DM Sans** (interfaz), las dos de Google Fonts. Estilos de texto (clases `.t1`, `.t2`, `.t3`… en las maquetas):
+
+| Estilo | Fuente | Tamaño / interlineado |
+|---|---|---|
+| A/Display | Cormorant Garamond Medium Italic | 44 / 46 |
+| A/Título 1 | Cormorant Garamond SemiBold | 36 / 40 |
+| A/Título 2 | Cormorant Garamond SemiBold | 30 / 32 |
+| A/Título 3 | DM Sans SemiBold | 16 / 22 |
+| A/Cuerpo | DM Sans Regular | 15 / 22 |
+| A/Cuerpo fuerte | DM Sans SemiBold | 15 / 22 |
+| A/Pequeño | DM Sans Regular | 13 / 18 |
+| A/Precio | DM Sans Bold | 20 / 24 |
+| A/Etiqueta | DM Sans Medium, mayúsculas, +18 % | 11 / 14 |
+
+**Pendiente de verificar al programar:** `₡` se dibuja, pero probablemente con una fuente de respaldo. Revisarlo en el navegador (#13).
 
 ## Reglas de interfaz
 
 1. **Pantalla de referencia: 375 × 812.** Luego 320 (mínimo) y escritorio.
-2. **Siempre se sabe dónde está**: barra superior fija con migas (`Inicio › Mujer › Invierno › Blusa`), botón atrás y bolsa con contador.
-3. **Zona del pulgar**: acciones principales (Agregar a la bolsa, Pedir por WhatsApp, Guardar en el panel) abajo, fijas, de ancho completo.
-4. **Áreas táctiles ≥ 44 px**, contraste AA, foco visible.
-5. **Fotos protagonistas**: formato 4:5 en tarjetas, galería a pantalla completa con swipe.
-6. **Un precio se ve siempre igual**: `₡3.500`. Promo como etiqueta aparte (`2 × ₡11.000`).
-7. **Movimiento discreto**: transiciones cortas entre niveles para reforzar la sensación de avanzar/retroceder; respetar `prefers-reduced-motion`.
-8. **Panel**: mismo lenguaje visual pero neutro; formularios de una columna, switches grandes, fotos con arrastrar para ordenar.
+2. **Siempre se sabe dónde está**: barra superior con atrás, migas (`Mujer › Otoño / Invierno`) y bolsa con contador.
+3. **Zona del pulgar**: las acciones principales (Agregar a la bolsa, Pedir por WhatsApp, Guardar en el panel) van abajo, fijas y de ancho completo.
+4. **Áreas táctiles ≥ 44 px**, contraste AA, foco visible con el token `focus`.
+5. **Fotos protagonistas**: formato 4:5 en tarjetas, galería a lo ancho con swipe.
+6. **Un precio se ve siempre igual**: `₡3.500`. La promo va como etiqueta aparte con borde (`2 × ₡11.000`).
+7. **Movimiento discreto**: transiciones cortas entre niveles; respetar `prefers-reduced-motion`.
+8. **Panel**: el mismo lenguaje visual pero con la base neutra; formularios de una columna, switches grandes y fotos que se ordenan arrastrando.
+9. **Lo que se elige va a la vista**: en el producto, galería de 392 px de alto para que la talla y "Agregar a la bolsa" se vean sin deslizar.
+10. **Letra mínima 11 px** (salvo el logo y el contador de la bolsa). Precios, cantidades y tablas con números de ancho fijo (`tabular-nums`).
+11. **Texto apagado (`muted`) nunca sobre `soft`**: ahí va `ink`. Los avisos de promo van en `ink` con el monto en negrita, no solo en verde.
+
+### Accesibilidad al pasar a código
+
+- Acciones con `<button>`, navegación con `<a href>`; los chips, pestañas y segmentos también (las maquetas usan `<a>` sin destino solo por ser dibujo).
+- Botón de solo ícono con `aria-label` (Volver, Bolsa, Cerrar, Quitar uno, Agregar uno…). El ícono lleva `aria-hidden`.
+- Cada campo con su `<label>`; teléfono con `type="tel"`, precio con `inputmode="numeric"`; los errores al lado del campo.
+- El switch de "Visible" es la fila completa (label + control), no solo la pastilla.
+- Los enlaces de texto ("Ver todo", "Cambiar") crecen su área táctil a 44 px sin mover el diseño.
+- `color-scheme` claro u oscuro según el tema, y `<meta name="theme-color">` con el fondo del lado.
+- Filtros, talla elegida y pestañas del panel quedan en la URL, para compartir y para el botón atrás.
+- Eliminar pide confirmación y ofrece la opción segura (Ocultar), como en A8.
 
 ## Pantallas
 
@@ -32,30 +158,108 @@ Las paletas exactas, las fuentes (Google Fonts, máximo 2 familias) y los compon
 
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
-| Inicio | Logo, Mujer / Hombre (grandes, con foto), "Ver todo", promo vigente | RT-01, RT-09 |
-| Lado | Encabezado del lado, tarjetas de catálogos con portada | RT-02 |
-| Catálogo | Migas, título, cuadrícula 2 col, tarjeta: foto, nombre, precio, promo | RT-03, RT-06 |
-| Todo | Igual a catálogo + chips Mujer / Hombre / Todos | RT-04 |
-| Producto | Galería, ref, nombre, precio, promo, tallas como botones, colores, tela, botón fijo "Agregar a la bolsa" | RT-05, RT-10 |
-| Bolsa | Lista, cantidades, subtotal, nota de promo y SINPE, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
+| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto, tarjeta "Todo junto" con mosaico, carrusel de portadas, promo, pie | RT-01, RT-09 |
+| Catálogos (lado) | Selector Mujer / Hombre, primer catálogo destacado (4:3) y el resto en cuadrícula 4:5, "Ver todo Mujer" | RT-02 |
+| Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas; ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
+| Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con lado · catálogo; "Ver más" de a 8 | RT-04, RT-13 |
+| Ordenar y filtrar | Hoja inferior: orden, talla, "solo disponibles" (si hay inventario), "Ver N prendas" | RT-13 |
+| Producto | Galería con contador, ref, nombre, precio, promo, tela/color, tallas, "También está en", "Completa el look", botón fijo con la talla | RT-05, RT-10 |
+| Bolsa | Lista, cantidades, quitar, aviso de promo, subtotal, vista previa del mensaje, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
+
+### Portadas de catálogo (D-014)
+
+- Una **foto de ambiente** que cuente el catálogo (playa → Verano, hojas y café → Otoño, luces → Fiesta), no una prenda sola.
+- Vertical, mínimo **1200 × 1500 px**. Se recorta sola: **4:5** en tarjetas, **4:3** en el destacado de Catálogos, **1:1** en el encabezado del catálogo. Lo importante al centro (zona segura del 60 %).
+- El nombre lo pone la tienda sobre un degradado oscuro (`--scrim`) en el tercio de abajo, con texto `foto/texto`. Sin texto ni logos en la foto.
+- **Sin portada**: collage con las 3 primeras prendas del catálogo. **Sin fotos**: portada tipográfica (fondo `accent-soft`, nombre en serif).
+- Fuentes posibles: fotos propias, bancos gratuitos con uso comercial o IA. Los ejemplos de Otoño / Invierno, Fiesta y Camisas en las maquetas están generados con IA.
+
+### Estados (RT-14)
+
+| Estado | Qué se ve |
+|---|---|
+| Cargando | Esqueletos con la forma de la pantalla (Inicio, Catálogo, Producto); brillo suave, quieto con `prefers-reduced-motion` |
+| Foto falta o no carga | Fondo `accent-soft` con monograma "O" en serif y "Foto pendiente" |
+| Agotado (inventario activo) | Etiqueta "Agotado" sobre la foto atenuada; tallas tachadas con borde punteado; si se agota todo, botón "Agotado" + "Preguntar si vuelve" por WhatsApp |
+| Catálogo oculto o vacío (enlace viejo) | Mensaje + botón a los catálogos del lado |
+| Prenda no disponible | Mensaje + prendas parecidas del mismo catálogo |
+| Bolsa vacía | Mensaje + "Ver catálogos" |
+| Sin conexión / error | Mensaje + "Reintentar"; la bolsa no se pierde |
+| Agregado a la bolsa | Aviso de 3 s con la foto y "Ver bolsa" |
 
 ### Panel
 
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
-| Login | Logo, contraseña, botón | RA-01 |
-| Productos | Búsqueda, lista con miniatura, precio, switch visible, stock −/+ (si aplica), botón flotante "+" | RA-03, RI-03 |
-| Producto (editar) | Fotos arriba (agregar, arrastrar, borrar), campos en una columna, catálogos como chips, guardar fijo abajo | RA-04 |
-| Catálogos | Lista por lado, switch visible, arrastrar para ordenar | RA-07 |
-| Catálogo (editar) | Portada, nombre, lado, descripción, productos ordenables | RA-07, RA-08 |
-| Ajustes | Contacto, promo, modo de inventario, contraseña | RA-09 |
+| Entrar | Marca, contraseña con ojo, error con intentos restantes | RA-01, RA-02 |
+| Productos | Búsqueda, chips Todos / Mujer / Hombre / Ocultos con cantidades, lista con miniatura, ref, precio, catálogos, switch visible, botón flotante "+ Producto", barra inferior | RA-03, RI-03 |
+| Producto (crear / editar) | Fotos arriba (principal, arrastrar, quitar, progreso de subida, reintentar), campos en una columna, lado, referencia automática, promo, tallas, catálogos como chips, visible, eliminar; guardar fijo abajo | RA-04, RA-06 |
+| Catálogos | Selector de lado, "Todo" fijo y bloqueado, lista con portada, cantidad, switch y arrastre | RA-07 |
+| Catálogo (crear / editar) | Portada con vista previa en tarjeta y destacado, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
+| Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), contraseña, cerrar sesión | RA-09, RI-01 |
+| Estados | Panel vacío, confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06 |
+| Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" | RV-06, RV-08 |
+| Nueva venta (A11) | Búsqueda por número, prenda elegida con tallas y cantidad, precio automático, líneas con la promo aplicada, clienta, pago, fecha; guardar con total | RV-01 a RV-03 |
+| Ficha del artículo (A12, A13) | Pestaña "Ventas y existencias": cifras, existencias por talla con −/+, "Llegó mercadería", historial; hoja de movimiento con motivo y resultado | RV-07, RI-07 |
+| Promos (A14, A15) | Activas, programadas y terminadas con lo vendido; crear con tipo, alcance, fechas y vista previa en tarjeta y bolsa | RP-01 a RP-05 |
+| Etiquetas (A16) | Prendas marcadas con cantidad por talla y vista previa de la hoja carta | RA-14 |
+| Fotos y encuadre (A17, A18) | Cuadrícula con la principal marcada, "Subir varias", hoja de opciones; editor oscuro 4:5 con arrastre, zoom, girar, centrar, original | RIM-04 a RIM-06 |
+| Referencia y estado (A19) | Lado y tipo en botones, referencia con el siguiente número, estado disponible / apartada / por encargo | RA-11, RA-13 |
 
-## Figma
+La barra inferior del panel pasa a 5 secciones: **Ventas · Productos · Catálogos · Promos · Ajustes**. En la tienda se suman las etiquetas de promo en tarjetas (rebaja tachada, 3×2, combo), los estados apartada / por encargo y la bolsa con descuentos por promo (RP-03, RT-15). La etiqueta física y la tabla de tipos están en la sección "Referencias y etiquetas" de las maquetas y en [etiquetado.md](etiquetado.md).
 
-- Archivo: *pendiente de crear* (enlace aquí cuando exista).
-- Páginas: `1 · Sistema` (colores, tipografía, componentes), `2 · Tienda`, `3 · Panel`, `4 · Exploraciones`.
-- Se presentan **2-3 direcciones visuales** del inicio, del catálogo y del producto para elegir, y luego se completa el resto con la elegida.
-- **Límite conocido**: la cuenta de Figma está en plan Starter, que limita los archivos y las llamadas que Claude puede hacer a Figma por mes. Si el límite no alcanza, las maquetas se hacen en HTML dentro de `design/` (se ven en el navegador del celular tal cual) y en Figma solo se sube la versión final.
+## Escritorio
+
+Se diseña primero para el celular, pero la tienda y el panel también se usan en computadora. Las maquetas de escritorio (sección **Escritorio**, ventanas de 1280 px) mantienen colores, letras, tarjetas y lados; con más espacio cambia esto:
+
+| Ancho | Tienda | Panel |
+|---|---|---|
+| < 768 px | Lo que se ve en los teléfonos | Barra inferior de 5 secciones |
+| 768-1023 px | Prendas en 3 columnas, Mujer y Hombre lado a lado | Barra inferior; listas a dos columnas |
+| ≥ 1024 px | Menú arriba (Mujer, Hombre, Todo, Catálogos) con buscador por nombre o número; contenido hasta 1200 px; prendas en 4 columnas (5 en "Lo nuevo"); filtros fijos a la izquierda del catálogo; producto en dos columnas (galería con miniaturas + datos que no se mueven); la bolsa se abre como panel a la derecha | Menú lateral de 232 px; resumen de ventas completo sin deslizar; productos en tabla con selección múltiple (etiquetas, catálogo, ocultar); editar producto con fotos y datos lado a lado, arrastrar fotos desde la computadora; "Guardar" arriba |
+
+Reglas que no cambian: un solo acento por lado, Hombre igual en claro y oscuro, botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
+
+| Pantalla | Qué tiene | Req. |
+|---|---|---|
+| E1 Inicio | Menú arriba, Mujer y Hombre grandes lado a lado, franja "Todo junto", catálogos en 4, "Lo nuevo" en 5, pie en 3 columnas | RT-01 |
+| E2 Catálogo | Portada a media pantalla con el nombre, filtros a la izquierda, 4 columnas, "Sigue explorando" | RT-03, RT-13 |
+| E3 Producto | Galería con miniaturas, datos y botones fijos, "Del mismo catálogo" | RT-05, RT-06 |
+| E4 Bolsa | Panel lateral de 440 px sobre el catálogo, con promos, total y mensaje | RT-08, RP-03 |
+| E5 Catálogos de Hombre | Destacado grande + los demás al lado, todas las prendas del lado | RT-02 |
+| EP1 Ventas | Cifras, ventas por día, lo más vendido, últimas ventas, regalo, pago, por acabarse | RV-06, RV-08 |
+| EP2 Productos | Tabla con foto, ref., catálogo, precio, existencias, estado, visible; barra de selección | RA-03, RA-14 |
+| EP3 Editar producto | Fotos (arrastrar varias) y datos lado a lado, referencia, estado, guardar arriba | RA-04, RIM-04 |
+
+## Maquetas HTML
+
+`design/maquetas.html` tiene todas las pantallas anteriores en teléfonos de 375 × 812 que se pueden deslizar, con interruptor claro / oscuro. Abrirlas con un servidor local (las fuentes vienen de Google Fonts):
+
+```
+python -m http.server 5180 --directory design
+```
+
+y entrar a `http://localhost:5180/maquetas.html` (agregar `?tema=oscuro` para forzar el tema). Las imágenes están en `design/img/`.
+
+Además de las pantallas, `maquetas.html` tiene:
+
+- **Sistema** (`#sistema`): primitivos, tokens por lado, contraste calculado en vivo y tipografía. Se genera desde las variables CSS de la página, así que siempre coincide con lo que se dibuja.
+- **Portadas**, **Estados**, **Referencias** y **Ventas y promos**.
+
+Las fotos de `design/img/` son recortes en baja resolución de los PDF actuales, solo para maquetar. Se reemplazan con las originales (#1).
+
+## Sin Figma (D-023)
+
+Todo el diseño vive en el repo: `design/maquetas.html`, `design/img/` y `design/direcciones/`. Al principio se usó Figma (archivo con sistema, 3 direcciones y 4 pantallas en claro y oscuro), pero el plan gratuito cortó a mitad de trabajo. Lo que había se pasó a local: la paleta, los tokens y la tipografía a la sección Sistema, las imágenes a `design/img/` y las capturas de las direcciones a `design/direcciones/`. El archivo de Figma queda solo como recuerdo y ya no se actualiza.
+
+### Direcciones evaluadas (issue #4)
+
+Capturas en `design/direcciones/` y en la sección Sistema de las maquetas.
+
+| | A · Boutique editorial ✓ | B · Guiada tipo app | C · Lookbook nocturno |
+|---|---|---|---|
+| Idea | Revista de moda, claro, fotos protagonistas | Indicador de pasos, barra inferior | Oscuro, neón, una prenda por fila |
+| Fuentes | Cormorant Garamond + DM Sans | Fraunces + Figtree | Bodoni Moda + Jost |
 
 ## Recursos de la marca (pendientes)
 
