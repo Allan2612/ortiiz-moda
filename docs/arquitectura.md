@@ -1,0 +1,152 @@
+# Arquitectura
+
+## Vista general
+
+```
+ Celular (tienda / panel PWA)
+        │  HTTPS
+        ▼
+ ┌──────────────── Droplet $6 (1 vCPU · 1 GB RAM · 25 GB) ────────────────┐
+ │  Docker Compose                                                        │
+ │   ┌─────────┐     ┌───────────────────────────┐                        │
+ │   │  Caddy  │ ──▶ │ app: SvelteKit (Node 22)  │ ── SQLite (volumen)    │
+ │   │ (HTTPS) │     │ tienda + panel + API      │                        │
+ │   └─────────┘     └───────────────────────────┘                        │
+ │                    cron diario: copia SQLite ──────────────┐           │
+ └────────────────────────────────────────────────────────────┼───────────┘
+                                                              ▼
+ Navegador ── sube WebP con URL firmada ──▶  Cloudflare R2  (img.<dominio>)
+ Navegador ◀── lee fotos con caché de Cloudflare ──┘
+```
+
+Las fotos nunca pasan por el droplet: se suben directo a R2 y se sirven desde Cloudflare. El droplet solo sirve HTML/JSON y la base de datos.
+
+## Stack
+
+| Pieza | Elección | Motivo |
+|---|---|---|
+| Lenguaje | TypeScript | Un lenguaje en front y back |
+| Framework | **SvelteKit** + adapter-node | Tienda, panel y API en un solo proceso; HTML desde el servidor; poco JS en el celular |
+| Base de datos | **SQLite** (better-sqlite3) + **Drizzle ORM** | Un archivo, sin servidor de BD; sobra para miles de productos |
+| Imágenes | **Cloudflare R2** (API S3, `@aws-sdk/client-s3` + presigner) | 10 GB gratis, sin cobro por tráfico |
+| R2 en desarrollo | **MinIO** en Docker | Misma API S3; no hace falta cuenta de Cloudflare para programar |
+| Estilos | CSS propio con variables (tokens del diseño) | Sin framework CSS; el diseño es a medida |
+| Tests | Vitest (lógica) + Playwright (flujos clave) | Ver "Pruebas" |
+| Proxy / HTTPS | **Caddy** | Certificados automáticos, config de 5 líneas |
+| Contenedores | **Docker Compose** (dev y prod) | Mismo entorno para todos y para el servidor |
+
+Toda dependencia nueva se revisa antes de instalar (versión fijada en `package-lock.json`).
+
+## Valoración del droplet de $6
+
+DigitalOcean Basic $6: **1 vCPU, 1 GB RAM, 25 GB SSD, 1 TB de transferencia/mes**.
+
+| Proceso | RAM aprox. |
+|---|---|
+| Sistema (Ubuntu) | ~150 MB |
+| Docker daemon | ~60 MB |
+| Caddy | ~20-30 MB |
+| App SvelteKit + SQLite | ~80-150 MB |
+| **Total** | **~310-390 MB de 1 GB** |
+
+- Sobra memoria en uso normal (cumple RNF-04).
+- **Punto justo: compilar.** `npm run build` dentro de Docker puede pasar de 1 GB. Se crean 2 GB de swap una vez y el build tarda 1-3 min. Si molesta, se compila la imagen en una compu del equipo y se sube a GitHub Container Registry (gratis para repos públicos) y el droplet solo la descarga.
+- Disco: app + imagen Docker + BD < 2 GB. Las fotos están en R2.
+- Tráfico: casi nulo, las fotos salen de Cloudflare.
+
+Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
+
+## Docker
+
+**Sí usamos Docker**, en dos formas:
+
+| Archivo | Uso |
+|---|---|
+| `compose.yaml` | **Desarrollo**: `app` (Vite dev con recarga) + `minio` (R2 local) + `minio-init` (crea el bucket) |
+| `Dockerfile` | Imagen de producción multi-etapa (build → runtime `node:22-bookworm-slim`) |
+| `compose.prod.yaml` | **Producción**: `app` + `caddy`, volúmenes para SQLite y certificados |
+
+Motivos: mismo entorno para el equipo (Windows/Mac/Linux), se puede trabajar sin droplet, y el día que exista el droplet se levanta con un comando. Se usa imagen Debian slim (no Alpine) porque `better-sqlite3` es nativo y en Alpine da problemas.
+
+Nota Windows: con el código en el disco de Windows, la recarga en caliente dentro de Docker necesita `usePolling` en Vite (ya configurado por variable `CHOKIDAR_USEPOLLING`). Si va lento, clonar el repo dentro de WSL2.
+
+## Estructura de carpetas (prevista)
+
+```
+src/
+  lib/
+    server/
+      db/          schema.ts, index.ts, migraciones
+      auth.ts      sesiones, scrypt, límite de intentos
+      r2.ts        URLs firmadas, borrar fotos
+      ajustes.ts
+    whatsapp.ts    arma el mensaje del pedido (puro, con tests)
+    inventario.ts  reglas de los 3 modos (puro, con tests)
+    bolsa.ts       store de la bolsa en localStorage
+    imagen.ts      compresión WebP en el navegador
+    components/    UI compartida (migas, tarjeta, galería…)
+  routes/
+    +page.svelte                inicio
+    [lado]/                     mujer | hombre
+    [lado]/[catalogo]/          catálogo
+    todo/                       catálogo general
+    p/[ref]/                    detalle de producto
+    bolsa/
+    (admin)/[...]               panel montado en ADMIN_PATH (ver hooks.server.ts)
+docs/                           esta documentación
+```
+
+## Modelo de datos
+
+```
+catalogo           id, lado ('mujer'|'hombre'), nombre, slug, descripcion,
+                   portada_url, visible, orden, creado
+producto           id, referencia (única), nombre, descripcion, tela, colores,
+                   precio (entero, colones), promo, tallas (JSON), visible, creado
+producto_catalogo  producto_id, catalogo_id, orden            -- PK (producto_id, catalogo_id)
+foto               id, producto_id, url, url_mini, orden
+ajuste             clave (PK), valor
+sesion             id (token aleatorio, guardado como hash), expira
+intento_login      ip, momento
+```
+
+- `tallas` es JSON: `{"S": null, "M": 2, "L": 0}`. Valor `null` = sin cantidad (disponible).
+- Lado de un producto = lados de sus catálogos. "Todo" es una consulta, no una tabla.
+- Un solo admin: el hash scrypt de la contraseña vive en `ajuste.admin_hash`. La primera contraseña sale de `ADMIN_PASSWORD` en `.env` al iniciar si no existe hash.
+- Referencia automática: `M-001`, `H-001` según el lado del primer catálogo, o `P-001` si no tiene; editable.
+
+## Variables de entorno
+
+Plantilla en `.env.example` (sin valores reales):
+
+```
+ORIGIN=https://ejemplo.com
+ADMIN_PATH=/panel-cambiar-esto
+ADMIN_PASSWORD=solo-para-el-primer-arranque
+DATABASE_PATH=/data/ortiiz.db
+S3_ENDPOINT=https://<cuenta>.r2.cloudflarestorage.com
+S3_BUCKET=ortiiz-img
+S3_ACCESS_KEY_ID=
+S3_SECRET_ACCESS_KEY=
+PUBLIC_IMG_URL=https://img.ejemplo.com
+```
+
+## Seguridad
+
+- Ruta del panel no adivinable + contraseña + límite de intentos (RA-01, RA-02).
+- Todas las acciones del panel validan sesión en el servidor (`hooks.server.ts`), no solo en la UI.
+- CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.
+- URLs firmadas de subida: 5 min, solo `image/webp`, tamaño máximo 2 MB, ruta generada por el servidor.
+- Validación de entradas en el servidor (precios enteros ≥ 0, textos con largo máximo).
+- Encabezados: CSP, `X-Content-Type-Options`, `Referrer-Policy` (vía Caddy / hooks).
+- `.env` fuera del repo. El repo es público.
+
+## Respaldo
+
+Cron diario en el droplet: `sqlite3 .backup` → sube a R2 `backups/AAAA-MM-DD.db`, conserva 30 días. Procedimiento de restauración documentado y probado una vez antes del lanzamiento (RNF-05).
+
+## Pruebas
+
+- **Vitest**: `whatsapp.ts`, `inventario.ts`, auth (hash, límite de intentos), validaciones.
+- **Playwright** (celular 375 px): flujo de compra (inicio → catálogo → producto → bolsa → link WhatsApp) y flujo admin (login → crear producto → visible en tienda).
+- Sin CI en GitHub (no gastar créditos): las pruebas se corren con `npm test` antes de cada PR.

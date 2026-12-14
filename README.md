@@ -1,0 +1,34 @@
+# Ortiiz Moda Studio: catálogo web
+
+Tienda-catálogo de ropa para celular con panel de administración, hecha para reemplazar catálogos PDF de Canva. Las clientas navegan por catálogos de Mujer y Hombre, arman una bolsa y piden por WhatsApp; la dueña administra productos, fotos y catálogos desde su celular.
+
+**Estado:** planificación y diseño. Ver [docs/roadmap.md](docs/roadmap.md).
+
+## Stack
+
+SvelteKit · TypeScript · SQLite (Drizzle) · Cloudflare R2 · Docker Compose · Caddy · DigitalOcean ($6/mes)
+
+## Documentación
+
+| Doc | Para qué |
+|---|---|
+| [docs/vision.md](docs/vision.md) | Objetivo, problema, alcance, qué no se hace |
+| [docs/requisitos.md](docs/requisitos.md) | Requisitos con ID y criterios de aceptación |
+| [docs/arquitectura.md](docs/arquitectura.md) | Stack, droplet, Docker, modelo de datos, seguridad |
+| [docs/diseno.md](docs/diseno.md) | Dirección visual, reglas de interfaz, pantallas |
+| [docs/decisiones.md](docs/decisiones.md) | Por qué se decidió cada cosa |
+| [docs/roadmap.md](docs/roadmap.md) | Fases, issues y estado actual |
+| [CLAUDE.md](CLAUDE.md) | Cómo trabajamos (personas y agentes) |
+
+## Desarrollo
+
+Requisitos: Docker Desktop y git.
+
+```
+git clone https://github.com/Allan2612/ortiiz-moda.git
+cd ortiiz-moda
+cp .env.example .env
+docker compose up
+```
+
+(Disponible cuando termine la fase Base.)
