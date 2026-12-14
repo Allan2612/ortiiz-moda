@@ -1,0 +1,34 @@
+# Producción en el droplet (#30). Se publica con scripts/deploy.sh, que corre:
+#   docker compose -f compose.prod.yaml up -d --build
+# El .env vive solo en el droplet (scripts/env-produccion.sh lo crea); nunca en el repo.
+services:
+  app:
+    build: { context: ., target: prod }
+    env_file: .env
+    environment:
+      # Detrás de Caddy: la IP real de cada visita (límite de intentos) y la dirección pública
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: '1'
+      # Fijo aquí (gana al .env): la base tiene que quedar en el volumen o se pierde en cada deploy
+      DATABASE_PATH: /data/ortiiz.db
+    # Sin "ports": solo Caddy llega a la app, por la red interna de Docker
+    volumes: [datos:/data]
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    environment:
+      DOMINIO: ${DOMINIO:-ortiiz.com}
+    # Los únicos puertos publicados (Docker se salta ufw en los que publica; ver docs/arquitectura.md)
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+    restart: unless-stopped
+
+volumes:
+  datos: # la base SQLite
+  caddy_data: # certificados HTTPS
+  caddy_config:
