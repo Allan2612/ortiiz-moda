@@ -35,7 +35,7 @@ docker compose up
 - S3 local (RustFS, hace de R2): http://localhost:9001, con las claves de `.env`. El bucket se crea solo.
 - La primera vez tarda un poco más porque instala dependencias dentro del contenedor.
 
-Para correr comandos dentro del contenedor: `docker compose exec app npm test`. Sin Docker, con Node 24:
+Para cargar las 160 prendas del catálogo actual: `docker compose exec app npm run seed`. Para correr comandos dentro del contenedor: `docker compose exec app npm test`. Sin Docker, con Node 24:
 
 ```
 npm ci
