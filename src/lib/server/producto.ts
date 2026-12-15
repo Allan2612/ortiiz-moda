@@ -7,6 +7,7 @@ import { MAX_FOTOS, miniDe, TALLAS, type Errores, type Valores } from '../produc
 import type { Lado } from '../referencia.ts';
 import type { Db } from './db/conexion.ts';
 import { registrarNumero, siguienteNumero } from './db/numeros.ts';
+import { anotarCambios } from './movimientos.ts';
 import { catalogo, foto, producto, productoCatalogo, tipoPrenda } from './db/schema.ts';
 
 export type Datos = {
@@ -288,6 +289,7 @@ export function guardarProducto(db: Db, d: Datos, actual: number | null): Result
 				.get().id;
 			registrarNumero(tx, d.numero);
 		}
+		anotarCambios(tx, id, previo?.tallas ?? {}, tallas, 'Desde el formulario');
 
 		// Catálogos: solo los del mismo lado; los que se marcan de nuevo van al final
 		const delLado = new Set(

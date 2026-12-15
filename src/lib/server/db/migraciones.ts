@@ -109,5 +109,29 @@ CREATE TABLE promo_objetivo (
 	CHECK ((producto_id IS NULL) <> (catalogo_id IS NULL))
 );
 `
+	},
+	{
+		// #41: movimientos de inventario (RI-07, RI-08). producto.tallas guarda las existencias y se
+		// cambia en la misma transacción que cada movimiento; las cantidades que ya había quedan
+		// como "Conteo inicial", así las existencias son la suma de los movimientos desde el principio.
+		// venta_id llega con la tabla venta (#42).
+		nombre: '0004_movimiento',
+		sql: `
+CREATE TABLE movimiento (
+	id INTEGER PRIMARY KEY,
+	producto_id INTEGER NOT NULL REFERENCES producto (id) ON DELETE CASCADE,
+	talla TEXT NOT NULL,
+	cantidad INTEGER NOT NULL CHECK (cantidad <> 0),
+	motivo TEXT NOT NULL CHECK (motivo IN ('venta', 'ingreso', 'ajuste', 'devolucion', 'anulacion')),
+	nota TEXT,
+	fecha TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX movimiento_producto ON movimiento (producto_id, id);
+
+INSERT INTO movimiento (producto_id, talla, cantidad, motivo, nota)
+SELECT producto.id, t.key, t.value, 'ajuste', 'Conteo inicial'
+FROM producto, json_each(producto.tallas) AS t
+WHERE t.type = 'integer' AND t.value > 0;
+`
 	}
 ];

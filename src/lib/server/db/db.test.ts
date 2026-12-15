@@ -15,7 +15,7 @@ const tablas = Object.values(schema).filter((t) => is(t, SQLiteTable)) as SQLite
 describe('migraciones', () => {
 	it('el SQL y schema.ts tienen las mismas tablas y columnas', () => {
 		const db = abrir(':memory:');
-		expect(tablas).toHaveLength(10);
+		expect(tablas).toHaveLength(11);
 		for (const tabla of tablas) {
 			const { name, columns } = getTableConfig(tabla);
 			const enSql = db

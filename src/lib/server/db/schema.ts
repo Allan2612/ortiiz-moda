@@ -107,6 +107,23 @@ export const promoObjetivo = sqliteTable('promo_objetivo', {
 	catalogoId: integer('catalogo_id').references(() => catalogo.id, { onDelete: 'cascade' })
 });
 
+/** #41: cada subida o bajada de una talla (RI-07). cantidad lleva el signo; fecha en UTC. */
+export const movimiento = sqliteTable('movimiento', {
+	id: integer('id').primaryKey(),
+	productoId: integer('producto_id')
+		.notNull()
+		.references(() => producto.id, { onDelete: 'cascade' }),
+	talla: text('talla').notNull(),
+	cantidad: integer('cantidad').notNull(),
+	motivo: text('motivo', {
+		enum: ['venta', 'ingreso', 'ajuste', 'devolucion', 'anulacion']
+	}).notNull(),
+	nota: text('nota'),
+	fecha: text('fecha')
+		.notNull()
+		.default(sql`(datetime('now'))`)
+});
+
 export const ajuste = sqliteTable('ajuste', {
 	clave: text('clave').primaryKey(),
 	valor: text('valor').notNull()
