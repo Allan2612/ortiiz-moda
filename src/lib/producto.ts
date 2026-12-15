@@ -36,7 +36,7 @@ export type Errores = Partial<Record<keyof Valores | 'general', string>>;
 export const miniDe = (clave: string) => clave.replace(/\.webp$/, '-mini.webp');
 
 // "Café" se encuentra escribiendo "cafe"
-const normal = (texto: string) =>
+export const normal = (texto: string) =>
 	texto
 		.normalize('NFD')
 		.replace(/[\u0300-\u036f]/g, '')

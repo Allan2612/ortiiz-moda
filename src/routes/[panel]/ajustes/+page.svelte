@@ -200,6 +200,16 @@
 		</div>
 	</form>
 
+	<section class="grupo enlaces" aria-label="Catálogo">
+		<a class="fila" href="{panel}/ajustes/tipos">
+			<span class="bloque">
+				<span>Tipos de prenda</span>
+				<span class="small muted">La letra de la referencia (MV-130) y su nombre</span>
+			</span>
+			<Icono nombre="derecha" tamano={18} />
+		</a>
+	</section>
+
 	<!-- #64, RA-15: R2 cobra desde 10 GB; el panel deja de aceptar fotos al 95 % -->
 	<section id="espacio" class="grupo" aria-labelledby="espacio-titulo">
 		<h2 id="espacio-titulo" class="t3">Espacio de fotos</h2>
@@ -334,7 +344,8 @@
 	.guardar .btn {
 		width: 100%;
 	}
-	.cuenta {
+	.cuenta,
+	.enlaces {
 		gap: 0;
 		padding-top: 4px;
 		padding-bottom: 4px;
@@ -348,6 +359,7 @@
 		border-bottom: 1px solid var(--line);
 		text-align: left;
 	}
+	.enlaces .fila,
 	form:last-child .fila {
 		border-bottom: 0;
 	}

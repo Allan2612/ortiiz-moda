@@ -14,6 +14,7 @@ import {
 	valoresDeProducto,
 	valoresNuevos
 } from '#lib/server/producto.ts';
+import { nombreCorto } from '#lib/server/tipos.ts';
 import { referencia } from '#lib/referencia.ts';
 
 /** null = prenda nueva; si no, el número de la prenda (404 si no es un número). */
@@ -34,7 +35,12 @@ export function load({ params, url }) {
 		nuevo: numero === null,
 		valores,
 		modo: modoInventario(base()),
-		tipos: base().select().from(tipoPrenda).orderBy(asc(tipoPrenda.nombre)).all(),
+		tipos: base()
+			.select()
+			.from(tipoPrenda)
+			.orderBy(asc(tipoPrenda.letra))
+			.all()
+			.map((t) => ({ letra: t.letra, corto: nombreCorto(t.nombre) })),
 		catalogos: base()
 			.select({ id: catalogo.id, lado: catalogo.lado, nombre: catalogo.nombre })
 			.from(catalogo)
