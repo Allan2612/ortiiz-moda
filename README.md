@@ -41,6 +41,7 @@ Para cargar las 160 prendas del catálogo actual: `docker compose exec app npm r
 npm ci
 npm run dev      # http://localhost:5173
 npm test         # pruebas (Vitest)
+npm run test:e2e # compra y panel en el navegador (Playwright con Edge, a 375 px)
 npm run check    # tipos (svelte-check)
 npm run build    # compila para producción; se arranca con npm start
 npm run format   # da formato (Prettier)
