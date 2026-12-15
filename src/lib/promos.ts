@@ -90,6 +90,24 @@ export function precioConRebaja(x: Prenda, promos: Promo[]): number | null {
 	return ahorro > 0 ? x.precio - ahorro : null;
 }
 
+/**
+ * Lo que la tienda muestra de una prenda (RP-03): con rebaja, el precio nuevo (el de lista va tachado) y
+ * "−22 %" sobre la foto; si no, la etiqueta de su N×M o combo ("3×2"). El regalo no se muestra en la tarjeta.
+ */
+export function promoEnTienda(
+	x: Prenda,
+	promos: Promo[]
+): { rebaja: number | null; etiqueta: string } {
+	const rebaja = precioConRebaja(x, promos);
+	if (rebaja !== null) {
+		return { rebaja, etiqueta: `−${Math.round((1 - rebaja / x.precio!) * 100)} %` };
+	}
+	const grupo = [...promos]
+		.sort((a, b) => a.id - b.id)
+		.find((p) => (p.tipo === 'nxm' || p.tipo === 'combo') && aplica(p, x));
+	return { rebaja: null, etiqueta: grupo ? etiquetaPromo(grupo) : '' };
+}
+
 type Unidad = { linea: number; precio: number; libre: boolean };
 
 /**

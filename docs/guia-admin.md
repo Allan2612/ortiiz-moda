@@ -276,7 +276,7 @@ El orden se guarda solo. Los catálogos se ordenan entre sí en la lista, y las 
 
 En **Promos** se arman los descuentos. Están en tres grupos: **Activas**, **Programadas** (todavía no empiezan) y **Apagadas y terminadas**. El interruptor de cada una la prende o la apaga. Las promos no se borran: se apagan.
 
-> Hoy **la tienda todavía no muestra estas promos** (#45): se arman y se revisan aquí. La frase de "Promo vigente" de **Ajustes** sí se ve en la tienda.
+En la tienda, las activas se ven solas: la rebaja con el precio anterior tachado, y el 3×2 o el combo con su etiqueta sobre la foto. La bolsa hace el descuento y lo pone en el mensaje de WhatsApp, con el mismo total que ve la clienta.
 
 ![Lista de promos en sus tres grupos: Activas, Programadas y Apagadas.](guia-admin/promos-lista.png)
 
@@ -296,7 +296,7 @@ En **Promos** se arman los descuentos. Están en tres grupos: **Activas**, **Pro
 - **Rebaja**: un precio nuevo o un porcentaje (uno de los dos, no ambos). Ejemplo: 20 % en toda la tienda.
 - **Lleva y paga**: se lleva varias y paga menos. Ejemplo 3×2: **Lleva** 3, **Paga** 2; de cada 3 prendas se regala la más barata.
 - **Combo**: un grupo de prendas por un precio. Ejemplo: **Prendas** 2, **Por** ₡11.000; si dos prendas suman más, cuestan ₡11.000.
-- **Regalo**: por ejemplo, con 4 prendas, un tatuaje minimalista. Es solo un aviso: no descuenta nada.
+- **Regalo**: por ejemplo, con 4 prendas, un tatuaje minimalista. Es solo un aviso en la bolsa: no descuenta nada.
 
 **Fechas**: son opcionales. Sin **Desde** empieza ya; sin **Hasta** sigue hasta que la apague. Al pasar la fecha, la promo deja de valer sola. Si **Desde** es una fecha que todavía no llega, queda en **Programadas**.
 

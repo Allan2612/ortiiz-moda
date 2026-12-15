@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { enlaceWhatsapp, mensajePedido, subtotal } from './whatsapp';
+import { enlaceWhatsapp, mensajePedido, subtotal, totalPedido } from './whatsapp';
 
 const vestido = {
 	ref: 'MV-001',
@@ -42,6 +42,23 @@ describe('mensaje del pedido', () => {
 			].join('\n')
 		);
 		expect(subtotal([sinPrecio, camiseta])).toBe(11000);
+	});
+
+	it('las promos van en una línea antes del total, que ya las resta (#45)', () => {
+		const descuentos = [
+			{ texto: 'Promo 2 × ₡10.000', monto: 1000 },
+			{ texto: 'Rebaja 20 %', monto: 700 }
+		];
+		expect(mensajePedido([vestido, camiseta], null, descuentos)).toBe(
+			[
+				'Hola, quiero pedir:',
+				'• Vestido color café (MV-001) · Talla M · ₡3.500',
+				'• 2 × Camiseta Volcom (HT-128) · Talla L · Color negro · ₡11.000',
+				'Promo 2 × ₡10.000: −₡1.000 · Rebaja 20 %: −₡700',
+				'Total: ₡12.800'
+			].join('\n')
+		);
+		expect(totalPedido([vestido, camiseta], descuentos)).toBe(12800);
 	});
 
 	it('por encargo dice los días en la línea (#38)', () => {

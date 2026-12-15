@@ -4,11 +4,13 @@ import { MAXIMO, type Estado } from '../bolsa.svelte.ts';
 import { coloresDe } from '../colores.ts';
 import { textoEstado, type EstadoPrenda } from '../estado.ts';
 import { estadoTallas, productoAgotado, type ModoInventario } from '../inventario.ts';
+import { promoEnTienda, type Promo } from '../promos.ts';
 import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
 import { rangoTallas } from '../tallas.ts';
 import { POR_PAGINA } from '../tienda.ts';
 import { leerAjustes } from './ajustes.ts';
 import type { Db } from './db/conexion.ts';
+import { promosVigentes } from './promos.ts';
 import { catalogo, foto, producto, productoCatalogo, type Tallas } from './db/schema.ts';
 
 export type CatalogoTienda = {
@@ -166,6 +168,9 @@ export type PrendaTienda = {
 	/** #38: "Apartada" no se agrega; "Por encargo · 3 a 5 días" sí */
 	apartada: boolean;
 	encargo: string;
+	/** #45: precio con rebaja (el de lista va tachado) y la etiqueta sobre la foto */
+	rebaja: number | null;
+	promo: string;
 };
 
 const columnasPrenda = {
@@ -180,7 +185,11 @@ const columnasPrenda = {
 	// Nombres completos: sin tabla, "id" dentro de la subconsulta sería el de la foto, no el de la prenda
 	foto: sql<
 		string | null
-	>`(select f.url_mini from foto f where f.producto_id = "producto"."id" order by f.orden limit 1)`
+	>`(select f.url_mini from foto f where f.producto_id = "producto"."id" order by f.orden limit 1)`,
+	// Para ver qué promos le tocan: todos sus catálogos, también los ocultos (como en la bolsa y las ventas)
+	catalogos: sql<
+		string | null
+	>`(select group_concat(pc.catalogo_id) from producto_catalogo pc where pc.producto_id = "producto"."id")`
 };
 
 type FilaPrenda = {
@@ -193,9 +202,13 @@ type FilaPrenda = {
 	foto: string | null;
 	estado: EstadoPrenda;
 	encargoDias: string | null;
+	catalogos: string | null;
 };
 
-const aTarjeta = (p: FilaPrenda, modo: ModoInventario): PrendaTienda => ({
+const idsCatalogos = (texto: string | null) => (texto ? texto.split(',').map(Number) : []);
+
+const aTarjeta = (p: FilaPrenda, modo: ModoInventario, promos: Promo[]): PrendaTienda => ({
+	...promoTarjeta(p, promos),
 	ref: referencia(p.lado, p.tipo, p.numero),
 	lado: p.lado,
 	nombre: p.nombre,
@@ -205,6 +218,14 @@ const aTarjeta = (p: FilaPrenda, modo: ModoInventario): PrendaTienda => ({
 	apartada: p.estado === 'apartado',
 	encargo: p.estado === 'encargo' ? textoEstado(p) : ''
 });
+
+function promoTarjeta(p: FilaPrenda, promos: Promo[]) {
+	const { rebaja, etiqueta } = promoEnTienda(
+		{ numero: p.numero, precio: p.precio, catalogos: idsCatalogos(p.catalogos) },
+		promos
+	);
+	return { rebaja, promo: etiqueta };
+}
 
 /** T3 · Un catálogo visible con sus prendas visibles en el orden del panel; null si no está o quedó vacío. */
 export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string) {
@@ -225,6 +246,7 @@ export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string) {
 		.all();
 	if (!filas.length) return null;
 	const modo = leerAjustes(db).inventario;
+	const promos = promosVigentes(db);
 	return {
 		nombre: c.nombre,
 		slug: c.slug,
@@ -241,7 +263,7 @@ export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string) {
 				.orderBy(asc(productoCatalogo.orden), asc(producto.numero), asc(foto.orden))
 				.get()?.url ?? null,
 		tallas: rangoTallas(filas.map((f) => Object.keys(f.tallas))),
-		prendas: filas.map((f) => aTarjeta(f, modo))
+		prendas: filas.map((f) => aTarjeta(f, modo, promos))
 	};
 }
 
@@ -274,6 +296,7 @@ export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: num
 		Math.max(total, POR_PAGINA)
 	);
 	const modo = leerAjustes(db).inventario;
+	const promos = promosVigentes(db);
 	const prendas = db
 		.select(columnasPrenda)
 		.from(producto)
@@ -281,7 +304,7 @@ export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: num
 		.orderBy(desc(producto.numero))
 		.limit(ver)
 		.all()
-		.map((f) => aTarjeta(f, modo));
+		.map((f) => aTarjeta(f, modo, promos));
 	return { prendas, total, catalogos, catalogo: elegido?.slug ?? null };
 }
 
@@ -311,6 +334,7 @@ export function prendaDeTienda(db: Db, ref: string, desde?: string) {
 		.orderBy(asc(catalogo.orden), asc(catalogo.id))
 		.all();
 	const elegido = catalogos.find((c) => c.slug === desde) ?? catalogos[0];
+	const promos = promosVigentes(db);
 	// "Completa el look": otras prendas visibles del mismo catálogo, en su orden
 	const look = elegido
 		? db
@@ -321,7 +345,7 @@ export function prendaDeTienda(db: Db, ref: string, desde?: string) {
 				.orderBy(asc(productoCatalogo.orden), asc(producto.numero))
 				.limit(6)
 				.all()
-				.map((f) => aTarjeta(f, modo))
+				.map((f) => aTarjeta(f, modo, promos))
 		: [];
 	return {
 		ref: referencia(p.lado, p.tipo, p.numero),
@@ -345,6 +369,19 @@ export function prendaDeTienda(db: Db, ref: string, desde?: string) {
 		encargo: p.estado === 'encargo' ? textoEstado(p) : '',
 		catalogos: catalogos.map(({ slug, nombre }) => ({ slug, nombre })),
 		desde: elegido ? { slug: elegido.slug, nombre: elegido.nombre } : null,
+		...promoEnTienda(
+			{
+				numero: p.numero,
+				precio: p.precio,
+				catalogos: db
+					.select({ id: productoCatalogo.catalogoId })
+					.from(productoCatalogo)
+					.where(eq(productoCatalogo.productoId, p.id))
+					.all()
+					.map((c) => c.id)
+			},
+			promos
+		),
 		look
 	};
 }
@@ -373,6 +410,7 @@ export function estadoBolsa(db: Db, refs: string[]): Estado {
 			foto: f.foto,
 			apartada: f.estado === 'apartado',
 			encargo: f.estado === 'encargo' ? f.encargoDias : null,
+			catalogos: idsCatalogos(f.catalogos),
 			tallas: Object.fromEntries(
 				Object.entries(f.tallas).map(([t, n]) => [
 					t,

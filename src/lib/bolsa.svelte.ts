@@ -56,6 +56,8 @@ export type Estado = Record<
 		/** #38: apartada no se puede pedir; por encargo lleva los días */
 		apartada: boolean;
 		encargo: string | null;
+		/** Para las promos por catálogo (#45) */
+		catalogos: number[];
 	}
 >;
 
