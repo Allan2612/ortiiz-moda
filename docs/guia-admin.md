@@ -159,6 +159,8 @@ Salen 12 por hoja carta, de 4 × 6 cm, con la referencia grande, el nombre, la t
 
 ![Pantalla de imprimir etiquetas: cantidad por talla de cada prenda y vista previa de la hoja.](guia-admin/etiquetas-imprimir.png)
 
+En **Atrás de cada etiqueta**, con **Logo** sale después de cada hoja otra con el logo. Imprima a doble cara, volteando por el borde largo, y el logo queda detrás de cada etiqueta. Pruebe primero con una hoja. Si su impresora no imprime a doble cara, elija **Nada**.
+
 Por vez caben hasta 60 prendas y 240 etiquetas (20 hojas). Con el inventario prendido, el panel propone según lo que usted anotó (vea [Ajustes](#ajustes)).
 
 ### Para que salga al 100 %

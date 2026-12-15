@@ -1,12 +1,13 @@
 <!-- A16 · Imprimir etiquetas (RA-14). Un GET: las cantidades viajan en la URL y "Actualizar" la
-     vuelve a pedir. La hoja se mide en cm: al imprimir sale solo la hoja, a tamaño real. -->
+     vuelve a pedir. La hoja se mide en cm: al imprimir sale solo la hoja, a tamaño real. Con reverso
+     (#105), después de cada hoja va otra con el logo detrás de cada etiqueta, para imprimir a doble cara. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import { campo, MAX_ETIQUETAS, MAX_PRENDAS } from '#lib/etiquetas.ts';
+	import { campo, MAX_ETIQUETAS, MAX_PRENDAS, reverso } from '#lib/etiquetas.ts';
 	import { precio } from '#lib/precio.ts';
 
 	let { data } = $props();
@@ -92,6 +93,22 @@
 						</li>
 					{/each}
 				</ul>
+				<fieldset class="reverso">
+					<legend class="t3">Atrás de cada etiqueta</legend>
+					<div class="seg">
+						<label>
+							<input type="radio" name="reverso" value="logo" checked={data.conReverso} />Logo
+						</label>
+						<label>
+							<input type="radio" name="reverso" value="no" checked={!data.conReverso} />Nada
+						</label>
+					</div>
+					{#if data.conReverso}
+						<p class="small muted">
+							Imprima a doble cara, volteando por el borde largo. Pruebe primero con una hoja.
+						</p>
+					{/if}
+				</fieldset>
 				<div class="actualizar">
 					<button class="btn sec peq">Actualizar</button>
 				</div>
@@ -117,6 +134,15 @@
 					</div>
 				{/each}
 			</div>
+			{#if data.conReverso}
+				<div class="hoja atras">
+					{#each reverso(hoja.length) as logo, k (k)}
+						<div class="logo">
+							{#if logo}<img src="/logo.webp" alt="" />{/if}
+						</div>
+					{/each}
+				</div>
+			{/if}
 		{/each}
 	</div>
 
@@ -310,6 +336,49 @@
 	}
 	.pie b {
 		font-weight: 700;
+	}
+
+	/* Reverso: el logo al centro de cada etiqueta, sin línea de corte (al imprimir nunca calza al milímetro) */
+	.logo {
+		display: grid;
+		place-items: center;
+	}
+	.logo img {
+		width: calc(var(--cm) * 3.4);
+		height: calc(var(--cm) * 3.4);
+	}
+	.reverso {
+		display: grid;
+		gap: 8px;
+		margin: 20px 16px 0;
+		padding: 0;
+		border: 0;
+	}
+	.seg {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		border: 1px solid var(--muted);
+		border-radius: 2px;
+	}
+	.seg label {
+		display: grid;
+		place-items: center;
+		height: 44px;
+		cursor: pointer;
+	}
+	.seg label:has(:checked) {
+		background: var(--accent);
+		color: var(--on-accent);
+		font-weight: 600;
+	}
+	.seg label:has(:focus-visible) {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.seg input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
 	}
 
 	@media print {

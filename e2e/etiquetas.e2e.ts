@@ -1,4 +1,5 @@
-// Imprimir etiquetas (RA-14, #40): marcar en Productos, ajustar por talla y medir la hoja impresa.
+// Imprimir etiquetas (RA-14, #40, #105): marcar en Productos, ajustar por talla, medir la hoja impresa y
+// su reverso con el logo.
 import { expect, test } from '@playwright/test';
 import { CLAVE, PANEL } from './datos.ts';
 
@@ -42,7 +43,19 @@ test('marcar con un filtro, cambiar una talla y la hoja mide 4 × 6 cm al imprim
 	const caja = (await page.locator('.etq').first().boundingBox())!;
 	expect(caja.width / CM).toBeCloseTo(4, 2);
 	expect(caja.height / CM).toBeCloseTo(6, 2);
-	await expect(page.locator('.hoja')).toHaveCount(2);
+	await expect(page.locator('.hoja:not(.atras)')).toHaveCount(2);
+
+	// Reverso (#105): después de cada hoja, otra con un logo detrás de cada etiqueta
+	await expect(page.locator('.hoja.atras')).toHaveCount(2);
+	await expect(page.locator('.hoja.atras img')).toHaveCount(await page.locator('.etq').count());
+	const logo = (await page.locator('.hoja.atras img').first().boundingBox())!;
+	expect(logo.width / CM).toBeCloseTo(3.4, 2);
+
+	await page.emulateMedia({ media: 'screen' });
+	await page.getByText('Nada', { exact: true }).click();
+	await page.getByRole('button', { name: 'Actualizar' }).click();
+	await expect(page).toHaveURL(/reverso=no/);
+	await expect(page.locator('.hoja.atras')).toHaveCount(0);
 });
 
 test('sin prendas o con números que no existen: lista vacía con un enlace para volver', async ({
