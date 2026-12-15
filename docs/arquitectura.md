@@ -165,6 +165,7 @@ src/
       catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
       ajustes/                  contacto, promo, modo de inventario y cerrar sesión (lib/server/ajustes.ts)
       ajustes/contrasena/       cambiar la contraseña (pide la actual)
+      ajustes/tipos/            tipos de prenda: nombres, agregar y borrar los que no se usan (lib/server/tipos.ts)
 docs/                           esta documentación
 ```
 
