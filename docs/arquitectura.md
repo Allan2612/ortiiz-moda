@@ -134,16 +134,18 @@ src/
       fotos.ts     URLs de subida, borrar fotos y prendas con sus archivos
       almacen.ts   configuración S3 desde las variables de entorno
       ajustes.ts   contacto, promo e inventario en la tabla `ajuste`, con sus formatos (WhatsApp, SINPE, redes)
+      promos.ts    promos del panel: leer (con objetivos), guardar, apagar, la lista de A14 por día y las vigentes para la bolsa y las ventas
       tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie, un catálogo con sus prendas y Todo con filtros
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
+    promos.ts      el cálculo único de promos (puro, con tests): vigente, etiqueta, precio con rebaja, descuento de una compra sin acumular (D-049), y el formulario de A15 con su validación
     tallas.ts      rango de tallas de un catálogo ("Tallas S a XL")
     tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
     bolsa.svelte.ts  la bolsa en localStorage: sumar y revisar líneas (puro, con tests), cantidad, quitar, vaciar y contador
     colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
-    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
+    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos · Promos · Ajustes), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
   params.ts        `[lado=lado]` solo acepta mujer u hombre (SvelteKit 3: un esquema por nombre)
   app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/
@@ -164,6 +166,8 @@ src/
       catalogos/                lista por lado con "Todo" fijo, ordenar y visible (lib/server/catalogos.ts)
       catalogos/[id]/           crear (nuevo) o editar un catálogo con su portada; al editar, sus prendas en orden
       catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
+      promos/                   activas, programadas y apagadas o terminadas, con interruptor (lib/server/promos.ts)
+      promos/[id]/              crear (nueva) o editar una promo: tipo, alcance, fechas y vista previa con lib/promos.ts
       ajustes/                  contacto, promo, modo de inventario y cerrar sesión (lib/server/ajustes.ts)
       ajustes/contrasena/       cambiar la contraseña (pide la actual)
       ajustes/tipos/            tipos de prenda: nombres, agregar y borrar los que no se usan (lib/server/tipos.ts)
@@ -182,9 +186,10 @@ producto           id, numero (único), lado, tipo → tipo_prenda, nombre, desc
                    encargo_dias, visible, creado
 producto_catalogo  producto_id, catalogo_id, orden            -- PK (producto_id, catalogo_id)
 foto               id, producto_id, url, url_mini, orden, encuadre (JSON)
-promo              id, nombre, tipo ('rebaja'|'nxm'|'combo'|'regalo'), params (JSON),
-                   alcance ('todo'|'catalogos'|'productos'), desde, hasta, activa
-promo_objetivo     promo_id, catalogo_id | producto_id
+promo              id, nombre, tipo ('rebaja'|'nxm'|'combo'|'regalo'), activa,
+                   desde, hasta, alcance ('todo'|'prendas'|'catalogos'),
+                   precio, porcentaje, cantidad, paga, regalo, creada
+promo_objetivo     promo_id, producto_id | catalogo_id        -- uno de los dos, nunca ambos
 venta              id, fecha, clienta, metodo_pago, descuento, total, nota, anulada, creado
 venta_item         id, venta_id, producto_id, talla, cantidad, precio_lista,
                    precio_pagado, promo_id
@@ -195,7 +200,7 @@ sesion             id (token aleatorio, guardado como hash), expira
 intento_login      ip, momento
 ```
 
-- **Migraciones (D-026)**: SQL escrito a mano en `src/lib/server/db/migraciones.ts`, aplicado al arrancar el servidor (hook `init`) y registrado en la tabla `migracion`. `0002_apartado_para` (#38) agrega para quién está apartada la prenda. `schema.ts` describe las mismas tablas para las consultas tipadas de Drizzle; un test compara columnas y `NOT NULL` de los dos. En #10 están `catalogo`, `tipo_prenda`, `producto`, `producto_catalogo`, `foto`, `ajuste`, `sesion` e `intento_login`; `promo`, `venta`, `venta_item` y `movimiento` llegan con sus issues (#41-#44) en migraciones nuevas.
+- **Migraciones (D-026)**: SQL escrito a mano en `src/lib/server/db/migraciones.ts`, aplicado al arrancar el servidor (hook `init`) y registrado en la tabla `migracion`. `0002_apartado_para` (#38) agrega para quién está apartada la prenda; `0003_promos` (#44), las tablas de promos. `schema.ts` describe las mismas tablas para las consultas tipadas de Drizzle; un test compara columnas y `NOT NULL` de los dos. En #10 están `catalogo`, `tipo_prenda`, `producto`, `producto_catalogo`, `foto`, `ajuste`, `sesion` e `intento_login`; `venta`, `venta_item` y `movimiento` llegan con sus issues (#41, #42) en migraciones nuevas.
 - **Seed**: `npm run seed` carga `datos/catalogo-actual.json` en una transacción si la base no tiene prendas (nunca pisa datos). Las 8 prendas sin precio quedan ocultas. El número más alto usado se guarda en `ajuste.ultimo_numero`, para no reutilizar números de prendas borradas.
 - `tallas` es JSON: `{"S": null, "M": 2, "L": 0}`. Valor `null` = sin cantidad (disponible).
 - Lado de un producto = lados de sus catálogos. "Todo" es una consulta, no una tabla.
@@ -204,7 +209,7 @@ intento_login      ip, momento
 - Referencia = `lado` + `tipo` + `numero` con 3 cifras (`MV-130`), calculada, no guardada como texto; `numero` es único en toda la tienda y nunca se reutiliza (ver [etiquetado.md](etiquetado.md)).
 - `orden = 0` en `foto` es la principal. `encuadre` = `{"x":0.5,"y":0.4,"zoom":1.2,"giro":0}`; la tienda lo aplica con CSS y la miniatura se regenera en el navegador al cambiarlo.
 - `tallas` guarda las existencias actuales y se actualiza en la misma transacción que cada `movimiento`, que es el historial.
-- `params` de promo: rebaja `{"precio":4000}` o `{"porcentaje":20}`; nxm `{"lleva":3,"paga":2}`; combo `{"cantidad":2,"precio":11000}`; regalo `{"cantidad":4,"periodo":"mes","texto":"…"}`. El cálculo vive en un solo módulo compartido por la bolsa y el registro de ventas.
+- Promos (#44, D-049): cada tipo usa sus columnas, el resto queda vacío. Rebaja: `precio` (nuevo) o `porcentaje`; nxm: `cantidad` (lleva) y `paga`; combo: `cantidad` y `precio` (del grupo); regalo: `cantidad` y `regalo` ("un tatuaje"). `desde` y `hasta` son días `YYYY-MM-DD` de Costa Rica; la vigencia se calcula, no se guarda. `promo_objetivo` guarda las prendas o los catálogos del alcance (`ON DELETE CASCADE`: borrar una prenda no deja filas sueltas; un `CHECK` exige uno de los dos). Las promos no se borran, se apagan. El cálculo vive en un solo módulo, `lib/promos.ts`, que usan la vista previa del panel, la bolsa (#45) y las ventas (#42).
 - El resumen de ventas es SQL con agregados sobre `venta`/`venta_item`; con el volumen de una tienda pequeña no hace falta precalcular.
 
 ## Variables de entorno
@@ -276,5 +281,5 @@ Respaldo diario de la base a R2 (#31, RNF-05, D-037):
 ## Pruebas
 
 - **Vitest**: referencias y números, migraciones (SQL igual a `schema.ts`), seed con los datos reales, `whatsapp.ts`, `inventario.ts`, auth (hash, límite de intentos), validaciones.
-- **Playwright** (#27, `npm run test:e2e`, celular 375 px, `e2e/tienda.e2e.ts`): flujo de compra (Inicio → catálogo → prenda → bolsa → el link de WhatsApp lleva al número de la tienda con exactamente el mensaje que se ve) y flujo del panel (entrar → crear prenda → sale en la tienda → ocultarla → ya no sale, 404). Corre con el Edge de la compu (`channel: 'msedge'`, no descarga navegadores). `playwright.config.ts` construye la app y la arranca en el puerto 4173 con `scripts/e2e-servidor.ts`, que arma una base temporal nueva (en la carpeta temporal del sistema) con las 160 prendas y un WhatsApp de prueba: nunca toca la base de desarrollo. La contraseña y la ruta del panel de prueba están en `e2e/datos.ts` y solo sirven para esa base.
+- **Playwright** (#27, `npm run test:e2e`, celular 375 px, `e2e/tienda.e2e.ts`): flujo de compra (Inicio → catálogo → prenda → bolsa → el link de WhatsApp lleva al número de la tienda con exactamente el mensaje que se ve) y flujo del panel (entrar → crear prenda → sale en la tienda → ocultarla → ya no sale, 404). `e2e/promos.e2e.ts` (#44): crear un 3×2 y apagarlo sin JavaScript, y la vista previa al escribir. Corre con el Edge de la compu (`channel: 'msedge'`, no descarga navegadores). `playwright.config.ts` construye la app y la arranca en el puerto 4173 con `scripts/e2e-servidor.ts`, que arma una base temporal nueva (en la carpeta temporal del sistema) con las 160 prendas y un WhatsApp de prueba: nunca toca la base de desarrollo. La contraseña y la ruta del panel de prueba están en `e2e/datos.ts` y solo sirven para esa base.
 - Sin CI en GitHub (no gastar créditos): las pruebas se corren con `npm test` antes de cada PR, y `npm run test:e2e` cuando el cambio toca la tienda o el panel.

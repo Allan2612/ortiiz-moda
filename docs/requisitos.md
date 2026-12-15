@@ -86,10 +86,10 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RP-01 | **Tipos**: rebaja (precio nuevo o %), lleva N paga M (3×2), combo (N por ₡X, ej. 2 × ₡11.000) y regalo por cantidad (4 en el mes = tatuaje, solo informativo) | |
-| RP-02 | **Alcance**: productos elegidos, uno o varios catálogos, o toda la tienda; fechas desde / hasta opcionales; interruptor | Una promo vencida se apaga sola |
+| RP-01 | **Tipos**: rebaja (precio nuevo o %), lleva N paga M (3×2), combo (N por ₡X, ej. 2 × ₡11.000) y regalo por cantidad (4 en el mes = tatuaje, solo informativo) | Panel y cálculo en #44; la tienda en #45. Rebaja: precio nuevo o 1 a 90 %, uno solo; N×M: N de 2 a 10 y M menor que N; combo: N de 2 a 10 por un precio; regalo: de 1 a 20 prendas y qué se regala (el mes lo dan las fechas de la promo) |
+| RP-02 | **Alcance**: productos elegidos, uno o varios catálogos, o toda la tienda; fechas desde / hasta opcionales; interruptor | Una promo vencida se apaga sola. Panel y cálculo en #44; la tienda en #45: vale si está activa y hoy (día de Costa Rica) está entre desde y hasta; al vencer deja de valer sin tocar la base ni tareas programadas, y las promos no se borran, se apagan (D-049) |
 | RP-03 | **En la tienda**: rebaja = precio anterior tachado + precio nuevo; 3×2 y combo = etiqueta en la tarjeta y en el producto; la bolsa calcula el descuento y lo muestra como línea ("Promo 3×2 −₡3.500"); el mensaje de WhatsApp lo incluye | El total de la bolsa y el del mensaje coinciden siempre |
-| RP-04 | **No se acumulan**: si a una prenda le aplican varias, se usa la que más le ahorra a la clienta | Probado con tests |
+| RP-04 | **No se acumulan**: si a una prenda le aplican varias, se usa la que más le ahorra a la clienta | Probado con tests. Panel y cálculo en #44 (`lib/promos.ts`); la tienda en #45. Cada unidad se usa en una sola promo: se aplica lo que más ahorra (una unidad en rebaja, un grupo en N×M y combo) y se repite con las libres (D-049) |
 | RP-05 | La venta registrada guarda el precio de lista, el precio pagado y la promo usada | El resumen muestra cuánto se vendió con cada promo |
 
 ## No funcionales (RNF)
