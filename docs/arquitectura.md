@@ -136,6 +136,7 @@ src/
       ajustes.ts   contacto, promo e inventario en la tabla `ajuste`, con sus formatos (WhatsApp, SINPE, redes)
       promos.ts    promos del panel: leer (con objetivos), guardar, apagar, la lista de A14 por día y las vigentes para la bolsa y las ventas
       ventas.ts    anotar una venta con su inventario, anular, el historial por día y lo vendido con cada promo
+      resumen.ts   el resumen de ventas por periodo, las clientas cerca del regalo y lo vendido de una prenda
       tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie, un catálogo con sus prendas y Todo con filtros
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
@@ -147,7 +148,7 @@ src/
     colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
-    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos · Promos · Ajustes), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
+    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Ventas · Productos · Catálogos · Promos · Ajustes), FilaVenta (una venta en el resumen y el historial), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
   params.ts        `[lado=lado]` solo acepta mujer u hombre (SvelteKit 3: un esquema por nombre)
   app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/
@@ -165,10 +166,12 @@ src/
       productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
       productos/etiquetas/      GET ?n=130&c:130:M=3: imprimir etiquetas de las prendas marcadas (lib/etiquetas.ts)
       productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)
+      productos/[numero]/existencias/  ventas de la prenda; con cantidades, existencias, − / +, movimiento e historial
       catalogos/                lista por lado con "Todo" fijo, ordenar y visible (lib/server/catalogos.ts)
       catalogos/[id]/           crear (nuevo) o editar un catálogo con su portada; al editar, sus prendas en orden
       catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
-      ventas/                   historial por día con total y búsqueda (lib/server/ventas.ts)
+      ventas/                   resumen (A10), el inicio del panel: semana, mes o año (lib/server/resumen.ts)
+      ventas/historial/         historial por día con total y búsqueda (lib/server/ventas.ts)
       ventas/nueva/             anotar una venta (A11): se arma en el navegador con lib/ventas.ts
       ventas/[id]/              una venta con sus filas y promos; anular con confirmación (?anular)
       promos/                   activas, programadas y apagadas o terminadas, con interruptor y lo vendido con cada una (lib/server/promos.ts)
@@ -217,7 +220,7 @@ intento_login      ip, momento
 - `tallas` guarda las existencias actuales y se actualiza en la misma transacción que cada `movimiento`, que es el historial (D-050). Todo pasa por `lib/server/movimientos.ts`: `mover(tx, { productoId, talla, cantidad, motivo, nota })` sube o baja una talla y anota el movimiento (no baja de 0 ni pasa de 999; si devuelve `{ error }` no escribió nada), y `anotarCambios` anota la diferencia cuando el cambio viene del formulario, de los − / + o de duplicar. Las ventas (#42) llaman `mover` dentro de la transacción de la venta, con motivo `venta` o `anulacion`.
 - Promos (#44, D-049): cada tipo usa sus columnas, el resto queda vacío. Rebaja: `precio` (nuevo) o `porcentaje`; nxm: `cantidad` (lleva) y `paga`; combo: `cantidad` y `precio` (del grupo); regalo: `cantidad` y `regalo` ("un tatuaje"). `desde` y `hasta` son días `YYYY-MM-DD` de Costa Rica; la vigencia se calcula, no se guarda. `promo_objetivo` guarda las prendas o los catálogos del alcance (`ON DELETE CASCADE`: borrar una prenda no deja filas sueltas; un `CHECK` exige uno de los dos). Las promos no se borran, se apagan. El cálculo vive en un solo módulo, `lib/promos.ts`, que usan la vista previa del panel, la bolsa (#45) y las ventas (#42).
 - Ventas (#42, D-052): `lib/ventas.ts` (puro) hace la cuenta con `calcular` de `lib/promos.ts`: las promos vigentes en la fecha de la venta, una línea con precio cambiado a mano fuera de promos, y el descuento de cada promo repartido entre sus unidades según el precio, para saber lo pagado por fila. Una prenda con parte de sus unidades en una promo se guarda en dos filas. `lib/server/ventas.ts` vuelve a calcular con los precios de la base y guarda venta, filas e inventario en una transacción: en `cantidades`, `mover(…, motivo 'venta', ventaId)` (si no alcanza, no se guarda nada); en `agotados`, la talla que se marcó; anular devuelve con `anulacion` los movimientos `venta` de esa venta. Las ventas no se borran.
-- El resumen de ventas es SQL con agregados sobre `venta`/`venta_item`; con el volumen de una tienda pequeña no hace falta precalcular.
+- El resumen de ventas (#43, D-053) es SQL con agregados sobre `venta`/`venta_item`, sin las anuladas; con el volumen de una tienda pequeña no hace falta precalcular (2 años de prueba: 32 ms el año). Cada periodo va de su inicio a hoy y se compara con el mismo tramo del anterior.
 
 ## Variables de entorno
 
@@ -249,7 +252,7 @@ En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz
   - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana;
   - cambiar la contraseña (`ajustes/contrasena`) pide la actual, que cuenta como intento si está mal, exige 10 caracteres o más y cierra todas las demás sesiones (D-032).
 - El panel es la carpeta `src/routes/[panel]` (D-027). `hooks.server.ts` revisa en cada petición, incluidas las acciones POST, que el segmento sea `ADMIN_PATH` y que haya sesión; si no es la dirección secreta, responde el mismo 404 que cualquier página inexistente. Las respuestas del panel llevan `X-Robots-Tag: noindex` y `Cache-Control: no-store`.
-- La lista de productos funciona sin JavaScript: la búsqueda y el filtro van en la URL (`?q=…&filtro=…`), cada acción es un formulario que lleva esa misma URL (`?q=…&/visible`) para volver a la lista como estaba, y la confirmación de borrar es un `<dialog>` que se abre con `?borrar=N`. Con JavaScript, la búsqueda filtra mientras se escribe y el switch guarda sin recargar ni mover el foco. Mientras no exista Ventas (fase 3b), el panel abre en Productos.
+- La lista de productos funciona sin JavaScript: la búsqueda y el filtro van en la URL (`?q=…&filtro=…`), cada acción es un formulario que lleva esa misma URL (`?q=…&/visible`) para volver a la lista como estaba, y la confirmación de borrar es un `<dialog>` que se abre con `?borrar=N`. Con JavaScript, la búsqueda filtra mientras se escribe y el switch guarda sin recargar ni mover el foco. El panel abre en el resumen de ventas (#43).
 - Etiquetas (RA-14, #40, D-048): "Etiquetas" en la lista abre `?marcar=1`, que guarda `q` y `filtro`; cada fila pasa a ser una casilla `name="n"` del único `<form id="etiquetas" method="GET">` (atributo `form`, sin anidar formularios). `productos/etiquetas` no guarda nada: lee `n` y las cantidades `c:<número>:<talla>` de la URL; `lib/etiquetas.ts` propone según el modo de inventario, aplica los límites (60 prendas, 240 etiquetas, 0 a 99 por talla) y arma hojas de 12. La hoja se mide en `cm` con `--cm`: en pantalla escala la vista previa al ancho (`cqi`) y al imprimir vale `1cm`.
 - Crear o editar una prenda (`productos/nuevo`, `productos/130`): las fotos suben directo a S3/R2 apenas se eligen (#12) y el formulario solo manda sus claves en `<input type="hidden" name="foto">`, en orden. Al guardar, el servidor revisa cada clave (formato y que no sea de otra prenda), conserva las filas de las fotos que siguen (con su encuadre), agrega las nuevas y borra de S3 las que se quitaron. Los catálogos que no son del lado de la prenda se ignoran; en el formulario se esconden con CSS (`:has`), así que funciona sin JavaScript. Sin JavaScript se pueden editar todos los campos, pero no subir fotos.
 - Inventario (#19, RI-01 a RI-06, D-033): `producto.tallas` guarda la cantidad por talla (`{"S": null, "M": 2, "L": 0}`, null = sin contar = disponible). `lib/inventario.ts` es puro y lo comparten panel y tienda: `estadoTallas` (agotada, "Quedan N"), `productoAgotado` y `cambiarExistencia`. Con modo ≠ `apagado` el formulario manda `inventario=1` y `existencia:<talla>` (más `agotada` en modo agotados); si no viene `inventario`, se conservan las guardadas. En la lista, `?/existencia` cambia una talla de un toque (−/+ o switch disponible).
