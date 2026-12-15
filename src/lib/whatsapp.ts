@@ -17,13 +17,25 @@ export type LineaPedido = {
 export const subtotal = (lineas: LineaPedido[]) =>
 	lineas.reduce((s, l) => s + (l.precio ?? 0) * l.cantidad, 0);
 
+/** Lo que descuentan las promos (#45), como lo da `calcular` de promos.ts. */
+export type DescuentoPedido = { texto: string; monto: number };
+
+/** Lo que se paga: lo que tiene precio menos las promos. Es el total de la bolsa y el del mensaje. */
+export const totalPedido = (lineas: LineaPedido[], descuentos: DescuentoPedido[] = []) =>
+	subtotal(lineas) - descuentos.reduce((s, d) => s + d.monto, 0);
+
 /**
  * "Hola, quiero pedir:
- *  • 2 × Camiseta Volcom azul (HT-128) · Talla L · Color negro · ₡11.000
- *  Total: ₡14.500"
+ *  • 2 × Camiseta Volcom azul (HT-128) · Talla L · Color negro · ₡15.000
+ *  Promo 2 × ₡11.000: −₡4.000
+ *  Total: ₡11.000"
  * Sin emojis: en algunas versiones de WhatsApp Web llegan como signos de pregunta.
  */
-export function mensajePedido(lineas: LineaPedido[], promo?: string | null): string {
+export function mensajePedido(
+	lineas: LineaPedido[],
+	promo?: string | null,
+	descuentos: DescuentoPedido[] = []
+): string {
 	const filas = lineas.map((l) => {
 		const partes = [
 			`${l.cantidad > 1 ? `${l.cantidad} × ` : ''}${l.nombre} (${l.ref})`,
@@ -35,8 +47,17 @@ export function mensajePedido(lineas: LineaPedido[], promo?: string | null): str
 		return `• ${partes.filter(Boolean).join(' · ')}`;
 	});
 	const sinPrecio = lineas.some((l) => l.precio == null);
-	const total = `${sinPrecio ? 'Subtotal' : 'Total'}: ${formato(subtotal(lineas))}${sinPrecio ? ' (más lo que falta confirmar)' : ''}`;
-	return ['Hola, quiero pedir:', ...filas, total, ...(promo ? [`Promo: ${promo}`] : [])].join('\n');
+	const rebajas = descuentos.length
+		? [descuentos.map((d) => `${d.texto}: −${formato(d.monto)}`).join(' · ')]
+		: [];
+	const total = `${sinPrecio ? 'Subtotal' : 'Total'}: ${formato(totalPedido(lineas, descuentos))}${sinPrecio ? ' (más lo que falta confirmar)' : ''}`;
+	return [
+		'Hola, quiero pedir:',
+		...filas,
+		...rebajas,
+		total,
+		...(promo ? [`Promo: ${promo}`] : [])
+	].join('\n');
 }
 
 /**

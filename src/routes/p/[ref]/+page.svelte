@@ -107,7 +107,7 @@
 <Compartir
 	titulo="{p.nombre} · {p.ref}"
 	descripcion={[
-		p.precio != null && formato(p.precio),
+		p.precio != null && formato(p.rebaja ?? p.precio),
 		detalles,
 		p.descripcion,
 		'Pedidos por WhatsApp.'
@@ -183,8 +183,17 @@
 			<p class="eyebrow muted">Ref. {p.ref}</p>
 			<div class="titulo">
 				<h1 class="t2">{p.nombre}</h1>
-				{#if p.precio != null}<span class="precio num">{formato(p.precio)}</span>{/if}
+				{#if p.precio != null}
+					<span class="precio num">
+						{formato(p.rebaja ?? p.precio)}
+						{#if p.rebaja != null}<s class="antes">
+								<span class="solo-lectores">Antes</span>
+								{formato(p.precio)}
+							</s>{/if}
+					</span>
+				{/if}
 			</div>
+			{#if p.etiqueta && !p.apartada}<p><span class="promo">Promo {p.etiqueta}</span></p>{/if}
 			{#if detalles}<p class="small muted">{detalles}</p>{/if}
 			{#if p.encargo}<p class="encargo small">{p.encargo}</p>{/if}
 			{#if p.descripcion}<p class="descripcion">{p.descripcion}</p>{/if}
@@ -240,6 +249,8 @@
 							nombre={l.nombre}
 							referencia={l.ref}
 							precio={l.precio}
+							rebaja={l.rebaja}
+							promo={l.promo}
 							foto={l.foto && PUBLIC_IMG_URL ? img(l.foto) : undefined}
 							agotado={l.agotado}
 							apartada={l.apartada}
@@ -379,6 +390,21 @@
 		flex: none;
 		font:
 			600 18px/24px 'DM Sans',
+			sans-serif;
+	}
+	.antes {
+		color: var(--muted);
+		font-size: 14px;
+		font-weight: 400;
+	}
+	.promo {
+		display: inline-block;
+		padding: 2px 7px;
+		border-radius: 2px;
+		background: var(--accent);
+		color: var(--on-accent);
+		font:
+			700 12px/16px 'DM Sans',
 			sans-serif;
 	}
 	.descripcion {

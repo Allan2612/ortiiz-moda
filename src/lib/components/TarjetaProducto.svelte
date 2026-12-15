@@ -1,5 +1,6 @@
-<!-- Tarjeta de producto (RT-03): foto 4:5, referencia, nombre, precio y promo. Apartada: atenuada como
-     agotada; por encargo: los días de entrega (RT-15). -->
+<!-- Tarjeta de producto (RT-03): foto 4:5, referencia, nombre y precio. Promo (RP-03): la etiqueta sobre la
+     foto y, con rebaja, el precio de lista tachado. Apartada: atenuada como agotada; por encargo: los días
+     de entrega (RT-15). -->
 <script lang="ts">
 	import { precio as formato } from '#lib/precio.ts';
 
@@ -8,7 +9,8 @@
 		nombre,
 		referencia,
 		precio,
-		promo,
+		rebaja = null,
+		promo = '',
 		foto,
 		agotado = false,
 		apartada = false,
@@ -19,6 +21,9 @@
 		nombre: string;
 		referencia?: string;
 		precio?: number | null;
+		/** Precio con rebaja: se muestra este y el de lista tachado */
+		rebaja?: number | null;
+		/** "3×2", "2 × ₡11.000", "−22 %" */
 		promo?: string;
 		/** URL de la miniatura (600 px) */
 		foto?: string;
@@ -54,15 +59,18 @@
 		{/if}
 		{#if apartada}<span class="aviso">Apartada</span>{:else if agotado}<span class="aviso">
 				Agotado
-			</span>{/if}
+			</span>{:else if promo}<span class="promo">{promo}</span>{/if}
 	</div>
 	{#if referencia}<p class="ref">{referencia}</p>{/if}
 	{#if encargo}<p class="encargo">{encargo}</p>{/if}
 	<p class="nombre">{nombre}</p>
-	{#if precio != null || promo}
+	{#if precio != null}
 		<p class="precio">
-			{#if precio != null}<span>{formato(precio)}</span>{/if}
-			{#if promo}<span class="promo">{promo}</span>{/if}
+			<span>{formato(rebaja ?? precio)}</span>
+			{#if rebaja != null}<s class="antes">
+					<span class="solo-lectores">Antes</span>
+					{formato(precio)}
+				</s>{/if}
 		</p>
 	{/if}
 </a>
@@ -111,6 +119,22 @@
 		font:
 			600 11px/16px 'DM Sans',
 			sans-serif;
+	}
+	.promo {
+		position: absolute;
+		left: 8px;
+		top: 8px;
+		padding: 2px 7px;
+		border-radius: 2px;
+		background: var(--accent);
+		color: var(--on-accent);
+		font:
+			700 11px/16px 'DM Sans',
+			sans-serif;
+	}
+	.antes {
+		color: var(--muted);
+		font-weight: 400;
 	}
 	.ref {
 		margin-top: 8px;

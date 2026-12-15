@@ -88,6 +88,8 @@
 						nombre={p.nombre}
 						referencia={data.lado ? p.ref : `${NOMBRE[p.lado]} · ${p.ref}`}
 						precio={p.precio}
+						rebaja={p.rebaja}
+						promo={p.promo}
 						foto={p.foto && PUBLIC_IMG_URL ? `${PUBLIC_IMG_URL}/${p.foto}` : undefined}
 						agotado={p.agotado}
 						apartada={p.apartada}
