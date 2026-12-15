@@ -95,6 +95,41 @@ test('panel: crear prenda → sale en la tienda → ocultarla → ya no sale', a
 	expect(r?.status()).toBe(404);
 });
 
+test('tipos de prenda: agregar una letra, usarla en una prenda y borrarla', async ({ page }) => {
+	await page.goto(`${PANEL}/entrar`);
+	await page.getByLabel('Contraseña').fill(CLAVE);
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+
+	await page.goto(`${PANEL}/ajustes`);
+	await page.getByRole('link', { name: /Tipos de prenda/ }).click();
+
+	// Una letra que ya está, no
+	await page.getByLabel('Letra').fill('v');
+	await page.getByLabel('Nombre', { exact: true }).fill('Otro vestido');
+	await page.getByRole('button', { name: 'Agregar tipo' }).click();
+	await expect(page.getByText('La V ya está en uso.')).toBeVisible();
+
+	await page.getByLabel('Letra').fill('g');
+	await page.getByLabel('Nombre', { exact: true }).fill('Gorra');
+	await page.getByRole('button', { name: 'Agregar tipo' }).click();
+	await expect(page.getByRole('status')).toHaveText(/Se agregó la G/);
+	await expect(page.getByLabel('Nombre de la G')).toHaveValue('Gorra');
+
+	// Ya se elige en el formulario y arma la referencia con la G
+	await page.goto(`${PANEL}/productos/nuevo`);
+	await page.getByRole('radio', { name: 'Hombre' }).check({ force: true });
+	await page.getByLabel('Tipo de prenda').selectOption({ label: 'Gorra' });
+	await expect(page.locator('#numero-ref')).toContainText(/HG-\d{3}/);
+
+	// Una en uso no tiene "Borrar"; la G sin prendas sí
+	await page.goto(`${PANEL}/ajustes/tipos`);
+	await expect(page.getByRole('button', { name: /Borrar el tipo V/ })).toHaveCount(0);
+	await page.getByRole('button', { name: /Borrar el tipo G/ }).click();
+	await expect(page.getByRole('status')).toHaveText('Se borró "Gorra".');
+	await expect(page.getByLabel('Nombre de la G')).toHaveCount(0);
+});
+
 test.describe('en computadora', () => {
 	test.use({ viewport: { width: 1454, height: 853 }, hasTouch: false });
 
