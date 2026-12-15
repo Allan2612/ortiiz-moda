@@ -18,6 +18,15 @@
 
 <main class="lado-base">
 	<div class="caja">
+		<img
+			class="sello"
+			src="/logo-256.webp"
+			srcset="/logo-128.webp 128w, /logo-256.webp 256w"
+			sizes="72px"
+			width="72"
+			height="72"
+			alt=""
+		/>
 		<p class="marca">Ortiiz</p>
 		<p class="eyebrow muted">Moda Studio · Panel</p>
 		<h1 class="t1">Hola de nuevo</h1>
@@ -46,6 +55,10 @@
 		max-width: 22rem;
 		margin: 0 auto;
 		padding: 4rem 1.25rem;
+	}
+	.sello {
+		display: block;
+		margin-bottom: 14px;
 	}
 	.marca {
 		font:

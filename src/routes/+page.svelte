@@ -31,6 +31,15 @@
 <main class="tienda lado-base">
 	<header class="hd">
 		<h1 class="marca">
+			<img
+				class="sello"
+				src="/logo-128.webp"
+				srcset="/logo-128.webp 128w, /logo-256.webp 256w"
+				sizes="48px"
+				width="48"
+				height="48"
+				alt=""
+			/>
 			<span class="logo">Ortiiz</span>
 			<span class="logo-sub">Moda Studio</span>
 		</h1>
@@ -120,9 +129,20 @@
 		padding: 6px 6px 6px 16px;
 		padding-top: calc(6px + env(safe-area-inset-top));
 	}
+	/* El logo de neón a la izquierda; el nombre en serif a su lado, legible a cualquier tamaño */
 	.marca {
 		flex: 1;
 		display: grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		column-gap: 10px;
+	}
+	.sello {
+		grid-row: span 2;
+	}
+	.logo,
+	.logo-sub {
+		grid-column: 2;
 	}
 	.logo {
 		font:

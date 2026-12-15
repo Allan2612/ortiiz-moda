@@ -12,6 +12,9 @@ export const DIAS_ENCARGO = '3 a 5';
 export const diaCR = (d: Date = new Date()) =>
 	d.toLocaleDateString('en-CA', { timeZone: 'America/Costa_Rica' });
 
+/** Día de Costa Rica de una fecha que SQLite guardó en UTC ("2026-12-15 03:10:00" → "2026-12-14"). */
+export const diaDeFecha = (utc: string) => diaCR(new Date(`${utc.replace(' ', 'T')}Z`));
+
 /** YYYY-MM-DD más `n` días (cuenta en UTC: sin horarios de verano de por medio). */
 export function sumarDias(dia: string, n: number) {
 	const d = new Date(`${dia}T00:00:00Z`);
@@ -24,6 +27,12 @@ export const fechaCorta = (dia: string) =>
 	new Date(`${dia}T12:00:00Z`)
 		.toLocaleDateString('es-CR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 		.replace('.', '');
+
+/** "Hoy, 15 dic", "Ayer, 14 dic" o "13 dic". */
+export function nombreDia(dia: string, hoy = diaCR()) {
+	if (dia === hoy) return `Hoy, ${fechaCorta(dia)}`;
+	return dia === sumarDias(hoy, -1) ? `Ayer, ${fechaCorta(dia)}` : fechaCorta(dia);
+}
 
 /** Un apartado vence al terminar su último día; no se libera solo (RA-13). */
 export const vencido = (hasta: string | null, hoy = diaCR()) => !!hasta && hasta < hoy;

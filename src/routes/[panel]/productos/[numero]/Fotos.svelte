@@ -1,11 +1,14 @@
-<!-- Fotos de la prenda (RA-04, RIM-04): varias a la vez, progreso y reintento por foto, quitar.
-     Cada foto lista va en un <input type="hidden" name="foto">: se guardan junto con el formulario.
-     Ordenar y "Hacer principal" llegan con #39; por ahora la primera es la principal. -->
+<!-- Fotos de la prenda (RA-04, RIM-04 a RIM-06, A17): varias a la vez, progreso y reintento por foto.
+     Al tocar una foto: hacer principal, encuadrar (A18), girar o quitar. Cada foto lista va en un
+     <input type="hidden" name="foto">, y si está encuadrada su encuadre en "encuadre:<clave>": se
+     guardan junto con el formulario. Encuadrar hornea una foto 4:5 nueva desde el original (#39). -->
 <script lang="ts">
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import Icono from '#lib/components/Icono.svelte';
-	import { subirFoto } from '#lib/imagen.ts';
+	import { leerEncuadre, normalizar, SIN_AJUSTE, type Ajuste } from '#lib/encuadre.ts';
+	import { hornear, subirFoto, subirPar } from '#lib/imagen.ts';
 	import { MAX_FOTOS, miniDe } from '#lib/producto.ts';
+	import Encuadre from './Encuadre.svelte';
 
 	type Foto = {
 		id: number;
@@ -15,27 +18,43 @@
 		progreso: number;
 		archivo?: File;
 		error?: string;
+		/** Si está encuadrada: la clave de la foto que se subió y cómo se encuadró */
+		original?: string;
+		ajuste?: Ajuste;
 	};
 
 	let {
 		panel,
 		inicial,
+		encuadres = {},
 		error,
 		pendientes = $bindable(0)
-	}: { panel: string; inicial: string[]; error?: string; pendientes?: number } = $props();
+	}: {
+		panel: string;
+		inicial: string[];
+		encuadres?: Record<string, string>;
+		error?: string;
+		pendientes?: number;
+	} = $props();
 
 	let siguiente = 0;
+	const vistaDe = (clave: string) => `${PUBLIC_IMG_URL}/${miniDe(clave)}`;
 	// Solo se leen al crear el componente: después mandan las fotos que se suben y se quitan aquí
 	// svelte-ignore state_referenced_locally
 	let fotos = $state<Foto[]>(
-		inicial.map((clave) => ({
-			id: siguiente++,
-			clave,
-			vista: `${PUBLIC_IMG_URL}/${miniDe(clave)}`,
-			estado: 'lista',
-			progreso: 1
-		}))
+		inicial.map((clave) => {
+			const e = encuadres[clave] ? leerEncuadre(encuadres[clave]) : null;
+			return {
+				id: siguiente++,
+				clave,
+				vista: vistaDe(clave),
+				estado: 'lista',
+				progreso: 1,
+				...(e && { original: e.original, ajuste: { x: e.x, y: e.y, zoom: e.zoom, giro: e.giro } })
+			};
+		})
 	);
+	const encuadreDe = (f: Foto) => JSON.stringify({ ...f.ajuste, original: f.original });
 	let aviso = $state('');
 
 	$effect(() => {
@@ -78,8 +97,80 @@
 	}
 
 	function quitar(f: Foto) {
-		if (f.archivo) URL.revokeObjectURL(f.vista);
+		if (f.vista.startsWith('blob:')) URL.revokeObjectURL(f.vista);
 		fotos = fotos.filter((x) => x !== f);
+	}
+
+	// A17: opciones de la foto tocada
+	let elegida = $state<Foto>();
+	let opciones = $state<HTMLDialogElement>();
+	function abrir(f: Foto) {
+		elegida = f;
+		opciones?.showModal();
+	}
+	function principal(f: Foto) {
+		fotos = [f, ...fotos.filter((x) => x !== f)];
+		opciones?.close();
+	}
+
+	// A18: el original se lee del archivo si se subió ahora, o del panel (mismo dominio, para el canvas)
+	let editor = $state<{ foto: Foto; fuente: string; blob: Blob }>();
+	async function original(f: Foto): Promise<Blob> {
+		if (f.archivo) return f.archivo;
+		const r = await fetch(`${panel}/fotos/original?clave=${f.original ?? f.clave}`);
+		if (!r.ok) throw new Error('No se pudo abrir la foto original. Intente de nuevo.');
+		return r.blob();
+	}
+	async function encuadrar(f: Foto) {
+		opciones?.close();
+		try {
+			const blob = await original(f);
+			editor = { foto: f, fuente: URL.createObjectURL(blob), blob };
+		} catch (e) {
+			aviso = e instanceof Error ? e.message : 'No se pudo abrir la foto';
+		}
+	}
+	function cerrarEditor() {
+		if (editor) URL.revokeObjectURL(editor.fuente);
+		editor = undefined;
+	}
+
+	/** Hornea la foto 4:5 con el ajuste y la sube; sin ajuste vuelve al original (se ve igual). */
+	async function aplicar(f: Foto, a: Ajuste, blob?: Blob) {
+		const sinAjuste = a.giro === 0 && a.zoom === 1 && a.x === 0.5 && a.y === 0.5;
+		if (sinAjuste) {
+			if (!f.original) return;
+			f.clave = f.original;
+			f.vista = f.archivo ? URL.createObjectURL(f.archivo) : vistaDe(f.original);
+			f.original = f.ajuste = undefined;
+			return;
+		}
+		f.estado = 'subiendo';
+		f.progreso = 0;
+		try {
+			const listo = await hornear(blob ?? (await original(f)), a);
+			const r = await subirPar(panel, listo.foto, listo.mini, (p) => (f.progreso = p));
+			f.original ??= f.clave;
+			f.clave = r.url;
+			f.ajuste = a;
+			f.vista = URL.createObjectURL(listo.mini);
+		} catch (e) {
+			aviso = e instanceof Error ? e.message : 'No se pudo guardar el encuadre';
+		} finally {
+			f.estado = 'lista';
+			f.progreso = 1;
+		}
+	}
+	async function girar(f: Foto) {
+		opciones?.close();
+		const blob = await original(f).catch(() => undefined);
+		if (!blob) return void (aviso = 'No se pudo abrir la foto original. Intente de nuevo.');
+		const b = await createImageBitmap(blob);
+		const a = f.ajuste ?? SIN_AJUSTE;
+		const nuevo = normalizar(b.width, b.height, { ...a, giro: a.giro + 90 });
+		b.close();
+		// Girar 4 veces vuelve a como estaba
+		await aplicar(f, nuevo.giro === 0 && !f.ajuste ? SIN_AJUSTE : nuevo, blob);
 	}
 </script>
 
@@ -92,8 +183,21 @@
 	<ul class="fotos">
 		{#each fotos as f, i (f.id)}
 			<li class:ppal={i === 0}>
-				{#if f.estado === 'lista'}<input type="hidden" name="foto" value={f.clave} />{/if}
-				<img src={f.vista} alt="" />
+				{#if f.estado === 'lista'}
+					<input type="hidden" name="foto" value={f.clave} />
+					{#if f.original}
+						<input type="hidden" name="encuadre:{f.clave}" value={encuadreDe(f)} />
+					{/if}
+				{/if}
+				<button
+					type="button"
+					class="tocar"
+					disabled={f.estado === 'subiendo'}
+					aria-label="Foto {i + 1}{i === 0 ? ', principal' : ''}: opciones"
+					onclick={() => abrir(f)}
+				>
+					<img src={f.vista} alt="" />
+				</button>
 				{#if i === 0}<span class="etiqueta">Principal</span>{/if}
 				{#if f.estado === 'subiendo'}
 					<div class="sube" role="status">
@@ -106,14 +210,6 @@
 						<button type="button" class="lnk" onclick={() => subir(f)}>Reintentar</button>
 					</div>
 				{/if}
-				<button
-					type="button"
-					class="quitar"
-					aria-label="Quitar la foto {i + 1}"
-					onclick={() => quitar(f)}
-				>
-					<Icono nombre="cerrar" tamano={16} />
-				</button>
 			</li>
 		{/each}
 		{#if fotos.length < MAX_FOTOS}
@@ -134,10 +230,54 @@
 		</p>
 	{/if}
 	<p class="small muted">
-		La primera es la principal. Se comprimen solas antes de subir.
+		Toque una foto para sus opciones. La primera es la principal.
 		<noscript>Para subir fotos hace falta JavaScript.</noscript>
 	</p>
 </section>
+
+<dialog bind:this={opciones} class="opciones" aria-labelledby="opciones-titulo">
+	{#if elegida}
+		{@const f = elegida}
+		{@const i = fotos.indexOf(f)}
+		<div class="cabeza">
+			<img src={f.vista} alt="" />
+			<h3 id="opciones-titulo" class="t3">Foto {i + 1}</h3>
+		</div>
+		{#if i > 0}
+			<button type="button" class="opcion" onclick={() => principal(f)}>Hacer principal</button>
+		{/if}
+		{#if f.estado === 'lista'}
+			<button type="button" class="opcion" onclick={() => encuadrar(f)}>Encuadrar y centrar</button>
+			<button type="button" class="opcion" onclick={() => girar(f)}>Girar</button>
+		{/if}
+		<button
+			type="button"
+			class="opcion borrar"
+			onclick={() => {
+				quitar(f);
+				opciones?.close();
+			}}
+		>
+			Quitar foto
+		</button>
+		<button type="button" class="btn sec" onclick={() => opciones?.close()}>Cancelar</button>
+	{/if}
+</dialog>
+
+{#if editor}
+	{@const e = editor}
+	<Encuadre
+		fuente={e.fuente}
+		inicial={e.foto.ajuste ?? SIN_AJUSTE}
+		oncerrar={cerrarEditor}
+		onlisto={(a) => {
+			// e se vuelve undefined al cerrar: primero se toma lo que hace falta
+			const { foto, blob } = e;
+			cerrarEditor();
+			aplicar(foto, a, blob);
+		}}
+	/>
+{/if}
 
 <style>
 	.titulo {
@@ -172,6 +312,53 @@
 		height: 100%;
 		object-fit: cover;
 	}
+	.tocar {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+	.tocar:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: -2px;
+	}
+	.opciones {
+		inset: auto 0 0;
+		width: 100%;
+		max-width: 480px;
+		margin: 0 auto;
+		padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+		border: 0;
+		border-radius: 2px 2px 0 0;
+		background: var(--surface);
+		color: var(--ink);
+	}
+	.opciones[open] {
+		display: grid;
+		gap: 4px;
+	}
+	.opciones::backdrop {
+		background: var(--scrim);
+	}
+	.opciones .cabeza {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin-bottom: 4px;
+	}
+	.opciones .cabeza img {
+		width: 48px;
+		height: 60px;
+		border-radius: 2px;
+	}
+	.opcion {
+		min-height: 48px;
+		border-bottom: 1px solid var(--line);
+		text-align: left;
+	}
+	.borrar {
+		border: 0;
+		color: var(--estado-agotado);
+	}
 	.etiqueta {
 		position: absolute;
 		left: 6px;
@@ -183,29 +370,6 @@
 		font:
 			600 11px/14px 'DM Sans',
 			sans-serif;
-	}
-	.quitar {
-		position: absolute;
-		right: 0;
-		top: 0;
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		color: var(--foto-texto);
-	}
-	/* El círculo oscuro es más chico que el área táctil */
-	.quitar::before {
-		content: '';
-		position: absolute;
-		width: 28px;
-		height: 28px;
-		border-radius: 50%;
-		background: var(--scrim);
-		z-index: -1;
-	}
-	.quitar {
-		isolation: isolate;
 	}
 	.sube {
 		position: absolute;

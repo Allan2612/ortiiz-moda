@@ -22,6 +22,9 @@ export function listarTipos(db: Db): Tipo[] {
 		.all();
 }
 
+/** Lo que sale en la cuadrícula del formulario: "Abrigo / suéter" → "Abrigo", "Conjunto (juego)" → "Conjunto". */
+export const nombreCorto = (nombre: string) => nombre.split(/ \/ | \(/)[0].trim();
+
 const errorDeNombre = (nombre: string) =>
 	!nombre ? 'Escriba el nombre.' : nombre.length > LARGO ? `Hasta ${LARGO} letras.` : null;
 

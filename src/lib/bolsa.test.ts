@@ -44,7 +44,14 @@ describe('bolsa', () => {
 
 describe('revisar la bolsa al abrirla', () => {
 	const linea = { ...vestido, cantidad: 3 };
-	const prenda = { nombre: 'Blusa', precio: 3000, foto: null, apartada: false, encargo: null };
+	const prenda = {
+		nombre: 'Blusa',
+		precio: 3000,
+		foto: null,
+		apartada: false,
+		encargo: null,
+		catalogos: []
+	};
 
 	it('pone al día nombre, precio y foto; el máximo es lo que queda de esa talla', () => {
 		const [r] = revisar([linea], {
@@ -54,7 +61,8 @@ describe('revisar la bolsa al abrirla', () => {
 				foto: 'f.webp',
 				tallas: { M: 2, L: MAXIMO },
 				apartada: false,
-				encargo: null
+				encargo: null,
+				catalogos: []
 			}
 		});
 		expect(r.problema).toBeNull();

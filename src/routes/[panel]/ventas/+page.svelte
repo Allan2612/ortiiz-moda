@@ -1,0 +1,523 @@
+<!-- A10 · Resumen de ventas (RV-06, RV-08), el inicio del panel. Cada cifra se compara con el mismo tramo
+     del periodo anterior. El gráfico es de una sola serie, sin leyenda: al tocar una barra (o con el teclado)
+     arriba dice el día y el monto; cada barra lo dice también al lector de pantalla. -->
+<script lang="ts">
+	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import { page } from '$app/state';
+	import FilaVenta from '#lib/components/FilaVenta.svelte';
+	import Icono from '#lib/components/Icono.svelte';
+	import NavPanel from '#lib/components/NavPanel.svelte';
+	import { fechaCorta, nombreDia } from '#lib/estado.ts';
+	import { precio } from '#lib/precio.ts';
+	import { NOMBRE_PAGO } from '#lib/ventas.ts';
+
+	let { data } = $props();
+
+	const panel = $derived(`/${page.params.panel}`);
+	const r = $derived(data.rango);
+	const aviso = $derived(
+		page.url.searchParams.get('aviso') === 'guardada'
+			? `Se guardó la venta de ${precio(Number(page.url.searchParams.get('total')))}.`
+			: ''
+	);
+	const periodos = $derived([
+		{ valor: 'semana', nombre: 'Semana' },
+		{ valor: 'mes', nombre: data.periodo === 'mes' ? r.nombre : 'Mes' },
+		{ valor: 'ano', nombre: data.periodo === 'ano' ? r.nombre : 'Año' }
+	]);
+	const porciento = (parte: number, total: number) =>
+		total ? Math.round((parte / total) * 100) : 0;
+
+	// Ventas por día (o por mes en el año)
+	const etiqueta = (clave: string) =>
+		data.rango.porMes
+			? new Date(`${clave}-15T12:00:00Z`)
+					.toLocaleDateString('es-CR', { month: 'short', timeZone: 'UTC' })
+					.replace('.', '')
+			: fechaCorta(clave);
+	const max = $derived(Math.max(...data.barras.map((b) => b.total)));
+	const mayor = $derived(data.barras.find((b) => b.total === max));
+	let elegida = $state<number | null>(null);
+	const barra = $derived(elegida === null ? null : data.barras[elegida]);
+
+	const lado = $derived(data.lados.mujer + data.lados.hombre);
+	const pagado = $derived(data.pagos.reduce((s, p) => s + p.total, 0));
+	const maxCatalogo = $derived(data.catalogos[0]?.total ?? 0);
+	const maxTop = $derived(data.top[0]?.unidades ?? 0);
+</script>
+
+<svelte:head>
+	<title>Ventas · Panel</title>
+</svelte:head>
+
+{#snippet cambio(n: number | null)}
+	{#if n === null}
+		<p class="xs muted">sin ventas {r.antes === 'la semana pasada' ? r.antes : `en ${r.antes}`}</p>
+	{:else}
+		<p class="delta" class:baja={n < 0}>
+			<span aria-hidden="true">{n < 0 ? '▼' : '▲'}</span>
+			<span class="solo-lectores">{n < 0 ? 'Baja' : 'Sube'}</span>
+			{Math.abs(n)}&nbsp;% vs {r.antes}
+		</p>
+	{/if}
+{/snippet}
+
+<main class="lado-base">
+	<header class="cabeza">
+		<h1 class="t1">Ventas</h1>
+		{#if data.ultimas.length}
+			<a class="icono" href="{panel}/ventas/historial" aria-label="Historial de ventas">
+				<Icono nombre="calendario" />
+			</a>
+		{/if}
+	</header>
+
+	<p class="aviso small" role="status">{aviso}</p>
+
+	{#if data.ultimas.length === 0}
+		<div class="vacio">
+			<p class="t2">Todavía no hay ventas</p>
+			<p class="muted">
+				Anote cada venta con el número de la etiqueta: toma unos segundos y aquí verá qué se vende.
+			</p>
+			<a class="btn" href="{panel}/ventas/nueva">Anotar la primera venta</a>
+		</div>
+	{:else}
+		<nav class="seg" aria-label="Periodo">
+			{#each periodos as p (p.valor)}
+				<a
+					href="?periodo={p.valor}"
+					aria-current={data.periodo === p.valor ? 'page' : undefined}
+					data-sveltekit-replacestate
+					data-sveltekit-reset="false"
+				>
+					{p.nombre}
+				</a>
+			{/each}
+		</nav>
+
+		<div class="cifras">
+			<div class="cifra">
+				<p class="xs muted">Vendido</p>
+				<p class="valor num">{precio(data.ahora.total)}</p>
+				{@render cambio(data.cambio.total)}
+			</div>
+			<div class="cifra">
+				<p class="xs muted">Prendas</p>
+				<p class="valor num">{data.ahora.prendas}</p>
+				<p class="xs muted">
+					en {data.ahora.ventas}
+					{data.ahora.ventas === 1 ? 'venta' : 'ventas'}
+				</p>
+			</div>
+			<div class="cifra">
+				<p class="xs muted">Venta promedio</p>
+				<p class="valor num">{precio(data.ahora.promedio)}</p>
+				{@render cambio(data.cambio.promedio)}
+			</div>
+			<div class="cifra">
+				<p class="xs muted">Por lado</p>
+				{#if lado}
+					<div class="partes" aria-hidden="true">
+						{#if data.lados.mujer}<i style="flex: {data.lados.mujer}"></i>{/if}
+						{#if data.lados.hombre}<i style="flex: {data.lados.hombre}"></i>{/if}
+					</div>
+					<p class="xs muted">
+						Mujer {porciento(data.lados.mujer, lado)}&nbsp;% · Hombre {porciento(
+							data.lados.hombre,
+							lado
+						)}&nbsp;%
+					</p>
+				{:else}
+					<p class="valor">—</p>
+				{/if}
+			</div>
+		</div>
+
+		<section class="bloque" aria-labelledby="dias-titulo">
+			<div class="titulo">
+				<h2 id="dias-titulo" class="t3">{r.porMes ? 'Ventas por mes' : 'Ventas por día'}</h2>
+				<p class="xs muted num" aria-live="polite">
+					{#if barra}
+						{etiqueta(barra.clave)} · {precio(barra.total)}
+					{:else if max > 0 && mayor}
+						máx. {precio(max)} · {etiqueta(mayor.clave)}
+					{/if}
+				</p>
+			</div>
+			<ul class="barras" onmouseleave={() => (elegida = null)}>
+				{#each data.barras as b, i (b.clave)}
+					<li>
+						<button
+							type="button"
+							class="barra"
+							class:cero={b.total === 0}
+							class:elegida={elegida === i}
+							style="height: {max ? Math.max((b.total / max) * 100, 2) : 2}%"
+							aria-label="{etiqueta(b.clave)}: {precio(b.total)}"
+							onmouseenter={() => (elegida = i)}
+							onfocus={() => (elegida = i)}
+							onblur={() => (elegida = null)}
+							onclick={() => (elegida = i)}
+						></button>
+					</li>
+				{/each}
+			</ul>
+			<div class="eje xs muted" aria-hidden="true">
+				<span>{etiqueta(data.barras[0].clave)}</span>
+				<span>{etiqueta(data.barras.at(-1)!.clave)}</span>
+			</div>
+		</section>
+
+		{#if data.top.length}
+			<section class="bloque" aria-labelledby="top-titulo">
+				<h2 id="top-titulo" class="t3">Lo más vendido</h2>
+				<ol class="top">
+					{#each data.top as t (t.referencia)}
+						<li>
+							{#if t.mini && PUBLIC_IMG_URL}
+								<img class="mini" src="{PUBLIC_IMG_URL}/{t.mini}" alt="" loading="lazy" />
+							{:else}
+								<span class="mini sin-foto" aria-hidden="true">O</span>
+							{/if}
+							<div class="tx">
+								<p class="small nombre"><span class="fuerte">{t.referencia}</span> {t.nombre}</p>
+								<div class="pista" aria-hidden="true">
+									<i style="width: {(t.unidades / maxTop) * 100}%"></i>
+								</div>
+							</div>
+							<span class="small num">
+								{t.unidades}<span class="solo-lectores">
+									{t.unidades === 1 ? 'vendida' : 'vendidas'}
+								</span>
+							</span>
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
+
+		{#if data.regalo?.clientas.length}
+			{@const g = data.regalo}
+			<section class="caja small" aria-labelledby="regalo-titulo">
+				<h2 id="regalo-titulo" class="fuerte regalo">
+					<Icono nombre="regalo" tamano={18} />Cerca de {g.regalo} de regalo
+				</h2>
+				<p>
+					{g.clientas
+						.map((c) =>
+							c.lleva >= g.meta
+								? `${c.nombre} ya llegó a ${c.lleva}`
+								: `${c.nombre} lleva ${c.lleva} de ${g.meta}`
+						)
+						.join(' · ')}
+				</p>
+				<p class="xs muted">Prendas de la promo en ventas con nombre, este mes.</p>
+			</section>
+		{/if}
+
+		{#if data.catalogos.length}
+			<section class="bloque" aria-labelledby="catalogos-titulo">
+				<h2 id="catalogos-titulo" class="t3">Por catálogo</h2>
+				<ul class="top">
+					{#each data.catalogos.slice(0, 6) as c (c.id)}
+						<li>
+							<div class="tx">
+								<p class="small nombre">{c.nombre}</p>
+								<div class="pista" aria-hidden="true">
+									<i style="width: {(c.total / maxCatalogo) * 100}%"></i>
+								</div>
+							</div>
+							<span class="small num">{precio(c.total)}</span>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
+		{#if pagado}
+			<section class="bloque" aria-labelledby="pago-titulo">
+				<h2 id="pago-titulo" class="t3">Pago</h2>
+				<ul class="top">
+					{#each data.pagos as p (p.pago)}
+						<li>
+							<div class="tx">
+								<p class="small nombre">{NOMBRE_PAGO[p.pago]}</p>
+								<div class="pista" aria-hidden="true">
+									<i style="width: {(p.total / data.pagos[0].total) * 100}%"></i>
+								</div>
+							</div>
+							<span class="small num">{porciento(p.total, pagado)}&nbsp;%</span>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
+		{#if data.porAcabarse?.length}
+			<section class="bloque" aria-labelledby="acabarse-titulo">
+				<h2 id="acabarse-titulo" class="t3">Tallas por acabarse</h2>
+				<ul class="acabarse">
+					{#each data.porAcabarse as t (`${t.numero}-${t.talla}`)}
+						<li>
+							<a class="small" href="{panel}/productos/{t.numero}/existencias">
+								<span class="nombre">{t.nombre} · {t.talla}</span>
+								<span class="muted">{t.quedan === 1 ? 'queda 1' : `quedan ${t.quedan}`}</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</section>
+		{/if}
+
+		<section class="ultimas" aria-labelledby="ultimas-titulo">
+			<div class="titulo">
+				<h2 id="ultimas-titulo" class="t3">Últimas ventas</h2>
+				<a class="lnk small" href="{panel}/ventas/historial">Ver todas</a>
+			</div>
+			<ul class="lista">
+				{#each data.ultimas as v (v.id)}
+					<li>
+						<FilaVenta href="{panel}/ventas/{v.id}" venta={v} dia={nombreDia(v.fecha)} />
+					</li>
+				{/each}
+			</ul>
+		</section>
+
+		<a class="fab" href="{panel}/ventas/nueva"><Icono nombre="mas" tamano={18} />Venta</a>
+	{/if}
+
+	<NavPanel />
+</main>
+
+<style>
+	main {
+		/* barra de secciones (61 px) + botón flotante */
+		padding-bottom: calc(140px + env(safe-area-inset-bottom));
+	}
+	.cabeza {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 16px 8px 0 16px;
+	}
+	.cabeza h1 {
+		flex: 1;
+	}
+	.icono {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+	}
+	.vacio {
+		display: grid;
+		gap: 12px;
+		justify-items: start;
+		padding: 32px 16px;
+	}
+	.seg {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		margin: 12px 16px 0;
+		border: 1px solid var(--muted);
+		border-radius: 2px;
+	}
+	.seg a {
+		display: grid;
+		place-items: center;
+		height: 44px;
+		color: inherit;
+		text-decoration: none;
+	}
+	.seg a[aria-current] {
+		background: var(--accent);
+		color: var(--on-accent);
+		font-weight: 600;
+	}
+	.cifras {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 8px;
+		padding: 16px 16px 0;
+	}
+	.cifra {
+		display: grid;
+		align-content: start;
+		gap: 2px;
+		padding: 10px 12px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+	}
+	.valor {
+		font-size: 20px;
+		line-height: 26px;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+	.delta {
+		font-size: 12px;
+		line-height: 16px;
+		font-weight: 500;
+		color: var(--estado-ok);
+	}
+	.delta.baja {
+		color: var(--estado-agotado);
+	}
+	.xs {
+		font-size: 12px;
+		line-height: 16px;
+	}
+	.partes {
+		display: flex;
+		gap: 2px;
+		height: 8px;
+		margin: 6px 0 4px;
+	}
+	.partes i {
+		background: var(--muted);
+	}
+	.partes i:first-child {
+		background: var(--accent);
+		border-radius: 4px 0 0 4px;
+	}
+	.partes i:last-child {
+		border-radius: 0 4px 4px 0;
+	}
+	.partes i:only-child {
+		border-radius: 4px;
+	}
+	.bloque {
+		display: grid;
+		gap: 12px;
+		padding: 24px 16px 0;
+	}
+	.titulo {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 12px;
+	}
+	.barras {
+		list-style: none;
+		display: flex;
+		align-items: flex-end;
+		gap: 2px;
+		height: 120px;
+		border-bottom: 1px solid var(--line);
+	}
+	.barras li {
+		flex: 1;
+		height: 100%;
+		display: flex;
+		align-items: flex-end;
+	}
+	.barra {
+		width: 100%;
+		min-height: 2px;
+		padding: 0;
+		border: 0;
+		border-radius: 4px 4px 0 0;
+		background: var(--accent);
+		cursor: pointer;
+	}
+	.barra.cero {
+		background: var(--line);
+	}
+	.barra.elegida {
+		opacity: 0.7;
+	}
+	.barra:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.eje {
+		display: flex;
+		justify-content: space-between;
+		margin-top: -6px;
+	}
+	.top {
+		list-style: none;
+		display: grid;
+	}
+	.top li {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		min-height: 44px;
+		padding: 4px 0;
+	}
+	.mini {
+		flex: none;
+		width: 36px;
+		height: 45px;
+		object-fit: cover;
+		border-radius: 2px;
+		background: var(--soft);
+	}
+	.sin-foto {
+		display: grid;
+		place-items: center;
+		color: var(--muted);
+	}
+	.tx {
+		flex: 1;
+		min-width: 0;
+	}
+	.nombre {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	.pista {
+		height: 6px;
+		margin-top: 6px;
+		border-radius: 3px;
+		background: var(--soft);
+	}
+	.pista i {
+		display: block;
+		height: 100%;
+		border-radius: 3px;
+		background: var(--accent);
+	}
+	.caja {
+		display: grid;
+		gap: 4px;
+		margin: 24px 16px 0;
+		padding: 14px 16px;
+		border-radius: 2px;
+		background: var(--soft);
+	}
+	.regalo {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: inherit;
+	}
+	.acabarse {
+		list-style: none;
+		border-top: 1px solid var(--line);
+	}
+	.acabarse a {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 44px;
+		align-items: center;
+		border-bottom: 1px solid var(--line);
+		color: inherit;
+		text-decoration: none;
+	}
+	.ultimas {
+		padding-top: 24px;
+	}
+	.ultimas .titulo {
+		padding: 0 16px 8px;
+	}
+	.lista {
+		list-style: none;
+		border-top: 1px solid var(--line);
+	}
+</style>
