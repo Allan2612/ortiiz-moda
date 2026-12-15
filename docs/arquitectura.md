@@ -128,16 +128,18 @@ src/
       fotos.ts     URLs de subida, borrar fotos y prendas con sus archivos
       almacen.ts   configuración S3 desde las variables de entorno
       ajustes.ts   contacto, promo e inventario en la tabla `ajuste`, con sus formatos (WhatsApp, SINPE, redes)
+      tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
     bolsa.ts       store de la bolsa en localStorage
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
-    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos)
+    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos), PortadaCatalogo (portada, collage o tipográfica), PieTienda (promo y pie desde Ajustes)
+  params.ts        `[lado=lado]` solo acepta mujer u hombre (SvelteKit 3: un esquema por nombre)
   app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/
-    +page.svelte                inicio
-    [lado=lado]/                mujer | hombre (con matcher, para no chocar con [panel])
+    +page.svelte                inicio (Mujer, Hombre, Todo, carrusel de catálogos y pie)
+    [lado=lado]/                catálogos de mujer | hombre (con matcher, para no chocar con [panel])
     [lado=lado]/[catalogo]/     catálogo
     todo/                       catálogo general
     p/[ref]/                    detalle de producto
