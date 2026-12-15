@@ -73,11 +73,11 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RV-01 | **Registrar una venta**: buscar la prenda por número, referencia o nombre; elegir talla y cantidad; el precio sale solo (con la promo vigente) y se puede cambiar; método de pago (SINPE, efectivo, otro); clienta (opcional); fecha (hoy por defecto) | Una venta de una prenda se registra en menos de 20 segundos |
-| RV-02 | Una venta puede tener varias prendas; muestra el total y permite un descuento manual | |
-| RV-03 | Efecto en inventario según el modo: `cantidades` descuenta la talla; `agotados` pregunta si marcarla agotada; `apagado` no toca nada | |
-| RV-04 | **Anular una venta** con confirmación; devuelve las unidades (RI-08) y deja rastro | Las ventas anuladas no suman en el resumen |
-| RV-05 | **Historial de ventas** por día, con total del día y búsqueda | |
+| RV-01 | **Registrar una venta**: buscar la prenda por número, referencia o nombre; elegir talla y cantidad; el precio sale solo (con la promo vigente) y se puede cambiar; método de pago (SINPE, efectivo, otro); clienta (opcional); fecha (hoy por defecto) | Una venta de una prenda se registra en menos de 20 segundos. Hecho (#42): Ventas → "+ Venta" (A11). Número y Enter eligen la prenda; un precio cambiado a mano no entra en promos (D-052) |
+| RV-02 | Una venta puede tener varias prendas; muestra el total y permite un descuento manual | Hecho (#42): las promos salen como líneas de descuento, igual que en la bolsa; el descuento a mano no pasa del total |
+| RV-03 | Efecto en inventario según el modo: `cantidades` descuenta la talla; `agotados` pregunta si marcarla agotada; `apagado` no toca nada | Hecho (#42): en `cantidades` no deja vender más de lo que hay y una talla sin contar no cambia; en `agotados` la pregunta es una casilla por prenda, "Ya no quedan: marcar talla M agotada" |
+| RV-04 | **Anular una venta** con confirmación; devuelve las unidades (RI-08) y deja rastro | Las ventas anuladas no suman en el resumen. Hecho (#42): en la venta, "Anular venta" con confirmación; devuelve con movimientos "Venta anulada" lo que bajó |
+| RV-05 | **Historial de ventas** por día, con total del día y búsqueda | Hecho (#42): Ventas agrupa por día con el total; busca por clienta, nombre o referencia |
 | RV-06 | **Resumen** (semana / mes / año): total vendido, prendas, venta promedio y comparación con el periodo anterior; ventas por día; 5 prendas más vendidas; por lado y por catálogo; por método de pago; tallas por acabarse (si hay inventario) | Carga en < 1 s con 2 años de ventas en el droplet |
 | RV-07 | **Ficha de ventas por artículo**: unidades vendidas, ingresos, última venta, existencias por talla y movimientos | |
 | RV-08 | **Clientas cerca del regalo**: si se anota el nombre en la venta, el resumen muestra quién va cerca de la promo "4 prendas en el mes" (ej. 3 de 4) | Los nombres solo viven en la base de datos del droplet, nunca en el repo |
@@ -90,7 +90,7 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 | RP-02 | **Alcance**: productos elegidos, uno o varios catálogos, o toda la tienda; fechas desde / hasta opcionales; interruptor | Una promo vencida se apaga sola. Panel y cálculo en #44; la tienda en #45: vale si está activa y hoy (día de Costa Rica) está entre desde y hasta; al vencer deja de valer sin tocar la base ni tareas programadas, y las promos no se borran, se apagan (D-049) |
 | RP-03 | **En la tienda**: rebaja = precio anterior tachado + precio nuevo; 3×2 y combo = etiqueta en la tarjeta y en el producto; la bolsa calcula el descuento y lo muestra como línea ("Promo 3×2 −₡3.500"); el mensaje de WhatsApp lo incluye | El total de la bolsa y el del mensaje coinciden siempre |
 | RP-04 | **No se acumulan**: si a una prenda le aplican varias, se usa la que más le ahorra a la clienta | Probado con tests. Panel y cálculo en #44 (`lib/promos.ts`); la tienda en #45. Cada unidad se usa en una sola promo: se aplica lo que más ahorra (una unidad en rebaja, un grupo en N×M y combo) y se repite con las libres (D-049) |
-| RP-05 | La venta registrada guarda el precio de lista, el precio pagado y la promo usada | El resumen muestra cuánto se vendió con cada promo |
+| RP-05 | La venta registrada guarda el precio de lista, el precio pagado y la promo usada | El resumen muestra cuánto se vendió con cada promo. Hecho (#42): cada fila de venta guarda su promo; la lista de promos dice "Vendido con la promo: ₡…" |
 
 ## No funcionales (RNF)
 
