@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Db } from './db/conexion.ts';
 import { foto, producto } from './db/schema.ts';
+import { archivosDe } from './producto.ts';
 import { firmar, type Credenciales } from './s3.ts';
 
 export type ConfigS3 = Credenciales & {
@@ -55,16 +56,16 @@ export async function borrarObjeto(cfg: ConfigS3, clave: string): Promise<void> 
 	if (!r.ok && r.status !== 404) throw new Error(`S3 respondió ${r.status} al borrar ${clave}`);
 }
 
+/** GET firmado desde el servidor (el original para el editor de encuadre, #39). */
+export function leerObjeto(cfg: ConfigS3, clave: string): Promise<Response> {
+	return fetch(firmar('GET', urlObjeto(cfg.endpointInterno, cfg, clave), cfg, { segundos: 60 }));
+}
+
 type Borrar = (clave: string) => Promise<void>;
 
 /** Borra la prenda (y por cascada sus fotos en la base) y después sus archivos. */
 export async function borrarProducto(db: Db, id: number, borrar: Borrar) {
-	const claves = db
-		.select({ url: foto.url, urlMini: foto.urlMini })
-		.from(foto)
-		.where(eq(foto.productoId, id))
-		.all()
-		.flatMap((f) => [f.url, f.urlMini]);
+	const claves = db.select().from(foto).where(eq(foto.productoId, id)).all().flatMap(archivosDe);
 	db.delete(producto).where(eq(producto.id, id)).run();
 	return borrarArchivos(claves, borrar);
 }
@@ -73,7 +74,7 @@ export async function borrarFoto(db: Db, id: number, borrar: Borrar) {
 	const f = db.select().from(foto).where(eq(foto.id, id)).get();
 	if (!f) return 0;
 	db.delete(foto).where(eq(foto.id, id)).run();
-	return borrarArchivos([f.url, f.urlMini], borrar);
+	return borrarArchivos(archivosDe(f), borrar);
 }
 
 // Primero la base y después los archivos: si S3 falla queda un archivo suelto, nunca una foto rota

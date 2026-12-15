@@ -107,6 +107,23 @@ describe('borrar', () => {
 		expect(await borrarFoto(db, a.id, async () => {})).toBe(0);
 	});
 
+	it('una foto encuadrada (#39) también borra el original y su mini', async () => {
+		const { db } = conFotos();
+		db.update(foto)
+			.set({ encuadre: { x: 0.5, y: 0.5, zoom: 1, giro: 90, original: 'fotos/o.webp' } })
+			.where(eq(foto.url, 'fotos/a.webp'))
+			.run();
+		const a = db.select().from(foto).where(eq(foto.url, 'fotos/a.webp')).get()!;
+		const borradas: string[] = [];
+		await borrarFoto(db, a.id, async (c) => void borradas.push(c));
+		expect(borradas).toEqual([
+			'fotos/a.webp',
+			'fotos/a-mini.webp',
+			'fotos/o.webp',
+			'fotos/o-mini.webp'
+		]);
+	});
+
 	it('no borra nada fuera de fotos/', async () => {
 		await expect(borrarObjeto(cfg, 'backups/2026-12-14.db')).rejects.toThrow(/inválida/);
 		await expect(borrarObjeto(cfg, 'fotos/../backups/x.webp')).rejects.toThrow(/inválida/);

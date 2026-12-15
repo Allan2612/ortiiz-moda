@@ -1,5 +1,6 @@
 // Fotos en el navegador (RIM-01, RIM-02): comprime a WebP y sube directo a S3/R2 con URL firmada.
 // Sin librerías: createImageBitmap ya respeta la orientación EXIF y canvas sabe exportar WebP.
+import { dibujar, VISTA, VISTA_MINI, type Ajuste } from './encuadre.ts';
 
 export const LADO_FOTO = 1600;
 export const LADO_MINI = 600;
@@ -29,12 +30,34 @@ export async function comprimir(archivo: Blob): Promise<{ foto: Blob; mini: Blob
 
 async function aWebp(bitmap: ImageBitmap, max: number, calidad: number): Promise<Blob> {
 	const { ancho, alto } = medidas(bitmap.width, bitmap.height, max);
+	return lienzo(ancho, alto, calidad, (ctx) => {
+		ctx.imageSmoothingQuality = 'high';
+		ctx.drawImage(bitmap, 0, 0, ancho, alto);
+	});
+}
+
+/** La foto 4:5 encuadrada (#39), grande y mini, horneada desde el original. */
+export async function hornear(original: Blob, a: Ajuste): Promise<{ foto: Blob; mini: Blob }> {
+	const bitmap = await createImageBitmap(original);
+	try {
+		const una = (m: { ancho: number; alto: number }, calidad: number) =>
+			lienzo(m.ancho, m.alto, calidad, (ctx) => dibujar(ctx, bitmap, a, m.ancho, m.alto));
+		return { foto: await una(VISTA, 0.82), mini: await una(VISTA_MINI, 0.8) };
+	} finally {
+		bitmap.close();
+	}
+}
+
+async function lienzo(
+	ancho: number,
+	alto: number,
+	calidad: number,
+	pintar: (ctx: CanvasRenderingContext2D) => void
+): Promise<Blob> {
 	const canvas = document.createElement('canvas');
 	canvas.width = ancho;
 	canvas.height = alto;
-	const ctx = canvas.getContext('2d')!;
-	ctx.imageSmoothingQuality = 'high';
-	ctx.drawImage(bitmap, 0, 0, ancho, alto);
+	pintar(canvas.getContext('2d')!);
 	const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', calidad));
 	// Navegadores viejos devuelven PNG en silencio en lugar de WebP
 	if (!blob || blob.type !== 'image/webp') {
@@ -53,6 +76,16 @@ export async function subirFoto(
 	alAvanzar?: (fraccion: number) => void
 ) {
 	const { foto, mini } = await comprimir(archivo);
+	return subirPar(panel, foto, mini, alAvanzar);
+}
+
+/** Sube una foto ya preparada y su mini con un permiso nuevo (claves nuevas). */
+export async function subirPar(
+	panel: string,
+	foto: Blob,
+	mini: Blob,
+	alAvanzar?: (fraccion: number) => void
+) {
 	const r = await fetch(`${panel}/fotos`, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json' },
