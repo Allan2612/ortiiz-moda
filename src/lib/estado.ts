@@ -28,6 +28,12 @@ export const fechaCorta = (dia: string) =>
 		.toLocaleDateString('es-CR', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 		.replace('.', '');
 
+/** "Hoy, 15 dic", "Ayer, 14 dic" o "13 dic". */
+export function nombreDia(dia: string, hoy = diaCR()) {
+	if (dia === hoy) return `Hoy, ${fechaCorta(dia)}`;
+	return dia === sumarDias(hoy, -1) ? `Ayer, ${fechaCorta(dia)}` : fechaCorta(dia);
+}
+
 /** Un apartado vence al terminar su último día; no se libera solo (RA-13). */
 export const vencido = (hasta: string | null, hoy = diaCR()) => !!hasta && hasta < hoy;
 

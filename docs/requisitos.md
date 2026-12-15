@@ -78,9 +78,9 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 | RV-03 | Efecto en inventario según el modo: `cantidades` descuenta la talla; `agotados` pregunta si marcarla agotada; `apagado` no toca nada | Hecho (#42): en `cantidades` no deja vender más de lo que hay y una talla sin contar no cambia; en `agotados` la pregunta es una casilla por prenda, "Ya no quedan: marcar talla M agotada" |
 | RV-04 | **Anular una venta** con confirmación; devuelve las unidades (RI-08) y deja rastro | Las ventas anuladas no suman en el resumen. Hecho (#42): en la venta, "Anular venta" con confirmación; devuelve con movimientos "Venta anulada" lo que bajó |
 | RV-05 | **Historial de ventas** por día, con total del día y búsqueda | Hecho (#42): Ventas agrupa por día con el total; busca por clienta, nombre o referencia |
-| RV-06 | **Resumen** (semana / mes / año): total vendido, prendas, venta promedio y comparación con el periodo anterior; ventas por día; 5 prendas más vendidas; por lado y por catálogo; por método de pago; tallas por acabarse (si hay inventario) | Carga en < 1 s con 2 años de ventas en el droplet |
-| RV-07 | **Ficha de ventas por artículo**: unidades vendidas, ingresos, última venta, existencias por talla y movimientos | |
-| RV-08 | **Clientas cerca del regalo**: si se anota el nombre en la venta, el resumen muestra quién va cerca de la promo "4 prendas en el mes" (ej. 3 de 4) | Los nombres solo viven en la base de datos del droplet, nunca en el repo |
+| RV-06 | **Resumen** (semana / mes / año): total vendido, prendas, venta promedio y comparación con el periodo anterior; ventas por día; 5 prendas más vendidas; por lado y por catálogo; por método de pago; tallas por acabarse (si hay inventario) | Carga en < 1 s con 2 años de ventas en el droplet. Hecho (#43): Ventas abre en el resumen; con 2 años de prueba (7.310 ventas, 15.462 filas) tarda 5 ms la semana, 6 ms el mes y 32 ms el año en una computadora |
+| RV-07 | **Ficha de ventas por artículo**: unidades vendidas, ingresos, última venta, existencias por talla y movimientos | Hecho (#43): pestaña Ventas y existencias en cada prenda; existencias y movimientos solo con el inventario en cantidades |
+| RV-08 | **Clientas cerca del regalo**: si se anota el nombre en la venta, el resumen muestra quién va cerca de la promo "4 prendas en el mes" (ej. 3 de 4) | Los nombres solo viven en la base de datos del droplet, nunca en el repo. Hecho (#43): con una promo de regalo vigente, las que llevan una menos o ya llegaron este mes |
 
 ## Promociones (RP)
 

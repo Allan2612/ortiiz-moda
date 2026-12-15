@@ -1,0 +1,181 @@
+import { readFileSync } from 'node:fs';
+import { eq } from 'drizzle-orm';
+import { describe, expect, it } from 'vitest';
+import { abrir } from './db/conexion';
+import { ajuste, producto, promo } from './db/schema';
+import { sembrar, type DatosCatalogo } from './db/seed';
+import { buscarPorNumero } from './productos';
+import { cercaDelRegalo, rango, resumenVentas, ventasDePrenda } from './resumen';
+import { anularVenta, registrarVenta, type ValoresVenta } from './ventas';
+
+const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
+const HOY = '2026-12-15'; // martes
+
+function base() {
+	const db = abrir(':memory:');
+	sembrar(db, datos);
+	return db;
+}
+type Db = ReturnType<typeof base>;
+
+/** Una venta de `numero` (su primera talla, a su precio) en `fecha`. */
+function vender(
+	db: Db,
+	numero: number,
+	fecha: string,
+	cambios: Partial<ValoresVenta> = {},
+	cantidad = 1
+) {
+	const p = buscarPorNumero(db, numero)!;
+	const r = registrarVenta(
+		db,
+		{
+			lineas: [
+				{
+					producto: p.id,
+					talla: Object.keys(p.tallas)[0] ?? '',
+					cantidad,
+					precio: String(p.precio),
+					agotar: false
+				}
+			],
+			fecha,
+			pago: 'sinpe',
+			clienta: '',
+			descuento: '',
+			...cambios
+		},
+		HOY
+	);
+	if ('error' in r) throw new Error(r.error);
+	return r;
+}
+
+describe('periodos del resumen (RV-06)', () => {
+	it('semana desde el lunes, mes desde el 1 y año desde enero, contra el mismo tramo anterior', () => {
+		expect(rango('semana', HOY)).toMatchObject({
+			desde: '2026-12-14',
+			antesDesde: '2026-12-07',
+			antesHasta: '2026-12-08'
+		});
+		expect(rango('semana', '2026-12-13').desde).toBe('2026-12-07'); // domingo
+		expect(rango('mes', HOY)).toMatchObject({
+			desde: '2026-12-01',
+			antesDesde: '2026-11-01',
+			antesHasta: '2026-11-15',
+			nombre: 'Diciembre',
+			antes: 'noviembre'
+		});
+		expect(rango('mes', '2026-03-31')).toMatchObject({
+			antesDesde: '2026-02-01',
+			antesHasta: '2026-02-28'
+		});
+		expect(rango('mes', '2027-01-10')).toMatchObject({
+			antesDesde: '2026-12-01',
+			antesHasta: '2026-12-10'
+		});
+		expect(rango('ano', '2028-02-29')).toMatchObject({
+			desde: '2028-01-01',
+			antesDesde: '2027-01-01',
+			antesHasta: '2027-02-28',
+			porMes: true
+		});
+	});
+});
+
+describe('resumen de ventas (RV-06)', () => {
+	it('cifras del mes contra el mismo tramo del anterior, sin las anuladas', () => {
+		const db = base();
+		vender(db, 1, '2026-11-03'); // ₡3.500 en noviembre
+		vender(db, 1, '2026-11-20'); // fuera del tramo (1 al 15 de noviembre)
+		vender(db, 1, '2026-12-02', {}, 2); // ₡7.000
+		vender(db, 3, HOY, { pago: 'efectivo' }); // MC-003 ₡4.000
+		const anulada = vender(db, 2, HOY);
+		anularVenta(db, anulada.id);
+
+		const r = resumenVentas(db, 'mes', HOY);
+		expect(r.ahora).toEqual({ ventas: 2, total: 11000, prendas: 3, promedio: 5500 });
+		expect(r.cambio).toEqual({ total: 214, promedio: 57 });
+		expect(r.barras).toHaveLength(15);
+		expect(r.barras[1]).toEqual({ clave: '2026-12-02', total: 7000 });
+		expect(r.top.map((t) => [t.referencia, t.unidades])).toEqual([
+			['MV-001', 2],
+			['MC-003', 1]
+		]);
+		expect(r.lados).toEqual({ mujer: 11000, hombre: 0 });
+		expect(r.pagos).toEqual([
+			{ pago: 'sinpe', total: 7000 },
+			{ pago: 'efectivo', total: 4000 }
+		]);
+		expect(r.catalogos[0]).toMatchObject({ nombre: 'Otoño / Invierno', total: 11000 });
+		expect(r.porAcabarse).toBeNull(); // inventario apagado
+	});
+
+	it('el año va por mes y sin ventas antes no hay comparación', () => {
+		const db = base();
+		vender(db, 1, '2026-03-10');
+		const r = resumenVentas(db, 'ano', HOY);
+		expect(r.barras.map((b) => b.total)).toEqual([0, 0, 3500, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+		expect(r.cambio.total).toBeNull();
+	});
+
+	it('tallas por acabarse: con 1 a 3 unidades, de lo vendido en el periodo (modo cantidades)', () => {
+		const db = base();
+		db.insert(ajuste).values({ clave: 'inventario_modo', valor: 'cantidades' }).run();
+		db.update(producto)
+			.set({ tallas: { M: 3, L: 9, XL: null } })
+			.where(eq(producto.numero, 1))
+			.run();
+		vender(db, 1, HOY);
+		expect(resumenVentas(db, 'mes', HOY).porAcabarse).toEqual([
+			{ numero: 1, nombre: 'Vestido color café', talla: 'M', quedan: 2 }
+		]);
+	});
+
+	it('la ficha de la prenda (RV-07): unidades, ingresos y la última venta', () => {
+		const db = base();
+		vender(db, 1, '2026-12-01', {}, 2);
+		vender(db, 1, '2026-12-10');
+		expect(ventasDePrenda(db, buscarPorNumero(db, 1)!.id)).toEqual({
+			unidades: 3,
+			ingresos: 10500,
+			ultima: '2026-12-10'
+		});
+		expect(ventasDePrenda(db, buscarPorNumero(db, 2)!.id)).toEqual({
+			unidades: 0,
+			ingresos: 0,
+			ultima: null
+		});
+	});
+});
+
+describe('clientas cerca del regalo (RV-08)', () => {
+	it('con la promo de regalo vigente: las que llevan una menos o ya llegaron este mes', () => {
+		const db = base();
+		expect(cercaDelRegalo(db, HOY)).toBeNull();
+		db.insert(promo)
+			.values({
+				nombre: '4 en el mes',
+				tipo: 'regalo',
+				alcance: 'todo',
+				cantidad: 4,
+				regalo: 'un tatuaje'
+			})
+			.run();
+		vender(db, 1, '2026-11-30', { clienta: 'Ana R.' }, 3); // otro mes: no cuenta
+		vender(db, 1, '2026-12-01', { clienta: 'Ana R.' }, 2);
+		vender(db, 2, HOY, { clienta: 'ana r. ' }); // la misma clienta
+		vender(db, 3, HOY, { clienta: 'Karla' }, 4);
+		vender(db, 1, HOY, { clienta: 'Sofía' }, 2); // le faltan 2
+		const anulada = vender(db, 2, HOY, { clienta: 'Sofía' });
+		anularVenta(db, anulada.id);
+		expect(cercaDelRegalo(db, HOY)).toEqual({
+			regalo: 'un tatuaje',
+			meta: 4,
+			clientas: [
+				{ nombre: 'Karla', lleva: 4 },
+				{ nombre: 'Ana R.', lleva: 3 }
+			]
+		});
+	});
+});

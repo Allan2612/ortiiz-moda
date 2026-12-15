@@ -1,11 +1,15 @@
-// Ventas: historial por día con el total del día y búsqueda (RV-05). El resumen (A10) llega con #43.
+// A10 · Resumen de ventas (RV-06, RV-08): el inicio del panel. ?periodo=semana|mes|ano (mes por defecto).
 import { base } from '#lib/server/db/index.ts';
+import { PERIODOS, resumenVentas, type Periodo } from '#lib/server/resumen.ts';
 import { historialVentas } from '#lib/server/ventas.ts';
 
-const PASO = 100;
-
 export function load({ url }) {
-	const q = (url.searchParams.get('q') ?? '').slice(0, 60);
-	const cuantas = Math.min(Math.max(Number(url.searchParams.get('mas')) || PASO, PASO), 5000);
-	return { q, cuantas, paso: PASO, ...historialVentas(base(), q, cuantas) };
+	const pedido = url.searchParams.get('periodo') as Periodo;
+	const periodo = PERIODOS.includes(pedido) ? pedido : 'mes';
+	return {
+		...resumenVentas(base(), periodo),
+		ultimas: historialVentas(base(), '', 5).dias.flatMap((d) =>
+			d.ventas.map((v) => ({ ...v, fecha: d.fecha }))
+		)
+	};
 }

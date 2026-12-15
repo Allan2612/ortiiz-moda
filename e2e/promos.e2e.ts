@@ -6,7 +6,7 @@ async function entrar(page: Page) {
 	await page.goto(`${PANEL}/entrar`);
 	await page.getByLabel('Contraseña').fill(CLAVE);
 	await page.getByRole('button', { name: /Entrar/ }).click();
-	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
 }
 
 test.describe('sin JavaScript', () => {

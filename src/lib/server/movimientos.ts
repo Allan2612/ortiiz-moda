@@ -4,7 +4,7 @@
 import { desc, eq } from 'drizzle-orm';
 import { CANTIDAD_MAX, type Existencias, type Motivo } from '../inventario.ts';
 import type { Db } from './db/conexion.ts';
-import { movimiento, producto } from './db/schema.ts';
+import { movimiento, producto, venta } from './db/schema.ts';
 
 /** La base o una transacción abierta. */
 type Consultas = Pick<Db, 'select' | 'insert' | 'update'>;
@@ -72,7 +72,7 @@ export function mover(db: Consultas, m: Movimiento): Resultado {
 	return { antes, despues };
 }
 
-/** Historial de una prenda, lo más nuevo primero. */
+/** Historial de una prenda, lo más nuevo primero; las ventas traen la clienta si se anotó. */
 export function historial(db: Db, productoId: number, limite = 100) {
 	return db
 		.select({
@@ -81,9 +81,11 @@ export function historial(db: Db, productoId: number, limite = 100) {
 			cantidad: movimiento.cantidad,
 			motivo: movimiento.motivo,
 			nota: movimiento.nota,
-			fecha: movimiento.fecha
+			fecha: movimiento.fecha,
+			clienta: venta.clienta
 		})
 		.from(movimiento)
+		.leftJoin(venta, eq(venta.id, movimiento.ventaId))
 		.where(eq(movimiento.productoId, productoId))
 		.orderBy(desc(movimiento.id))
 		.limit(limite)

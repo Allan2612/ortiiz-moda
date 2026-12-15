@@ -108,7 +108,8 @@ describe('movimientos de inventario (#41)', () => {
 			.where(eq(producto.numero, 2))
 			.run();
 		db.$client.exec(
-			`DROP TABLE movimiento; ${migraciones.find((m) => m.nombre === '0004_movimiento')!.sql}`
+			`DROP TABLE movimiento; ${migraciones.find((m) => m.nombre === '0004_movimiento')!.sql}
+			ALTER TABLE movimiento ADD COLUMN venta_id INTEGER REFERENCES venta (id);`
 		);
 		const p = buscarPorNumero(db, 2)!;
 		expect(historial(db, p.id).map((m) => [m.talla, m.cantidad, m.motivo, m.nota])).toEqual([

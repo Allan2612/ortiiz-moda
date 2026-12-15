@@ -27,7 +27,7 @@ El panel se abre como una app más, con el ícono "Ortiiz", sin buscar la direcc
 2. Baje y toque **Agregar a inicio**.
 3. Deje el nombre "Ortiiz" y toque **Agregar**.
 
-Al abrir el ícono entra directo a **Productos**. Si la sesión venció, le pide la contraseña otra vez. El ícono no guarda nada del panel en el celular: todo se lee de internet al abrirlo.
+Al abrir el ícono entra directo a **Ventas**. Si la sesión venció, le pide la contraseña otra vez. El ícono no guarda nada del panel en el celular: todo se lee de internet al abrirlo.
 
 ## Entrar al panel
 
@@ -121,7 +121,7 @@ Toque la flecha ⌄ al lado de la prenda.
 
 ### Existencias de una prenda
 
-Con el inventario en **Cantidades** (vea [Ajustes](#ajustes)), al abrir una prenda salen dos pestañas: **Datos** y **Existencias**. En **Existencias** se lleva la cuenta de cada talla.
+Al abrir una prenda salen dos pestañas: **Datos** y **Ventas y existencias**. Arriba dice cuántas se vendieron, cuánto entró y cuándo fue la última venta. Con el inventario en **Cantidades** (vea [Ajustes](#ajustes)), abajo se lleva la cuenta de cada talla.
 
 ![Pestaña Existencias de una prenda: cantidad por talla con menos y más, los botones Llegó mercadería y Ajuste, y la lista de movimientos.](guia-admin/existencias.png)
 
@@ -131,7 +131,7 @@ Con el inventario en **Cantidades** (vea [Ajustes](#ajustes)), al abrir una pren
 - **Devolución**: la hoja de movimiento tiene tres opciones arriba: **Llegó**, **Ajuste** y **Devolución**. Elija **Devolución** cuando una clienta devuelve una prenda: la suma a la talla.
 - **Movimientos**: abajo queda el historial, con el día, qué fue y cuánto cambió cada talla. Todo cambio de existencias deja su movimiento, también los de **−** y **+** y los que hace al editar las cantidades en **Datos**.
 
-Con **Solo agotados** no hay pestaña **Existencias**: las tallas agotadas se marcan en **Datos**.
+Con **Solo agotados** la pestaña solo muestra lo vendido: las tallas agotadas se marcan en **Datos**.
 
 ## Referencias y etiquetas
 
@@ -265,7 +265,7 @@ Viene **Apagado**, que es lo recomendado si no lleva la cuenta de lo que tiene. 
 |---|---|
 | **Apagado** | No se piden cantidades. Todo se ve disponible. Las etiquetas salen una por talla. |
 | **Solo agotados** | Marca qué tallas se agotaron: en **Datos** de la prenda, o en la lista de **Productos** tocando la línea de existencias bajo la prenda. En la tienda esas tallas se ven tachadas y no se pueden pedir. Las etiquetas salen una por talla, menos las agotadas. |
-| **Cantidades** | Anota cuántas hay por talla. Se cambian con **−** y **+** en la lista de **Productos** o en la pestaña **Existencias** de la prenda, donde además anota **Llegó mercadería**, **Ajuste** y **Devolución**, y queda el historial (vea [Existencias de una prenda](#existencias-de-una-prenda)). Talla vacía es disponible, sin contar. En 0 se ve agotada. En la tienda dice "Quedan 2" cuando son 3 o menos. Las etiquetas salen una por unidad. |
+| **Cantidades** | Anota cuántas hay por talla. Se cambian con **−** y **+** en la lista de **Productos** o en la pestaña **Ventas y existencias** de la prenda, donde además anota **Llegó mercadería**, **Ajuste** y **Devolución**, y queda el historial (vea [Existencias de una prenda](#existencias-de-una-prenda)). Talla vacía es disponible, sin contar. En 0 se ve agotada. En la tienda dice "Quedan 2" cuando son 3 o menos. Las etiquetas salen una por unidad. |
 
 **Espacio de fotos**: muestra cuánto del espacio gratis para fotos lleva usado (de 10 GB). Se actualiza cada hora.
 

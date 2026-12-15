@@ -45,7 +45,7 @@ test('panel instalable: manifest sin sesión, y con otra dirección el 404 de si
 	const m = await request.get(`${PANEL}/manifest.webmanifest`);
 	expect(m.status()).toBe(200);
 	const manifest = await m.json();
-	expect(manifest.start_url).toBe(`${PANEL}/productos`);
+	expect(manifest.start_url).toBe(`${PANEL}/ventas`);
 	expect(manifest.display).toBe('standalone');
 	for (const i of manifest.icons) expect((await request.get(i.src)).status()).toBe(200);
 
@@ -59,7 +59,7 @@ test('panel: crear prenda → sale en la tienda → ocultarla → ya no sale', a
 	await page.goto(`${PANEL}/entrar`);
 	await page.getByLabel('Contraseña').fill(CLAVE);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
 
 	const nombre = `Blusa de prueba ${Date.now()}`;
 	await page.goto(`${PANEL}/productos/nuevo`);
@@ -99,7 +99,7 @@ test('tipos de prenda: agregar una letra, usarla en una prenda y borrarla', asyn
 	await page.goto(`${PANEL}/entrar`);
 	await page.getByLabel('Contraseña').fill(CLAVE);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
 
 	await page.goto(`${PANEL}/ajustes`);
 	await page.getByRole('link', { name: /Tipos de prenda/ }).click();
@@ -134,7 +134,7 @@ test('apartada vencida: el panel avisa y la tienda no deja agregarla', async ({ 
 	await page.goto(`${PANEL}/entrar`);
 	await page.getByLabel('Contraseña').fill(CLAVE);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
 
 	await page.goto(`${PANEL}/productos/2`);
 	await page.getByRole('radio', { name: 'Apartada' }).check({ force: true });
