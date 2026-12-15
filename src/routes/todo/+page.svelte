@@ -1,6 +1,7 @@
 <!-- T5 · Todo (RT-04, RT-10, RT-14). Mujer y Hombre juntos o por separado, de lo más nuevo a lo más viejo;
      con un lado elegido, también por catálogo. Todo va en la URL y funciona sin JavaScript. -->
 <script lang="ts">
+	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
@@ -26,10 +27,11 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Todo{data.lado ? ` ${NOMBRE[data.lado]}` : ''} · Ortiiz Moda Studio</title>
-	<meta name="description" content="Todas las prendas de Ortiiz Moda Studio: {de}." />
-</svelte:head>
+<Compartir
+	titulo="Todo{data.lado ? ` ${NOMBRE[data.lado]}` : ''}"
+	descripcion="Todas las prendas de Ortiiz Moda Studio: {de}. Pedidos por WhatsApp."
+	ruta={data.lado ? `/todo?lado=${data.lado}` : '/todo'}
+/>
 
 <main class={data.lado ? `lado-${data.lado}` : 'lado-base'}>
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Todo' }]} />

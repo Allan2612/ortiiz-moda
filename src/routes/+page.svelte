@@ -1,6 +1,7 @@
 <!-- T1 · Inicio (RT-01, RT-09, RT-12). Mujer, Hombre y "Ver todo" caben en la primera pantalla a 375 px:
      los bloques de lado se achican con la altura visible (svh). Sin enlaces al panel. -->
 <script lang="ts">
+	import Compartir from '#lib/components/Compartir.svelte';
 	import { prendasEnBolsa } from '#lib/bolsa.svelte.ts';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
@@ -22,13 +23,10 @@
 	let rotas: Record<string, boolean> = $state({});
 </script>
 
-<svelte:head>
-	<title>Ortiiz Moda Studio</title>
-	<meta
-		name="description"
-		content="Catálogo de ropa de Ortiiz Moda Studio: Mujer y Hombre. Pedidos por WhatsApp."
-	/>
-</svelte:head>
+<Compartir
+	titulo="Ortiiz Moda Studio"
+	descripcion="Catálogo de ropa de Mujer y Hombre en Costa Rica. Pedidos por WhatsApp y pago por SINPE Móvil."
+/>
 
 <main class="lado-base">
 	<header class="hd">
