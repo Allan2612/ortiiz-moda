@@ -12,6 +12,18 @@
 
 <svelte:head>
 	<meta name="robots" content="noindex, nofollow" />
+	<!-- base/bg claro y oscuro (docs/diseno.md): el meta no acepta variables CSS -->
+	<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F7F3EE" />
+	<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121011" />
+	<link rel="apple-touch-icon" href="/icono-180.png" />
+	<!-- Instalable (RA-10): use-credentials para que el manifest viaje con la cookie de sesión -->
+	{#if data.conSesion}
+		<link
+			rel="manifest"
+			href="/{page.params.panel}/manifest.webmanifest"
+			crossorigin="use-credentials"
+		/>
+	{/if}
 </svelte:head>
 
 {#if espacio}

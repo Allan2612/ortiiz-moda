@@ -25,7 +25,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (!event.route.id?.startsWith('/[panel]')) return resolve(event);
 
 	if (`/${event.params.panel}` !== ADMIN_PATH) {
-		// Para GET el layout responde el mismo 404 que cualquier página que no existe
+		// Para GET el layout responde el mismo 404 que cualquier página que no existe. Un +server.ts con GET
+		// no pasa por el layout: tiene que revisar la dirección él mismo (ver manifest.webmanifest)
 		if (event.request.method === 'GET' || event.request.method === 'HEAD') return resolve(event);
 		return new Response('Not Found', { status: 404 });
 	}
