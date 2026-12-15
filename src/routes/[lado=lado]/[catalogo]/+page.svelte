@@ -34,7 +34,7 @@
 	/>
 </svelte:head>
 
-<main class="lado-{data.lado}">
+<main class="tienda lado-{data.lado}">
 	<BarraSuperior
 		atras="/{data.lado}"
 		migas={[{ texto: NOMBRE[data.lado], href: `/${data.lado}` }, { texto: c.nombre }]}
@@ -209,5 +209,16 @@
 		align-items: baseline;
 		justify-content: space-between;
 		padding: 20px 16px 12px;
+	}
+	@media (min-width: 768px) {
+		.grilla {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 32px 16px;
+		}
+	}
+	@media (min-width: 1024px) {
+		.grilla {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 </style>

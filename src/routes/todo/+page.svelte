@@ -31,7 +31,7 @@
 	<meta name="description" content="Todas las prendas de Ortiiz Moda Studio: {de}." />
 </svelte:head>
 
-<main class={data.lado ? `lado-${data.lado}` : 'lado-base'}>
+<main class="tienda {data.lado ? `lado-${data.lado}` : 'lado-base'}">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Todo' }]} />
 
 	<div class="cabeza">
@@ -142,6 +142,11 @@
 		border-radius: 2px;
 		background: var(--surface);
 	}
+	@media (min-width: 768px) {
+		.seg {
+			max-width: 420px;
+		}
+	}
 	.seg a {
 		flex: 1;
 		padding: 10px;
@@ -220,5 +225,16 @@
 		border-radius: 50%;
 		background: var(--soft);
 		color: var(--ink);
+	}
+	@media (min-width: 768px) {
+		.grilla {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 32px 16px;
+		}
+	}
+	@media (min-width: 1024px) {
+		.grilla {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 </style>

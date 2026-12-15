@@ -30,7 +30,7 @@
 	/>
 </svelte:head>
 
-<main class="lado-base">
+<main class="tienda lado-base">
 	<header class="hd">
 		<h1 class="marca">
 			<span class="logo">Ortiiz</span>
@@ -294,5 +294,17 @@
 		align-items: baseline;
 		justify-content: space-between;
 		padding: 32px 16px 12px;
+	}
+	/* Mujer y Hombre lado a lado, "Todo" debajo a lo ancho */
+	@media (min-width: 768px) {
+		.lados {
+			grid-template-columns: 1fr 1fr;
+		}
+		.lt {
+			height: 240px;
+		}
+		.tt {
+			grid-column: span 2;
+		}
 	}
 </style>

@@ -21,7 +21,7 @@
 	/>
 </svelte:head>
 
-<main class="lado-{data.lado}">
+<main class="tienda lado-{data.lado}">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Catálogos' }]} />
 
 	<div class="cabeza">
@@ -98,6 +98,11 @@
 		border-radius: 2px;
 		background: var(--surface);
 	}
+	@media (min-width: 768px) {
+		.seg {
+			max-width: 420px;
+		}
+	}
 	.seg a {
 		flex: 1;
 		padding: 12px;
@@ -142,5 +147,23 @@
 		border-radius: 50%;
 		background: var(--soft);
 		color: var(--ink);
+	}
+	/* La primera portada ocupa dos columnas solo en el celular; en pantallas anchas quedaría enorme */
+	@media (min-width: 768px) {
+		.cgrid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 24px 16px;
+		}
+		.cgrid .grande {
+			grid-column: auto;
+		}
+		.cgrid .grande :global(.cov) {
+			aspect-ratio: 4 / 5;
+		}
+	}
+	@media (min-width: 1024px) {
+		.cgrid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 </style>
