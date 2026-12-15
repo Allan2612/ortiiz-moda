@@ -7,7 +7,7 @@ import { estadoTallas, productoAgotado, type ModoInventario } from '../inventari
 import { promoEnTienda, type Promo } from '../promos.ts';
 import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
 import { rangoTallas } from '../tallas.ts';
-import { POR_PAGINA } from '../tienda.ts';
+import { hasta } from '../tienda.ts';
 import { leerAjustes } from './ajustes.ts';
 import type { Db } from './db/conexion.ts';
 import { promosVigentes } from './promos.ts';
@@ -227,8 +227,11 @@ function promoTarjeta(p: FilaPrenda, promos: Promo[]) {
 	return { rebaja, promo: etiqueta };
 }
 
-/** T3 · Un catálogo visible con sus prendas visibles en el orden del panel; null si no está o quedó vacío. */
-export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string) {
+/**
+ * T3 · Un catálogo visible con sus prendas visibles en el orden del panel, las primeras `ver` (#112); null si
+ * no está o quedó vacío. La cantidad y las tallas son de todas.
+ */
+export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string, ver?: string | null) {
 	const c = db
 		.select()
 		.from(catalogo)
@@ -263,7 +266,8 @@ export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string) {
 				.orderBy(asc(productoCatalogo.orden), asc(producto.numero), asc(foto.orden))
 				.get()?.url ?? null,
 		tallas: rangoTallas(filas.map((f) => Object.keys(f.tallas))),
-		prendas: filas.map((f) => aTarjeta(f, modo, promos))
+		total: filas.length,
+		prendas: filas.slice(0, hasta(ver, filas.length)).map((f) => aTarjeta(f, modo, promos))
 	};
 }
 
@@ -291,10 +295,7 @@ export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: num
 		.from(producto)
 		.where(donde)
 		.get()!.n;
-	const ver = Math.min(
-		Math.max(POR_PAGINA, Math.ceil((filtro.ver ?? 0) / POR_PAGINA) * POR_PAGINA),
-		Math.max(total, POR_PAGINA)
-	);
+	const ver = hasta(filtro.ver, total);
 	const modo = leerAjustes(db).inventario;
 	const promos = promosVigentes(db);
 	const prendas = db

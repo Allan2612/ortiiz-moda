@@ -154,14 +154,32 @@ describe('página de catálogo', () => {
 				{ productoId: ids[1], url: 'fotos/a.webp', urlMini: 'fotos/a-mini.webp', orden: 0 }
 			])
 			.run();
-		const r = catalogoDeTienda(db, 'mujer', c.slug)!;
+		const r = catalogoDeTienda(db, 'mujer', c.slug, '1000')!;
 		expect(r.nombre).toBe(c.nombre);
 		expect(r.prendas).toHaveLength(ids.length - 1);
+		expect(r.total).toBe(ids.length - 1);
 		expect(r.prendas[0].foto).toBe('fotos/a-mini.webp');
 		expect(r.prendas[1].foto).toBeNull();
 		expect(r.prendas[0].ref).toMatch(/^M[A-Z]-\d{3,}$/);
 		expect(r.tallas).toMatch(/^Talla/);
 		expect(r.fotoPrenda).toBe('fotos/a.webp'); // la grande de la primera prenda con foto, para compartir
+	});
+
+	it('de a 24 con ?ver= (#112): el mismo orden, y la cantidad y las tallas son de todas', () => {
+		const db = base();
+		const c = catalogosVisibles(db, 'mujer').find((x) => x.prendas > 2 * POR_PAGINA)!;
+		const todas = catalogoDeTienda(db, 'mujer', c.slug, '1000')!;
+		const refs = todas.prendas.map((p) => p.ref);
+		expect(refs).toHaveLength(c.prendas);
+
+		const primera = catalogoDeTienda(db, 'mujer', c.slug)!;
+		expect(primera.prendas.map((p) => p.ref)).toEqual(refs.slice(0, POR_PAGINA));
+		expect(primera.total).toBe(c.prendas);
+		expect(primera.tallas).toBe(todas.tallas);
+		expect(catalogoDeTienda(db, 'mujer', c.slug, '48')!.prendas.map((p) => p.ref)).toEqual(
+			refs.slice(0, 48)
+		);
+		expect(catalogoDeTienda(db, 'mujer', c.slug, 'basura')!.prendas).toHaveLength(POR_PAGINA);
 	});
 
 	it('oculto, de otro lado, inexistente o sin prendas visibles: no está', () => {

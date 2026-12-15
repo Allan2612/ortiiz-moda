@@ -1,5 +1,6 @@
 <!-- T3 · Catálogo (RT-03, RT-06, RT-10, RT-14). Portada con nombre, cantidad y tallas; pestañas fijas con
-     los otros catálogos del lado; cuadrícula de 2 columnas; al final, otros catálogos (nunca un callejón). -->
+     los otros catálogos del lado; cuadrícula de 2 columnas, de a 24 con "Ver más" (#112); al final, otros
+     catálogos (nunca un callejón). -->
 <script lang="ts">
 	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
@@ -7,12 +8,13 @@
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 
 	let { data } = $props();
 
 	const NOMBRE = { mujer: 'Mujer', hombre: 'Hombre' } as const;
 	const c = $derived(data.catalogo);
-	const n = $derived(c.prendas.length);
+	const n = $derived(c.total);
 	const cuenta = $derived(
 		`${n} ${n === 1 ? 'prenda' : 'prendas'}${c.tallas ? ` · ${c.tallas}` : ''}`
 	);
@@ -93,9 +95,12 @@
 		{/each}
 	</ul>
 
-	<p class="fin small muted">
-		{n === 1 ? 'Viste la única prenda' : `Viste las ${n} prendas`} de {c.nombre}
-	</p>
+	<VerMas
+		mostradas={c.prendas.length}
+		total={n}
+		enlace={(ver) => `/${data.lado}/${c.slug}?ver=${ver}`}
+		fin="{n === 1 ? 'Viste la única prenda' : `Viste las ${n} prendas`} de {c.nombre}"
+	/>
 
 	<section aria-labelledby="explorar">
 		<div class="sh">
@@ -204,10 +209,6 @@
 		gap: 24px 12px;
 		padding: 0 16px;
 		list-style: none;
-	}
-	.fin {
-		padding: 32px 16px 0;
-		text-align: center;
 	}
 	.sh {
 		display: flex;
