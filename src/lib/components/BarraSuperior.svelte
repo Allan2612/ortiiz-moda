@@ -78,15 +78,19 @@
 	}
 	ol {
 		display: flex;
+		align-items: center;
 		list-style: none;
 		font-size: 13px;
 		color: var(--muted);
 		white-space: nowrap;
 		overflow: hidden;
 	}
+	/* Flex para que el "›" y el link queden en la misma línea; los "…" los pone cada link o <b> */
 	li {
+		display: flex;
+		align-items: center;
+		min-width: 0;
 		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 	/* La miga actual nunca se corta antes que las anteriores */
 	li:last-child {
@@ -97,13 +101,24 @@
 		content: '›';
 		margin: 0 4px;
 	}
+	/* El link ya trae aire a los lados */
+	li:has(a) + li::before {
+		margin-left: 0;
+	}
 	li a {
-		/* Área táctil de 44 px sin mover la barra */
-		display: inline-block;
-		padding: 13px 0;
-		margin: -13px 0;
+		/* Área táctil de 44 px de alto y al menos 44 de ancho ("Inicio" mide 32). Sin márgenes negativos:
+		   el overflow del li (para los "…") recortaría lo que sobresale y no se podría tocar */
+		display: block;
+		min-width: 44px;
+		line-height: 44px;
+		text-align: center;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 	b {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		color: var(--ink);
 		font-weight: 600;
 	}
