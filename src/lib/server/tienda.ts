@@ -1,5 +1,6 @@
 // Lo que lee la tienda (RT-01, RT-02): solo prendas visibles y catálogos visibles con alguna prenda visible.
-import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { MAXIMO, type Estado } from '../bolsa.svelte.ts';
 import { coloresDe } from '../colores.ts';
 import { estadoTallas, productoAgotado, type ModoInventario } from '../inventario.ts';
 import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
@@ -300,4 +301,43 @@ export function prendaDeTienda(db: Db, ref: string, desde?: string) {
 		desde: elegido ? { slug: elegido.slug, nombre: elegido.nombre } : null,
 		look
 	};
+}
+
+/**
+ * Bolsa (RT-07): cómo están hoy las prendas que alguien guardó, para marcar lo que ya no se puede pedir.
+ * Por talla, cuántas se pueden pedir: 0 agotada; sin contar o con el inventario apagado, MAXIMO.
+ */
+export function estadoBolsa(db: Db, refs: string[]): Estado {
+	const numeros = refs.map(numeroDeReferencia).filter((n): n is number => n !== null);
+	if (!numeros.length) return {};
+	const modo = leerAjustes(db).inventario;
+	const filas = db
+		.select(columnasPrenda)
+		.from(producto)
+		.where(and(inArray(producto.numero, numeros), visible))
+		.all();
+	const estado: Estado = {};
+	for (const f of filas) {
+		const ref = referencia(f.lado, f.tipo, f.numero);
+		// Solo la referencia exacta: si la prenda cambió de tipo, la línea guardada ya no es esa prenda
+		if (!refs.includes(ref)) continue;
+		estado[ref] = {
+			nombre: f.nombre,
+			precio: f.precio,
+			foto: f.foto,
+			tallas: Object.fromEntries(
+				Object.entries(f.tallas).map(([t, n]) => [
+					t,
+					modo === 'apagado' || n === null
+						? MAXIMO
+						: modo === 'agotados'
+							? n === 0
+								? 0
+								: MAXIMO
+							: n
+				])
+			)
+		};
+	}
+	return estado;
 }

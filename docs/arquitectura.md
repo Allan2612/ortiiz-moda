@@ -133,7 +133,7 @@ src/
     inventario.ts  reglas de los 3 modos (puro, con tests)
     tallas.ts      rango de tallas de un catálogo ("Tallas S a XL")
     tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
-    bolsa.svelte.ts  la bolsa en localStorage: sumar líneas (puro, con tests), cargar al abrir y contador
+    bolsa.svelte.ts  la bolsa en localStorage: sumar y revisar líneas (puro, con tests), cantidad, quitar, vaciar y contador
     colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
@@ -147,7 +147,8 @@ src/
     [lado=lado]/[catalogo]/     catálogo: portada, pestañas fijas y cuadrícula; oculto o vacío da 404
     todo/                       catálogo general: ?lado=&catalogo=&ver= (sin JavaScript también)
     p/[ref]/                    detalle de producto (`?de=` es el catálogo de donde vino, para la miga)
-    bolsa/
+    bolsa/                      líneas, mensaje exacto y botón a wa.me; se arma en el navegador
+    bolsa/estado/               GET ?refs=: cómo están hoy esas prendas (nombre, precio, foto y cuántas hay por talla)
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
       productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
       productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)
