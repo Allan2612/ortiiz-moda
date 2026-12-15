@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { campo, etiquetas, hojas, leerPedido, lineas, propuesta } from './etiquetas';
+import { campo, etiquetas, hojas, leerPedido, lineas, propuesta, reverso } from './etiquetas';
 
 const tallas = { S: null, M: 2, L: 0 };
 const sinEscribir = new Map<string, number>();
@@ -111,5 +111,17 @@ describe('armado en hojas', () => {
 		expect(hojas(lista)).toHaveLength(20);
 		expect(sobran).toBe(true);
 		expect(etiquetas([prenda('MV-001', [['M', 240]])]).sobran).toBe(false);
+	});
+});
+
+describe('reverso (#105)', () => {
+	const posiciones = (n: number) => reverso(n).flatMap((logo, i) => (logo ? [i] : []));
+	it('hoja llena: logo en las 12', () => {
+		expect(posiciones(12)).toHaveLength(12);
+	});
+	it('cada fila espejada: el logo cae detrás de su etiqueta al voltear por el borde largo', () => {
+		expect(posiciones(1)).toEqual([3]);
+		expect(posiciones(5)).toEqual([0, 1, 2, 3, 7]);
+		expect(posiciones(10)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 10, 11]);
 	});
 });

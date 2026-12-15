@@ -69,6 +69,19 @@ export function etiquetas(
 	return { lista: todas.slice(0, MAX_ETIQUETAS), sobran: todas.length > MAX_ETIQUETAS };
 }
 
+/** La hoja tiene 4 columnas y 3 filas. */
+export const COLUMNAS = 4;
+
+/**
+ * El reverso de una hoja con `n` etiquetas (#105): true donde va el logo. Al imprimir a doble cara volteando
+ * por el borde largo, cada fila sale espejada; así el logo cae detrás de su etiqueta aunque la hoja no esté llena.
+ */
+export const reverso = (n: number): boolean[] =>
+	Array.from(
+		{ length: POR_HOJA },
+		(_, i) => Math.floor(i / COLUMNAS) * COLUMNAS + (COLUMNAS - 1 - (i % COLUMNAS)) < n
+	);
+
 /** De 12 en 12: cada grupo es una hoja carta. */
 export const hojas = <T>(lista: T[]): T[][] =>
 	Array.from({ length: Math.ceil(lista.length / POR_HOJA) }, (_, i) =>

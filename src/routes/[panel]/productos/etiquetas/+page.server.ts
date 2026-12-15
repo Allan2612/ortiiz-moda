@@ -15,5 +15,7 @@ export function load({ url }) {
 		return [{ numero, referencia, nombre, precio, mini, lineas: lineas(p, modo, escritas) }];
 	});
 	const { lista, sobran } = etiquetas(prendas);
-	return { prendas, hojas: hojas(lista), total: lista.length, sobranPrendas, sobran };
+	// Con el logo atrás salvo que se elija "Sin reverso" (#105)
+	const conReverso = url.searchParams.get('reverso') !== 'no';
+	return { prendas, hojas: hojas(lista), total: lista.length, sobranPrendas, sobran, conReverso };
 }
