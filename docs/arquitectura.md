@@ -157,6 +157,7 @@ src/
     bolsa/estado/               GET ?refs=: cómo están hoy esas prendas (nombre, precio, foto y cuántas hay por talla)
     sitemap.xml/, robots.txt/   GET: lados, catálogos y prendas visibles; robots no nombra el panel (#25)
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
+      manifest.webmanifest/     GET: manifest del panel instalable (RA-10); se ve sin sesión, con otra dirección da el 404 de siempre
       productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
       productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)
       catalogos/                lista por lado con "Todo" fijo, ordenar y visible (lib/server/catalogos.ts)
@@ -272,5 +273,5 @@ Respaldo diario de la base a R2 (#31, RNF-05, D-037):
 ## Pruebas
 
 - **Vitest**: referencias y números, migraciones (SQL igual a `schema.ts`), seed con los datos reales, `whatsapp.ts`, `inventario.ts`, auth (hash, límite de intentos), validaciones.
-- **Playwright** (celular 375 px): flujo de compra (inicio → catálogo → producto → bolsa → link WhatsApp) y flujo admin (login → crear producto → visible en tienda).
-- Sin CI en GitHub (no gastar créditos): las pruebas se corren con `npm test` antes de cada PR.
+- **Playwright** (#27, `npm run test:e2e`, celular 375 px, `e2e/tienda.e2e.ts`): flujo de compra (Inicio → catálogo → prenda → bolsa → el link de WhatsApp lleva al número de la tienda con exactamente el mensaje que se ve) y flujo del panel (entrar → crear prenda → sale en la tienda → ocultarla → ya no sale, 404). Corre con el Edge de la compu (`channel: 'msedge'`, no descarga navegadores). `playwright.config.ts` construye la app y la arranca en el puerto 4173 con `scripts/e2e-servidor.ts`, que arma una base temporal nueva (en la carpeta temporal del sistema) con las 160 prendas y un WhatsApp de prueba: nunca toca la base de desarrollo. La contraseña y la ruta del panel de prueba están en `e2e/datos.ts` y solo sirven para esa base.
+- Sin CI en GitHub (no gastar créditos): las pruebas se corren con `npm test` antes de cada PR, y `npm run test:e2e` cuando el cambio toca la tienda o el panel.

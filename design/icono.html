@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Ícono del panel instalable (RA-10, #20): monograma "O" como en las tarjetas sin foto, en los colores
+     del sitio. Fondo a todo lo ancho y la letra dentro del 80 % central: sirve también como "maskable".
+     Para regenerarlo (Edge sin ventana; no baja de unos 500 px, así que los chicos se sacan de la ventana de 512
+     con la escala: 1 → 512, 0.375 → 192, 0.3515625 → 180):
+     msedge --headless --hide-scrollbars --window-size=512,512 --force-device-scale-factor=0.375 --screenshot=static/icono-192.png design/icono.html
+     Cuando exista el logo de la dueña (#1), va aquí. -->
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="../src/app.css" />
+		<style>
+			@font-face {
+				font-family: 'Cormorant Garamond';
+				font-style: italic;
+				font-weight: 500;
+				src: url('../static/fonts/cormorant-garamond-500-italic-latin.woff2') format('woff2');
+			}
+			html,
+			body {
+				width: 100vw;
+				height: 100vh;
+				margin: 0;
+				overflow: hidden;
+			}
+			body {
+				display: grid;
+				place-items: center;
+				background: var(--p-carbon-850);
+				color: var(--p-crema-100);
+				font:
+					italic 500 72vw/1 'Cormorant Garamond',
+					serif;
+			}
+			span {
+				/* La cursiva de Cormorant se ve corrida a la derecha: se centra a ojo */
+				transform: translateX(-1.8vw);
+			}
+		</style>
+	</head>
+	<body>
+		<span>O</span>
+	</body>
+</html>
