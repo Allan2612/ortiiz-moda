@@ -241,6 +241,10 @@ svg {
 	outline: 2px solid var(--focus);
 	outline-offset: 2px;
 }
+/* Al moverse con Tab, lo enfocado no queda bajo las barras fijas (arriba: ubicación y pestañas; abajo: acción) */
+html {
+	scroll-padding: calc(108px + env(safe-area-inset-top)) 0 calc(96px + env(safe-area-inset-bottom));
+}
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,

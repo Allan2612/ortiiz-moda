@@ -288,6 +288,8 @@
 		width: 44px;
 		height: 44px;
 		margin: -12px -12px -12px 0;
+		position: relative; /* encima de la línea de abajo, que si no le tapa 8 px del área táctil */
+		z-index: 1;
 		color: var(--muted);
 	}
 	.precio {
