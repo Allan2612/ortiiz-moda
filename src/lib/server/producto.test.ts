@@ -26,6 +26,11 @@ function base() {
 const F1 = 'fotos/0123456789abcdef.webp';
 const F2 = 'fotos/fedcba9876543210.webp';
 const F3 = 'fotos/aaaaaaaaaaaaaaaa.webp';
+const F4 = 'fotos/bbbbbbbbbbbbbbbb.webp';
+const F5 = 'fotos/cccccccccccccccc.webp';
+const mini = (f: string) => f.replace('.webp', '-mini.webp');
+const enc = (original: string, giro = 0) =>
+	JSON.stringify({ x: 0.5, y: 0.4, zoom: 1.2, giro, original });
 
 const valores = (cambios: Partial<Valores> = {}): Valores => ({
 	numero: '500',
@@ -43,6 +48,7 @@ const valores = (cambios: Partial<Valores> = {}): Valores => ({
 	catalogos: [],
 	visible: true,
 	fotos: [],
+	encuadres: {},
 	estado: 'disponible',
 	apartadoHasta: '',
 	apartadoPara: '',
@@ -174,7 +180,7 @@ describe('guardar', () => {
 		});
 	});
 
-	it('al editar conserva número, existencias, orden en catálogos y encuadre; devuelve las fotos quitadas', () => {
+	it('al editar conserva número, existencias y orden en catálogos; devuelve las fotos quitadas', () => {
 		const db = base();
 		const [m1, m2] = catalogosDe(db, 'mujer');
 		guardarProducto(db, datos({ catalogos: [m1.id], fotos: [F1, F2], tallas: ['S', 'M'] }), null);
@@ -182,10 +188,6 @@ describe('guardar', () => {
 		db.update(producto)
 			.set({ tallas: { S: 2, M: 0 } })
 			.where(eq(producto.id, p.id))
-			.run();
-		db.update(foto)
-			.set({ encuadre: { x: 0.1, y: 0, zoom: 1.2, giro: 0 } })
-			.where(eq(foto.url, F2))
 			.run();
 		const ordenAntes = db
 			.select()
@@ -200,11 +202,14 @@ describe('guardar', () => {
 				nombre: 'Otro nombre',
 				tallas: ['M', 'L'],
 				catalogos: [m1.id, m2.id],
-				fotos: [F2, F3]
+				// F2 se encuadró: ahora se ve F4, horneada desde F2
+				fotos: [F4, F3],
+				encuadres: { [F4]: enc(F2) }
 			}),
 			500
 		);
-		expect(r).toEqual({ numero: 500, quitadas: [F1, 'fotos/0123456789abcdef-mini.webp'] });
+		// El original F2 y su mini se quedan: de ahí se vuelve a encuadrar
+		expect(r).toEqual({ numero: 500, quitadas: [F1, mini(F1)] });
 
 		const despues = db.select().from(producto).where(eq(producto.id, p.id)).get()!;
 		expect(despues).toMatchObject({
@@ -221,7 +226,7 @@ describe('guardar', () => {
 				.all()
 				.map((f) => [f.url, f.orden, f.encuadre])
 		).toEqual([
-			[F2, 0, { x: 0.1, y: 0, zoom: 1.2, giro: 0 }],
+			[F4, 0, { x: 0.5, y: 0.4, zoom: 1.2, giro: 0, original: F2 }],
 			[F3, 1, null]
 		]);
 		expect(
@@ -235,7 +240,8 @@ describe('guardar', () => {
 
 		// Quitar todos los catálogos y fotos
 		const vacio = guardarProducto(db, datos({ catalogos: [], fotos: [] }), 500);
-		expect(vacio.quitadas).toHaveLength(4);
+		// F4 y F3 con sus minis, y el original F2 de la encuadrada con el suyo
+		expect(vacio.quitadas).toHaveLength(6);
 		expect(valoresDeProducto(db, 500)).toMatchObject({ catalogos: [], fotos: [] });
 	});
 
@@ -366,5 +372,56 @@ describe('estado de la prenda (#38)', () => {
 		const fd = new FormData();
 		fd.set('estado', 'vendido');
 		expect(valoresDe(fd).estado).toBe('disponible');
+	});
+
+	describe('encuadre de fotos (#39)', () => {
+		const fotosDe = (db: ReturnType<typeof base>) =>
+			db
+				.select()
+				.from(foto)
+				.orderBy(foto.orden)
+				.all()
+				.filter(
+					(f) =>
+						f.productoId === db.select().from(producto).where(eq(producto.numero, 500)).get()!.id
+				);
+
+		it('volver a encuadrar borra la horneada anterior, y "Original" vuelve a la foto subida', () => {
+			const db = base();
+			guardarProducto(db, datos({ fotos: [F1] }), null);
+			const id = fotosDe(db)[0].id;
+
+			let r = guardarProducto(db, datos({ fotos: [F4], encuadres: { [F4]: enc(F1) } }), 500);
+			expect(r.quitadas).toEqual([]);
+			r = guardarProducto(db, datos({ fotos: [F5], encuadres: { [F5]: enc(F1, 90) } }), 500);
+			expect(r.quitadas).toEqual([F4, mini(F4)]);
+			expect(fotosDe(db).map((f) => [f.id, f.url, f.urlMini, f.encuadre?.giro])).toEqual([
+				[id, F5, mini(F5), 90]
+			]);
+
+			r = guardarProducto(db, datos({ fotos: [F1] }), 500);
+			expect(r.quitadas).toEqual([F5, mini(F5)]);
+			expect(fotosDe(db).map((f) => [f.id, f.url, f.encuadre])).toEqual([[id, F1, null]]);
+			expect(valoresDeProducto(db, 500)!.encuadres).toEqual({});
+		});
+
+		it('quitar una foto encuadrada borra la horneada y el original; el formulario la trae de vuelta', () => {
+			const db = base();
+			guardarProducto(db, datos({ fotos: [F4, F2], encuadres: { [F4]: enc(F1) } }), null);
+			expect(JSON.parse(valoresDeProducto(db, 500)!.encuadres[F4])).toMatchObject({ original: F1 });
+			const r = guardarProducto(db, datos({ fotos: [F2] }), 500);
+			expect(r.quitadas?.sort()).toEqual([F1, F4, mini(F1), mini(F4)].sort());
+		});
+
+		it('rechaza encuadres inválidos, originales repetidos y el original de otra prenda', () => {
+			expect(errores({ fotos: [F4], encuadres: { [F4]: '{"x":9}' } }).fotos).toBeTruthy();
+			expect(errores({ fotos: [F4], encuadres: { [F4]: enc(F4) } }).fotos).toBeTruthy();
+			expect(errores({ fotos: [F4, F1], encuadres: { [F4]: enc(F1) } }).fotos).toMatch(/repetida/);
+
+			const db = base();
+			guardarProducto(db, datos({ fotos: [F4], encuadres: { [F4]: enc(F1) } }), null);
+			const otra = guardarProducto(db, datos({ numero: '501', fotos: [F1] }), null);
+			expect(otra.errores?.fotos).toMatch(/otra prenda/);
+		});
 	});
 });

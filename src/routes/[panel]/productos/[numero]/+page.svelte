@@ -115,7 +115,7 @@
 	>
 		{#if e.general}<p class="error general" role="alert">{e.general}</p>{/if}
 
-		<Fotos {panel} inicial={v.fotos} error={e.fotos} bind:pendientes />
+		<Fotos {panel} inicial={v.fotos} encuadres={v.encuadres} error={e.fotos} bind:pendientes />
 
 		<section class="grupo">
 			<div class="campo">

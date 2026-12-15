@@ -1,5 +1,6 @@
 // Crear y editar una prenda (RA-04): leer el formulario, validarlo y guardarlo con sus catálogos y fotos.
 import { and, asc, eq, sql } from 'drizzle-orm';
+import { leerEncuadre, type Encuadre } from '../encuadre.ts';
 import { ESTADOS, type EstadoPrenda } from '../estado.ts';
 import { precio } from '../precio.ts';
 import { CANTIDAD_MAX, type Existencias } from '../inventario.ts';
@@ -25,6 +26,8 @@ export type Datos = {
 	catalogos: number[];
 	visible: boolean;
 	fotos: string[];
+	/** Solo las fotos encuadradas (#39) */
+	encuadres: Record<string, Encuadre>;
 	estado: EstadoPrenda;
 	apartadoHasta: string | null;
 	apartadoPara: string | null;
@@ -59,6 +62,11 @@ export function valoresDe(fd: FormData): Valores {
 		catalogos: fd.getAll('catalogo').map(Number).filter(Number.isInteger),
 		visible: fd.get('visible') === 'on',
 		fotos: fd.getAll('foto').map(String),
+		encuadres: Object.fromEntries(
+			[...fd.entries()]
+				.filter(([k]) => k.startsWith('encuadre:'))
+				.map(([k, v]) => [k.slice('encuadre:'.length), String(v)])
+		),
 		estado: (ESTADOS as readonly string[]).includes(texto('estado'))
 			? (texto('estado') as EstadoPrenda)
 			: 'disponible',
@@ -120,6 +128,16 @@ export function validar(v: Valores, tipos: string[]): { datos: Datos } | { error
 	if (v.fotos.length > MAX_FOTOS) e.fotos = `Puede tener hasta ${MAX_FOTOS} fotos`;
 	else if (v.fotos.some((f) => !CLAVE_FOTO.test(f))) e.fotos = 'Una de las fotos no es válida';
 	else if (new Set(v.fotos).size !== v.fotos.length) e.fotos = 'Hay una foto repetida';
+	// Encuadre (#39): la foto horneada y su original son claves distintas, y ningún original se repite
+	const encuadres: Record<string, Encuadre> = {};
+	for (const url of v.fotos) {
+		if (!(url in v.encuadres)) continue;
+		const enc = leerEncuadre(v.encuadres[url]);
+		if (!enc || enc.original === url) e.fotos ??= 'Una de las fotos no es válida';
+		else encuadres[url] = enc;
+	}
+	const origenes = v.fotos.map((url) => encuadres[url]?.original ?? url);
+	if (!e.fotos && new Set(origenes).size !== origenes.length) e.fotos = 'Hay una foto repetida';
 
 	// Estado (#38): cada estado guarda solo sus datos; "3 a 5 días" se guarda "3 a 5"
 	const encargoDias = v.encargoDias.replace(/\s*d[ií]as?\s*$/i, '').trim();
@@ -150,6 +168,7 @@ export function validar(v: Valores, tipos: string[]): { datos: Datos } | { error
 			catalogos: [...new Set(v.catalogos)],
 			visible: v.visible,
 			fotos: v.fotos,
+			encuadres,
 			estado: v.estado,
 			apartadoHasta: v.estado === 'apartado' ? v.apartadoHasta : null,
 			apartadoPara: (v.estado === 'apartado' && v.apartadoPara.trim()) || null,
@@ -183,6 +202,7 @@ export function valoresNuevos(db: Db, lado: Lado): Valores {
 		catalogos: [],
 		visible: true,
 		fotos: [],
+		encuadres: {},
 		estado: 'disponible',
 		apartadoHasta: '',
 		apartadoPara: '',
@@ -216,19 +236,35 @@ export function valoresDeProducto(db: Db, numero: number): Valores | null {
 			.all()
 			.map((c) => c.id),
 		visible: p.visible,
-		fotos: db
-			.select({ url: foto.url })
-			.from(foto)
-			.where(eq(foto.productoId, p.id))
-			.orderBy(asc(foto.orden))
-			.all()
-			.map((f) => f.url),
+		...fotosDe(db, p.id),
 		estado: p.estado,
 		apartadoHasta: p.apartadoHasta ?? '',
 		apartadoPara: p.apartadoPara ?? '',
 		encargoDias: p.encargoDias ?? ''
 	};
 }
+
+function fotosDe(db: Db, productoId: number) {
+	const filas = db
+		.select({ url: foto.url, encuadre: foto.encuadre })
+		.from(foto)
+		.where(eq(foto.productoId, productoId))
+		.orderBy(asc(foto.orden))
+		.all();
+	return {
+		fotos: filas.map((f) => f.url),
+		encuadres: Object.fromEntries(
+			filas.flatMap((f) => (f.encuadre ? [[f.url, JSON.stringify(f.encuadre)]] : []))
+		)
+	};
+}
+
+/** Los archivos de una foto en S3: la que se ve y su mini, y si está encuadrada, el original y su mini. */
+export const archivosDe = (f: { url: string; urlMini: string; encuadre: Encuadre | null }) => [
+	f.url,
+	f.urlMini,
+	...(f.encuadre ? [f.encuadre.original, miniDe(f.encuadre.original)] : [])
+];
 
 type Resultado =
 	| { numero: number; quitadas: string[]; errores?: undefined }
@@ -246,8 +282,15 @@ export function guardarProducto(db: Db, d: Datos, actual: number | null): Result
 		if (actual && !previo) return { errores: { general: 'Esta prenda ya no existe' } };
 
 		// Una foto de otra prenda no se puede tomar: al borrar una se borraría el archivo de la otra
-		for (const url of d.fotos) {
-			const duena = tx.select({ id: foto.productoId }).from(foto).where(eq(foto.url, url)).get();
+		const claves = d.fotos.flatMap((url) => [url, d.encuadres[url]?.original ?? url]);
+		for (const clave of new Set(claves)) {
+			const duena = tx
+				.select({ id: foto.productoId })
+				.from(foto)
+				.where(
+					sql`${foto.url} = ${clave} OR json_extract(${foto.encuadre}, '$.original') = ${clave}`
+				)
+				.get();
 			if (duena && duena.id !== previo?.id)
 				return { errores: { fotos: 'Una de las fotos es de otra prenda' } };
 		}
@@ -327,22 +370,30 @@ export function guardarProducto(db: Db, d: Datos, actual: number | null): Result
 				.run();
 		}
 
-		// Fotos: las que siguen conservan su fila (y su encuadre), las nuevas se agregan, el orden es el del formulario
+		// Fotos: cada una es la misma fila mientras venga del mismo original (al encuadrarla cambia la
+		// que se ve); las nuevas se agregan y el orden es el del formulario. Se borran de S3 los archivos
+		// que ninguna foto usa ya: la que se quitó, o la horneada que reemplazó un encuadre nuevo.
 		const previas = tx.select().from(foto).where(eq(foto.productoId, id)).all();
-		const quitadas = previas.filter((f) => !d.fotos.includes(f.url));
-		for (const f of quitadas) tx.delete(foto).where(eq(foto.id, f.id)).run();
-		d.fotos.forEach((url, orden) => {
-			const ya = previas.find((f) => f.url === url);
-			if (ya) tx.update(foto).set({ orden }).where(eq(foto.id, ya.id)).run();
-			else
+		const origen = (f: { url: string; encuadre: Encuadre | null }) => f.encuadre?.original ?? f.url;
+		const siguen = new Set<number>();
+		const nuevas = d.fotos.map((url, orden) => {
+			const fila = { url, urlMini: miniDe(url), orden, encuadre: d.encuadres[url] ?? null };
+			const ya = previas.find((f) => !siguen.has(f.id) && origen(f) === origen(fila));
+			if (ya) {
+				siguen.add(ya.id);
+				tx.update(foto).set(fila).where(eq(foto.id, ya.id)).run();
+			} else
 				tx.insert(foto)
-					.values({ productoId: id, url, urlMini: miniDe(url), orden })
+					.values({ productoId: id, ...fila })
 					.run();
+			return fila;
 		});
+		for (const f of previas) if (!siguen.has(f.id)) tx.delete(foto).where(eq(foto.id, f.id)).run();
+		const usadas = new Set(nuevas.flatMap(archivosDe));
 
 		return {
 			numero: previo?.numero ?? d.numero,
-			quitadas: quitadas.flatMap((f) => [f.url, f.urlMini])
+			quitadas: [...new Set(previas.flatMap(archivosDe))].filter((k) => !usadas.has(k))
 		};
 	});
 }

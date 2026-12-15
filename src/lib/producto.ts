@@ -29,6 +29,8 @@ export type Valores = {
 	visible: boolean;
 	/** Claves de las fotos en orden; la primera es la principal */
 	fotos: string[];
+	/** #39: clave → encuadre en JSON, solo de las fotos encuadradas (lib/encuadre.ts) */
+	encuadres: Record<string, string>;
 	/** #38: disponible, apartado (hasta una fecha, para alguien) o encargo (días de entrega) */
 	estado: EstadoPrenda;
 	apartadoHasta: string;

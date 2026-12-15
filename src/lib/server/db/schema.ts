@@ -2,6 +2,7 @@
 // un test comprueba que los dos digan lo mismo.
 import { sql } from 'drizzle-orm';
 import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import type { Encuadre } from '../../encuadre.ts';
 
 const creado = () =>
 	text('creado')
@@ -65,8 +66,8 @@ export const productoCatalogo = sqliteTable(
 	(t) => [primaryKey({ columns: [t.productoId, t.catalogoId] })]
 );
 
-/** Encuadre de la foto: centro (0-1), zoom y giro en grados. */
-export type Encuadre = { x: number; y: number; zoom: number; giro: number };
+/** Encuadre de la foto (#39): url es la foto 4:5 horneada y encuadre.original, la que se subió. */
+export type { Encuadre };
 
 export const foto = sqliteTable('foto', {
 	id: integer('id').primaryKey(),
