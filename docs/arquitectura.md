@@ -204,6 +204,9 @@ S3_BUCKET=ortiiz-img
 S3_ACCESS_KEY_ID=
 S3_SECRET_ACCESS_KEY=
 PUBLIC_IMG_URL=https://img.ejemplo.com
+RESPALDO_BUCKET=          # ortiiz-respaldos en producción (#31)
+RESPALDO_ACCESS_KEY_ID=
+RESPALDO_SECRET_ACCESS_KEY=
 ```
 
 En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz.com`.
@@ -237,7 +240,19 @@ En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz
 
 ## Respaldo
 
-Cron diario en el droplet: `sqlite3 .backup` → sube a R2 `backups/AAAA-MM-DD.db`, conserva 30 días. Procedimiento de restauración documentado y probado una vez antes del lanzamiento (RNF-05).
+Respaldo diario de la base a R2 (#31, RNF-05, D-037):
+
+- **Quién lo hace**: la app misma (`src/lib/server/respaldo.ts`). Al arrancar y cada hora revisa si ya respaldó hoy (hora de Costa Rica). Si no, copia la base en caliente con la API de respaldo de SQLite y la sube a `respaldos/AAAA-MM-DD.db`. Si falla, lo intenta de nuevo a la hora siguiente y lo deja en el log (`docker compose -f compose.prod.yaml logs app`). En el droplet no hay cron ni más programas.
+- **Dónde queda**: en el bucket privado `ortiiz-respaldos`, sin dominio ni acceso público (leer sin firma da error). Usa su propio token (*Object Read & Write* solo de ese bucket): el de fotos no puede leer los respaldos, ni el de respaldos las fotos.
+- **Retención**: una regla de ciclo de vida del bucket borra lo que está bajo `respaldos/` a los 30 días. Se configura en Cloudflare, no en el código.
+- **Claves**: `RESPALDO_BUCKET`, `RESPALDO_ACCESS_KEY_ID` y `RESPALDO_SECRET_ACCESS_KEY` en el `.env` (sin `RESPALDO_BUCKET` no se respalda, como en desarrollo). Se ponen o cambian con `ssh -t ortiiz@ortiiz.com 'cd ~/ortiiz-moda && sh scripts/env-claves.sh respaldos'`. Lo mismo con `fotos` para el token de `ortiiz-img`. El script revisa que las claves tengan el formato de R2 antes de guardarlas y reinicia la app.
+
+**Restaurar** (probado con la producción en local y con un respaldo real bajado de R2):
+
+1. En Cloudflare → R2 → `ortiiz-respaldos` → `respaldos/`, descargar el día que se quiere.
+2. Copiarlo al droplet: `scp 2026-12-14.db ortiiz@ortiiz.com:/tmp/`.
+3. En el droplet: `ssh ortiiz@ortiiz.com 'cd ~/ortiiz-moda && sh scripts/restaurar.sh /tmp/2026-12-14.db'`. El script para la app, guarda la base actual en el volumen como `antes-<fecha>-ortiiz.db`, pone el respaldo y vuelve a arrancar.
+4. Revisar el panel. Las fotos no se tocan (viven en `ortiiz-img`): una prenda borrada después del respaldo vuelve sin las fotos que se hayan borrado con ella.
 
 ## Pruebas
 

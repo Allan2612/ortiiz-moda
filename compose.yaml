@@ -41,6 +41,8 @@ services:
         until $$s3 list-buckets >/dev/null 2>&1; do sleep 1; done
         $$s3 head-bucket --bucket "$$BUCKET" 2>/dev/null || $$s3 create-bucket --bucket "$$BUCKET"
         $$s3 put-bucket-policy --bucket "$$BUCKET" --policy "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"s3:GetObject\",\"Resource\":\"arn:aws:s3:::$$BUCKET/*\"}]}"
+        # Respaldos (#31): privado, sin política de lectura pública
+        $$s3 head-bucket --bucket ortiiz-respaldos 2>/dev/null || $$s3 create-bucket --bucket ortiiz-respaldos
         $$s3 put-bucket-cors --bucket "$$BUCKET" --cors-configuration "{\"CORSRules\":[{\"AllowedOrigins\":[\"$$ORIGIN\"],\"AllowedMethods\":[\"PUT\"],\"AllowedHeaders\":[\"content-type\",\"cache-control\"],\"MaxAgeSeconds\":3600}]}"
         echo "Bucket $$BUCKET listo"
     depends_on: [s3]

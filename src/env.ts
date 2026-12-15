@@ -33,6 +33,10 @@ export const variables = defineEnvVars({
 	S3_BUCKET: { schema: (valor) => valor || undefined },
 	S3_ACCESS_KEY_ID: { schema: (valor) => valor || undefined },
 	S3_SECRET_ACCESS_KEY: { schema: (valor) => valor || undefined },
+	// Respaldo diario de la base (#31): bucket privado aparte; mismo S3_ENDPOINT. Sin bucket, no se respalda
+	RESPALDO_BUCKET: { schema: (valor) => valor || undefined },
+	RESPALDO_ACCESS_KEY_ID: { schema: (valor) => valor || undefined },
+	RESPALDO_SECRET_ACCESS_KEY: { schema: (valor) => valor || undefined },
 	PUBLIC_IMG_URL: {
 		public: true,
 		description: 'Dirección pública de las fotos (img.<dominio> en producción)',
