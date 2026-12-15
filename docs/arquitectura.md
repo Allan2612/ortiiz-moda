@@ -128,20 +128,27 @@ src/
       fotos.ts     URLs de subida, borrar fotos y prendas con sus archivos
       almacen.ts   configuración S3 desde las variables de entorno
       ajustes.ts   contacto, promo e inventario en la tabla `ajuste`, con sus formatos (WhatsApp, SINPE, redes)
+      tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie, un catálogo con sus prendas y Todo con filtros
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
-    bolsa.ts       store de la bolsa en localStorage
+    tallas.ts      rango de tallas de un catálogo ("Tallas S a XL")
+    tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
+    bolsa.svelte.ts  la bolsa en localStorage: sumar y revisar líneas (puro, con tests), cantidad, quitar, vaciar y contador
+    colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
-    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos)
+    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
+  params.ts        `[lado=lado]` solo acepta mujer u hombre (SvelteKit 3: un esquema por nombre)
   app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/
-    +page.svelte                inicio
-    [lado=lado]/                mujer | hombre (con matcher, para no chocar con [panel])
-    [lado=lado]/[catalogo]/     catálogo
-    todo/                       catálogo general
-    p/[ref]/                    detalle de producto
-    bolsa/
+    +page.svelte                inicio (Mujer, Hombre, Todo, carrusel de catálogos y pie)
+    +error.svelte               "no está" sin errores técnicos, para la tienda y el panel (RT-14)
+    [lado=lado]/                catálogos de mujer | hombre (con matcher, para no chocar con [panel])
+    [lado=lado]/[catalogo]/     catálogo: portada, pestañas fijas y cuadrícula; oculto o vacío da 404
+    todo/                       catálogo general: ?lado=&catalogo=&ver= (sin JavaScript también)
+    p/[ref]/                    detalle de producto (`?de=` es el catálogo de donde vino, para la miga)
+    bolsa/                      líneas, mensaje exacto y botón a wa.me; se arma en el navegador
+    bolsa/estado/               GET ?refs=: cómo están hoy esas prendas (nombre, precio, foto y cuántas hay por talla)
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
       productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
       productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)

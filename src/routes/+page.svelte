@@ -1,21 +1,298 @@
+<!-- T1 · Inicio (RT-01, RT-09, RT-12). Mujer, Hombre y "Ver todo" caben en la primera pantalla a 375 px:
+     los bloques de lado se achican con la altura visible (svh). Sin enlaces al panel. -->
 <script lang="ts">
-	import { precio } from '#lib/precio.ts';
+	import { prendasEnBolsa } from '#lib/bolsa.svelte.ts';
+	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import CambiarTema from '#lib/components/CambiarTema.svelte';
+	import Icono from '#lib/components/Icono.svelte';
+	import PieTienda from '#lib/components/PieTienda.svelte';
+	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
+	import type { Lado } from '#lib/referencia.ts';
+
+	const enBolsa = $derived(prendasEnBolsa());
+	let { data } = $props();
+
+	const NOMBRE: Record<Lado, string> = { mujer: 'Mujer', hombre: 'Hombre' };
+	const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
+	const cuenta = (l: { catalogos: number; prendas: number }) =>
+		l.prendas
+			? `${l.catalogos ? `${plural(l.catalogos, 'catálogo', 'catálogos')} · ` : ''}${plural(l.prendas, 'prenda', 'prendas')}`
+			: 'Muy pronto';
+	const img = (clave: string) => `${PUBLIC_IMG_URL}/${clave}`;
+	let rotas: Record<string, boolean> = $state({});
 </script>
 
 <svelte:head>
 	<title>Ortiiz Moda Studio</title>
+	<meta
+		name="description"
+		content="Catálogo de ropa de Ortiiz Moda Studio: Mujer y Hombre. Pedidos por WhatsApp."
+	/>
 </svelte:head>
 
 <main class="lado-base">
-	<h1 class="t1">Ortiiz Moda Studio</h1>
-	<p class="muted">Catálogo en construcción. Prendas desde {precio(3500)}.</p>
+	<header class="hd">
+		<h1 class="marca">
+			<span class="logo">Ortiiz</span>
+			<span class="logo-sub">Moda Studio</span>
+		</h1>
+		<CambiarTema />
+		<a
+			class="icono"
+			href="/bolsa"
+			aria-label={enBolsa ? `Bolsa, ${enBolsa} ${enBolsa === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
+		>
+			<Icono nombre="bolsa" />
+			{#if enBolsa}<span class="contador" aria-hidden="true">{enBolsa}</span>{/if}
+		</a>
+	</header>
+
+	<div class="intro">
+		<p class="eyebrow muted">Catálogo {data.anio}</p>
+		<h2 class="display">Nueva colección</h2>
+		<p class="muted">Elige por dónde empezar.</p>
+	</div>
+
+	<nav class="lados" aria-label="Elegir colección">
+		{#each ['mujer', 'hombre'] as const as l, i (l)}
+			{@const d = data[l]}
+			{@const foto = d.foto && PUBLIC_IMG_URL && !rotas[l] ? d.foto : null}
+			<a class="lt lado-{l}" class:sin-foto={!foto} href="/{l}">
+				{#if foto}
+					<!-- La primera es lo más grande de la primera pantalla: carga ya -->
+					<img
+						src={img(foto)}
+						alt=""
+						loading={i === 0 ? 'eager' : 'lazy'}
+						fetchpriority={i === 0 ? 'high' : 'auto'}
+						onerror={() => (rotas[l] = true)}
+					/>
+				{/if}
+				<span class="ov">
+					<span class="nm">{NOMBRE[l]}</span>
+					<span class="ct">{cuenta(d)}</span>
+				</span>
+				<span class="circ" aria-hidden="true"><Icono nombre="flecha" tamano={18} /></span>
+			</a>
+		{/each}
+
+		<a class="tt" href="/todo">
+			<span class="mos" aria-hidden="true">
+				{#each data.todo.mosaico as m (m)}
+					{#if !rotas[m]}<img
+							src={img(m)}
+							alt=""
+							loading="lazy"
+							onerror={() => (rotas[m] = true)}
+						/>{/if}
+				{:else}
+					<span class="mos-vacio"><Icono nombre="percha" tamano={28} /></span>
+				{/each}
+			</span>
+			<span class="tx">
+				<span class="eyebrow muted">Todo junto</span>
+				<span class="nm">Ver todo</span>
+				<span class="small muted">
+					{data.todo.prendas
+						? `Mujer y Hombre · ${plural(data.todo.prendas, 'prenda', 'prendas')}`
+						: 'Muy pronto'}
+				</span>
+			</span>
+			<Icono nombre="flecha" />
+		</a>
+	</nav>
+
+	{#if data.catalogos.length}
+		<section aria-labelledby="catalogos">
+			<div class="sh">
+				<h2 id="catalogos" class="t2">Catálogos</h2>
+				<a class="lnk" href="/{data.catalogos[0].lado}">Ver todos</a>
+			</div>
+			<FilaCatalogos catalogos={data.catalogos} conLado />
+		</section>
+	{/if}
+
+	<PieTienda contacto={data.contacto} />
 </main>
 
 <style>
-	main {
+	.hd {
+		display: flex;
+		align-items: center;
+		padding: 6px 6px 6px 16px;
+		padding-top: calc(6px + env(safe-area-inset-top));
+	}
+	.marca {
+		flex: 1;
 		display: grid;
-		gap: 8px;
-		align-content: center;
-		padding: 0 16px;
+	}
+	.logo {
+		font:
+			600 28px/28px 'Cormorant Garamond',
+			serif;
+	}
+	.logo-sub {
+		color: var(--muted);
+		font:
+			500 10px/14px 'DM Sans',
+			sans-serif;
+		letter-spacing: 0.34em;
+		text-transform: uppercase;
+	}
+	.icono {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+	}
+	/* Igual que en BarraSuperior */
+	.contador {
+		position: absolute;
+		top: 6px;
+		right: 5px;
+		min-width: 17px;
+		height: 17px;
+		padding: 0 4px;
+		border-radius: 9px;
+		background: var(--accent);
+		color: var(--on-accent);
+		font:
+			700 10px/17px 'DM Sans',
+			sans-serif;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+	.intro {
+		display: grid;
+		gap: 4px;
+		padding: 12px 16px 0;
+	}
+	.lados {
+		display: grid;
+		gap: 12px;
+		padding: 16px 16px 0;
+	}
+	/* Lo que no cabe se lo quitan los bloques: así Mujer, Hombre y Todo siempre se ven sin bajar (RT-01) */
+	.lt {
+		position: relative;
+		display: block;
+		height: clamp(104px, calc((100svh - 330px) / 2), 184px);
+		overflow: hidden;
+		border-radius: 2px;
+		background: var(--bg);
+		color: var(--foto-texto);
+	}
+	.lt img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center 30%;
+	}
+	.lt::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, var(--scrim), transparent 60%);
+		pointer-events: none;
+	}
+	.lt .ov {
+		position: absolute;
+		left: 16px;
+		bottom: 14px;
+		z-index: 1;
+		display: grid;
+	}
+	.lt .nm {
+		font:
+			600 36px/38px 'Cormorant Garamond',
+			serif;
+	}
+	.lt.lado-hombre .nm {
+		color: var(--accent);
+	}
+	.lt .ct {
+		font-size: 12px;
+		line-height: 16px;
+		opacity: 0.9;
+	}
+	/* Sin foto: el color de cada lado y el texto en ink, sin degradado */
+	.lt.sin-foto {
+		box-shadow: inset 0 0 0 1px var(--line);
+		background: var(--soft);
+		color: var(--ink);
+	}
+	.lt.sin-foto::after {
+		display: none;
+	}
+	.lt.sin-foto .ct {
+		opacity: 1;
+	}
+	.lado-mujer,
+	.lado-hombre {
+		min-height: 0;
+	}
+	.circ {
+		position: absolute;
+		right: 14px;
+		bottom: 14px;
+		z-index: 1;
+		display: grid;
+		place-items: center;
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--foto-texto) 22%, transparent);
+		backdrop-filter: blur(6px);
+	}
+	.sin-foto .circ {
+		background: none;
+		box-shadow: inset 0 0 0 1px var(--line);
+		backdrop-filter: none;
+	}
+	.tt {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 8px 12px 8px 8px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+	}
+	.tt .tx {
+		flex: 1;
+		display: grid;
+	}
+	.tt .nm {
+		font:
+			600 26px/28px 'Cormorant Garamond',
+			serif;
+	}
+	.mos {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2px;
+		flex: none;
+		width: 84px;
+		height: 84px;
+		background: var(--soft);
+	}
+	.mos img {
+		width: 100%;
+		height: 100%;
+		min-height: 0;
+		object-fit: cover;
+	}
+	.mos-vacio {
+		grid-column: span 2;
+		display: grid;
+		place-items: center;
+		color: var(--ink);
+	}
+	.sh {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding: 32px 16px 12px;
 	}
 </style>

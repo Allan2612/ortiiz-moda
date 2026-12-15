@@ -1,0 +1,213 @@
+<!-- T3 · Catálogo (RT-03, RT-06, RT-10, RT-14). Portada con nombre, cantidad y tallas; pestañas fijas con
+     los otros catálogos del lado; cuadrícula de 2 columnas; al final, otros catálogos (nunca un callejón). -->
+<script lang="ts">
+	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
+	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
+	import PieTienda from '#lib/components/PieTienda.svelte';
+	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
+
+	let { data } = $props();
+
+	const NOMBRE = { mujer: 'Mujer', hombre: 'Hombre' } as const;
+	const c = $derived(data.catalogo);
+	const n = $derived(c.prendas.length);
+	const cuenta = $derived(
+		`${n} ${n === 1 ? 'prenda' : 'prendas'}${c.tallas ? ` · ${c.tallas}` : ''}`
+	);
+	const otros = $derived(data.otros.filter((o) => o.slug !== c.slug));
+	let portadaRota = $state(false);
+	const conPortada = $derived(!!c.portada && !!PUBLIC_IMG_URL && !portadaRota);
+
+	// La pestaña del catálogo abierto, a la vista aunque esté al final de la fila
+	function aLaVista(nodo: HTMLElement) {
+		nodo.scrollIntoView({ block: 'nearest', inline: 'center' });
+	}
+</script>
+
+<svelte:head>
+	<title>{c.nombre} · {NOMBRE[data.lado]} · Ortiiz Moda Studio</title>
+	<meta
+		name="description"
+		content={c.descripcion ||
+			`${c.nombre}: ${cuenta}. Catálogo de ${NOMBRE[data.lado]} de Ortiiz Moda Studio.`}
+	/>
+</svelte:head>
+
+<main class="lado-{data.lado}">
+	<BarraSuperior
+		atras="/{data.lado}"
+		migas={[{ texto: NOMBRE[data.lado], href: `/${data.lado}` }, { texto: c.nombre }]}
+	/>
+
+	<header class="portada" class:con-foto={conPortada}>
+		{#if conPortada}
+			<img
+				src="{PUBLIC_IMG_URL}/{c.portada}"
+				alt=""
+				fetchpriority="high"
+				onerror={() => (portadaRota = true)}
+			/>
+		{/if}
+		<div class="ov">
+			<p class="eyebrow">Catálogo · {NOMBRE[data.lado]}</p>
+			<h1 class="ttl">{c.nombre}</h1>
+			<p class="small">{cuenta}</p>
+		</div>
+	</header>
+
+	{#if c.descripcion}<p class="descripcion muted">{c.descripcion}</p>{/if}
+
+	{#if data.otros.length > 1}
+		<nav class="pestanas" aria-label="Catálogos de {NOMBRE[data.lado]}">
+			{#each data.otros as o (o.slug)}
+				{#if o.slug === c.slug}
+					<a href="/{o.lado}/{o.slug}" class="on" aria-current="page" use:aLaVista>{o.nombre}</a>
+				{:else}
+					<a href="/{o.lado}/{o.slug}">{o.nombre}</a>
+				{/if}
+			{/each}
+		</nav>
+	{/if}
+
+	<p class="barra-cuenta small muted">{n} {n === 1 ? 'prenda' : 'prendas'}</p>
+
+	<ul class="grilla">
+		{#each c.prendas as p, i (p.ref)}
+			<li>
+				<TarjetaProducto
+					href="/p/{p.ref}?de={c.slug}"
+					nombre={p.nombre}
+					referencia={p.ref}
+					precio={p.precio}
+					foto={p.foto && PUBLIC_IMG_URL ? `${PUBLIC_IMG_URL}/${p.foto}` : undefined}
+					agotado={p.agotado}
+					cargar={i < 4 ? 'eager' : 'lazy'}
+				/>
+			</li>
+		{/each}
+	</ul>
+
+	<p class="fin small muted">
+		{n === 1 ? 'Viste la única prenda' : `Viste las ${n} prendas`} de {c.nombre}
+	</p>
+
+	<section aria-labelledby="explorar">
+		<div class="sh">
+			<h2 id="explorar" class="t2">Sigue explorando</h2>
+			<a class="lnk" href="/todo?lado={data.lado}">Todo {NOMBRE[data.lado]}</a>
+		</div>
+		{#if otros.length}
+			<FilaCatalogos catalogos={otros} />
+		{/if}
+	</section>
+
+	<PieTienda contacto={data.contacto} />
+</main>
+
+<style>
+	.portada {
+		display: grid;
+		padding: 8px 16px 0;
+	}
+	.portada.con-foto {
+		position: relative;
+		height: clamp(300px, 58svh, 520px);
+		padding: 0;
+		overflow: hidden;
+		color: var(--foto-texto);
+	}
+	.portada img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.con-foto::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, var(--scrim), transparent 55%);
+	}
+	.con-foto .ov {
+		position: absolute;
+		left: 16px;
+		right: 16px;
+		bottom: 20px;
+		z-index: 1;
+	}
+	.con-foto .eyebrow,
+	.con-foto .small {
+		opacity: 0.9;
+	}
+	.ov {
+		display: grid;
+		gap: 4px;
+	}
+	.portada:not(.con-foto) .eyebrow,
+	.portada:not(.con-foto) .small {
+		color: var(--muted);
+	}
+	.ttl {
+		font:
+			600 44px/46px 'Cormorant Garamond',
+			serif;
+		text-wrap: balance;
+	}
+	.descripcion {
+		padding: 16px 16px 0;
+	}
+	/* Fijas bajo la barra de ubicación (52 px + zona segura) */
+	.pestanas {
+		position: sticky;
+		top: calc(52px + env(safe-area-inset-top));
+		z-index: 4;
+		display: flex;
+		gap: 4px;
+		margin-top: 16px;
+		padding: 0 12px;
+		overflow-x: auto;
+		border-bottom: 1px solid var(--line);
+		background: var(--bg);
+		scrollbar-width: none;
+	}
+	.pestanas::-webkit-scrollbar {
+		display: none;
+	}
+	.pestanas a {
+		flex: none;
+		padding: 12px 8px;
+		border-bottom: 2px solid transparent;
+		color: var(--muted);
+		font:
+			500 14px/20px 'DM Sans',
+			sans-serif;
+		white-space: nowrap;
+	}
+	.pestanas a.on {
+		border-bottom-color: var(--accent);
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.barra-cuenta {
+		padding: 14px 16px 12px;
+	}
+	.grilla {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 24px 12px;
+		padding: 0 16px;
+		list-style: none;
+	}
+	.fin {
+		padding: 32px 16px 0;
+		text-align: center;
+	}
+	.sh {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		padding: 20px 16px 12px;
+	}
+</style>

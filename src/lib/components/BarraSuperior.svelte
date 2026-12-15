@@ -1,14 +1,17 @@
 <!-- Barra de ubicación (RT-06): atrás, migas y bolsa con contador. -->
 <script lang="ts">
+	import { prendasEnBolsa } from '../bolsa.svelte.ts';
 	import Icono from './Icono.svelte';
 
 	type Miga = { texto: string; href?: string };
 	let {
 		atras,
 		migas,
-		enBolsa = 0,
+		enBolsa,
 		hrefBolsa = '/bolsa'
 	}: { atras?: string; migas: Miga[]; enBolsa?: number; hrefBolsa?: string } = $props();
+	// Sin el dato a mano (componentes de muestra), lo que haya en la bolsa del navegador
+	const n = $derived(enBolsa ?? prendasEnBolsa());
 </script>
 
 <header class="barra">
@@ -22,7 +25,10 @@
 		<ol>
 			{#each migas as miga, i (i)}
 				<li>
-					{#if i === migas.length - 1}
+					{#if i === migas.length - 1 && miga.href}
+						<!-- En una prenda la miga termina en su catálogo, que sigue siendo un link -->
+						<a href={miga.href}><b>{miga.texto}</b></a>
+					{:else if i === migas.length - 1}
 						<b aria-current="page">{miga.texto}</b>
 					{:else if miga.href}
 						<a href={miga.href}>{miga.texto}</a>
@@ -37,10 +43,10 @@
 	<a
 		class="icono"
 		href={hrefBolsa}
-		aria-label={enBolsa ? `Bolsa, ${enBolsa} ${enBolsa === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
+		aria-label={n ? `Bolsa, ${n} ${n === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
 	>
 		<Icono nombre="bolsa" />
-		{#if enBolsa}<span class="contador" aria-hidden="true">{enBolsa}</span>{/if}
+		{#if n}<span class="contador" aria-hidden="true">{n}</span>{/if}
 	</a>
 </header>
 

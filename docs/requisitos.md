@@ -6,22 +6,22 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RT-01 | **Inicio** con logo y tres accesos: Mujer, Hombre, Todo | Los tres accesos caben en la primera pantalla a 375 px sin hacer scroll |
-| RT-02 | **Página de lado** (Mujer u Hombre) con sus catálogos visibles, en el orden definido en el panel | Catálogos ocultos o vacíos no aparecen |
-| RT-03 | **Catálogo**: cuadrícula de productos visibles (2 columnas en celular) con foto, nombre, precio y promo | Orden igual al definido en el panel; imágenes con carga diferida |
-| RT-04 | **Catálogo "Todo"** automático con todos los productos visibles y filtro Mujer / Hombre / Todos | No se administra a mano; un producto que está en ambos lados sale en los dos filtros |
-| RT-05 | **Detalle de producto**: galería deslizable, referencia, nombre, tela, tallas, colores, precio, promo, descripción | Se puede deslizar entre fotos con el dedo; foto ampliable |
-| RT-06 | **Barra de ubicación** fija arriba con migas (`Mujer › Invierno › Blusa`) | Cada tramo navega a su nivel; visible en todas las páginas de la tienda |
-| RT-07 | **Bolsa**: agregar producto con talla (y color si tiene varios), cambiar cantidad, quitar | Persiste en el navegador al cerrar y abrir; contador visible en la barra |
-| RT-08 | **Pedir por WhatsApp**: botón que abre WhatsApp con el mensaje armado (referencia, nombre, talla, color, cantidad, precio, subtotal) | El mensaje se arma igual en Android e iPhone; número tomado de Ajustes |
-| RT-09 | **Pie** con SINPE, WhatsApp, redes y texto de promo vigente | Datos tomados de Ajustes |
-| RT-10 | **Inventario en tienda** según modo (ver RI) | Modo apagado: no aparece nada de stock |
+| RT-01 | **Inicio** con logo y tres accesos: Mujer, Hombre, Todo | Los tres accesos caben en la primera pantalla a 375 px sin hacer scroll. Hecho (#21): caben desde 600 px de alto, porque los bloques de lado se achican con la altura visible |
+| RT-02 | **Página de lado** (Mujer u Hombre) con sus catálogos visibles, en el orden definido en el panel | Catálogos ocultos o vacíos no aparecen. Hecho (#21): "vacío" es sin prendas visibles |
+| RT-03 | **Catálogo**: cuadrícula de productos visibles (2 columnas en celular) con foto, nombre, precio y promo | Orden igual al definido en el panel; imágenes con carga diferida. Hecho (#22): miniatura en la cuadrícula; las 4 primeras cargan ya y el resto al acercarse; portada con cantidad y tallas, pestañas fijas con los otros catálogos y "Sigue explorando" al final |
+| RT-04 | **Catálogo "Todo"** automático con todos los productos visibles y filtro Mujer / Hombre / Todos | No se administra a mano; un producto que está en ambos lados sale en los dos filtros. Hecho (#22): de lo más nuevo a lo más viejo, de a 24 con "Ver más"; con un lado elegido, también por catálogo; todo va en la URL (`/todo?lado=mujer&catalogo=navidad`). Hoy una prenda es de un solo lado (el panel no deja ponerla en catálogos del otro), así que no hay prendas en los dos |
+| RT-05 | **Detalle de producto**: galería deslizable, referencia, nombre, tela, tallas, colores, precio, promo, descripción | Se puede deslizar entre fotos con el dedo; foto ampliable. Hecho (#23) en `/p/MV-130` ("mv130" o "130" redirigen ahí): contador y puntos, foto ampliada al tocarla (sin JavaScript abre la foto grande), colores separados para elegir si hay varios, "También está en" y "Completa el look". La promo por prenda llega con #45 |
+| RT-06 | **Barra de ubicación** fija arriba con migas (`Mujer › Invierno › Blusa`) | Cada tramo navega a su nivel; visible en todas las páginas de la tienda. En la prenda, como en la maqueta, la miga llega hasta el catálogo de donde vino (`?de=`) o hasta Todo; el nombre ya es el título (#23) |
+| RT-07 | **Bolsa**: agregar producto con talla (y color si tiene varios), cambiar cantidad, quitar | Persiste en el navegador al cerrar y abrir; contador visible en la barra. Hecho (#23, #24): agregar desde la prenda (pide talla y color si faltan), localStorage, contador en la barra y en el Inicio; en la bolsa, −/+ hasta lo que queda de la talla y quitar. Al abrirla se revisa contra la tienda: lo oculto o agotado se marca y no va en el pedido (D-042) |
+| RT-08 | **Pedir por WhatsApp**: botón que abre WhatsApp con el mensaje armado (referencia, nombre, talla, color, cantidad, precio, subtotal) | El mensaje se arma igual en Android e iPhone; número tomado de Ajustes. Hecho (#24): `lib/whatsapp.ts` arma el texto que la bolsa muestra antes de enviar; `wa.me` con el número de Ajustes; nota de SINPE y promo vigente. Falta probarlo en celulares reales (#33) |
+| RT-09 | **Pie** con SINPE, WhatsApp, redes y texto de promo vigente | Datos tomados de Ajustes. Hecho (#21): lo que no está configurado no aparece |
+| RT-10 | **Inventario en tienda** según modo (ver RI) | Modo apagado: no aparece nada de stock. Hecho en catálogo, Todo y prenda (#22, #23): "Agotado", tallas tachadas y "Quedan N" |
 | RT-11 | **Vista previa al compartir**: cada catálogo y producto tiene título, descripción e imagen Open Graph | Al pegar el link en WhatsApp se ve la foto y el nombre |
-| RT-12 | **No hay acceso visible al panel** desde la tienda | Ningún enlace, botón ni texto lleva al panel |
+| RT-12 | **No hay acceso visible al panel** desde la tienda | Ningún enlace, botón ni texto lleva al panel. Comprobado en Inicio y en las páginas de lado (#21) |
 | RT-13 | *(Propuesto)* **Ordenar y filtrar** en catálogo y en Todo: orden (nuevo, precio ↑, precio ↓) y talla, en una hoja inferior | El botón muestra cuántas prendas quedan antes de aplicar |
 | RT-15 | **Estado de la prenda en la tienda**: "Apartada" (no se puede agregar a la bolsa) y "Por encargo · 3 a 5 días" (sí se agrega; el mensaje de WhatsApp lo dice) | |
 | RT-16 | **Promos en la tienda** (ver RP-03) | |
-| RT-14 | **Estados sin huecos**: esqueletos al cargar; monograma si una foto falta o no carga; portada automática (collage de 3 prendas, o tipográfica) si un catálogo no tiene portada; páginas de prenda o catálogo no disponible, bolsa vacía y sin conexión | Ninguna pantalla muestra un ícono de imagen rota ni un error técnico |
+| RT-14 | **Estados sin huecos**: esqueletos al cargar; monograma si una foto falta o no carga; portada automática (collage de 3 prendas, o tipográfica) si un catálogo no tiene portada; páginas de prenda o catálogo no disponible, bolsa vacía y sin conexión | Ninguna pantalla muestra un ícono de imagen rota ni un error técnico. Hecho en parte (#21, #22): monograma, portadas automáticas y página de "no está" (también para el panel, sin decir nada de él); faltan los esqueletos, la bolsa vacía y sin conexión |
 
 ## Panel admin (RA)
 
