@@ -1,6 +1,8 @@
 <!-- Franja de promo y pie de la tienda (RT-09): todo sale de Ajustes; lo que no está configurado no aparece.
      Ningún enlace lleva al panel (RT-12). -->
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
+	import { CONSULTA_COMPUTADORA, enlaceWhatsapp } from '#lib/whatsapp.ts';
 	import Icono from './Icono.svelte';
 
 	type Contacto = {
@@ -12,13 +14,14 @@
 		promo: string | null;
 	};
 	let { contacto }: { contacto: Contacto } = $props();
+	const computadora = new MediaQuery(CONSULTA_COMPUTADORA, false);
 
 	const redes = $derived(
 		[
 			contacto.whatsapp && {
 				nombre: 'WhatsApp',
 				icono: 'whatsapp' as const,
-				href: `https://wa.me/${contacto.whatsapp}`
+				href: enlaceWhatsapp(contacto.whatsapp, '', computadora.current)
 			},
 			contacto.instagram && {
 				nombre: 'Instagram',
