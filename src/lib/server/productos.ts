@@ -5,6 +5,7 @@ import { anotarCambios } from './movimientos.ts';
 import { cambiarExistencia, type Cambio, type Existencias } from '../inventario.ts';
 import { coincide } from '../producto.ts';
 import { referencia, type Lado } from '../referencia.ts';
+import { hasta } from '../tienda.ts';
 import type { Db } from './db/conexion.ts';
 import { registrarNumero, siguienteNumero } from './db/numeros.ts';
 import { catalogo, foto, producto, productoCatalogo } from './db/schema.ts';
@@ -82,6 +83,21 @@ export function filtrar(lista: FilaProducto[], q: string, filtro: Filtro): FilaP
 						: p.lado === filtro)) &&
 			coincide(p, q)
 	);
+}
+
+/**
+ * La lista del panel (RA-03): busca y filtra sobre todas las prendas, pero manda solo las primeras `ver`
+ * (#112). Los conteos de los filtros y los apartados vencidos son siempre de todas.
+ */
+export function listaDelPanel(db: Db, q: string, filtro: Filtro, ver?: string | null) {
+	const todos = listarProductos(db);
+	const lista = filtrar(todos, q, filtro);
+	return {
+		cuentas: contar(todos),
+		vencidos: vencidos(todos),
+		total: lista.length,
+		productos: lista.slice(0, hasta(ver, lista.length))
+	};
 }
 
 export function contar(lista: FilaProducto[]): Record<Filtro, number> {

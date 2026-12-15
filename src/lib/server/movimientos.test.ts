@@ -5,7 +5,8 @@ import { abrir } from './db/conexion';
 import { migraciones } from './db/migraciones';
 import { movimiento, producto } from './db/schema';
 import { sembrar, type DatosCatalogo } from './db/seed';
-import { anotarCambios, historial, mover } from './movimientos';
+import { anotarCambios, historial, mover, totalMovimientos } from './movimientos';
+import { hasta, POR_PAGINA } from '../tienda';
 import { ajustarExistencia, buscarPorNumero, duplicarProducto } from './productos';
 
 const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
@@ -116,5 +117,22 @@ describe('movimientos de inventario (#41)', () => {
 			['S', 3, 'ajuste', 'Conteo inicial']
 		]);
 		cuadra(db, 2);
+	});
+});
+
+describe('historial de a 24 (#112)', () => {
+	it('corta en los más nuevos y "Ver más" trae los anteriores, sin cambiar el orden', () => {
+		const db = base();
+		const p = buscarPorNumero(db, 1)!;
+		for (let i = 0; i < 30; i++) ajustarExistencia(db, 1, 'M', { paso: 1 });
+		const total = totalMovimientos(db, p.id);
+		expect(total).toBe(30);
+		const todos = historial(db, p.id, 1000).map((m) => m.id);
+
+		const primera = historial(db, p.id, hasta(null, total)).map((m) => m.id);
+		expect(primera).toEqual(todos.slice(0, POR_PAGINA));
+		// "Ver más" pide ?ver=48: llegan los 30, los más viejos al final
+		expect(historial(db, p.id, hasta('48', total)).map((m) => m.id)).toEqual(todos);
+		expect(totalMovimientos(db, buscarPorNumero(db, 2)!.id)).toBe(0);
 	});
 });

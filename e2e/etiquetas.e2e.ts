@@ -22,11 +22,17 @@ test('marcar con un filtro, cambiar una talla y la hoja mide 4 × 6 cm al imprim
 	await page.getByRole('link', { name: 'Etiquetas' }).click();
 	await page.getByRole('link', { name: /^Mujer/ }).click();
 	await expect(page).toHaveURL(/filtro=mujer.*marcar=1/);
+	// Las dos más viejas de Mujer (126) están en la última tanda (#112)
+	for (const ver of [48, 72, 96, 120, 144]) {
+		await page.getByRole('button', { name: 'Ver más prendas' }).click();
+		await expect(page).toHaveURL(new RegExp(`ver=${ver}`));
+	}
 	await page.getByRole('checkbox', { name: /MV-001/ }).check();
 	await page.getByRole('checkbox', { name: /MB-002/ }).check();
 	await page.getByRole('button', { name: 'Imprimir etiquetas' }).click();
 
-	await expect(page).toHaveURL(/\/productos\/etiquetas\?n=2&n=1$/);
+	// Con la búsqueda y el filtro, para que "Ver más" vuelva a la misma lista
+	await expect(page).toHaveURL(/\/productos\/etiquetas\?n=2&n=1&filtro=mujer&marcar=1$/);
 	await expect(page.getByText(/^2 prendas · \d+ etiquetas · 1 hoja$/)).toBeVisible();
 
 	const vestido = page.getByRole('group', { name: /MV-001/ });

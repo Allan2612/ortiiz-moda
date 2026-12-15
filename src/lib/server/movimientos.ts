@@ -1,7 +1,7 @@
 // Movimientos de inventario (RI-07, RI-08, #41). producto.tallas guarda las existencias de cada talla
 // y cambia siempre junto con un movimiento, así las existencias son la suma de los movimientos.
 // Una talla sin contar (null) cuenta como 0.
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 import { CANTIDAD_MAX, type Existencias, type Motivo } from '../inventario.ts';
 import type { Db } from './db/conexion.ts';
 import { movimiento, producto, venta } from './db/schema.ts';
@@ -72,7 +72,7 @@ export function mover(db: Consultas, m: Movimiento): Resultado {
 	return { antes, despues };
 }
 
-/** Historial de una prenda, lo más nuevo primero; las ventas traen la clienta si se anotó. */
+/** Los `limite` más nuevos del historial de una prenda; las ventas traen la clienta si se anotó. */
 export function historial(db: Db, productoId: number, limite = 100) {
 	return db
 		.select({
@@ -91,3 +91,11 @@ export function historial(db: Db, productoId: number, limite = 100) {
 		.limit(limite)
 		.all();
 }
+
+/** Cuántos movimientos tiene una prenda, para "Mostrando 24 de 130" (#112). */
+export const totalMovimientos = (db: Db, productoId: number) =>
+	db
+		.select({ n: sql<number>`count(*)` })
+		.from(movimiento)
+		.where(eq(movimiento.productoId, productoId))
+		.get()!.n;
