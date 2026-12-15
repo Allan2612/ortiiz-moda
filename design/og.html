@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Imagen de la marca para compartir (RT-11, #25): 1200 × 630. Se usa cuando la página no tiene foto.
+     Para regenerarla: msedge --headless --hide-scrollbars --window-size=1200,630 --screenshot=static/og.png design/og.html
+     Colores y fuentes del sitio (src/app.css, modo claro). Cuando exista el logo de la dueña (#1), va aquí. -->
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="stylesheet" href="../src/app.css" />
+		<style>
+			@font-face {
+				font-family: 'Cormorant Garamond';
+				font-weight: 600;
+				src: url('../static/fonts/cormorant-garamond-600-latin.woff2') format('woff2');
+			}
+			@font-face {
+				font-family: 'Cormorant Garamond';
+				font-style: italic;
+				font-weight: 500;
+				src: url('../static/fonts/cormorant-garamond-500-italic-latin.woff2') format('woff2');
+			}
+			@font-face {
+				font-family: 'DM Sans';
+				font-weight: 100 1000;
+				src: url('../static/fonts/dm-sans-latin.woff2') format('woff2');
+			}
+			html,
+			body {
+				width: 1200px;
+				height: 630px;
+				margin: 0;
+				overflow: hidden;
+			}
+			body {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				background: var(--bg);
+				color: var(--ink);
+			}
+			.marca {
+				display: grid;
+				align-content: center;
+				gap: 18px;
+				padding: 0 72px;
+			}
+			.logo {
+				font: 600 112px/0.9 'Cormorant Garamond', serif;
+			}
+			.sub {
+				font: 500 22px/1 'DM Sans', sans-serif;
+				letter-spacing: 0.32em;
+				text-transform: uppercase;
+				color: var(--muted);
+			}
+			.regla {
+				width: 72px;
+				height: 2px;
+				margin: 18px 0 6px;
+				background: var(--accent);
+			}
+			.lema {
+				font: italic 500 44px/1.15 'Cormorant Garamond', serif;
+			}
+			.pie {
+				font: 400 24px/1.4 'DM Sans', sans-serif;
+				color: var(--muted);
+			}
+			.lados {
+				display: grid;
+				grid-template-rows: 1fr 1fr;
+			}
+			.lados div {
+				min-height: 0;
+				display: flex;
+				align-items: flex-end;
+				padding: 0 48px 36px;
+				font: 600 84px/1 'Cormorant Garamond', serif;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="marca">
+			<div class="logo">Ortiiz</div>
+			<div class="sub">Moda Studio</div>
+			<div class="regla"></div>
+			<div class="lema">Nueva colección</div>
+			<div class="pie">Mujer y Hombre · Pedidos por WhatsApp</div>
+		</div>
+		<div class="lados">
+			<div class="lado-mujer">Mujer</div>
+			<div class="lado-hombre">Hombre</div>
+		</div>
+	</body>
+</html>

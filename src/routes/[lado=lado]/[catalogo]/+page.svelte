@@ -1,6 +1,7 @@
 <!-- T3 · Catálogo (RT-03, RT-06, RT-10, RT-14). Portada con nombre, cantidad y tallas; pestañas fijas con
      los otros catálogos del lado; cuadrícula de 2 columnas; al final, otros catálogos (nunca un callejón). -->
 <script lang="ts">
+	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
@@ -25,16 +26,16 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{c.nombre} · {NOMBRE[data.lado]} · Ortiiz Moda Studio</title>
-	<meta
-		name="description"
-		content={c.descripcion ||
-			`${c.nombre}: ${cuenta}. Catálogo de ${NOMBRE[data.lado]} de Ortiiz Moda Studio.`}
-	/>
-</svelte:head>
+<Compartir
+	titulo="{c.nombre} · {NOMBRE[data.lado]}"
+	descripcion={c.descripcion ||
+		`Catálogo ${c.nombre} de ${NOMBRE[data.lado]}: ${cuenta}. Pedidos por WhatsApp.`}
+	imagen={PUBLIC_IMG_URL && (c.portada || c.fotoPrenda)
+		? `${PUBLIC_IMG_URL}/${c.portada || c.fotoPrenda}`
+		: null}
+/>
 
-<main class="lado-{data.lado}">
+<main class="tienda lado-{data.lado}">
 	<BarraSuperior
 		atras="/{data.lado}"
 		migas={[{ texto: NOMBRE[data.lado], href: `/${data.lado}` }, { texto: c.nombre }]}
@@ -209,5 +210,16 @@
 		align-items: baseline;
 		justify-content: space-between;
 		padding: 20px 16px 12px;
+	}
+	@media (min-width: 768px) {
+		.grilla {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 32px 16px;
+		}
+	}
+	@media (min-width: 1024px) {
+		.grilla {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 </style>

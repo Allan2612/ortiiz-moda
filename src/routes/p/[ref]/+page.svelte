@@ -1,6 +1,7 @@
 <!-- T6 · Producto (RT-05, RT-06, RT-07, RT-10, RT-14). Galería que se desliza con el dedo y se amplía al
      tocarla; talla (y color si hay varios) como botones; botón fijo para agregar a la bolsa. -->
 <script lang="ts">
+	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { agregar } from '#lib/bolsa.svelte.ts';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
@@ -100,17 +101,21 @@
 	);
 </script>
 
-<svelte:head>
-	<title>{p.nombre} · {p.ref} · Ortiiz Moda Studio</title>
-	<meta
-		name="description"
-		content={[p.nombre, p.precio != null && formato(p.precio), detalles]
-			.filter(Boolean)
-			.join(' · ')}
-	/>
-</svelte:head>
+<Compartir
+	titulo="{p.nombre} · {p.ref}"
+	descripcion={[
+		p.precio != null && formato(p.precio),
+		detalles,
+		p.descripcion,
+		'Pedidos por WhatsApp.'
+	]
+		.filter(Boolean)
+		.join(' · ')}
+	imagen={PUBLIC_IMG_URL && p.fotos[0] ? img(p.fotos[0].url) : null}
+	ruta="/p/{p.ref}"
+/>
 
-<main class="lado-{p.lado}">
+<main class="tienda lado-{p.lado}">
 	<BarraSuperior {atras} {migas} />
 
 	<div class="galeria-caja">
@@ -458,5 +463,26 @@
 		border-radius: 50%;
 		background: var(--surface);
 		color: var(--ink);
+	}
+	/* Computadora: galería a la izquierda (fija al bajar) y datos a la derecha */
+	@media (min-width: 1024px) {
+		main {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			column-gap: 48px;
+			align-items: start;
+		}
+		main > :global(*) {
+			grid-column: 1 / -1;
+		}
+		.galeria-caja {
+			grid-column: 1;
+			position: sticky;
+			top: 68px;
+			margin-top: 16px;
+		}
+		.info {
+			grid-column: 2;
+		}
 	}
 </style>
