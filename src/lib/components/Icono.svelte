@@ -13,6 +13,7 @@
 		tienda: ['M4 9.5L5.5 4.5h13L20 9.5M4.5 9.5v10h15v-10M4 9.5h16M9.5 19.5v-5h5v5'],
 		abajo: ['M6 9l6 6 6-6'],
 		arriba: ['M6 15l6-6 6 6'],
+		grafico: ['M4 20V11M10 20V5M16 20v-7M21 20H3'],
 		percha: ['M10 5.5a2 2 0 1 1 2 2v1.5M12 9l8.5 6.5h-17z'],
 		cuadros: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
 		candado: [

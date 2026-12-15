@@ -1,12 +1,13 @@
 <!-- A14 · Promos (RP-01, RP-02). Tres grupos según el día de hoy en Costa Rica; una promo vencida deja de
-     valer sola, sin apagarla. El interruptor guarda al tocarlo, también sin JavaScript. Lo vendido con cada
-     promo (RP-05) se suma en la fila cuando existan las ventas (#42). -->
+     valer sola, sin apagarla. El interruptor guarda al tocarlo, también sin JavaScript. La fila dice cuánto
+     se cobró en ventas con la promo (RP-05). -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
+	import { precio } from '#lib/precio.ts';
 
 	let { data, form } = $props();
 
@@ -64,6 +65,9 @@
 								<span class="meta">
 									{#if !activa}<span class="tag">Apagada</span>{/if}{p.detalle}
 								</span>
+								{#if p.vendido}
+									<span class="meta num">Vendido con la promo: {precio(p.vendido)}</span>
+								{/if}
 							</span>
 						</a>
 						<form

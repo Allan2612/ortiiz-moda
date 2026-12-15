@@ -122,7 +122,39 @@ export const movimiento = sqliteTable('movimiento', {
 	nota: text('nota'),
 	fecha: text('fecha')
 		.notNull()
+		.default(sql`(datetime('now'))`),
+	/** #42: la venta que bajó (o la anulación que devolvió) esta talla */
+	ventaId: integer('venta_id').references(() => venta.id)
+});
+
+/** #42: una venta (RV-01). fecha es el día de Costa Rica; se anulan, no se borran. */
+export const venta = sqliteTable('venta', {
+	id: integer('id').primaryKey(),
+	fecha: text('fecha').notNull(),
+	clienta: text('clienta'),
+	pago: text('pago', { enum: ['sinpe', 'efectivo', 'otro'] }).notNull(),
+	descuento: integer('descuento').notNull().default(0),
+	total: integer('total').notNull(),
+	anulada: integer('anulada', { mode: 'boolean' }).notNull().default(false),
+	creada: text('creada')
+		.notNull()
 		.default(sql`(datetime('now'))`)
+});
+
+/** Una fila por prenda, talla y promo; referencia y nombre como eran al vender (RP-05). */
+export const ventaItem = sqliteTable('venta_item', {
+	id: integer('id').primaryKey(),
+	ventaId: integer('venta_id')
+		.notNull()
+		.references(() => venta.id, { onDelete: 'cascade' }),
+	productoId: integer('producto_id').references(() => producto.id, { onDelete: 'set null' }),
+	referencia: text('referencia').notNull(),
+	nombre: text('nombre').notNull(),
+	talla: text('talla'),
+	cantidad: integer('cantidad').notNull(),
+	precioLista: integer('precio_lista'),
+	pagado: integer('pagado').notNull(),
+	promoId: integer('promo_id').references(() => promo.id, { onDelete: 'set null' })
 });
 
 export const ajuste = sqliteTable('ajuste', {

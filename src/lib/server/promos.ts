@@ -20,6 +20,7 @@ import { referencia } from '../referencia.ts';
 import type { Db } from './db/conexion.ts';
 import { catalogo, producto, productoCatalogo, promo, promoObjetivo } from './db/schema.ts';
 import { listarProductos } from './productos.ts';
+import { vendidoPorPromo } from './ventas.ts';
 
 export function valoresDeFormulario(fd: FormData): ValoresPromo {
 	const texto = (k: string) => String(fd.get(k) ?? '').trim();
@@ -168,6 +169,8 @@ export type FilaPromo = {
 	etiqueta: string;
 	/** "Lleva 3, paga 2 · Otoño / Invierno · hasta 31 dic" */
 	detalle: string;
+	/** Lo cobrado en ventas con esta promo, sin las anuladas (RP-05) */
+	vendido: number;
 };
 
 /**
@@ -190,6 +193,7 @@ export function listarPromos(db: Db, hoy = diaCR()) {
 			.map((p) => [p.numero, referencia(p.lado, p.tipo, p.numero)])
 	);
 
+	const vendido = vendidoPorPromo(db);
 	const fila = (p: Promo): FilaPromo => {
 		const nombres =
 			p.alcance === 'prendas'
@@ -227,7 +231,8 @@ export function listarPromos(db: Db, hoy = diaCR()) {
 			etiqueta: etiquetaPromo(p),
 			detalle: [tipo, alcance, fechas, p.tipo === 'regalo' ? 'solo aviso' : '']
 				.filter(Boolean)
-				.join(' · ')
+				.join(' · '),
+			vendido: vendido.get(p.id) ?? 0
 		};
 	};
 
@@ -243,7 +248,7 @@ export function listarPromos(db: Db, hoy = diaCR()) {
 	};
 }
 
-/** Las prendas para elegir en el formulario, con los ids de sus catálogos (para la vista previa). */
+/** Las prendas para elegir en el formulario de promos y en Nueva venta, con los ids de sus catálogos. */
 export function prendasParaPromo(db: Db) {
 	const enCatalogos = new Map<number, number[]>();
 	for (const { productoId, catalogoId } of db.select().from(productoCatalogo).all()) {
@@ -256,6 +261,7 @@ export function prendasParaPromo(db: Db) {
 		nombre: p.nombre,
 		precio: p.precio,
 		visible: p.visible,
+		tallas: p.tallas,
 		mini: p.mini,
 		catalogos: enCatalogos.get(p.id) ?? []
 	}));
