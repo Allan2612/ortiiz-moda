@@ -25,9 +25,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 	if (!event.route.id?.startsWith('/[panel]')) return resolve(event);
 
 	if (`/${event.params.panel}` !== ADMIN_PATH) {
-		// Para GET el layout responde el mismo 404 que cualquier página que no existe
-		if (event.request.method === 'GET' || event.request.method === 'HEAD') return resolve(event);
-		return new Response('Not Found', { status: 404 });
+		// La página /[panel] responde el 404 de siempre (su layout). Todo lo demás (páginas, endpoints
+		// +server.ts, cualquier método) pide esa misma página y devuelve su respuesta tal cual: así ninguna
+		// ruta del panel, hoy o futura, se distingue de una página que no existe. El GET de /[panel] no vuelve
+		// a entrar aquí (se resuelve arriba), así que no hay bucle.
+		if (event.route.id === '/[panel]' && event.request.method === 'GET') return resolve(event);
+		return event.fetch(`/${encodeURIComponent(event.params.panel!)}`, {
+			headers: { accept: 'text/html' }
+		});
 	}
 
 	event.locals.conSesion = sesionValida(base(), event.cookies.get('sesion'));
