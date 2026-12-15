@@ -12,7 +12,8 @@ import {
 	filtrar,
 	listarProductos,
 	resumenParaBorrar,
-	ajustarExistencia
+	ajustarExistencia,
+	vencidos
 } from './productos';
 
 const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
@@ -159,5 +160,25 @@ describe('existencias desde la lista (RI-03)', () => {
 		});
 		expect(ajustarExistencia(db, p.numero, 'inventada', { paso: 1 })).toBeNull();
 		expect(ajustarExistencia(db, 99999, t1, { paso: 1 })).toBeNull();
+	});
+});
+
+describe('apartadas (#38)', () => {
+	it('el filtro las cuenta y avisa solo las que vencieron', () => {
+		const db = abrir(':memory:');
+		sembrar(db, datos);
+		db.update(producto)
+			.set({ estado: 'apartado', apartadoHasta: '2026-12-10' })
+			.where(eq(producto.numero, 1))
+			.run();
+		db.update(producto)
+			.set({ estado: 'apartado', apartadoHasta: '2026-12-20' })
+			.where(eq(producto.numero, 2))
+			.run();
+		const lista = listarProductos(db);
+		const apartadas = filtrar(lista, '', 'apartadas');
+		expect(apartadas.every((p) => p.estado === 'apartado')).toBe(true);
+		expect(contar(lista).apartadas).toBe(apartadas.length);
+		expect(vencidos(lista, '2026-12-14').map((p) => p.numero)).toEqual([1]);
 	});
 });

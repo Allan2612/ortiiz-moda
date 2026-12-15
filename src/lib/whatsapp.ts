@@ -1,4 +1,5 @@
 // El pedido sale por WhatsApp (RT-08, D-004): este texto es exactamente lo que verá la dueña.
+import { dias } from './estado.ts';
 import { precio as formato } from './precio.ts';
 
 export type LineaPedido = {
@@ -8,6 +9,8 @@ export type LineaPedido = {
 	color: string;
 	precio: number | null;
 	cantidad: number;
+	/** Por encargo (#38): "3 a 5" */
+	encargo?: string;
 };
 
 /** Suma de lo que tiene precio; las prendas sin precio se confirman por WhatsApp. */
@@ -26,6 +29,7 @@ export function mensajePedido(lineas: LineaPedido[], promo?: string | null): str
 			`${l.cantidad > 1 ? `${l.cantidad} × ` : ''}${l.nombre} (${l.ref})`,
 			l.talla && `Talla ${l.talla}`,
 			l.color && `Color ${l.color.toLowerCase()}`,
+			l.encargo && `Por encargo (${dias(l.encargo)})`,
 			l.precio != null ? formato(l.precio * l.cantidad) : 'precio por confirmar'
 		];
 		return `• ${partes.filter(Boolean).join(' · ')}`;

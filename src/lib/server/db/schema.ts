@@ -45,6 +45,7 @@ export const producto = sqliteTable('producto', {
 		.notNull()
 		.default('disponible'),
 	apartadoHasta: text('apartado_hasta'),
+	apartadoPara: text('apartado_para'),
 	encargoDias: text('encargo_dias'),
 	visible: integer('visible', { mode: 'boolean' }).notNull().default(true),
 	creado: creado()

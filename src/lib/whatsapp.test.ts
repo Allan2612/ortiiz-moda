@@ -44,6 +44,12 @@ describe('mensaje del pedido', () => {
 		expect(subtotal([sinPrecio, camiseta])).toBe(11000);
 	});
 
+	it('por encargo dice los días en la línea (#38)', () => {
+		expect(mensajePedido([{ ...camiseta, encargo: '3 a 5' }])).toContain(
+			' · Por encargo (3 a 5 días) · '
+		);
+	});
+
 	it('el link de wa.me lleva el texto completo, también saltos de línea, ₡ y ×', () => {
 		const texto = mensajePedido([camiseta]);
 		const url = new URL(enlaceWhatsapp('50688887777', texto));

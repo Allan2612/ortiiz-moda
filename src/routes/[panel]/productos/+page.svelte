@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
+	import { fechaCorta, vencido } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
 
 	let { data, form } = $props();
@@ -20,7 +21,13 @@
 	const enlaceFiltro = (filtro: string) =>
 		`${lista}?${new URLSearchParams(data.q ? { q: data.q, filtro } : { filtro }).toString()}`;
 
-	const NOMBRES = { todos: 'Todos', mujer: 'Mujer', hombre: 'Hombre', ocultos: 'Ocultos' } as const;
+	const NOMBRES = {
+		todos: 'Todos',
+		mujer: 'Mujer',
+		hombre: 'Hombre',
+		apartadas: 'Apartadas',
+		ocultos: 'Ocultos'
+	} as const;
 
 	const aviso = $derived.by(() => {
 		if (form?.error) return form.error;
@@ -152,6 +159,26 @@
 
 	<p class="aviso small" role="status">{anuncio || aviso}</p>
 
+	{#if data.vencidos.length}
+		<!-- RA-13: un apartado vencido no se libera solo; la dueña lo pasa a Disponible o le da más días -->
+		<div class="vencidos small">
+			<p>
+				<span class="fuerte">
+					{data.vencidos.length === 1
+						? 'Venció 1 apartado'
+						: `Vencieron ${data.vencidos.length} apartados`}:
+				</span>
+				{#each data.vencidos as p, i (p.numero)}{i ? ', ' : ''}<a
+						class="lnk"
+						href="{lista}/{p.numero}"
+					>
+						{p.nombre} ({p.referencia})
+					</a>{/each}.
+			</p>
+			<p class="muted">Siguen apartadas en la tienda hasta que las cambie.</p>
+		</div>
+	{/if}
+
 	{#if data.cuentas.todos === 0}
 		<div class="vacio">
 			<p class="t2">Todavía no hay prendas</p>
@@ -179,9 +206,22 @@
 							<span class="meta num">
 								{p.referencia} · {p.precio == null ? 'Sin precio' : precio(p.precio)}
 							</span>
-							{#if !visible || p.catalogos.length}
+							{#if !visible || p.catalogos.length || p.estado !== 'disponible'}
 								<span class="meta">
-									{#if !visible}<span class="tag">Oculto</span>{/if}{p.catalogos.join(', ')}
+									{#if !visible}<span class="tag">
+											Oculto
+										</span>{/if}{#if p.estado === 'apartado'}<span
+											class="tag"
+											class:vencida={vencido(p.apartadoHasta)}
+										>
+											{!p.apartadoHasta
+												? 'Apartada'
+												: vencido(p.apartadoHasta)
+													? `Apartada · venció ${fechaCorta(p.apartadoHasta)}`
+													: `Apartada hasta ${fechaCorta(p.apartadoHasta)}`}
+										</span>{:else if p.estado === 'encargo'}<span class="tag">
+											Por encargo
+										</span>{/if}{p.catalogos.join(', ')}
 								</span>
 							{/if}
 						</span>
@@ -526,6 +566,17 @@
 		color: var(--muted);
 		font-size: 12px;
 		line-height: 16px;
+	}
+	.tag.vencida {
+		box-shadow: inset 0 0 0 1px var(--estado-agotado);
+	}
+	.vencidos {
+		display: grid;
+		gap: 4px;
+		margin: 12px 16px 0;
+		padding: 12px 14px;
+		border-left: 3px solid var(--estado-agotado);
+		background: var(--surface);
 	}
 	.peligro {
 		color: var(--estado-agotado);

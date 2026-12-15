@@ -1,4 +1,5 @@
 // Lo que comparten el formulario de producto (navegador) y el servidor (RA-04).
+import type { EstadoPrenda } from './estado.ts';
 import { numeroDeReferencia, type Lado } from './referencia.ts';
 
 export const TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'Única'] as const;
@@ -28,6 +29,11 @@ export type Valores = {
 	visible: boolean;
 	/** Claves de las fotos en orden; la primera es la principal */
 	fotos: string[];
+	/** #38: disponible, apartado (hasta una fecha, para alguien) o encargo (días de entrega) */
+	estado: EstadoPrenda;
+	apartadoHasta: string;
+	apartadoPara: string;
+	encargoDias: string;
 };
 
 export type Errores = Partial<Record<keyof Valores | 'general', string>>;

@@ -194,7 +194,7 @@ sesion             id (token aleatorio, guardado como hash), expira
 intento_login      ip, momento
 ```
 
-- **Migraciones (D-026)**: SQL escrito a mano en `src/lib/server/db/migraciones.ts`, aplicado al arrancar el servidor (hook `init`) y registrado en la tabla `migracion`. `schema.ts` describe las mismas tablas para las consultas tipadas de Drizzle; un test compara columnas y `NOT NULL` de los dos. En #10 están `catalogo`, `tipo_prenda`, `producto`, `producto_catalogo`, `foto`, `ajuste`, `sesion` e `intento_login`; `promo`, `venta`, `venta_item` y `movimiento` llegan con sus issues (#41-#44) en migraciones nuevas.
+- **Migraciones (D-026)**: SQL escrito a mano en `src/lib/server/db/migraciones.ts`, aplicado al arrancar el servidor (hook `init`) y registrado en la tabla `migracion`. `0002_apartado_para` (#38) agrega para quién está apartada la prenda. `schema.ts` describe las mismas tablas para las consultas tipadas de Drizzle; un test compara columnas y `NOT NULL` de los dos. En #10 están `catalogo`, `tipo_prenda`, `producto`, `producto_catalogo`, `foto`, `ajuste`, `sesion` e `intento_login`; `promo`, `venta`, `venta_item` y `movimiento` llegan con sus issues (#41-#44) en migraciones nuevas.
 - **Seed**: `npm run seed` carga `datos/catalogo-actual.json` en una transacción si la base no tiene prendas (nunca pisa datos). Las 8 prendas sin precio quedan ocultas. El número más alto usado se guarda en `ajuste.ultimo_numero`, para no reutilizar números de prendas borradas.
 - `tallas` es JSON: `{"S": null, "M": 2, "L": 0}`. Valor `null` = sin cantidad (disponible).
 - Lado de un producto = lados de sus catálogos. "Todo" es una consulta, no una tabla.

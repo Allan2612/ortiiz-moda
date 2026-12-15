@@ -331,3 +331,30 @@ describe('sitemap', () => {
 		expect(new Set(rutas).size).toBe(rutas.length);
 	});
 });
+
+describe('apartada y por encargo en la tienda (#38)', () => {
+	it('la tarjeta, la prenda y la bolsa dicen el estado', () => {
+		const db = base();
+		const [c] = catalogosVisibles(db, 'mujer');
+		const [ida, idb] = prendasDe(db, idDe(db, c.nombre));
+		db.update(producto)
+			.set({ estado: 'apartado', apartadoHasta: '2026-12-29' })
+			.where(eq(producto.id, ida))
+			.run();
+		db.update(producto)
+			.set({ estado: 'encargo', encargoDias: '3 a 5' })
+			.where(eq(producto.id, idb))
+			.run();
+		const [a, b] = catalogoDeTienda(db, 'mujer', c.slug)!.prendas;
+
+		expect(a).toMatchObject({ apartada: true, encargo: '' });
+		expect(b).toMatchObject({ apartada: false, encargo: 'Por encargo · 3 a 5 días' });
+		expect(prendaDeTienda(db, b.ref)).toMatchObject({
+			encargoDias: '3 a 5',
+			encargo: 'Por encargo · 3 a 5 días'
+		});
+		const bolsa = estadoBolsa(db, [a.ref, b.ref]);
+		expect(bolsa[a.ref]).toMatchObject({ apartada: true, encargo: null });
+		expect(bolsa[b.ref]).toMatchObject({ apartada: false, encargo: '3 a 5' });
+	});
+});
