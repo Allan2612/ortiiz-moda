@@ -107,6 +107,12 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 - **SSH**: en `~/.ssh/config` de la compu, `Host ortiiz.com` con `User ortiiz` e `IdentityFile ~/.ssh/ortiiz_droplet`.
 - **`.env` de producción**: solo existe en el droplet (permiso 600). Se crea una vez con `ssh -t ortiiz@ortiiz.com 'cd ~/ortiiz-moda && sh scripts/env-produccion.sh'`, que pide la contraseña del panel y las claves de R2 sin mostrarlas e inventa la dirección del panel (`/panel-` + 12 letras y números al azar). Ni las claves ni la dirección pasan por el repo.
 - **Caddy** (`Caddyfile`): certificados de Let's Encrypt automáticos para `ortiiz.com` y `www` (se renuevan solos), `www` → raíz con la misma ruta, HTTP → HTTPS, compresión zstd/gzip, HTTP/3 y encabezados de seguridad (ver Seguridad). Para probar en local: `DOMINIO=localhost`.
+- **Carga inicial en producción** (#32, hecha el 2026-12-14): la imagen no trae `scripts/` ni `datos/`, así que se corre la semilla del repo del droplet con el Node y las dependencias de la imagen. Antes se copia la base dentro del volumen:
+  ```
+  docker compose -f compose.prod.yaml exec -T app node -e "new (require('better-sqlite3'))('/data/ortiiz.db').backup('/data/antes-carga.db')"
+  docker compose -f compose.prod.yaml run --rm --no-deps -T -v "$PWD:/app/repo:ro" -w /app/repo --entrypoint node app scripts/seed.ts
+  ```
+  El repo va dentro de `/app` para que encuentre `/app/node_modules`. La semilla no hace nada si ya hay prendas.
 - `compose.prod.yaml` fija `DATABASE_PATH=/data/ortiiz.db` (gana al `.env`): si la base quedara fuera del volumen, cada deploy la borraría.
 - Medido en el droplet con la app publicada: 415 MB de RAM usados de 961 MB (56 % libre, RNF-04), Caddy ~60 MB, app ~26 MB; 5,4 GB de disco.
 
