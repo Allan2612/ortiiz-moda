@@ -16,7 +16,7 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RT-08 | **Pedir por WhatsApp**: botón que abre WhatsApp con el mensaje armado (referencia, nombre, talla, color, cantidad, precio, subtotal) | El mensaje se arma igual en Android e iPhone; número tomado de Ajustes. Hecho (#24): `lib/whatsapp.ts` arma el texto que la bolsa muestra antes de enviar; `wa.me` con el número de Ajustes; nota de SINPE y promo vigente. Falta probarlo en celulares reales (#33) |
 | RT-09 | **Pie** con SINPE, WhatsApp, redes y texto de promo vigente | Datos tomados de Ajustes. Hecho (#21): lo que no está configurado no aparece |
 | RT-10 | **Inventario en tienda** según modo (ver RI) | Modo apagado: no aparece nada de stock. Hecho en catálogo, Todo y prenda (#22, #23): "Agotado", tallas tachadas y "Quedan N" |
-| RT-11 | **Vista previa al compartir**: cada catálogo y producto tiene título, descripción e imagen Open Graph | Al pegar el link en WhatsApp se ve la foto y el nombre |
+| RT-11 | **Vista previa al compartir**: cada catálogo y producto tiene título, descripción e imagen Open Graph | Al pegar el link en WhatsApp se ve la foto y el nombre. Hecho (#25) en Inicio, lados, catálogo, Todo y prenda: la foto de la prenda o del catálogo y, si no hay, la imagen de la marca (`static/og.png`). Falta probarlo en WhatsApp con fotos reales |
 | RT-12 | **No hay acceso visible al panel** desde la tienda | Ningún enlace, botón ni texto lleva al panel. Comprobado en Inicio y en las páginas de lado (#21) |
 | RT-13 | *(Propuesto)* **Ordenar y filtrar** en catálogo y en Todo: orden (nuevo, precio ↑, precio ↓) y talla, en una hoja inferior | El botón muestra cuántas prendas quedan antes de aplicar |
 | RT-15 | **Estado de la prenda en la tienda**: "Apartada" (no se puede agregar a la bolsa) y "Por encargo · 3 a 5 días" (sí se agrega; el mensaje de WhatsApp lo dice) | |
@@ -104,5 +104,5 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 | RNF-06 | Ningún secreto en el repositorio (repo público) |
 | RNF-07 | Mismo entorno de desarrollo para todo el equipo vía Docker |
 | RNF-08 | Solo español (es-CR), precios en colones con formato `₡3.500` |
-| RNF-09 | Tienda y panel no indexan el panel (`robots.txt` + `noindex`) |
+| RNF-09 | Tienda y panel no indexan el panel (`robots.txt` + `noindex`) | Hecho (#25): `robots.txt` no nombra el panel y deja fuera `/bolsa`; el panel manda `x-robots-tag: noindex`; `sitemap.xml` solo trae la tienda |
 | RNF-10 | Modo claro y oscuro (D-013): sigue `prefers-color-scheme` del celular, con interruptor manual guardado en el navegador; sin parpadeo al cargar; contraste AA en ambos modos |
