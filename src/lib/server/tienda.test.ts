@@ -13,6 +13,7 @@ import {
 	catalogosVisibles,
 	inicio,
 	prendasVisibles,
+	rutasPublicas,
 	todo
 } from './tienda';
 
@@ -160,6 +161,7 @@ describe('página de catálogo', () => {
 		expect(r.prendas[1].foto).toBeNull();
 		expect(r.prendas[0].ref).toMatch(/^M[A-Z]-\d{3,}$/);
 		expect(r.tallas).toMatch(/^Talla/);
+		expect(r.fotoPrenda).toBe('fotos/a.webp'); // la grande de la primera prenda con foto, para compartir
 	});
 
 	it('oculto, de otro lado, inexistente o sin prendas visibles: no está', () => {
@@ -316,5 +318,16 @@ describe('estado de la bolsa', () => {
 		db.update(ajuste).set({ valor: 'cantidades' }).where(eq(ajuste.clave, 'inventario_modo')).run();
 		expect(estadoBolsa(db, [a.ref])[a.ref].tallas).toEqual({ S: 0, M: 2, L: 20 });
 		expect(estadoBolsa(db, [])).toEqual({});
+	});
+});
+
+describe('sitemap', () => {
+	it('lista lados, catálogos y solo las prendas visibles', () => {
+		const db = base();
+		const rutas = rutasPublicas(db);
+		expect(rutas.slice(0, 4)).toEqual(['/', '/mujer', '/hombre', '/todo']);
+		expect(rutas).toContain('/mujer/otono-invierno');
+		expect(rutas.filter((r) => r.startsWith('/p/'))).toHaveLength(prendasVisibles(db));
+		expect(new Set(rutas).size).toBe(rutas.length);
 	});
 });

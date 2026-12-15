@@ -87,17 +87,39 @@ export const prendasVisibles = (db: Db, lado?: Lado) =>
 		.where(and(visible, lado ? eq(producto.lado, lado) : undefined))
 		.get()!.n;
 
+/** La foto de un lado (Inicio y vista previa al compartir): la portada del primer catálogo que tenga una; si
+ *  ninguno tiene, la foto de la prenda más nueva del lado. */
+export const fotoDeLado = (db: Db, catalogos: CatalogoTienda[], l: Lado) =>
+	catalogos.find((c) => c.lado === l && c.portada)?.portada ??
+	fotosNuevas(db, 1, l)[0]?.url ??
+	null;
+
+/** Rutas públicas para el sitemap (#25): lados, Todo, catálogos visibles con prendas y prendas visibles. */
+export function rutasPublicas(db: Db): string[] {
+	const prendas = db
+		.select({ lado: producto.lado, tipo: producto.tipo, numero: producto.numero })
+		.from(producto)
+		.where(visible)
+		.orderBy(asc(producto.numero))
+		.all();
+	return [
+		'/',
+		'/mujer',
+		'/hombre',
+		'/todo',
+		...catalogosVisibles(db).map((c) => `/${c.lado}/${c.slug}`),
+		...prendas.map((p) => `/p/${referencia(p.lado, p.tipo, p.numero)}`)
+	];
+}
+
 /** Inicio: Mujer y Hombre con su foto y cantidades, "Todo" con mosaico y el carrusel de catálogos. */
 export function inicio(db: Db) {
 	const catalogos = catalogosVisibles(db);
 	const lado = (l: Lado): LadoInicio => {
-		const suyos = catalogos.filter((c) => c.lado === l);
-		// La portada del primer catálogo; si no tiene, la foto de la prenda más nueva del lado
-		const conPortada = suyos.find((c) => c.portada);
 		return {
-			catalogos: suyos.length,
+			catalogos: catalogos.filter((c) => c.lado === l).length,
 			prendas: prendasVisibles(db, l),
-			foto: conPortada?.portada ?? fotosNuevas(db, 1, l)[0]?.url ?? null
+			foto: fotoDeLado(db, catalogos, l)
 		};
 	};
 	return {
@@ -198,6 +220,16 @@ export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string) {
 		slug: c.slug,
 		descripcion: c.descripcion,
 		portada: c.portadaUrl,
+		// Sin portada, la vista previa al compartir usa la foto grande de la primera prenda que tenga
+		fotoPrenda:
+			db
+				.select({ url: foto.url })
+				.from(productoCatalogo)
+				.innerJoin(producto, and(eq(producto.id, productoCatalogo.productoId), visible))
+				.innerJoin(foto, eq(foto.productoId, producto.id))
+				.where(eq(productoCatalogo.catalogoId, c.id))
+				.orderBy(asc(productoCatalogo.orden), asc(producto.numero), asc(foto.orden))
+				.get()?.url ?? null,
 		tallas: rangoTallas(filas.map((f) => Object.keys(f.tallas))),
 		prendas: filas.map((f) => aTarjeta(f, modo))
 	};

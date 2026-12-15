@@ -155,6 +155,7 @@ src/
     p/[ref]/                    detalle de producto (`?de=` es el catálogo de donde vino, para la miga)
     bolsa/                      líneas, mensaje exacto y botón a wa.me; se arma en el navegador
     bolsa/estado/               GET ?refs=: cómo están hoy esas prendas (nombre, precio, foto y cuántas hay por talla)
+    sitemap.xml/, robots.txt/   GET: lados, catálogos y prendas visibles; robots no nombra el panel (#25)
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
       productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
       productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)

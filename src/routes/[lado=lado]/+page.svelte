@@ -1,6 +1,8 @@
 <!-- T2 · Catálogos de Mujer u Hombre (RT-02, RT-06). El primero sale destacado y el resto en cuadrícula;
      el selector cambia de lado sin volver al Inicio. -->
 <script lang="ts">
+	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import Compartir from '#lib/components/Compartir.svelte';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
@@ -13,13 +15,13 @@
 	const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
 </script>
 
-<svelte:head>
-	<title>Catálogos de {nombre} · Ortiiz Moda Studio</title>
-	<meta
-		name="description"
-		content="Catálogos de {nombre} de Ortiiz Moda Studio. Pedidos por WhatsApp."
-	/>
-</svelte:head>
+<Compartir
+	titulo="Catálogos de {nombre}"
+	descripcion="{data.catalogos.length
+		? `${plural(data.catalogos.length, 'catálogo', 'catálogos')} y ${plural(data.prendas, 'prenda', 'prendas')} de ${nombre}`
+		: `Catálogos de ${nombre}`}. Pedidos por WhatsApp."
+	imagen={PUBLIC_IMG_URL && data.foto ? `${PUBLIC_IMG_URL}/${data.foto}` : null}
+/>
 
 <main class="tienda lado-{data.lado}">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Catálogos' }]} />

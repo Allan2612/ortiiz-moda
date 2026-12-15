@@ -62,7 +62,10 @@
 	const plural = (n: number) => `${n} ${n === 1 ? 'prenda' : 'prendas'}`;
 </script>
 
-<svelte:head><title>Tu bolsa · Ortiiz Moda Studio</title></svelte:head>
+<svelte:head>
+	<title>Tu bolsa · Ortiiz Moda Studio</title>
+	<meta name="robots" content="noindex" />
+</svelte:head>
 
 <main class="tienda lado-base" style:--ancho="720px">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Bolsa' }]} />

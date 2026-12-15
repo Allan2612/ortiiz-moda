@@ -1,6 +1,7 @@
 <!-- T6 · Producto (RT-05, RT-06, RT-07, RT-10, RT-14). Galería que se desliza con el dedo y se amplía al
      tocarla; talla (y color si hay varios) como botones; botón fijo para agregar a la bolsa. -->
 <script lang="ts">
+	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { agregar } from '#lib/bolsa.svelte.ts';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
@@ -100,15 +101,19 @@
 	);
 </script>
 
-<svelte:head>
-	<title>{p.nombre} · {p.ref} · Ortiiz Moda Studio</title>
-	<meta
-		name="description"
-		content={[p.nombre, p.precio != null && formato(p.precio), detalles]
-			.filter(Boolean)
-			.join(' · ')}
-	/>
-</svelte:head>
+<Compartir
+	titulo="{p.nombre} · {p.ref}"
+	descripcion={[
+		p.precio != null && formato(p.precio),
+		detalles,
+		p.descripcion,
+		'Pedidos por WhatsApp.'
+	]
+		.filter(Boolean)
+		.join(' · ')}
+	imagen={PUBLIC_IMG_URL && p.fotos[0] ? img(p.fotos[0].url) : null}
+	ruta="/p/{p.ref}"
+/>
 
 <main class="tienda lado-{p.lado}">
 	<BarraSuperior {atras} {migas} />
