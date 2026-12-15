@@ -12,6 +12,9 @@ export const DIAS_ENCARGO = '3 a 5';
 export const diaCR = (d: Date = new Date()) =>
 	d.toLocaleDateString('en-CA', { timeZone: 'America/Costa_Rica' });
 
+/** Día de Costa Rica de una fecha que SQLite guardó en UTC ("2026-12-15 03:10:00" → "2026-12-14"). */
+export const diaDeFecha = (utc: string) => diaCR(new Date(`${utc.replace(' ', 'T')}Z`));
+
 /** YYYY-MM-DD más `n` días (cuenta en UTC: sin horarios de verano de por medio). */
 export function sumarDias(dia: string, n: number) {
 	const d = new Date(`${dia}T00:00:00Z`);
