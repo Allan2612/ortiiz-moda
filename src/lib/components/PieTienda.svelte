@@ -52,6 +52,16 @@
 {/if}
 
 <footer class="pie">
+	<img
+		class="sello"
+		src="/logo-256.webp"
+		srcset="/logo-128.webp 128w, /logo-256.webp 256w"
+		sizes="88px"
+		width="88"
+		height="88"
+		alt=""
+		loading="lazy"
+	/>
 	<p class="logo">Ortiiz</p>
 	<p class="logo-sub">Moda Studio</p>
 	<p class="small muted">
