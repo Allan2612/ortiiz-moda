@@ -1,0 +1,80 @@
+// Los dos flujos que importan (#27), a 375 px: comprar por WhatsApp y publicar/ocultar desde el panel.
+import { expect, test } from '@playwright/test';
+import { CLAVE, PANEL, WHATSAPP } from './datos.ts';
+
+test('compra: Inicio → catálogo → prenda → bolsa → link de WhatsApp', async ({ page }) => {
+	await page.goto('/');
+	await page
+		.getByRole('navigation', { name: 'Elegir colección' })
+		.getByRole('link', { name: /^Mujer/ })
+		.click();
+	await page.getByRole('link', { name: /Otoño \/ Invierno/ }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Otoño / Invierno');
+
+	await page.getByRole('link', { name: /Vestido color café/ }).click();
+	await expect(page).toHaveURL(/\/p\/MV-001/);
+
+	// Sin talla no se agrega: avisa
+	const agregar = page.getByRole('button', { name: /Agregar a la bolsa/ });
+	await agregar.click();
+	await expect(page.getByRole('alert')).toContainText('talla');
+
+	await page.getByRole('radio', { name: 'M', exact: true }).check({ force: true });
+	await expect(agregar).toContainText('Talla M');
+	await agregar.click();
+	await expect(page.getByRole('status')).toContainText('Agregada a la bolsa');
+
+	await page.getByRole('link', { name: 'Ver bolsa' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tu bolsa');
+
+	const mensaje = (await page.locator('pre.mensaje').innerText()).trim();
+	expect(mensaje).toContain('Vestido color café (MV-001) · Talla M');
+	expect(mensaje).toContain('Total: ₡3.500');
+
+	// El link lleva al número de la tienda con exactamente el mensaje que se ve
+	const pedir = page.getByRole('link', { name: /Pedir por WhatsApp/ });
+	const href = new URL((await pedir.getAttribute('href'))!);
+	expect(href.origin + href.pathname).toBe(`https://wa.me/${WHATSAPP}`);
+	expect(href.searchParams.get('text')).toBe(mensaje);
+	await expect(pedir).toHaveAttribute('target', '_blank');
+});
+
+test('panel: crear prenda → sale en la tienda → ocultarla → ya no sale', async ({ page }) => {
+	await page.goto(`${PANEL}/entrar`);
+	await page.getByLabel('Contraseña').fill(CLAVE);
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+
+	const nombre = `Blusa de prueba ${Date.now()}`;
+	await page.goto(`${PANEL}/productos/nuevo`);
+	await page.getByLabel('Nombre').fill(nombre);
+	await page.getByRole('radio', { name: 'Mujer' }).check({ force: true });
+	await page.getByLabel('Tipo de prenda').selectOption({ label: 'Blusa / top / body' });
+	await page.getByLabel('Precio').fill('9900');
+	await page.getByRole('checkbox', { name: 'M', exact: true }).check({ force: true });
+	await page.getByRole('switch', { name: /Visible en la tienda/ }).check({ force: true });
+	await page.getByRole('button', { name: 'Crear producto' }).click();
+
+	await expect(page).toHaveURL(/aviso=creado/);
+	const ref = new URL(page.url()).searchParams.get('ref')!;
+	expect(ref).toMatch(/^MB-\d{3}$/);
+
+	// En la tienda: su página y lo primero en Todo (lo más nuevo)
+	await page.goto(`/p/${ref}`);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(nombre);
+	await page.goto('/todo');
+	await expect(page.getByRole('link', { name: new RegExp(nombre) })).toBeVisible();
+
+	// Ocultarla desde la lista del panel
+	await page.goto(`${PANEL}/productos`);
+	const interruptor = page.getByRole('switch', { name: `Visible en la tienda: ${nombre}` });
+	await expect(interruptor).toHaveAttribute('aria-checked', 'true');
+	await interruptor.click();
+	await expect(interruptor).toHaveAttribute('aria-checked', 'false');
+
+	// Ya no está: ni en Todo ni su página
+	await page.goto('/todo');
+	await expect(page.getByRole('link', { name: new RegExp(nombre) })).toHaveCount(0);
+	const r = await page.goto(`/p/${ref}`);
+	expect(r?.status()).toBe(404);
+});

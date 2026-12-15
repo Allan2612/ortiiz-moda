@@ -18,7 +18,7 @@ Catálogo web de ropa (tienda pública + panel admin) para **Ortiiz Ink Tatto ·
 
 ## Al terminar cada tarea (siempre)
 
-1. Correr `npm test` (y `npm run check`) si hay código.
+1. Correr `npm test` (y `npm run check`) si hay código; `npm run test:e2e` si toca la tienda o el panel.
 2. Actualizar en el mismo cambio los docs afectados:
    - cambió un requisito → `requisitos.md`
    - se tomó una decisión → nueva fila en `decisiones.md`
@@ -54,7 +54,7 @@ docker compose down -v         # apaga y borra volúmenes (node_modules y S3 loc
 bash scripts/deploy.sh         # publica main en https://ortiiz.com (droplet, ver docs/arquitectura.md)
 ```
 
-Sin Docker: `npm ci`, `npm run dev`, `npm test`, `npm run check`, `npm run build`, `npm run lint`.
+Sin Docker: `npm ci`, `npm run dev`, `npm test`, `npm run test:e2e`, `npm run check`, `npm run build`, `npm run lint`.
 
 - SvelteKit 3: la configuración va en `vite.config.ts` (ya no existe `svelte.config.js`) y `src/lib` se importa como `#lib/archivo.ts`.
 - `.npmrc` instala con `ignore-scripts`: si un paquete nativo lo necesita, se revisa y se corre `npm rebuild <paquete>` solo para ese (`better-sqlite3` 13 ya trae sus binarios y no lo necesita).
