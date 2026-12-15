@@ -65,7 +65,7 @@ test('panel: crear prenda → sale en la tienda → ocultarla → ya no sale', a
 	await page.goto(`${PANEL}/productos/nuevo`);
 	await page.getByLabel('Nombre').fill(nombre);
 	await page.getByRole('radio', { name: 'Mujer' }).check({ force: true });
-	await page.getByLabel('Tipo de prenda').selectOption({ label: 'Blusa / top / body' });
+	await page.getByRole('radio', { name: 'B Blusa' }).check({ force: true });
 	await page.getByLabel('Precio').fill('9900');
 	await page.getByRole('checkbox', { name: 'M', exact: true }).check({ force: true });
 	await page.getByRole('switch', { name: /Visible en la tienda/ }).check({ force: true });
@@ -119,7 +119,7 @@ test('tipos de prenda: agregar una letra, usarla en una prenda y borrarla', asyn
 	// Ya se elige en el formulario y arma la referencia con la G
 	await page.goto(`${PANEL}/productos/nuevo`);
 	await page.getByRole('radio', { name: 'Hombre' }).check({ force: true });
-	await page.getByLabel('Tipo de prenda').selectOption({ label: 'Gorra' });
+	await page.getByRole('radio', { name: 'G Gorra' }).check({ force: true });
 	await expect(page.locator('#numero-ref')).toContainText(/HG-\d{3}/);
 
 	// Una en uso no tiene "Borrar"; la G sin prendas sí

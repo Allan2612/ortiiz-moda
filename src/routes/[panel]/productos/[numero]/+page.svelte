@@ -104,7 +104,8 @@
 				await update({ reset: false });
 				enviando = false;
 				await tick();
-				document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+				// El tipo son radios (no llevan aria-invalid): se enfoca el primero
+				document.querySelector<HTMLElement>('[aria-invalid="true"], .invalido input')?.focus();
 			};
 		}}
 	>
@@ -136,22 +137,30 @@
 				</div>
 			</fieldset>
 
-			<div class="campo">
-				<label for="tipo">Tipo de prenda</label>
-				<select
-					id="tipo"
-					name="tipo"
-					class="entrada"
-					bind:value={tipo}
-					aria-invalid={!!e.tipo}
-					aria-describedby={ayuda('tipo')}
-				>
-					<option value="" disabled>Elegir…</option>
+			<!-- A19: radios con estilo, como Lado; sin JavaScript y con teclado -->
+			<fieldset class="campo" aria-describedby={ayuda('tipo')}>
+				<legend>Tipo de prenda</legend>
+				<div class="tipos" class:invalido={!!e.tipo}>
 					{#each data.tipos as t (t.letra)}
-						<option value={t.letra}>{t.nombre}</option>
+						<label>
+							<input type="radio" name="tipo" value={t.letra} bind:group={tipo} />{t.letra}
+							<small>{t.corto}</small>
+						</label>
 					{/each}
-				</select>
+				</div>
 				{#if e.tipo}<p id="tipo-error" class="error">{e.tipo}</p>{/if}
+			</fieldset>
+
+			<div id="numero-ref" class="refbox" aria-live="polite">
+				<p class="small">Referencia</p>
+				{#if ref}
+					<p class="ref num">{ref}</p>
+					{#if data.nuevo && numero === data.valores.numero}
+						<p class="small">Siguiente número libre</p>
+					{/if}
+				{:else}
+					<p class="fuerte">Elija el tipo para verla</p>
+				{/if}
 			</div>
 
 			<div class="dos">
@@ -171,9 +180,6 @@
 						<span class="etiqueta" id="numero-etiqueta">Número</span>
 						<p class="entrada fija num" aria-labelledby="numero-etiqueta">{numero}</p>
 					{/if}
-					<p id="numero-ref" class="small muted">
-						{#if ref}Referencia <b class="num">{ref}</b>{:else}Elija el tipo para ver la referencia{/if}
-					</p>
 					{#if e.numero}<p id="numero-error" class="error">{e.numero}</p>{/if}
 				</div>
 				<div class="campo">
@@ -560,13 +566,69 @@
 		color: var(--on-accent);
 		font-weight: 600;
 	}
+	/* Tipo: letra grande y nombre corto, 4 por fila (A19) */
+	.tipos {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 6px;
+	}
+	.tipos label {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: 56px;
+		padding: 6px 2px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+		font:
+			700 18px/22px 'DM Sans',
+			sans-serif;
+		text-align: center;
+		cursor: pointer;
+	}
+	.tipos small {
+		max-width: 100%;
+		font:
+			500 11px/14px 'DM Sans',
+			sans-serif;
+		color: var(--muted);
+		overflow-wrap: anywhere;
+	}
+	.tipos label:has(:checked) {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
+	}
+	.tipos label:has(:checked) small {
+		color: inherit;
+	}
+	.tipos.invalido label {
+		border-color: var(--estado-agotado);
+	}
+	/* Referencia grande (A19): ink sobre soft, nunca muted (regla 11) */
+	.refbox {
+		padding: 14px 16px;
+		border-radius: 2px;
+		background: var(--soft);
+		color: var(--ink);
+	}
+	.ref {
+		font:
+			700 34px/38px 'DM Sans',
+			sans-serif;
+		letter-spacing: 0.02em;
+	}
 	.seg label:has(:focus-visible),
+	.tipos label:has(:focus-visible),
 	.tallas label:has(:focus-visible),
 	.chip:has(:focus-visible) {
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 	.seg input,
+	.tipos input,
 	.tallas input,
 	.chip input {
 		position: absolute;
