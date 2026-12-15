@@ -37,4 +37,23 @@ describe('firma SigV4', () => {
 		expect(webp).toContain('X-Amz-SignedHeaders=content-length%3Bcontent-type%3Bhost');
 		expect(webp).not.toBe(otroTamano);
 	});
+
+	it('firma también la consulta de la URL (listar un bucket)', () => {
+		const opciones = { segundos: 60, ahora: new Date('2026-12-14T00:00:00Z') };
+		const sola = firmar('GET', new URL('https://r2.test/ortiiz-img/'), aws, opciones);
+		const lista = new URL(
+			firmar(
+				'GET',
+				new URL('https://r2.test/ortiiz-img/?list-type=2&continuation-token=a/b+c'),
+				aws,
+				opciones
+			)
+		);
+		expect(lista.searchParams.get('list-type')).toBe('2');
+		expect(lista.searchParams.get('continuation-token')).toBe('a/b c');
+		expect(lista.search).toContain('continuation-token=a%2Fb%20c');
+		expect(lista.searchParams.get('X-Amz-Signature')).not.toBe(
+			new URL(sola).searchParams.get('X-Amz-Signature')
+		);
+	});
 });
