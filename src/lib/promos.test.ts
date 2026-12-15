@@ -384,4 +384,11 @@ describe('validación', () => {
 		expect(errores({ desde: '2026-12-20', hasta: '2026-12-20' })).toEqual({});
 		expect(errores({ desde: '2026-12-20' })).toEqual({});
 	});
+
+	it('una fecha imposible es "Fecha no válida", no un error del servidor', () => {
+		for (const dia of ['2026-13-01', '2026-00-10', '2026-12-32', '2026-02-30']) {
+			expect(errores({ desde: dia }), dia).toEqual({ desde: 'Fecha no válida' });
+			expect(errores({ hasta: dia }), dia).toEqual({ hasta: 'Fecha no válida' });
+		}
+	});
 });

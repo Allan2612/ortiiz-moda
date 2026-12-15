@@ -215,8 +215,15 @@ export function numerosDe(
 	return { ...n, cantidad: entero(v.regaloCantidad), regalo: v.regaloTexto.trim() || null };
 }
 
-const diaValido = (d: string) =>
-	/^\d{4}-\d{2}-\d{2}$/.test(d) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d);
+// Mes 13 o día 32 dan Invalid Date (toISOString lanzaría); 30 de febrero pasa al 2 de marzo
+const diaValido = (d: string) => {
+	const fecha = new Date(`${d}T00:00:00Z`);
+	return (
+		/^\d{4}-\d{2}-\d{2}$/.test(d) &&
+		!Number.isNaN(fecha.getTime()) &&
+		fecha.toISOString().startsWith(d)
+	);
+};
 const entre = (n: number | null, min: number, max: number) => n !== null && n >= min && n <= max;
 
 /**
