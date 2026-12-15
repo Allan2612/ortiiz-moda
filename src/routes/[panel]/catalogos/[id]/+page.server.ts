@@ -1,10 +1,11 @@
-// Crear (/catalogos/nuevo) o editar (/catalogos/3) un catálogo (RA-07) y ordenar sus prendas (RA-08).
+// Crear (/catalogos/nuevo) o editar (/catalogos/3) un catálogo (RA-07) y ordenar sus prendas (RA-08), que se
+// ven de a 24 con "Ver más" (?ver=, #112, D-058).
 import { error, fail, redirect } from '@sveltejs/kit';
 import { configS3 } from '#lib/server/almacen.ts';
 import {
 	guardarCatalogo,
 	moverPrenda,
-	ordenarPrendas,
+	ordenarPrimeras,
 	PASOS,
 	prendasDelCatalogo,
 	quitarPrenda,
@@ -14,6 +15,7 @@ import {
 } from '#lib/server/catalogos.ts';
 import { base } from '#lib/server/db/index.ts';
 import { borrarArchivos, borrarObjeto } from '#lib/server/fotos.ts';
+import { hasta } from '#lib/tienda.ts';
 
 function idDe(param: string) {
 	if (param === 'nuevo') return null;
@@ -42,10 +44,12 @@ export function load({ params, url }) {
 				}
 			: valoresDeCatalogo(base(), id);
 	if (!valores) error(404, 'Not Found');
+	const prendas = id === null ? [] : prendasDelCatalogo(base(), id);
 	return {
 		nuevo: id === null,
 		valores,
-		prendas: id === null ? [] : prendasDelCatalogo(base(), id)
+		total: prendas.length,
+		prendas: prendas.slice(0, hasta(url.searchParams.get('ver'), prendas.length))
 	};
 }
 
@@ -74,11 +78,11 @@ export const actions = {
 		}
 		return { ok: true };
 	},
-	// Al soltar después de arrastrar, o con las flechas del teclado
+	// Al soltar después de arrastrar, o con las flechas del teclado: las que se ven (D-058)
 	ordenar: async ({ request, params }) => {
 		const id = catalogoDe(params.id);
 		const ids = (await request.formData()).getAll('producto').map(Number);
-		if (!ordenarPrendas(base(), id, ids)) {
+		if (!ordenarPrimeras(base(), id, ids)) {
 			return fail(400, {
 				error: 'No se pudo guardar el orden. Recargue la página e intente de nuevo.'
 			});

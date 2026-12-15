@@ -1,20 +1,35 @@
 <!-- Agregar prendas a un catálogo (RA-08). Se marcan varias y entran al final, en el orden de esta
-     lista (las más nuevas primero). La búsqueda filtra mientras se escribe; sin JavaScript, con el botón Buscar (?q=). -->
+     lista (las más nuevas primero). Se ven de a 24 (#112). Es un solo formulario: Buscar y "Ver más" lo
+     mandan por GET con lo marcado (producto=…), así no se pierde, también sin JavaScript (D-058); Agregar lo
+     manda por POST. Con JavaScript, la búsqueda va mientras se escribe. -->
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 	import { precio } from '#lib/precio.ts';
-	import { coincide } from '#lib/producto.ts';
 
 	let { data, form } = $props();
 
 	const volver = $derived(`/${page.params.panel}/catalogos/${page.params.id}`);
 	// svelte-ignore state_referenced_locally
 	let q = $state(data.q);
-	let elegidas = $state<number[]>([]);
-	const visibles = $derived(data.prendas.filter((p) => coincide(p, q)).length);
+	// svelte-ignore state_referenced_locally
+	let elegidas = $state([...data.marcadas]);
+	// Las marcadas que no están en la lista de ahora (otra búsqueda) van ocultas
+	const fuera = $derived(elegidas.filter((id) => !data.prendas.some((p) => p.id === id)));
+
+	let formulario = $state<HTMLFormElement>();
+	let espera: ReturnType<typeof setTimeout>;
+	// Con lo marcado y sin "ver": vuelve a la primera tanda
+	function buscar() {
+		clearTimeout(espera);
+		const datos = new URLSearchParams(new FormData(formulario) as unknown as string[][]);
+		if (!q.trim()) datos.delete('q');
+		return goto(`?${datos}`, { replace: true, reset: false });
+	}
 </script>
 
 <svelte:head>
@@ -29,35 +44,58 @@
 		<h1 class="fuerte">Agregar a {data.nombre}</h1>
 	</header>
 
-	<form class="busca" method="GET" role="search" onsubmit={(e) => e.preventDefault()}>
-		<Icono nombre="buscar" tamano={18} />
-		<label for="q" class="solo-lectores">Buscar por nombre o referencia</label>
-		<input
-			id="q"
-			name="q"
-			type="search"
-			bind:value={q}
-			placeholder="Nombre o referencia"
-			autocomplete="off"
-		/>
-		<noscript><button class="lnk">Buscar</button></noscript>
-	</form>
+	<form id="agregar" method="POST" bind:this={formulario}>
+		<div class="busca" role="search">
+			<Icono nombre="buscar" tamano={18} />
+			<label for="q" class="solo-lectores">Buscar por nombre o referencia</label>
+			<input
+				id="q"
+				name="q"
+				type="search"
+				bind:value={q}
+				placeholder="Nombre o referencia"
+				autocomplete="off"
+				oninput={() => {
+					clearTimeout(espera);
+					espera = setTimeout(buscar, 250);
+				}}
+			/>
+			<!-- El primer botón del formulario: Enter en la búsqueda busca, no agrega -->
+			<button
+				class="lnk"
+				formmethod="get"
+				onclick={(e) => {
+					e.preventDefault();
+					buscar();
+				}}
+			>
+				Buscar
+			</button>
+		</div>
 
-	<form id="agregar" method="POST">
 		{#if form?.error}<p class="error pad" role="alert">{form.error}</p>{/if}
-		{#if data.prendas.length === 0}
+		{#if data.hay === 0}
 			<p class="vacio muted">
 				Todas las prendas de {data.lado === 'mujer' ? 'Mujer' : 'Hombre'} ya están en este catálogo.
 			</p>
-		{:else if visibles === 0}
-			<p class="vacio muted">Ninguna prenda coincide con "{q}".</p>
+		{:else if data.total === 0}
+			<p class="vacio muted">Ninguna prenda coincide con "{data.q}".</p>
 		{/if}
 		<ul class="lista">
 			{#each data.prendas as p (p.id)}
-				<!-- Las que no coinciden se esconden, no se quitan: así no se pierde lo ya marcado -->
-				<li hidden={!coincide(p, q)}>
+				<li>
 					<label class="fila">
-						<input type="checkbox" name="producto" value={p.id} bind:group={elegidas} />
+						<!-- Sin bind:group: rehace la lista solo con las casillas que se ven y perdería las otras -->
+						<input
+							type="checkbox"
+							name="producto"
+							value={p.id}
+							checked={elegidas.includes(p.id)}
+							onchange={(e) =>
+								(elegidas = e.currentTarget.checked
+									? [...elegidas, p.id]
+									: elegidas.filter((id) => id !== p.id))}
+						/>
 						{#if p.mini && PUBLIC_IMG_URL}
 							<img class="mini" src="{PUBLIC_IMG_URL}/{p.mini}" alt="" loading="lazy" />
 						{:else}
@@ -75,6 +113,13 @@
 				</li>
 			{/each}
 		</ul>
+		{#each fuera as id (id)}<input type="hidden" name="producto" value={id} />{/each}
+		<VerMas
+			mostradas={data.prendas.length}
+			total={data.total}
+			form="agregar"
+			accion={page.url.pathname}
+		/>
 	</form>
 
 	<BarraInferior>
