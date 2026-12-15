@@ -1,0 +1,388 @@
+<!-- T7 · Bolsa (RT-07, RT-08, RT-10, RT-14). Cambiar cantidad, quitar, ver el mensaje exacto y pedir por
+     WhatsApp. Al abrirla se revisa contra la tienda: lo oculto o agotado se marca y no va en el pedido. -->
+<script lang="ts">
+	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import {
+		actualizar,
+		bolsa,
+		cambiarCantidad,
+		MAXIMO,
+		quitar,
+		revisar,
+		vaciar,
+		type Estado
+	} from '#lib/bolsa.svelte.ts';
+	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
+	import Icono from '#lib/components/Icono.svelte';
+	import { precio as formato } from '#lib/precio.ts';
+	import { enlaceWhatsapp, mensajePedido, subtotal } from '#lib/whatsapp.ts';
+
+	let { data } = $props();
+
+	let estado = $state<Estado | null>(null);
+	let sinRevisar = $state(false);
+	let revisada = false;
+	let enviado = $state(false);
+
+	// Una vez, cuando la bolsa ya se leyó del navegador
+	$effect(() => {
+		if (!bolsa.lista || revisada) return;
+		revisada = true;
+		const refs = [...new Set(bolsa.lineas.map((l) => l.ref))];
+		if (!refs.length) return;
+		fetch(`/bolsa/estado?refs=${encodeURIComponent(refs.join(','))}`)
+			.then((r) => (r.ok ? (r.json() as Promise<Estado>) : Promise.reject()))
+			.then((e) => {
+				estado = e;
+				// Guarda precios y nombres al día; si quedan menos de las pedidas, baja a las que hay
+				actualizar(
+					revisar(bolsa.lineas, e).map(({ linea, maximo }) =>
+						maximo && linea.cantidad > maximo ? { ...linea, cantidad: maximo } : linea
+					)
+				);
+			})
+			// Sin conexión: se pide con lo guardado y la dueña confirma
+			.catch(() => (sinRevisar = true));
+	});
+
+	const revisiones = $derived(
+		estado
+			? revisar(bolsa.lineas, estado)
+			: bolsa.lineas.map((linea) => ({ linea, problema: null, maximo: MAXIMO }))
+	);
+	const pedido = $derived(revisiones.filter((r) => !r.problema).map((r) => r.linea));
+	const prendas = $derived(pedido.reduce((n, l) => n + l.cantidad, 0));
+	// El contador de la barra cuenta toda la bolsa: aquí se dice cuántas quedaron fuera
+	const fuera = $derived(
+		revisiones.filter((r) => r.problema).reduce((n, r) => n + r.linea.cantidad, 0)
+	);
+	const total = $derived(subtotal(pedido));
+	const mensaje = $derived(mensajePedido(pedido, data.contacto.promo));
+	const plural = (n: number) => `${n} ${n === 1 ? 'prenda' : 'prendas'}`;
+</script>
+
+<svelte:head><title>Tu bolsa · Ortiiz Moda Studio</title></svelte:head>
+
+<main class="lado-base">
+	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Bolsa' }]} />
+
+	<noscript>
+		<p class="aviso">La bolsa necesita JavaScript activado para guardar las prendas.</p>
+	</noscript>
+
+	{#if !bolsa.lista}
+		<!-- Mientras se lee la bolsa guardada: nada que salte de "vacía" a "llena" -->
+		<div class="cargando" aria-busy="true"></div>
+	{:else if !bolsa.lineas.length}
+		<div class="vacio">
+			<span class="circulo" aria-hidden="true"><Icono nombre="bolsa" tamano={32} /></span>
+			<h1 class="t2">Tu bolsa está vacía</h1>
+			<p class="muted">
+				Elige una prenda y su talla, y aparece aquí lista para pedir por WhatsApp.
+			</p>
+			<a class="btn" href="/">Ver los catálogos</a>
+		</div>
+	{:else}
+		<div class="cabeza">
+			<h1 class="t1">Tu bolsa</h1>
+			<p class="small muted">
+				{plural(prendas)}{fuera
+					? ` · ${fuera} ${fuera === 1 ? 'no disponible' : 'no disponibles'}`
+					: ''}
+			</p>
+		</div>
+		{#if sinRevisar}
+			<p class="aviso small" role="status">
+				No se pudo revisar si todo sigue disponible. Igual puedes pedir: la tienda te confirma por
+				WhatsApp.
+			</p>
+		{/if}
+
+		<ul class="lineas">
+			{#each revisiones as { linea: l, problema, maximo }, i (`${l.ref}|${l.talla}|${l.color}`)}
+				<li class:problema>
+					<a class="miniatura" href="/p/{l.ref}" tabindex="-1" aria-hidden="true">
+						{#if l.foto && PUBLIC_IMG_URL}
+							<img src="{PUBLIC_IMG_URL}/{l.foto}" alt="" width="72" height="90" />
+						{:else}
+							<span class="monograma">O</span>
+						{/if}
+					</a>
+					<div class="texto">
+						<div class="fila1">
+							<a href="/p/{l.ref}">{l.nombre}</a>
+							<button
+								type="button"
+								class="quitar"
+								aria-label="Quitar {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
+								onclick={() => quitar(i)}
+							>
+								<Icono nombre="cerrar" tamano={18} />
+							</button>
+						</div>
+						<span class="small muted">
+							{[l.talla && `Talla ${l.talla}`, l.color, l.ref].filter(Boolean).join(' · ')}
+						</span>
+						{#if problema}
+							<p class="nota small" role="status">
+								{problema === 'no-esta'
+									? 'Ya no está disponible. No va en el pedido.'
+									: `Talla ${l.talla} agotada. No va en el pedido.`}
+							</p>
+						{:else}
+							<span class="precio num">
+								{l.precio != null ? formato(l.precio * l.cantidad) : 'Precio por confirmar'}
+							</span>
+							<div class="cantidad">
+								<button
+									type="button"
+									aria-label="Una menos"
+									disabled={l.cantidad <= 1}
+									onclick={() => cambiarCantidad(i, l.cantidad - 1)}
+								>
+									<Icono nombre="menos" tamano={16} />
+								</button>
+								<span class="num" aria-live="polite" aria-label="Cantidad {l.cantidad}">
+									{l.cantidad}
+								</span>
+								<button
+									type="button"
+									aria-label="Una más"
+									disabled={l.cantidad >= maximo}
+									onclick={() => cambiarCantidad(i, l.cantidad + 1)}
+								>
+									<Icono nombre="mas" tamano={16} />
+								</button>
+								{#if maximo < MAXIMO && l.cantidad >= maximo}
+									<span class="small muted">
+										{maximo === 1 ? 'Queda 1' : `Quedan ${maximo}`}
+									</span>
+								{/if}
+							</div>
+						{/if}
+					</div>
+				</li>
+			{/each}
+		</ul>
+
+		{#if data.contacto.promo}
+			<p class="caja-promo small">
+				<Icono nombre="regalo" tamano={18} />
+				<span><b>Promo:</b> {data.contacto.promo}</span>
+			</p>
+		{/if}
+
+		{#if pedido.length}
+			<div class="resumen">
+				<p class="total">
+					<span class="muted">Subtotal</span>
+					<span class="num">{formato(total)}</span>
+				</p>
+				<p class="small muted">
+					El envío y el pago (SINPE Móvil{data.contacto.sinpe
+						? ` ${data.contacto.sinpe.slice(0, 4)} ${data.contacto.sinpe.slice(4)}`
+						: ''}) se coordinan por WhatsApp.
+				</p>
+				<h2 class="eyebrow muted">Así se enviará tu pedido</h2>
+				<pre class="mensaje">{mensaje}</pre>
+			</div>
+		{/if}
+
+		<BarraInferior>
+			<div class="accion">
+				{#if enviado}
+					<p class="small" role="status">
+						¿Ya enviaste el mensaje?
+						<button type="button" class="lnk" onclick={vaciar}>Vaciar la bolsa</button>
+					</p>
+				{/if}
+				{#if !data.contacto.whatsapp}
+					<p class="small muted">Los pedidos por WhatsApp todavía no están activos.</p>
+				{:else if pedido.length}
+					<a
+						class="btn"
+						href={enlaceWhatsapp(data.contacto.whatsapp, mensaje)}
+						target="_blank"
+						rel="noopener"
+						onclick={() => (enviado = true)}
+					>
+						<Icono nombre="whatsapp" tamano={18} />
+						<span>Pedir por WhatsApp<span class="total-boton">&nbsp;· {formato(total)}</span></span>
+					</a>
+				{:else}
+					<p class="small muted">Nada de la bolsa se puede pedir ahora.</p>
+				{/if}
+			</div>
+		</BarraInferior>
+	{/if}
+</main>
+
+<style>
+	.cargando {
+		min-height: 60svh;
+	}
+	.cabeza {
+		display: grid;
+		gap: 4px;
+		padding: 0 16px;
+	}
+	.aviso {
+		margin: 12px 16px 0;
+	}
+	.lineas {
+		margin-top: 12px;
+		border-top: 1px solid var(--line);
+		list-style: none;
+	}
+	.lineas li {
+		display: flex;
+		gap: 12px;
+		padding: 14px 16px;
+		border-bottom: 1px solid var(--line);
+	}
+	.miniatura {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 72px;
+		height: 90px;
+		overflow: hidden;
+		border-radius: 2px;
+		background: var(--soft);
+	}
+	.miniatura img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.problema .miniatura {
+		opacity: 0.5;
+	}
+	.monograma {
+		font:
+			italic 500 32px/1 'Cormorant Garamond',
+			serif;
+		color: var(--accent);
+	}
+	.texto {
+		display: grid;
+		align-content: start;
+		gap: 2px;
+		flex: 1;
+		min-width: 0;
+	}
+	.fila1 {
+		display: flex;
+		align-items: start;
+		justify-content: space-between;
+		gap: 8px;
+	}
+	.quitar {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 44px;
+		height: 44px;
+		margin: -12px -12px -12px 0;
+		color: var(--muted);
+	}
+	.precio {
+		margin-top: 2px;
+		font-weight: 600;
+	}
+	.nota {
+		margin-top: 4px;
+		color: var(--estado-agotado);
+		font-weight: 600;
+	}
+	.cantidad {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		margin-top: 6px;
+	}
+	.cantidad button {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+	}
+	.cantidad button:disabled {
+		color: var(--muted);
+		cursor: not-allowed;
+	}
+	.cantidad > .num {
+		min-width: 28px;
+		text-align: center;
+		font-weight: 600;
+	}
+	.caja-promo {
+		display: flex;
+		gap: 10px;
+		margin: 16px 16px 0;
+		padding: 12px 14px;
+		border-radius: 2px;
+		background: var(--soft);
+		color: var(--ink);
+	}
+	.resumen {
+		display: grid;
+		gap: 6px;
+		padding: 16px 16px 0;
+	}
+	.total {
+		display: flex;
+		justify-content: space-between;
+		font-size: 18px;
+		font-weight: 600;
+	}
+	.resumen h2 {
+		margin-top: 18px;
+	}
+	.mensaje {
+		padding: 12px 14px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+		font:
+			400 13px/20px 'DM Sans',
+			sans-serif;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.accion {
+		display: grid;
+		gap: 8px;
+		width: 100%;
+		text-align: center;
+	}
+	/* En pantallas de 320 px el total no cabe en el botón; ya está en el subtotal */
+	@media (max-width: 359px) {
+		.total-boton {
+			display: none;
+		}
+	}
+	.vacio {
+		display: grid;
+		justify-items: center;
+		gap: 12px;
+		padding: 48px 24px 0;
+		text-align: center;
+	}
+	.vacio .btn {
+		width: auto;
+	}
+	.circulo {
+		display: grid;
+		place-items: center;
+		width: 72px;
+		height: 72px;
+		border-radius: 50%;
+		background: var(--soft);
+		color: var(--ink);
+	}
+</style>

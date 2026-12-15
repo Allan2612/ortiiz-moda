@@ -1,6 +1,7 @@
 <!-- T1 · Inicio (RT-01, RT-09, RT-12). Mujer, Hombre y "Ver todo" caben en la primera pantalla a 375 px:
      los bloques de lado se achican con la altura visible (svh). Sin enlaces al panel. -->
 <script lang="ts">
+	import { prendasEnBolsa } from '#lib/bolsa.svelte.ts';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
 	import Icono from '#lib/components/Icono.svelte';
@@ -8,6 +9,7 @@
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
 	import type { Lado } from '#lib/referencia.ts';
 
+	const enBolsa = $derived(prendasEnBolsa());
 	let { data } = $props();
 
 	const NOMBRE: Record<Lado, string> = { mujer: 'Mujer', hombre: 'Hombre' };
@@ -35,7 +37,14 @@
 			<span class="logo-sub">Moda Studio</span>
 		</h1>
 		<CambiarTema />
-		<a class="icono" href="/bolsa" aria-label="Bolsa"><Icono nombre="bolsa" /></a>
+		<a
+			class="icono"
+			href="/bolsa"
+			aria-label={enBolsa ? `Bolsa, ${enBolsa} ${enBolsa === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
+		>
+			<Icono nombre="bolsa" />
+			{#if enBolsa}<span class="contador" aria-hidden="true">{enBolsa}</span>{/if}
+		</a>
 	</header>
 
 	<div class="intro">
@@ -131,10 +140,28 @@
 		text-transform: uppercase;
 	}
 	.icono {
+		position: relative;
 		display: grid;
 		place-items: center;
 		width: 44px;
 		height: 44px;
+	}
+	/* Igual que en BarraSuperior */
+	.contador {
+		position: absolute;
+		top: 6px;
+		right: 5px;
+		min-width: 17px;
+		height: 17px;
+		padding: 0 4px;
+		border-radius: 9px;
+		background: var(--accent);
+		color: var(--on-accent);
+		font:
+			700 10px/17px 'DM Sans',
+			sans-serif;
+		text-align: center;
+		font-variant-numeric: tabular-nums;
 	}
 	.intro {
 		display: grid;

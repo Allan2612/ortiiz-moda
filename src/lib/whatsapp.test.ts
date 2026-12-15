@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { enlaceWhatsapp, mensajePedido, subtotal } from './whatsapp';
+
+const vestido = {
+	ref: 'MV-001',
+	nombre: 'Vestido color café',
+	talla: 'M',
+	color: '',
+	precio: 3500,
+	cantidad: 1
+};
+const camiseta = {
+	ref: 'HT-128',
+	nombre: 'Camiseta Volcom',
+	talla: 'L',
+	color: 'Negro',
+	precio: 5500,
+	cantidad: 2
+};
+
+describe('mensaje del pedido', () => {
+	it('una línea por prenda con referencia, talla, color, cantidad y precio; total al final', () => {
+		expect(mensajePedido([vestido, camiseta])).toBe(
+			[
+				'Hola, quiero pedir:',
+				'• Vestido color café (MV-001) · Talla M · ₡3.500',
+				'• 2 × Camiseta Volcom (HT-128) · Talla L · Color negro · ₡11.000',
+				'Total: ₡14.500'
+			].join('\n')
+		);
+	});
+
+	it('sin talla ni precio: lo dice sin inventar, y la promo va al final', () => {
+		const sinPrecio = { ...vestido, talla: '', precio: null };
+		expect(mensajePedido([sinPrecio, camiseta], '4 prendas = tatuaje de regalo')).toBe(
+			[
+				'Hola, quiero pedir:',
+				'• Vestido color café (MV-001) · precio por confirmar',
+				'• 2 × Camiseta Volcom (HT-128) · Talla L · Color negro · ₡11.000',
+				'Subtotal: ₡11.000 (más lo que falta confirmar)',
+				'Promo: 4 prendas = tatuaje de regalo'
+			].join('\n')
+		);
+		expect(subtotal([sinPrecio, camiseta])).toBe(11000);
+	});
+
+	it('el link de wa.me lleva el texto completo, también saltos de línea, ₡ y ×', () => {
+		const texto = mensajePedido([camiseta]);
+		const url = new URL(enlaceWhatsapp('50688887777', texto));
+		expect(url.origin + url.pathname).toBe('https://wa.me/50688887777');
+		expect(url.searchParams.get('text')).toBe(texto);
+		expect(url.search).not.toMatch(/[\n ₡×]/);
+	});
+});

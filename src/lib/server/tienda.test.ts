@@ -9,6 +9,7 @@ import { ajuste } from './db/schema';
 import {
 	catalogoDeTienda,
 	prendaDeTienda,
+	estadoBolsa,
 	catalogosVisibles,
 	inicio,
 	prendasVisibles,
@@ -290,5 +291,30 @@ describe('detalle de prenda', () => {
 		expect(prendaDeTienda(db, '99999')).toBeNull();
 		db.update(producto).set({ visible: false }).where(eq(producto.id, id)).run();
 		expect(prendaDeTienda(db, ref)).toBeNull();
+	});
+});
+
+describe('estado de la bolsa', () => {
+	it('por talla, cuántas se pueden pedir según el modo de inventario; ocultas y referencias viejas no vienen', () => {
+		const db = base();
+		const [c] = catalogosVisibles(db, 'mujer');
+		const [a, b] = catalogoDeTienda(db, 'mujer', c.slug)!.prendas;
+		const [ida, idb] = prendasDe(db, idDe(db, c.nombre));
+		db.update(producto)
+			.set({ tallas: { S: 0, M: 2, L: null } })
+			.where(eq(producto.id, ida))
+			.run();
+		db.update(producto).set({ visible: false }).where(eq(producto.id, idb)).run();
+		const otraLetra = a.ref.replace(/^M./, (x) => (x === 'MZ' ? 'MY' : 'MZ'));
+
+		const apagado = estadoBolsa(db, [a.ref, b.ref, otraLetra, 'basura']);
+		expect(Object.keys(apagado)).toEqual([a.ref]);
+		expect(apagado[a.ref].tallas).toEqual({ S: 20, M: 20, L: 20 });
+
+		db.insert(ajuste).values({ clave: 'inventario_modo', valor: 'agotados' }).run();
+		expect(estadoBolsa(db, [a.ref])[a.ref].tallas).toEqual({ S: 0, M: 20, L: 20 });
+		db.update(ajuste).set({ valor: 'cantidades' }).where(eq(ajuste.clave, 'inventario_modo')).run();
+		expect(estadoBolsa(db, [a.ref])[a.ref].tallas).toEqual({ S: 0, M: 2, L: 20 });
+		expect(estadoBolsa(db, [])).toEqual({});
 	});
 });
