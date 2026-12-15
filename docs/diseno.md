@@ -220,6 +220,8 @@ Se diseña primero para el celular, pero la tienda y el panel también se usan e
 | 768-1023 px | Prendas en 3 columnas, Mujer y Hombre lado a lado | Barra inferior; listas a dos columnas |
 | ≥ 1024 px | Menú arriba (Mujer, Hombre, Todo, Catálogos) con buscador por nombre o número; contenido hasta 1200 px; prendas en 4 columnas (5 en "Lo nuevo"); filtros fijos a la izquierda del catálogo; producto en dos columnas (galería con miniaturas + datos que no se mueven); la bolsa se abre como panel a la derecha | Menú lateral de 232 px; resumen de ventas completo sin deslizar; productos en tabla con selección múltiple (etiquetas, catálogo, ocultar); editar producto con fotos y datos lado a lado, arrastrar fotos desde la computadora; "Guardar" arriba |
 
+Hecho en la tienda (2026-12-14): contenido hasta 1200 px centrado con el fondo del lado a lo ancho (clase `.tienda` en `app.css`; la bolsa, hasta 720 px), prendas y catálogos en 3 columnas desde 768 px y 4 desde 1024 px, Mujer y Hombre lado a lado en Inicio, selector Mujer/Hombre de 420 px como máximo y producto en dos columnas desde 1024 px (galería fija a la izquierda). Falta el menú de arriba con buscador, los filtros a la izquierda, la bolsa como panel lateral y la portada a media pantalla.
+
 Reglas que no cambian: un solo acento por lado, Hombre igual en claro y oscuro, botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
 
 | Pantalla | Qué tiene | Req. |
