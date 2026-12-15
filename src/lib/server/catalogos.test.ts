@@ -9,6 +9,7 @@ import {
 	moverCatalogo,
 	ordenarCatalogos,
 	ordenarPrendas,
+	ordenarPrimeras,
 	prendasDelCatalogo,
 	prendasParaAgregar,
 	prendasVisibles,
@@ -254,6 +255,27 @@ describe('prendas del catálogo (RA-08)', () => {
 		expect(ordenarPrendas(db, c, antes.slice(1))).toBe(false);
 		expect(ordenarPrendas(db, c, [...antes.slice(1), 99999])).toBe(false);
 		expect(ids(db, c)).toEqual(antes);
+	});
+
+	it('con la lista cortada (#112, D-058) ordena las primeras y deja igual las que no se ven', () => {
+		const db = base();
+		const c = listarCatalogos(db, 'mujer').find((x) => x.prendas > 30)!.id;
+		const antes = ids(db, c);
+		const primeras = antes.slice(0, 24);
+		expect(ordenarPrimeras(db, c, [...primeras].reverse())).toBe(true);
+		expect(ids(db, c)).toEqual([...[...primeras].reverse(), ...antes.slice(24)]);
+		// Con todas, igual que ordenarPrendas
+		expect(ordenarPrimeras(db, c, antes)).toBe(true);
+		expect(ids(db, c)).toEqual(antes);
+		// Que no sean justo las primeras, repetidas o de otro catálogo: no guarda
+		expect(ordenarPrimeras(db, c, antes.slice(1, 25))).toBe(false);
+		expect(ordenarPrimeras(db, c, [antes[0], antes[0]])).toBe(false);
+		expect(ordenarPrimeras(db, c, [antes[0], 99999])).toBe(false);
+		expect(ordenarPrimeras(db, c, [...antes, 99999])).toBe(false);
+		expect(ids(db, c)).toEqual(antes);
+		// El menú mueve sobre todo el catálogo: "Al final" la lleva detrás de las que no se ven
+		moverPrenda(db, c, antes[0], 'fin');
+		expect(ids(db, c).at(-1)).toBe(antes[0]);
 	});
 
 	it('sube, baja, al principio y al final; en los bordes no cambia nada', () => {

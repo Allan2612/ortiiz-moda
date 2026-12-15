@@ -4,11 +4,12 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { modoInventario } from '#lib/server/ajustes.ts';
 import { base } from '#lib/server/db/index.ts';
-import { historial, mover } from '#lib/server/movimientos.ts';
+import { historial, mover, totalMovimientos } from '#lib/server/movimientos.ts';
 import { ventasDePrenda } from '#lib/server/resumen.ts';
 import { ajustarExistencia, buscarPorNumero } from '#lib/server/productos.ts';
 import { RAZONES_AJUSTE } from '#lib/inventario.ts';
 import { referencia } from '#lib/referencia.ts';
+import { hasta } from '#lib/tienda.ts';
 
 const NOTA_MAX = 80;
 
@@ -28,9 +29,11 @@ function prenda(params: { numero: string; panel: string }) {
 	return p;
 }
 
-export function load({ params }) {
+export function load({ params, url }) {
 	const p = buscar(params);
 	const modo = modoInventario(base());
+	// Movimientos de a 24 con "Ver más" (?ver=, #112)
+	const total = modo === 'cantidades' ? totalMovimientos(base(), p.id) : 0;
 	return {
 		modo,
 		ventas: ventasDePrenda(base(), p.id),
@@ -38,7 +41,8 @@ export function load({ params }) {
 		referencia: referencia(p.lado, p.tipo, p.numero),
 		nombre: p.nombre,
 		tallas: p.tallas,
-		movimientos: modo === 'cantidades' ? historial(base(), p.id) : []
+		movimientos: total ? historial(base(), p.id, hasta(url.searchParams.get('ver'), total)) : [],
+		totalMovimientos: total
 	};
 }
 

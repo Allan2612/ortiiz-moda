@@ -9,6 +9,7 @@
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
 	import PestanasProducto from '#lib/components/PestanasProducto.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 	import { diaCR, diaDeFecha, fechaCorta, nombreDia } from '#lib/estado.ts';
 	import { NOMBRE_MOTIVO, RAZONES_AJUSTE } from '#lib/inventario.ts';
 	import { precio } from '#lib/precio.ts';
@@ -184,6 +185,13 @@
 				</ul>
 			{/if}
 		</section>
+		<!-- Fuera de la sección: alineado con la lista, como en las otras listas -->
+		<VerMas
+			mostradas={data.movimientos.length}
+			total={data.totalMovimientos}
+			que="movimientos"
+			enlace={(ver) => `${aqui}?ver=${ver}`}
+		/>
 	{/if}
 
 	{#if mov && tallas.length && data.modo === 'cantidades'}

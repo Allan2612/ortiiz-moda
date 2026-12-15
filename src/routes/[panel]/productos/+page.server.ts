@@ -8,33 +8,32 @@ import {
 	ajustarExistencia,
 	buscarPorNumero,
 	cambiarVisible,
-	contar,
 	duplicarProducto,
-	filtrar,
 	FILTROS,
-	listarProductos,
+	listaDelPanel,
 	resumenParaBorrar,
-	vencidos,
 	type Filtro
 } from '#lib/server/productos.ts';
+import { leerPedido } from '#lib/etiquetas.ts';
 import { referencia } from '#lib/referencia.ts';
 
 export function load({ url }) {
 	const q = url.searchParams.get('q') ?? '';
 	const f = url.searchParams.get('filtro');
 	const filtro: Filtro = FILTROS.includes(f as Filtro) ? (f as Filtro) : 'todos';
-	const todos = listarProductos(base());
+	const { vencidos, ...lista } = listaDelPanel(base(), q, filtro, url.searchParams.get('ver'));
 	const borrar = Number(url.searchParams.get('borrar'));
 	return {
 		q,
 		filtro,
-		cuentas: contar(todos),
-		vencidos: vencidos(todos).map((p) => ({
+		...lista,
+		vencidos: vencidos.map((p) => ({
 			numero: p.numero,
 			nombre: p.nombre,
 			referencia: p.referencia
 		})),
-		productos: filtrar(todos, q, filtro),
+		// Modo etiquetas: lo ya marcado viene en la URL (n=…) al tocar "Ver más", buscar o filtrar (#112)
+		marcadas: leerPedido(url.searchParams).numeros,
 		borrar: borrar ? resumenParaBorrar(base(), borrar) : null,
 		modo: modoInventario(base())
 	};
