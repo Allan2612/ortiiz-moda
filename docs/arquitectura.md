@@ -157,6 +157,7 @@ src/
     bolsa/estado/               GET ?refs=: cómo están hoy esas prendas (nombre, precio, foto y cuántas hay por talla)
     sitemap.xml/, robots.txt/   GET: lados, catálogos y prendas visibles; robots no nombra el panel (#25)
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
+      manifest.webmanifest/     GET: manifest del panel instalable (RA-10); se ve sin sesión, con otra dirección da el 404 de siempre
       productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
       productos/[numero]/       crear (nuevo) o editar una prenda con sus fotos (lib/server/producto.ts)
       catalogos/                lista por lado con "Todo" fijo, ordenar y visible (lib/server/catalogos.ts)

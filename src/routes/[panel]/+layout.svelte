@@ -12,6 +12,10 @@
 
 <svelte:head>
 	<meta name="robots" content="noindex, nofollow" />
+	<!-- Instalable (RA-10): en Android con el manifest; en iPhone, "Agregar a inicio" usa estos dos -->
+	<link rel="manifest" href="/{page.params.panel}/manifest.webmanifest" />
+	<link rel="apple-touch-icon" href="/icono-180.png" />
+	<meta name="apple-mobile-web-app-title" content="Ortiiz" />
 </svelte:head>
 
 {#if espacio}
