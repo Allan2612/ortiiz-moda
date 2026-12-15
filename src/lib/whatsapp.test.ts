@@ -51,4 +51,16 @@ describe('mensaje del pedido', () => {
 		expect(url.searchParams.get('text')).toBe(texto);
 		expect(url.search).not.toMatch(/[\n ₡×]/);
 	});
+
+	it('en computadora va directo a WhatsApp Web con el mismo texto; sin texto, solo el número', () => {
+		const texto = mensajePedido([camiseta]);
+		const web = new URL(enlaceWhatsapp('50688887777', texto, true));
+		expect(web.origin + web.pathname).toBe('https://web.whatsapp.com/send');
+		expect(web.searchParams.get('phone')).toBe('50688887777');
+		expect(web.searchParams.get('text')).toBe(texto);
+		expect(enlaceWhatsapp('50688887777')).toBe('https://wa.me/50688887777');
+		expect(enlaceWhatsapp('50688887777', '', true)).toBe(
+			'https://web.whatsapp.com/send?phone=50688887777'
+		);
+	});
 });

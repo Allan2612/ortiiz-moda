@@ -35,6 +35,16 @@ export function mensajePedido(lineas: LineaPedido[], promo?: string | null): str
 	return ['Hola, quiero pedir:', ...filas, total, ...(promo ? [`Promo: ${promo}`] : [])].join('\n');
 }
 
-/** Link que abre WhatsApp (app o web) con el mensaje listo. `numero` en dígitos con código de país. */
-export const enlaceWhatsapp = (numero: string, texto: string) =>
-	`https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+/**
+ * Link que abre WhatsApp con el mensaje listo. `numero` en dígitos con código de país.
+ * En el celular, wa.me abre la app directo. En computadora (`web`), wa.me muestra antes una pantalla
+ * de "Abrir aplicación / Continuar en WhatsApp Web": se va directo a WhatsApp Web.
+ */
+export const enlaceWhatsapp = (numero: string, texto = '', web = false) => {
+	const texto_ = texto ? encodeURIComponent(texto) : '';
+	if (web) return `https://web.whatsapp.com/send?phone=${numero}${texto_ && `&text=${texto_}`}`;
+	return `https://wa.me/${numero}${texto_ && `?text=${texto_}`}`;
+};
+
+/** Computadora: mouse o trackpad como puntero principal (en celular y tablet es el dedo). */
+export const CONSULTA_COMPUTADORA = '(hover: hover) and (pointer: fine)';

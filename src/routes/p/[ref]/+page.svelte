@@ -120,105 +120,108 @@
 <main class="tienda lado-{p.lado}">
 	<BarraSuperior {atras} {migas} />
 
-	<div class="galeria-caja">
-		{#if fotos.length}
-			<div
-				class="galeria"
-				bind:this={galeria}
-				onscroll={alDeslizar}
-				aria-label="Fotos de {p.nombre}"
-				role="region"
-				tabindex="-1"
-			>
-				{#each fotos as f, i (f.url)}
-					<!-- Sin JavaScript el link abre la foto grande; con él, la muestra encima -->
-					<a
-						href={img(f.url)}
-						class="foto"
-						aria-label="Ampliar foto {i + 1} de {fotos.length}"
-						onclick={(e) => {
-							e.preventDefault();
-							actual = i;
-							ampliada?.showModal();
-						}}
-					>
-						<img
-							src={img(f.url)}
-							alt={i === 0 ? p.nombre : ''}
-							width="1200"
-							height="1500"
-							loading={i === 0 ? 'eager' : 'lazy'}
-							fetchpriority={i === 0 ? 'high' : undefined}
-							onerror={() => (rotas = [...rotas, f.url])}
-						/>
-					</a>
-				{/each}
-			</div>
-			{#if fotos.length > 1}
-				<span class="contador small" aria-hidden="true">{actual + 1} / {fotos.length}</span>
-				<div class="puntos">
+	<!-- Galería y datos van juntos: así en computadora la foto fija no se sale de aquí al bajar -->
+	<div class="ficha">
+		<div class="galeria-caja">
+			{#if fotos.length}
+				<div
+					class="galeria"
+					bind:this={galeria}
+					onscroll={alDeslizar}
+					aria-label="Fotos de {p.nombre}"
+					role="region"
+					tabindex="-1"
+				>
 					{#each fotos as f, i (f.url)}
-						<button
-							type="button"
-							class:on={i === actual}
-							aria-label="Foto {i + 1}"
-							aria-current={i === actual ? 'true' : undefined}
-							onclick={() => irA(i)}
-						></button>
+						<!-- Sin JavaScript el link abre la foto grande; con él, la muestra encima -->
+						<a
+							href={img(f.url)}
+							class="foto"
+							aria-label="Ampliar foto {i + 1} de {fotos.length}"
+							onclick={(e) => {
+								e.preventDefault();
+								actual = i;
+								ampliada?.showModal();
+							}}
+						>
+							<img
+								src={img(f.url)}
+								alt={i === 0 ? p.nombre : ''}
+								width="1200"
+								height="1500"
+								loading={i === 0 ? 'eager' : 'lazy'}
+								fetchpriority={i === 0 ? 'high' : undefined}
+								onerror={() => (rotas = [...rotas, f.url])}
+							/>
+						</a>
 					{/each}
 				</div>
-			{/if}
-		{:else}
-			<div class="sin-foto" role="img" aria-label="Foto pendiente">
-				<span class="monograma" aria-hidden="true">O</span>
-				<span class="small">Foto pendiente</span>
-			</div>
-		{/if}
-	</div>
-
-	<div class="info">
-		<p class="eyebrow muted">Ref. {p.ref}</p>
-		<div class="titulo">
-			<h1 class="t2">{p.nombre}</h1>
-			{#if p.precio != null}<span class="precio num">{formato(p.precio)}</span>{/if}
-		</div>
-		{#if detalles}<p class="small muted">{detalles}</p>{/if}
-		{#if p.descripcion}<p class="descripcion">{p.descripcion}</p>{/if}
-
-		{#if p.agotado}
-			<p class="agotado" role="status">Agotado</p>
-		{/if}
-
-		{#if p.colores.length > 1}
-			<div class="selector" bind:this={selectorColor}>
-				<SelectorTalla
-					tallas={p.colores.map((c) => ({ talla: c }))}
-					bind:elegida={color}
-					nombre="color"
-					titulo="Color"
-				/>
-			</div>
-		{/if}
-
-		{#if p.tallas.length}
-			<div class="selector" bind:this={selectorTalla}>
-				<SelectorTalla tallas={p.tallas} bind:elegida={talla} />
-				{#if quedan}
-					<p class="quedan small">
-						{quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`} en talla {talla}
-					</p>
+				{#if fotos.length > 1}
+					<span class="contador small" aria-hidden="true">{actual + 1} / {fotos.length}</span>
+					<div class="puntos">
+						{#each fotos as f, i (f.url)}
+							<button
+								type="button"
+								class:on={i === actual}
+								aria-label="Foto {i + 1}"
+								aria-current={i === actual ? 'true' : undefined}
+								onclick={() => irA(i)}
+							></button>
+						{/each}
+					</div>
 				{/if}
-			</div>
-		{/if}
+			{:else}
+				<div class="sin-foto" role="img" aria-label="Foto pendiente">
+					<span class="monograma" aria-hidden="true">O</span>
+					<span class="small">Foto pendiente</span>
+				</div>
+			{/if}
+		</div>
 
-		{#if p.catalogos.length > 1}
-			<p class="eyebrow muted tambien">También está en</p>
-			<nav class="chips" aria-label="Catálogos de esta prenda">
-				{#each p.catalogos as c (c.slug)}
-					<a href="/{p.lado}/{c.slug}">{c.nombre}</a>
-				{/each}
-			</nav>
-		{/if}
+		<div class="info">
+			<p class="eyebrow muted">Ref. {p.ref}</p>
+			<div class="titulo">
+				<h1 class="t2">{p.nombre}</h1>
+				{#if p.precio != null}<span class="precio num">{formato(p.precio)}</span>{/if}
+			</div>
+			{#if detalles}<p class="small muted">{detalles}</p>{/if}
+			{#if p.descripcion}<p class="descripcion">{p.descripcion}</p>{/if}
+
+			{#if p.agotado}
+				<p class="agotado" role="status">Agotado</p>
+			{/if}
+
+			{#if p.colores.length > 1}
+				<div class="selector" bind:this={selectorColor}>
+					<SelectorTalla
+						tallas={p.colores.map((c) => ({ talla: c }))}
+						bind:elegida={color}
+						nombre="color"
+						titulo="Color"
+					/>
+				</div>
+			{/if}
+
+			{#if p.tallas.length}
+				<div class="selector" bind:this={selectorTalla}>
+					<SelectorTalla tallas={p.tallas} bind:elegida={talla} />
+					{#if quedan}
+						<p class="quedan small">
+							{quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`} en talla {talla}
+						</p>
+					{/if}
+				</div>
+			{/if}
+
+			{#if p.catalogos.length > 1}
+				<p class="eyebrow muted tambien">También está en</p>
+				<nav class="chips" aria-label="Catálogos de esta prenda">
+					{#each p.catalogos as c (c.slug)}
+						<a href="/{p.lado}/{c.slug}">{c.nombre}</a>
+					{/each}
+				</nav>
+			{/if}
+		</div>
 	</div>
 
 	{#if p.look.length}
@@ -468,14 +471,11 @@
 	}
 	/* Computadora: galería a la izquierda (fija al bajar) y datos a la derecha */
 	@media (min-width: 1024px) {
-		main {
+		.ficha {
 			display: grid;
 			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
 			column-gap: 48px;
 			align-items: start;
-		}
-		main > :global(*) {
-			grid-column: 1 / -1;
 		}
 		.galeria-caja {
 			grid-column: 1;
