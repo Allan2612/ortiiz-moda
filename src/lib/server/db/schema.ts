@@ -79,6 +79,34 @@ export const foto = sqliteTable('foto', {
 	encuadre: text('encuadre', { mode: 'json' }).$type<Encuadre>()
 });
 
+/** #44: los números de cada tipo van en sus columnas (ver migración 0003_promos y lib/promos.ts). */
+export const promo = sqliteTable('promo', {
+	id: integer('id').primaryKey(),
+	nombre: text('nombre').notNull(),
+	tipo: text('tipo', { enum: ['rebaja', 'nxm', 'combo', 'regalo'] }).notNull(),
+	activa: integer('activa', { mode: 'boolean' }).notNull().default(true),
+	desde: text('desde'),
+	hasta: text('hasta'),
+	alcance: text('alcance', { enum: ['todo', 'prendas', 'catalogos'] }).notNull(),
+	precio: integer('precio'),
+	porcentaje: integer('porcentaje'),
+	cantidad: integer('cantidad'),
+	paga: integer('paga'),
+	regalo: text('regalo'),
+	creada: text('creada')
+		.notNull()
+		.default(sql`(datetime('now'))`)
+});
+
+/** Una prenda o un catálogo de la promo. Borrar la prenda borra la fila. */
+export const promoObjetivo = sqliteTable('promo_objetivo', {
+	promoId: integer('promo_id')
+		.notNull()
+		.references(() => promo.id, { onDelete: 'cascade' }),
+	productoId: integer('producto_id').references(() => producto.id, { onDelete: 'cascade' }),
+	catalogoId: integer('catalogo_id').references(() => catalogo.id, { onDelete: 'cascade' })
+});
+
 export const ajuste = sqliteTable('ajuste', {
 	clave: text('clave').primaryKey(),
 	valor: text('valor').notNull()

@@ -79,5 +79,35 @@ CREATE INDEX intento_login_ip ON intento_login (ip, momento);
 		// #38: para quién está apartada la prenda (opcional, solo se ve en el panel)
 		nombre: '0002_apartado_para',
 		sql: `ALTER TABLE producto ADD COLUMN apartado_para TEXT;`
+	},
+	{
+		// #44: promos (RP-01, RP-02, D-049). No se borran, se apagan; la vigencia sale de las fechas.
+		// Cada tipo usa sus columnas: rebaja precio o porcentaje; nxm cantidad y paga; combo cantidad y
+		// precio; regalo cantidad y regalo. Un objetivo es una prenda o un catálogo, nunca los dos.
+		nombre: '0003_promos',
+		sql: `
+CREATE TABLE promo (
+	id INTEGER PRIMARY KEY,
+	nombre TEXT NOT NULL,
+	tipo TEXT NOT NULL CHECK (tipo IN ('rebaja', 'nxm', 'combo', 'regalo')),
+	activa INTEGER NOT NULL DEFAULT 1,
+	desde TEXT,
+	hasta TEXT,
+	alcance TEXT NOT NULL CHECK (alcance IN ('todo', 'prendas', 'catalogos')),
+	precio INTEGER,
+	porcentaje INTEGER,
+	cantidad INTEGER,
+	paga INTEGER,
+	regalo TEXT,
+	creada TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE promo_objetivo (
+	promo_id INTEGER NOT NULL REFERENCES promo (id) ON DELETE CASCADE,
+	producto_id INTEGER REFERENCES producto (id) ON DELETE CASCADE,
+	catalogo_id INTEGER REFERENCES catalogo (id) ON DELETE CASCADE,
+	CHECK ((producto_id IS NULL) <> (catalogo_id IS NULL))
+);
+`
 	}
 ];
