@@ -273,7 +273,22 @@ Capturas en `design/direcciones/` y en la sección Sistema de las maquetas.
 | Idea | Revista de moda, claro, fotos protagonistas | Indicador de pasos, barra inferior | Oscuro, neón, una prenda por fila |
 | Fuentes | Cormorant Garamond + DM Sans | Fraunces + Figtree | Bodoni Moda + Jost |
 
+## Logo (D-055, D-056)
+
+Un solo logo, el que eligió la dueña: círculo de neón con la chica y "Ortiiz - Ink - Tatto · Moda Studio". El original sin fondo está en `design/logo-sin-fondo.png` (1000 px); todo lo demás sale de ahí.
+
+| Dónde | Archivo | Tamaño en pantalla |
+|---|---|---|
+| Encabezado del Inicio, junto a "Ortiiz / Moda Studio" | `static/logo-128.webp` y `logo-256.webp` (srcset) | 48 px |
+| Pie de la tienda | igual | 88 px |
+| Entrar al panel | igual | 72 px |
+| Pestaña del navegador | `static/favicon.png` (transparente) | 64 px |
+| Ícono del panel instalable y del iPhone | `static/icono-180/192/512.png`, fondo `--p-carbon-850`, logo al 80 % (zona segura) | — |
+| Vista previa al compartir sin foto | `static/og.png` (1200 × 630), logo a la izquierda y el nombre en serif | — |
+| Reverso de las etiquetas | `static/logo.webp` | 3,4 cm |
+
+El nombre "Ortiiz" sigue escrito en serif al lado: el texto del logo no se lee a 48 px. El monograma "O" se queda para las fotos que faltan. Las barras de los catálogos no llevan logo: ahí manda la foto.
+
 ## Recursos de la marca (pendientes)
 
-- Logo Mujer (neón, chica) y logo Hombre (neón, perezoso) en PNG transparente de alta resolución.
 - Fotos originales de productos, sin recortes ni texto encima.
