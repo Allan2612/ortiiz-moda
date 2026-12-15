@@ -6,7 +6,14 @@ import { catalogo, foto, producto, productoCatalogo } from './db/schema';
 import { sembrar, type DatosCatalogo } from './db/seed';
 import { POR_PAGINA } from '../tienda';
 import { ajuste } from './db/schema';
-import { catalogoDeTienda, catalogosVisibles, inicio, prendasVisibles, todo } from './tienda';
+import {
+	catalogoDeTienda,
+	prendaDeTienda,
+	catalogosVisibles,
+	inicio,
+	prendasVisibles,
+	todo
+} from './tienda';
 
 const semilla: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
 
@@ -237,5 +244,51 @@ describe('Todo', () => {
 		const otro = todo(db, { lado: 'mujer', catalogo: h.slug === c.slug ? 'nada' : h.slug });
 		expect(otro.catalogo).toBeNull();
 		expect(otro.total).toBe(mujer.total);
+	});
+});
+
+describe('detalle de prenda', () => {
+	it('trae fotos en orden, tallas, colores separados y la miga del catálogo de donde vino', () => {
+		const db = base();
+		const [c1, c2] = catalogosVisibles(db, 'mujer');
+		const [id] = prendasDe(db, idDe(db, c1.nombre));
+		db.insert(productoCatalogo)
+			.values({ productoId: id, catalogoId: idDe(db, c2.nombre), orden: 99 })
+			.run();
+		db.update(producto)
+			.set({ colores: 'Blanca, negra y café', tallas: { L: null, S: 2 } })
+			.where(eq(producto.id, id))
+			.run();
+		db.insert(foto)
+			.values([
+				{ productoId: id, url: 'fotos/2.webp', urlMini: 'fotos/2-mini.webp', orden: 1 },
+				{ productoId: id, url: 'fotos/1.webp', urlMini: 'fotos/1-mini.webp', orden: 0 }
+			])
+			.run();
+		const { ref } = catalogoDeTienda(db, 'mujer', c1.slug)!.prendas[0];
+		const p = prendaDeTienda(db, ref)!;
+		expect(p.ref).toBe(ref);
+		expect(p.fotos.map((f) => f.url)).toEqual(['fotos/1.webp', 'fotos/2.webp']);
+		expect(p.colores).toEqual(['Blanca', 'Negra', 'Café']);
+		expect(p.tallas.map((t) => t.talla)).toEqual(['L', 'S']);
+		expect(p.tallas.every((t) => !t.agotada && t.quedan === null)).toBe(true); // inventario apagado
+		expect(p.catalogos.map((c) => c.slug)).toEqual([c1.slug, c2.slug]);
+		expect(p.desde?.slug).toBe(c1.slug);
+		expect(prendaDeTienda(db, ref, c2.slug)!.desde?.slug).toBe(c2.slug);
+		expect(prendaDeTienda(db, ref, 'otro')!.desde?.slug).toBe(c1.slug);
+		expect(p.look.length).toBeGreaterThan(0);
+		expect(p.look.some((l) => l.ref === ref)).toBe(false);
+	});
+
+	it('acepta la referencia escrita de otra forma; oculta o inexistente no está', () => {
+		const db = base();
+		const [c] = catalogosVisibles(db, 'mujer');
+		const [id] = prendasDe(db, idDe(db, c.nombre));
+		const { ref } = catalogoDeTienda(db, 'mujer', c.slug)!.prendas[0];
+		expect(prendaDeTienda(db, ref.toLowerCase().replace('-', ''))!.ref).toBe(ref);
+		expect(prendaDeTienda(db, 'XX-YY')).toBeNull();
+		expect(prendaDeTienda(db, '99999')).toBeNull();
+		db.update(producto).set({ visible: false }).where(eq(producto.id, id)).run();
+		expect(prendaDeTienda(db, ref)).toBeNull();
 	});
 });

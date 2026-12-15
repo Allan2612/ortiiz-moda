@@ -133,7 +133,8 @@ src/
     inventario.ts  reglas de los 3 modos (puro, con tests)
     tallas.ts      rango de tallas de un catálogo ("Tallas S a XL")
     tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
-    bolsa.ts       store de la bolsa en localStorage
+    bolsa.svelte.ts  la bolsa en localStorage: sumar líneas (puro, con tests), cargar al abrir y contador
+    colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
     components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
@@ -145,7 +146,7 @@ src/
     [lado=lado]/                catálogos de mujer | hombre (con matcher, para no chocar con [panel])
     [lado=lado]/[catalogo]/     catálogo: portada, pestañas fijas y cuadrícula; oculto o vacío da 404
     todo/                       catálogo general: ?lado=&catalogo=&ver= (sin JavaScript también)
-    p/[ref]/                    detalle de producto
+    p/[ref]/                    detalle de producto (`?de=` es el catálogo de donde vino, para la miga)
     bolsa/
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
       productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
