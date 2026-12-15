@@ -1,4 +1,5 @@
-<!-- A12 · Existencias y A13 · Movimiento de inventario (RI-07, RI-08, #41). El − / + y la hoja anotan
+<!-- A12 · Ventas y existencias (RV-07) y A13 · Movimiento de inventario (RI-07, RI-08, #41). Lo vendido se
+     ve en cualquier modo; existencias y movimientos, con el inventario en cantidades. El − / + y la hoja anotan
      un movimiento cada vez, así las existencias siempre cuadran con el historial. La hoja se abre con
      ?mov=ingreso|ajuste|devolucion: funciona igual sin JavaScript. -->
 <script lang="ts">
@@ -8,8 +9,9 @@
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
 	import PestanasProducto from '#lib/components/PestanasProducto.svelte';
-	import { diaCR, diaDeFecha, fechaCorta } from '#lib/estado.ts';
+	import { diaCR, diaDeFecha, fechaCorta, nombreDia } from '#lib/estado.ts';
 	import { NOMBRE_MOTIVO, RAZONES_AJUSTE } from '#lib/inventario.ts';
+	import { precio } from '#lib/precio.ts';
 
 	let { data, form } = $props();
 
@@ -80,7 +82,7 @@
 </script>
 
 <svelte:head>
-	<title>Existencias de {data.nombre} · Panel</title>
+	<title>Ventas y existencias de {data.nombre} · Panel</title>
 </svelte:head>
 
 <main class="lado-base">
@@ -97,65 +99,94 @@
 
 	<p class="aviso small" role="status">{aviso}</p>
 
-	<section class="grupo" aria-labelledby="existencias-titulo">
-		<h2 id="existencias-titulo" class="t3">Existencias</h2>
-		{#if tallas.length === 0}
-			<p class="small muted">Esta prenda no tiene tallas. Se agregan en Datos.</p>
-		{:else}
-			<ul class="existencias">
-				{#each Object.entries(data.tallas) as [t, n] (t)}
-					<li>
-						<span class="talla">
-							{t}
-							{#if n === 0}<span class="tag agotada">Agotada</span>{/if}
-						</span>
-						<form method="POST" action="?/paso" use:enhance>
-							<input type="hidden" name="talla" value={t} />
-							<button
-								class="paso"
-								name="paso"
-								value="-1"
-								disabled={!n}
-								aria-label="Una menos en {t}"
-							>
-								<Icono nombre="menos" tamano={16} />
-							</button>
-							<span class="num cuenta" aria-label="{n ?? 'sin contar'} en {t}">{n ?? '—'}</span>
-							<button class="paso" name="paso" value="1" aria-label="Una más en {t}">
-								<Icono nombre="mas" tamano={16} />
-							</button>
-						</form>
-					</li>
-				{/each}
-			</ul>
-			<div class="acciones">
-				<a class="btn peq" href="?mov=ingreso" data-sveltekit-reset="false">Llegó mercadería</a>
-				<a class="btn sec peq" href="?mov=ajuste" data-sveltekit-reset="false">Ajuste</a>
+	<section class="grupo" aria-labelledby="vendido-titulo">
+		<h2 id="vendido-titulo" class="solo-lectores">Lo vendido</h2>
+		<div class="cifras">
+			<div class="cifra">
+				<p class="small muted">Vendidas</p>
+				<p class="valor num">{data.ventas.unidades}</p>
 			</div>
-			<p class="small muted">— es sin contar: en la tienda se ve disponible.</p>
-		{/if}
+			<div class="cifra">
+				<p class="small muted">Ingresos</p>
+				<p class="valor num">{precio(data.ventas.ingresos)}</p>
+			</div>
+			<div class="cifra">
+				<p class="small muted">Última</p>
+				<p class="valor corto">
+					{data.ventas.ultima ? nombreDia(data.ventas.ultima).split(',')[0] : '—'}
+				</p>
+			</div>
+		</div>
 	</section>
 
-	<section class="grupo ultimo" aria-labelledby="movimientos-titulo">
-		<h2 id="movimientos-titulo" class="t3">Movimientos</h2>
-		{#if data.movimientos.length === 0}
-			<p class="small muted">Todavía no hay movimientos.</p>
-		{:else}
-			<ul class="movimientos">
-				{#each data.movimientos as m (m.id)}
-					<li>
-						<span class="small muted fecha">{cuando(m.fecha)}</span>
-						<span class="small">{NOMBRE_MOTIVO[m.motivo]}{m.nota ? ` · ${m.nota}` : ''}</span>
-						<b class="small num" class:mas={m.cantidad > 0} class:menos={m.cantidad < 0}>
-							{`${cuanto(m.cantidad)} ${m.talla}`}
-						</b>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
+	{#if data.modo !== 'cantidades'}
+		<p class="nota small muted">
+			Para contar existencias por talla y ver sus movimientos, elija "Cantidades" en Ajustes →
+			Inventario.
+		</p>
+	{:else}
+		<section class="grupo" aria-labelledby="existencias-titulo">
+			<h2 id="existencias-titulo" class="t3">Existencias</h2>
+			{#if tallas.length === 0}
+				<p class="small muted">Esta prenda no tiene tallas. Se agregan en Datos.</p>
+			{:else}
+				<ul class="existencias">
+					{#each Object.entries(data.tallas) as [t, n] (t)}
+						<li>
+							<span class="talla">
+								{t}
+								{#if n === 0}<span class="tag agotada">Agotada</span>{/if}
+							</span>
+							<form method="POST" action="?/paso" use:enhance>
+								<input type="hidden" name="talla" value={t} />
+								<button
+									class="paso"
+									name="paso"
+									value="-1"
+									disabled={!n}
+									aria-label="Una menos en {t}"
+								>
+									<Icono nombre="menos" tamano={16} />
+								</button>
+								<span class="num cuenta" aria-label="{n ?? 'sin contar'} en {t}">{n ?? '—'}</span>
+								<button class="paso" name="paso" value="1" aria-label="Una más en {t}">
+									<Icono nombre="mas" tamano={16} />
+								</button>
+							</form>
+						</li>
+					{/each}
+				</ul>
+				<div class="acciones">
+					<a class="btn peq" href="?mov=ingreso" data-sveltekit-reset="false">Llegó mercadería</a>
+					<a class="btn sec peq" href="?mov=ajuste" data-sveltekit-reset="false">Ajuste</a>
+				</div>
+				<p class="small muted">— es sin contar: en la tienda se ve disponible.</p>
+			{/if}
+		</section>
 
-	{#if mov && tallas.length}
+		<section class="grupo ultimo" aria-labelledby="movimientos-titulo">
+			<h2 id="movimientos-titulo" class="t3">Movimientos</h2>
+			{#if data.movimientos.length === 0}
+				<p class="small muted">Todavía no hay movimientos.</p>
+			{:else}
+				<ul class="movimientos">
+					{#each data.movimientos as m (m.id)}
+						<li>
+							<span class="small muted fecha">{cuando(m.fecha)}</span>
+							<span class="small">
+								{[NOMBRE_MOTIVO[m.motivo], m.clienta, m.nota].filter(Boolean).join(' · ')}
+							</span>
+							<b class="small num" class:mas={m.cantidad > 0} class:menos={m.cantidad < 0}>
+								{`${cuanto(m.cantidad)} ${m.talla}`}
+							</b>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
+	{/if}
+
+	{#if mov && tallas.length && data.modo === 'cantidades'}
 		<dialog bind:this={dialogo} open aria-labelledby="hoja-titulo" onclose={cerrar}>
 			<div class="hoja-cabeza">
 				<h2 id="hoja-titulo" class="t3">Movimiento de inventario</h2>
@@ -295,6 +326,33 @@
 	.cabeza h1 {
 		font-size: 16px;
 		line-height: 20px;
+	}
+	.cifras {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px;
+	}
+	.cifra {
+		display: grid;
+		gap: 2px;
+		padding: 10px 12px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+	}
+	.valor {
+		font-size: 20px;
+		line-height: 26px;
+		font-weight: 700;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.valor.corto {
+		font-size: 16px;
+	}
+	.nota {
+		padding: 20px 16px;
 	}
 	.icono {
 		display: grid;

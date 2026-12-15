@@ -89,7 +89,7 @@
 		</a>
 		<h1 class="fuerte">{data.nuevo ? 'Nuevo producto' : 'Editar producto'}</h1>
 	</header>
-	{#if !data.nuevo && data.modo === 'cantidades'}
+	{#if !data.nuevo}
 		<PestanasProducto numero={Number(data.valores.numero)} actual="datos" />
 	{/if}
 

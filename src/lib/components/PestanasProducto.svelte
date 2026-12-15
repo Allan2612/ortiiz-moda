@@ -1,4 +1,4 @@
-<!-- Pestañas de una prenda en el panel (A12): Datos y, con el inventario en cantidades, Existencias. -->
+<!-- Pestañas de una prenda en el panel (A12): Datos y Ventas y existencias. -->
 <script lang="ts">
 	import { page } from '$app/state';
 
@@ -9,7 +9,7 @@
 <nav class="pestanas" aria-label="Partes de la prenda">
 	<a href={ficha} aria-current={actual === 'datos' ? 'page' : undefined}>Datos</a>
 	<a href="{ficha}/existencias" aria-current={actual === 'existencias' ? 'page' : undefined}>
-		Existencias
+		Ventas y existencias
 	</a>
 </nav>
 

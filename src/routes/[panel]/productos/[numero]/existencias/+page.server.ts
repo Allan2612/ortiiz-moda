@@ -1,19 +1,27 @@
-// A12 · Existencias de una prenda y A13 · Movimiento de inventario (RI-07, RI-08, #41).
-// Solo con el inventario en "cantidades": en "agotados" no se cuentan unidades (D-033).
+// A12 · Ventas y existencias de una prenda (RV-07, #43) y A13 · Movimiento de inventario (RI-07, RI-08, #41).
+// Lo vendido se ve siempre; existencias y movimientos solo con el inventario en "cantidades" (en "agotados"
+// no se cuentan unidades, D-033).
 import { error, fail, redirect } from '@sveltejs/kit';
 import { modoInventario } from '#lib/server/ajustes.ts';
 import { base } from '#lib/server/db/index.ts';
 import { historial, mover } from '#lib/server/movimientos.ts';
+import { ventasDePrenda } from '#lib/server/resumen.ts';
 import { ajustarExistencia, buscarPorNumero } from '#lib/server/productos.ts';
 import { RAZONES_AJUSTE } from '#lib/inventario.ts';
 import { referencia } from '#lib/referencia.ts';
 
 const NOTA_MAX = 80;
 
-function prenda(params: { numero: string; panel: string }) {
+function buscar(params: { numero: string }) {
 	if (!/^\d{1,6}$/.test(params.numero)) error(404, 'Not Found');
 	const p = buscarPorNumero(base(), Number(params.numero));
 	if (!p) error(404, 'Not Found');
+	return p;
+}
+
+/** Las acciones cambian existencias: solo en modo cantidades. */
+function prenda(params: { numero: string; panel: string }) {
+	const p = buscar(params);
 	if (modoInventario(base()) !== 'cantidades') {
 		redirect(303, `/${params.panel}/productos/${p.numero}`);
 	}
@@ -21,13 +29,16 @@ function prenda(params: { numero: string; panel: string }) {
 }
 
 export function load({ params }) {
-	const p = prenda(params);
+	const p = buscar(params);
+	const modo = modoInventario(base());
 	return {
+		modo,
+		ventas: ventasDePrenda(base(), p.id),
 		numero: p.numero,
 		referencia: referencia(p.lado, p.tipo, p.numero),
 		nombre: p.nombre,
 		tallas: p.tallas,
-		movimientos: historial(base(), p.id)
+		movimientos: modo === 'cantidades' ? historial(base(), p.id) : []
 	};
 }
 

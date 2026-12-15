@@ -20,7 +20,7 @@ export function GET({ params, fetch }) {
 			name: 'Ortiiz · Panel',
 			short_name: 'Ortiiz',
 			lang: 'es',
-			start_url: `${panel}/productos`,
+			start_url: `${panel}/ventas`,
 			scope: `${panel}/`,
 			display: 'standalone',
 			// El JSON no lee los tokens: --p-crema-100 (fondo) y --p-carbon-850 (barra), de src/app.css

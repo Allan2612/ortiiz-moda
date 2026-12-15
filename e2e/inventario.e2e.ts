@@ -25,7 +25,7 @@ test('llegó mercadería y un ajuste: existencias, historial y "Quedan" en la ti
 	await page.goto(`${PANEL}/entrar`);
 	await page.getByLabel('Contraseña').fill(CLAVE);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
 
 	// De los datos a las existencias, y llegó mercadería en 3 toques
 	await page.goto(`${PANEL}/productos/1`);

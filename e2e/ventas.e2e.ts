@@ -1,5 +1,5 @@
-// Ventas (RV-01 a RV-05, #42): anotar una venta con promo desde el número de la etiqueta, verla en el
-// historial, que baje las existencias y que anularla las devuelva. El modo "cantidades", la promo y las
+// Ventas (RV-01 a RV-07, #42, #43): anotar una venta con promo desde el número de la etiqueta, verla en el
+// resumen y en la prenda, que baje las existencias y que anularla las devuelva. El modo "cantidades", la promo y las
 // existencias de MB-002 se ponen directo en la base temporal y se quitan al final.
 import Database from 'better-sqlite3';
 import { expect, test } from '@playwright/test';
@@ -31,7 +31,7 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 	await page.goto(`${PANEL}/entrar`);
 	await page.getByLabel('Contraseña').fill(CLAVE);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
 
 	await page
 		.getByRole('navigation', { name: 'Secciones del panel' })
@@ -59,10 +59,17 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 	await expect(page.getByRole('status')).toHaveText('Se guardó la venta de ₡6.000.');
 	const fila = page.getByRole('link', { name: /MB-002 Blusa a rayas · M × 2/ });
 	await expect(fila).toContainText('Ana R. · Efectivo');
+	// El resumen (A10) ya la cuenta
+	await expect(page.getByRole('region', { name: 'Lo más vendido' })).toContainText(
+		'MB-002 Blusa a rayas'
+	);
 
 	// Bajó la talla M
 	await page.goto(`${PANEL}/productos/2/existencias`);
 	await expect(page.getByLabel('0 en M')).toBeVisible();
+	await expect(page.getByRole('region', { name: 'Lo vendido' })).toContainText(
+		/Vendidas\s*2\s*Ingresos\s*₡6.000/
+	);
 
 	// Anular pide confirmación y devuelve las unidades
 	await page.goto(`${PANEL}/ventas`);

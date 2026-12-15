@@ -8,7 +8,8 @@ test.beforeEach(async ({ page }) => {
 	await page.goto(`${PANEL}/entrar`);
 	await page.getByLabel('Contraseña').fill(CLAVE);
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
+	await page.goto(`${PANEL}/productos`);
 });
 
 test('marcar con un filtro, cambiar una talla y la hoja mide 4 × 6 cm al imprimir', async ({
