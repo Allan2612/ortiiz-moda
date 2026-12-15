@@ -82,7 +82,7 @@
 			{#each data.prendas as p, i (p.ref)}
 				<li>
 					<TarjetaProducto
-						href="/p/{p.ref}"
+						href="/p/{p.ref}?de=todo"
 						nombre={p.nombre}
 						referencia={data.lado ? p.ref : `${NOMBRE[p.lado]} · ${p.ref}`}
 						precio={p.precio}

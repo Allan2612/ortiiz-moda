@@ -1,7 +1,8 @@
 // Lo que lee la tienda (RT-01, RT-02): solo prendas visibles y catálogos visibles con alguna prenda visible.
 import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
-import { productoAgotado, type ModoInventario } from '../inventario.ts';
-import { referencia, type Lado } from '../referencia.ts';
+import { coloresDe } from '../colores.ts';
+import { estadoTallas, productoAgotado, type ModoInventario } from '../inventario.ts';
+import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
 import { rangoTallas } from '../tallas.ts';
 import { POR_PAGINA } from '../tienda.ts';
 import { leerAjustes } from './ajustes.ts';
@@ -239,4 +240,64 @@ export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: num
 		.all()
 		.map((f) => aTarjeta(f, modo));
 	return { prendas, total, catalogos, catalogo: elegido?.slug ?? null };
+}
+
+/**
+ * T6 · Detalle de una prenda visible por su referencia ("MV-130"; también "mv130" o "130": la página
+ * redirige a la forma correcta). `desde` es el catálogo de donde vino, para la miga; si no es uno de los
+ * suyos, se usa el primero. null si no existe o está oculta.
+ */
+export function prendaDeTienda(db: Db, ref: string, desde?: string) {
+	const numero = numeroDeReferencia(ref);
+	if (numero === null) return null;
+	const p = db
+		.select()
+		.from(producto)
+		.where(and(eq(producto.numero, numero), visible))
+		.get();
+	if (!p) return null;
+	const modo = leerAjustes(db).inventario;
+	const catalogos = db
+		.select({ id: catalogo.id, slug: catalogo.slug, nombre: catalogo.nombre })
+		.from(productoCatalogo)
+		.innerJoin(
+			catalogo,
+			and(eq(catalogo.id, productoCatalogo.catalogoId), eq(catalogo.visible, true))
+		)
+		.where(eq(productoCatalogo.productoId, p.id))
+		.orderBy(asc(catalogo.orden), asc(catalogo.id))
+		.all();
+	const elegido = catalogos.find((c) => c.slug === desde) ?? catalogos[0];
+	// "Completa el look": otras prendas visibles del mismo catálogo, en su orden
+	const look = elegido
+		? db
+				.select(columnasPrenda)
+				.from(productoCatalogo)
+				.innerJoin(producto, and(eq(producto.id, productoCatalogo.productoId), visible))
+				.where(and(eq(productoCatalogo.catalogoId, elegido.id), sql`${producto.id} <> ${p.id}`))
+				.orderBy(asc(productoCatalogo.orden), asc(producto.numero))
+				.limit(6)
+				.all()
+				.map((f) => aTarjeta(f, modo))
+		: [];
+	return {
+		ref: referencia(p.lado, p.tipo, p.numero),
+		lado: p.lado,
+		nombre: p.nombre,
+		precio: p.precio,
+		tela: p.tela,
+		colores: coloresDe(p.colores),
+		descripcion: p.descripcion,
+		fotos: db
+			.select({ url: foto.url, mini: foto.urlMini })
+			.from(foto)
+			.where(eq(foto.productoId, p.id))
+			.orderBy(asc(foto.orden), asc(foto.id))
+			.all(),
+		tallas: estadoTallas(p.tallas, modo),
+		agotado: productoAgotado(p.tallas, modo),
+		catalogos: catalogos.map(({ slug, nombre }) => ({ slug, nombre })),
+		desde: elegido ? { slug: elegido.slug, nombre: elegido.nombre } : null,
+		look
+	};
 }

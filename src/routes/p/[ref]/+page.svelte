@@ -1,0 +1,462 @@
+<!-- T6 · Producto (RT-05, RT-06, RT-07, RT-10, RT-14). Galería que se desliza con el dedo y se amplía al
+     tocarla; talla (y color si hay varios) como botones; botón fijo para agregar a la bolsa. -->
+<script lang="ts">
+	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import { agregar } from '#lib/bolsa.svelte.ts';
+	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
+	import Icono from '#lib/components/Icono.svelte';
+	import PieTienda from '#lib/components/PieTienda.svelte';
+	import SelectorTalla from '#lib/components/SelectorTalla.svelte';
+	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
+	import { precio as formato } from '#lib/precio.ts';
+
+	let { data } = $props();
+
+	const NOMBRE = { mujer: 'Mujer', hombre: 'Hombre' } as const;
+	const p = $derived(data.prenda);
+	const img = (clave: string) => `${PUBLIC_IMG_URL}/${clave}`;
+
+	// Fotos que no cargan se quitan de la galería; si no queda ninguna, monograma (RT-14)
+	let rotas = $state<string[]>([]);
+	const fotos = $derived(PUBLIC_IMG_URL ? p.fotos.filter((f) => !rotas.includes(f.url)) : []);
+	let actual = $state(0);
+	let galeria = $state<HTMLElement>();
+	let ampliada = $state<HTMLDialogElement>();
+
+	function alDeslizar() {
+		if (!galeria) return;
+		actual = Math.round(galeria.scrollLeft / galeria.clientWidth);
+	}
+	function irA(i: number) {
+		galeria?.scrollTo({ left: i * galeria.clientWidth, behavior: 'smooth' });
+	}
+
+	// Con una sola talla (o color) disponible ya va elegida
+	const disponibles = $derived(p.tallas.filter((t) => !t.agotada));
+	let falta = $state('');
+	let agregada = $state(false);
+	let talla = $state<string>();
+	let color = $state<string>();
+	$effect.pre(() => {
+		talla = disponibles.length === 1 ? disponibles[0].talla : undefined;
+		color = p.colores.length === 1 ? p.colores[0] : undefined;
+		actual = 0;
+		agregada = false;
+		falta = '';
+	});
+	const quedan = $derived(p.tallas.find((t) => t.talla === talla)?.quedan ?? null);
+
+	let selectorTalla = $state<HTMLElement>();
+	let selectorColor = $state<HTMLElement>();
+
+	function alAgregar() {
+		if (p.tallas.length && !talla) {
+			falta = 'Elige una talla';
+			selectorTalla?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus();
+			return;
+		}
+		if (p.colores.length > 1 && !color) {
+			falta = 'Elige un color';
+			selectorColor?.querySelector<HTMLInputElement>('input')?.focus();
+			return;
+		}
+		falta = '';
+		agregar({
+			ref: p.ref,
+			nombre: p.nombre,
+			talla: talla ?? '',
+			color: p.colores.length > 1 ? (color ?? '') : '',
+			precio: p.precio,
+			foto: p.fotos[0]?.mini ?? null
+		});
+		agregada = true;
+	}
+
+	// Como en la maqueta: la miga llega hasta el catálogo; el nombre de la prenda ya es el título
+	const migas = $derived(
+		data.deTodo
+			? [
+					{ texto: 'Inicio', href: '/' },
+					{ texto: 'Todo', href: `/todo?lado=${p.lado}` }
+				]
+			: p.desde
+				? [
+						{ texto: NOMBRE[p.lado], href: `/${p.lado}` },
+						{ texto: p.desde.nombre, href: `/${p.lado}/${p.desde.slug}` }
+					]
+				: [{ texto: NOMBRE[p.lado], href: `/${p.lado}` }]
+	);
+	const atras = $derived(
+		data.deTodo ? `/todo?lado=${p.lado}` : p.desde ? `/${p.lado}/${p.desde.slug}` : `/${p.lado}`
+	);
+	const detalles = $derived(
+		[
+			p.tela && `Tela ${p.tela.toLowerCase()}`,
+			p.colores.length === 1 && `Color ${p.colores[0].toLowerCase()}`
+		]
+			.filter(Boolean)
+			.join(' · ')
+	);
+</script>
+
+<svelte:head>
+	<title>{p.nombre} · {p.ref} · Ortiiz Moda Studio</title>
+	<meta
+		name="description"
+		content={[p.nombre, p.precio != null && formato(p.precio), detalles]
+			.filter(Boolean)
+			.join(' · ')}
+	/>
+</svelte:head>
+
+<main class="lado-{p.lado}">
+	<BarraSuperior {atras} {migas} />
+
+	<div class="galeria-caja">
+		{#if fotos.length}
+			<div
+				class="galeria"
+				bind:this={galeria}
+				onscroll={alDeslizar}
+				aria-label="Fotos de {p.nombre}"
+				role="region"
+				tabindex="-1"
+			>
+				{#each fotos as f, i (f.url)}
+					<!-- Sin JavaScript el link abre la foto grande; con él, la muestra encima -->
+					<a
+						href={img(f.url)}
+						class="foto"
+						aria-label="Ampliar foto {i + 1} de {fotos.length}"
+						onclick={(e) => {
+							e.preventDefault();
+							actual = i;
+							ampliada?.showModal();
+						}}
+					>
+						<img
+							src={img(f.url)}
+							alt={i === 0 ? p.nombre : ''}
+							width="1200"
+							height="1500"
+							loading={i === 0 ? 'eager' : 'lazy'}
+							fetchpriority={i === 0 ? 'high' : undefined}
+							onerror={() => (rotas = [...rotas, f.url])}
+						/>
+					</a>
+				{/each}
+			</div>
+			{#if fotos.length > 1}
+				<span class="contador small" aria-hidden="true">{actual + 1} / {fotos.length}</span>
+				<div class="puntos">
+					{#each fotos as f, i (f.url)}
+						<button
+							type="button"
+							class:on={i === actual}
+							aria-label="Foto {i + 1}"
+							aria-current={i === actual ? 'true' : undefined}
+							onclick={() => irA(i)}
+						></button>
+					{/each}
+				</div>
+			{/if}
+		{:else}
+			<div class="sin-foto" role="img" aria-label="Foto pendiente">
+				<span class="monograma" aria-hidden="true">O</span>
+				<span class="small">Foto pendiente</span>
+			</div>
+		{/if}
+	</div>
+
+	<div class="info">
+		<p class="eyebrow muted">Ref. {p.ref}</p>
+		<div class="titulo">
+			<h1 class="t2">{p.nombre}</h1>
+			{#if p.precio != null}<span class="precio num">{formato(p.precio)}</span>{/if}
+		</div>
+		{#if detalles}<p class="small muted">{detalles}</p>{/if}
+		{#if p.descripcion}<p class="descripcion">{p.descripcion}</p>{/if}
+
+		{#if p.agotado}
+			<p class="agotado" role="status">Agotado</p>
+		{/if}
+
+		{#if p.colores.length > 1}
+			<div class="selector" bind:this={selectorColor}>
+				<SelectorTalla
+					tallas={p.colores.map((c) => ({ talla: c }))}
+					bind:elegida={color}
+					nombre="color"
+					titulo="Color"
+				/>
+			</div>
+		{/if}
+
+		{#if p.tallas.length}
+			<div class="selector" bind:this={selectorTalla}>
+				<SelectorTalla tallas={p.tallas} bind:elegida={talla} />
+				{#if quedan}
+					<p class="quedan small">
+						{quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`} en talla {talla}
+					</p>
+				{/if}
+			</div>
+		{/if}
+
+		{#if p.catalogos.length > 1}
+			<p class="eyebrow muted tambien">También está en</p>
+			<nav class="chips" aria-label="Catálogos de esta prenda">
+				{#each p.catalogos as c (c.slug)}
+					<a href="/{p.lado}/{c.slug}">{c.nombre}</a>
+				{/each}
+			</nav>
+		{/if}
+	</div>
+
+	{#if p.look.length}
+		<section aria-labelledby="look">
+			<h2 id="look" class="t2 sh">Completa el look</h2>
+			<ul class="fila">
+				{#each p.look as l (l.ref)}
+					<li>
+						<TarjetaProducto
+							href="/p/{l.ref}{p.desde ? `?de=${p.desde.slug}` : ''}"
+							nombre={l.nombre}
+							referencia={l.ref}
+							precio={l.precio}
+							foto={l.foto && PUBLIC_IMG_URL ? img(l.foto) : undefined}
+							agotado={l.agotado}
+						/>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
+	<PieTienda contacto={data.contacto} />
+
+	<BarraInferior>
+		<div class="accion">
+			{#if falta}<p class="falta small" role="alert">{falta}</p>{/if}
+			{#if agregada}
+				<p class="listo small" role="status">
+					Agregada a la bolsa. <a class="lnk" href="/bolsa">Ver bolsa</a>
+				</p>
+			{/if}
+			<button class="btn" type="button" disabled={p.agotado} onclick={alAgregar}>
+				<Icono nombre="bolsa" tamano={18} />
+				{#if p.agotado}
+					Agotado
+				{:else}
+					Agregar a la bolsa{talla ? ` · Talla ${talla}` : ''}
+				{/if}
+			</button>
+		</div>
+	</BarraInferior>
+</main>
+
+<dialog
+	class="ampliada"
+	bind:this={ampliada}
+	aria-label="Foto ampliada de {p.nombre}"
+	onclick={(e) => e.target === e.currentTarget && ampliada?.close()}
+>
+	{#if fotos[actual]}<img src={img(fotos[actual].url)} alt={p.nombre} />{/if}
+	<button class="cerrar" type="button" aria-label="Cerrar" onclick={() => ampliada?.close()}>
+		<Icono nombre="cerrar" />
+	</button>
+</dialog>
+
+<style>
+	.galeria-caja {
+		position: relative;
+	}
+	.galeria {
+		display: flex;
+		aspect-ratio: 4 / 5;
+		max-height: 72svh;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		background: var(--soft);
+	}
+	.galeria::-webkit-scrollbar {
+		display: none;
+	}
+	.foto {
+		flex: none;
+		width: 100%;
+		height: 100%;
+		scroll-snap-align: start;
+	}
+	.foto img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.contador {
+		position: absolute;
+		right: 12px;
+		top: 12px;
+		padding: 2px 10px;
+		border-radius: 999px;
+		background: var(--surface);
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
+	}
+	.puntos {
+		display: flex;
+		justify-content: center;
+		gap: 2px;
+		padding-top: 4px;
+	}
+	/* Punto chico a la vista, área de toque de 32 px */
+	.puntos button {
+		display: grid;
+		place-items: center;
+		width: 24px;
+		height: 32px;
+	}
+	.puntos button::before {
+		content: '';
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--line);
+	}
+	.puntos button.on::before {
+		background: var(--ink);
+	}
+	.sin-foto {
+		display: grid;
+		place-content: center;
+		gap: 4px;
+		aspect-ratio: 4 / 5;
+		max-height: 72svh;
+		width: 100%;
+		background: var(--soft);
+		color: var(--ink);
+		text-align: center;
+	}
+	.monograma {
+		font:
+			italic 500 64px/1 'Cormorant Garamond',
+			serif;
+		color: var(--accent);
+	}
+	.info {
+		display: grid;
+		gap: 4px;
+		padding: 12px 16px 0;
+	}
+	.titulo {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.precio {
+		flex: none;
+		font:
+			600 18px/24px 'DM Sans',
+			sans-serif;
+	}
+	.descripcion {
+		margin-top: 8px;
+	}
+	.agotado {
+		margin-top: 8px;
+		color: var(--estado-agotado);
+		font-weight: 600;
+	}
+	.selector {
+		margin-top: 20px;
+	}
+	.quedan {
+		margin-top: 8px;
+		color: var(--estado-agotado);
+	}
+	.tambien {
+		margin-top: 24px;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 4px;
+	}
+	.chips a {
+		padding: 9px 14px;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--surface);
+		font:
+			500 13px/18px 'DM Sans',
+			sans-serif;
+	}
+	.sh {
+		padding: 32px 16px 12px;
+	}
+	.fila {
+		display: flex;
+		gap: 12px;
+		padding: 0 16px;
+		overflow-x: auto;
+		list-style: none;
+		scroll-snap-type: x mandatory;
+		scroll-padding: 0 16px;
+		scrollbar-width: none;
+	}
+	.fila::-webkit-scrollbar {
+		display: none;
+	}
+	.fila li {
+		flex: none;
+		width: 150px;
+		scroll-snap-align: start;
+	}
+	.accion {
+		display: grid;
+		gap: 8px;
+		width: 100%;
+	}
+	.falta {
+		color: var(--estado-agotado);
+		font-weight: 600;
+	}
+	.btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+	.ampliada {
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		max-height: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--bg);
+	}
+	.ampliada::backdrop {
+		background: var(--scrim);
+	}
+	.ampliada img {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+	.cerrar {
+		position: fixed;
+		right: 8px;
+		top: calc(8px + env(safe-area-inset-top));
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: var(--surface);
+		color: var(--ink);
+	}
+</style>
