@@ -264,6 +264,17 @@ export function ordenarPrendas(db: Db, catalogoId: number, ids: number[]): boole
 	return true;
 }
 
+/**
+ * Al arrastrar con la lista cortada en "Ver más" (#112, D-058): `ids` son las primeras del catálogo en su
+ * orden nuevo; las que no se ven quedan detrás, igual. Si no son justo las primeras (otra pestaña cambió el
+ * catálogo), no guarda nada.
+ */
+export function ordenarPrimeras(db: Db, catalogoId: number, ids: number[]): boolean {
+	const actuales = idsEnCatalogo(db, catalogoId);
+	if (!actuales.slice(0, ids.length).every((id) => ids.includes(id))) return false;
+	return ordenarPrendas(db, catalogoId, [...ids, ...actuales.slice(ids.length)]);
+}
+
 export const PASOS = ['arriba', 'abajo', 'inicio', 'fin'] as const;
 export type Paso = (typeof PASOS)[number];
 

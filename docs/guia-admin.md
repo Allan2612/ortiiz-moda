@@ -128,6 +128,7 @@ Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el pa
 
 - Escriba en el cuadro el nombre o el número de la prenda. Con `130` aparece **MV-130**.
 - Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas** u **Ocultos**. Cada uno dice cuántas prendas tiene.
+- La lista se ve de a partes: al final, toque **Ver más prendas** para seguir. La búsqueda y los filtros buscan en todas, no solo en las que se ven.
 
 ### Crear una prenda
 

@@ -1,6 +1,7 @@
 <!-- A2 · Productos (RA-03, RA-05, RA-06). Todo funciona también sin JavaScript:
      búsqueda y filtro van en la URL, el switch es un formulario y borrar abre una confirmación.
-     Con ?marcar=1 (RA-14) cada fila es una casilla del formulario GET de etiquetas. -->
+     Con ?marcar=1 (RA-14) cada fila es una casilla del formulario GET de etiquetas. Se ve de a 24 con
+     "Ver más" (?ver=, #112); en modo etiquetas, lo marcado viaja en la URL (n=…) y no se pierde. -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto, refreshAll } from '$app/navigation';
@@ -9,6 +10,7 @@
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 	import { fechaCorta, vencido } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
 
@@ -17,12 +19,27 @@
 	const panel = $derived(`/${page.params.panel}`);
 	const lista = $derived(`${panel}/productos`);
 	const marcar = $derived(page.url.searchParams.get('marcar') === '1');
+	const ver = $derived(page.url.searchParams.get('ver'));
 	// La lista tal como está ahora (para volver a ella después de cada acción)
 	const aqui = $derived(
-		`${lista}?${new URLSearchParams({ q: data.q, filtro: data.filtro }).toString()}`
+		`${lista}?${new URLSearchParams({ q: data.q, filtro: data.filtro, ...(ver ? { ver } : {}) })}`
 	);
 	const enlaceFiltro = (filtro: string) =>
 		`${lista}?${new URLSearchParams(data.q ? { q: data.q, filtro } : { filtro }).toString()}${marcar ? '&marcar=1' : ''}`;
+
+	// Modo etiquetas: las marcadas que no están en la lista de ahora (otra búsqueda o filtro) van ocultas
+	const enLista = $derived(new Set(data.productos.map((p) => p.numero)));
+	const marcadasFuera = $derived(data.marcadas.filter((n) => !enLista.has(n)));
+	let etiquetas = $state<HTMLFormElement>();
+	// Con JavaScript, buscar y filtrar también llevan lo marcado
+	const conMarcas = (url: string) =>
+		etiquetas
+			? url +
+				new FormData(etiquetas)
+					.getAll('n')
+					.map((n) => `&n=${n}`)
+					.join('')
+			: url;
 
 	const NOMBRES = {
 		todos: 'Todos',
@@ -57,7 +74,7 @@
 		clearTimeout(espera);
 		const datos = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
 		if (!datos.get('q')) datos.delete('q');
-		return goto(`${lista}?${datos}`, { replace: true, reset: false });
+		return goto(conMarcas(`${lista}?${datos}`), { replace: true, reset: false });
 	}
 
 	// Existencias (#19): un toque guarda y se anuncia; el foco queda en el botón
@@ -158,6 +175,11 @@
 				aria-current={data.filtro === filtro ? 'page' : undefined}
 				data-sveltekit-replacestate
 				data-sveltekit-reset="false"
+				onclick={(e) => {
+					if (!etiquetas) return;
+					e.preventDefault();
+					goto(conMarcas(enlaceFiltro(filtro)), { replace: true, reset: false });
+				}}
 			>
 				{nombre} · <span class="num">{data.cuentas[filtro as keyof typeof NOMBRES]}</span>
 			</a>
@@ -211,7 +233,14 @@
 						href={marcar ? undefined : `${lista}/${p.numero}`}
 					>
 						{#if marcar}
-							<input class="marca" type="checkbox" name="n" value={p.numero} form="etiquetas" />
+							<input
+								class="marca"
+								type="checkbox"
+								name="n"
+								value={p.numero}
+								form="etiquetas"
+								checked={data.marcadas.includes(p.numero)}
+							/>
 						{/if}
 						{#if p.mini && PUBLIC_IMG_URL}
 							<img src="{PUBLIC_IMG_URL}/{p.mini}" alt="" width="52" height="65" loading="lazy" />
@@ -348,11 +377,24 @@
 				</li>
 			{/each}
 		</ul>
+		<VerMas
+			mostradas={data.productos.length}
+			total={data.total}
+			enlace={(n) =>
+				`${lista}?${new URLSearchParams({ q: data.q, filtro: data.filtro, ver: String(n) })}`}
+			form={marcar ? 'etiquetas' : undefined}
+			accion={lista}
+		/>
 	{/if}
 
 	<!-- El panel vacío tiene un solo paso (A7) -->
 	{#if marcar}
-		<form id="etiquetas" method="GET" action="{lista}/etiquetas">
+		<form id="etiquetas" method="GET" action="{lista}/etiquetas" bind:this={etiquetas}>
+			{#each marcadasFuera as n (n)}<input type="hidden" name="n" value={n} />{/each}
+			<!-- Para "Ver más", que manda este formulario a la lista -->
+			{#if data.q}<input type="hidden" name="q" value={data.q} />{/if}
+			<input type="hidden" name="filtro" value={data.filtro} />
+			<input type="hidden" name="marcar" value="1" />
 			<BarraInferior>
 				<a class="btn sec cancelar" href={aqui}>Cancelar</a>
 				<button class="btn">Imprimir etiquetas</button>
