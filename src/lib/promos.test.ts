@@ -4,6 +4,7 @@ import {
 	etiquetaPromo,
 	numerosDe,
 	precioConRebaja,
+	promoEnTienda,
 	validarPromo,
 	valoresNuevos,
 	vigente,
@@ -253,6 +254,27 @@ describe('precioConRebaja (RP-03)', () => {
 		expect(
 			precioConRebaja(p, [rebaja({ alcance: 'prendas', prendas: [], porcentaje: 20 })])
 		).toBeNull();
+	});
+});
+
+describe('promoEnTienda (RP-03)', () => {
+	it('rebaja: precio nuevo y el porcentaje; si no, la etiqueta del N×M o combo; el regalo no', () => {
+		const p = linea(4500, 1, [2]);
+		expect(promoEnTienda(p, [tresPorDos({ id: 1 }), rebaja({ id: 2, precio: 3500 })])).toEqual({
+			rebaja: 3500,
+			etiqueta: '−22 %'
+		});
+		expect(
+			promoEnTienda(p, [
+				promo({ id: 3, tipo: 'regalo', cantidad: 4, regalo: 'un tatuaje' }),
+				promo({ id: 5, tipo: 'combo', cantidad: 2, precio: 8000 }),
+				tresPorDos({ id: 4, alcance: 'catalogos', catalogos: [2] })
+			])
+		).toEqual({ rebaja: null, etiqueta: '3×2' });
+		expect(promoEnTienda(p, [tresPorDos({ alcance: 'catalogos', catalogos: [9] })])).toEqual({
+			rebaja: null,
+			etiqueta: ''
+		});
 	});
 });
 

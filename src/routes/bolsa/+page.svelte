@@ -1,5 +1,6 @@
-<!-- T7 · Bolsa (RT-07, RT-08, RT-10, RT-14). Cambiar cantidad, quitar, ver el mensaje exacto y pedir por
-     WhatsApp. Al abrirla se revisa contra la tienda: lo oculto o agotado se marca y no va en el pedido. -->
+<!-- T7 · Bolsa (RT-07, RT-08, RT-10, RT-14, RP-03). Cambiar cantidad, quitar, ver el mensaje exacto y pedir
+     por WhatsApp. Al abrirla se revisa contra la tienda: lo oculto o agotado se marca y no va en el pedido.
+     Las promos se aplican solas, cada una en su línea, y el mensaje lleva el mismo total. -->
 <script lang="ts">
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import {
@@ -17,8 +18,16 @@
 	import Icono from '#lib/components/Icono.svelte';
 	import { dias } from '#lib/estado.ts';
 	import { precio as formato } from '#lib/precio.ts';
+	import { aplica, calcular, etiquetaPromo } from '#lib/promos.ts';
+	import { numeroDeReferencia } from '#lib/referencia.ts';
 	import { MediaQuery } from 'svelte/reactivity';
-	import { CONSULTA_COMPUTADORA, enlaceWhatsapp, mensajePedido, subtotal } from '#lib/whatsapp.ts';
+	import {
+		CONSULTA_COMPUTADORA,
+		enlaceWhatsapp,
+		mensajePedido,
+		subtotal,
+		totalPedido
+	} from '#lib/whatsapp.ts';
 
 	let { data } = $props();
 	const computadora = new MediaQuery(CONSULTA_COMPUTADORA, false);
@@ -60,8 +69,30 @@
 	const fuera = $derived(
 		revisiones.filter((r) => r.problema).reduce((n, r) => n + r.linea.cantidad, 0)
 	);
-	const total = $derived(subtotal(pedido));
-	const mensaje = $derived(mensajePedido(pedido, data.contacto.promo));
+	// Promos (#45): hacen falta los catálogos de cada prenda, que llegan al revisar; sin revisar, a precio
+	// de lista. Bolsa, botón y mensaje usan esta misma cuenta: el total es siempre el mismo.
+	const prendasPromo = $derived(
+		estado
+			? pedido.map((l) => ({
+					numero: numeroDeReferencia(l.ref) ?? 0,
+					precio: l.precio,
+					catalogos: estado![l.ref]?.catalogos ?? [],
+					cantidad: l.cantidad
+				}))
+			: []
+	);
+	const cuenta = $derived(calcular(prendasPromo, data.promos));
+	const total = $derived(totalPedido(pedido, cuenta.descuentos));
+	const mensaje = $derived(mensajePedido(pedido, data.contacto.promo, cuenta.descuentos));
+	// La etiqueta de la promo que usó cada línea
+	const promoDe = $derived(
+		new Map(
+			cuenta.descuentos.flatMap((d) => d.unidades.map((i) => [pedido[i], etiquetaPromo(d.promo)]))
+		)
+	);
+	const regalos = $derived(
+		data.promos.filter((p) => p.tipo === 'regalo' && prendasPromo.some((x) => aplica(p, x)))
+	);
 	const plural = (n: number) => `${n} ${n === 1 ? 'prenda' : 'prendas'}`;
 </script>
 
@@ -144,6 +175,7 @@
 						{:else}
 							<span class="precio num">
 								{l.precio != null ? formato(l.precio * l.cantidad) : 'Precio por confirmar'}
+								{#if promoDe.get(l)}<span class="chip">{promoDe.get(l)}</span>{/if}
 							</span>
 							<div class="cantidad">
 								<button
@@ -177,6 +209,13 @@
 			{/each}
 		</ul>
 
+		{#each regalos as r (r.id)}
+			<p class="caja-promo small">
+				<Icono nombre="regalo" tamano={18} />
+				<span>Llevando {r.cantidad} prendas en el mes te regalamos {r.regalo}.</span>
+			</p>
+		{/each}
+
 		{#if data.contacto.promo}
 			<p class="caja-promo small">
 				<Icono nombre="regalo" tamano={18} />
@@ -186,10 +225,23 @@
 
 		{#if pedido.length}
 			<div class="resumen">
-				<p class="total">
-					<span class="muted">Subtotal</span>
+				{#if cuenta.descuentos.length}
+					<p class="fila">
+						<span class="muted">Precio de lista</span>
+						<span class="num">{formato(subtotal(pedido))}</span>
+					</p>
+					{#each cuenta.descuentos as d (d.promo.id)}
+						<p class="fila descuento">
+							<span>{d.texto}</span>
+							<span class="num">−{formato(d.monto)}</span>
+						</p>
+					{/each}
+				{/if}
+				<p class="total" class:con-promo={cuenta.descuentos.length}>
+					<span class="muted">{cuenta.descuentos.length ? 'Total' : 'Subtotal'}</span>
 					<span class="num">{formato(total)}</span>
 				</p>
+				{#if cuenta.total}<p class="small">Ahorras {formato(cuenta.total)}.</p>{/if}
 				<p class="small muted">
 					El envío y el pago (SINPE Móvil{data.contacto.sinpe
 						? ` ${data.contacto.sinpe.slice(0, 4)} ${data.contacto.sinpe.slice(4)}`
@@ -347,11 +399,33 @@
 		gap: 6px;
 		padding: 16px 16px 0;
 	}
-	.total {
+	.total,
+	.fila {
 		display: flex;
 		justify-content: space-between;
+		gap: 12px;
+	}
+	.total {
 		font-size: 18px;
 		font-weight: 600;
+	}
+	.total.con-promo {
+		margin-top: 4px;
+		padding-top: 10px;
+		border-top: 1px solid var(--line);
+	}
+	.descuento {
+		color: var(--estado-ok);
+	}
+	.chip {
+		margin-left: 6px;
+		padding: 1px 6px;
+		border-radius: 2px;
+		background: var(--accent);
+		color: var(--on-accent);
+		font-size: 11px;
+		font-weight: 700;
+		vertical-align: 1px;
 	}
 	.resumen h2 {
 		margin-top: 18px;
