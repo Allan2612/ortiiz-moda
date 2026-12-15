@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { abrir } from './db/conexion';
 import { producto, tipoPrenda } from './db/schema';
-import { agregarTipo, borrarTipo, listarTipos, renombrarTipos } from './tipos';
+import { agregarTipo, borrarTipo, listarTipos, nombreCorto, renombrarTipos } from './tipos';
 
 const formulario = (campos: Record<string, string>) => {
 	const fd = new FormData();
@@ -66,5 +66,18 @@ describe('tipos de prenda (RA-12)', () => {
 		expect(borrarTipo(db, 'F')).toEqual({ ok: true, nombre: 'Falda' });
 		expect(borrarTipo(db, 'F').error).toBe('Ese tipo ya no existe.');
 		expect(listarTipos(db).map((t) => t.letra)).toEqual(['V']);
+	});
+});
+
+describe('nombre corto de la cuadrícula', () => {
+	it.each([
+		['Abrigo / suéter', 'Abrigo'],
+		['Blusa / top / body', 'Blusa'],
+		['Conjunto (juego)', 'Conjunto'],
+		['Baño y playa', 'Baño y playa'],
+		['Vestido', 'Vestido'],
+		['Pantalón de mezclilla con bolsas grandes', 'Pantalón de mezclilla con bolsas grandes']
+	])('%s → %s', (nombre, corto) => {
+		expect(nombreCorto(nombre)).toBe(corto);
 	});
 });
