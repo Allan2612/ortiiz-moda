@@ -14,8 +14,15 @@ export const TOPE = 0.95; // margen: la medición tiene hasta una hora de atraso
 const CLAVE = 'espacio_r2';
 const HORA = 60 * 60 * 1000;
 
-export type Espacio = { bytes: number; fecha: string };
-export type EstadoEspacio = Espacio & {
+/** Lo que se guarda en `ajuste`. Hasta #115 se guardaba `{ bytes, fecha }` (solo el total). */
+export type Espacio = { fotos: number; respaldos: number; fecha: string };
+export type EstadoEspacio = {
+	/** total usado */
+	bytes: number;
+	/** null si la medición es del formato viejo, que no los separaba */
+	fotos: number | null;
+	respaldos: number | null;
+	fecha: string;
 	/** 0 a 1 (o más) de lo gratis */
 	fraccion: number;
 	quedan: number;
@@ -47,28 +54,46 @@ const desescapar = (t?: string) =>
 		(_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[e as 'amp']
 	);
 
-/** Mide todos los buckets (fotos y respaldos: lo gratis es por cuenta) y lo guarda. */
-export async function medirEspacio(db: Db, buckets: ConfigS3[], ahora = new Date()) {
-	let bytes = 0;
-	for (const b of buckets) bytes += await medirBucket(b);
-	const valor = JSON.stringify({ bytes, fecha: ahora.toISOString() } satisfies Espacio);
+/** Mide fotos y respaldos (lo gratis es por cuenta) y guarda cada uno por separado (#115). */
+export async function medirEspacio(
+	db: Db,
+	buckets: { fotos: ConfigS3; respaldos?: ConfigS3 },
+	ahora = new Date()
+) {
+	const fotos = await medirBucket(buckets.fotos);
+	const respaldos = buckets.respaldos ? await medirBucket(buckets.respaldos) : 0;
+	const valor = JSON.stringify({ fotos, respaldos, fecha: ahora.toISOString() } satisfies Espacio);
 	db.insert(ajuste)
 		.values({ clave: CLAVE, valor })
 		.onConflictDoUpdate({ target: ajuste.clave, set: { valor } })
 		.run();
-	return bytes;
+	return fotos + respaldos;
 }
 
-/** La última medición, o null si todavía no hay. */
+/** La última medición, o null si todavía no hay o no se entiende (nunca rompe Ajustes ni el aviso). */
 export function leerEspacio(db: Db): EstadoEspacio | null {
 	const fila = db.select({ valor: ajuste.valor }).from(ajuste).where(eq(ajuste.clave, CLAVE)).get();
 	if (!fila) return null;
-	const e: Espacio = JSON.parse(fila.valor);
-	const fraccion = e.bytes / GRATIS;
+	let v: Record<string, unknown>;
+	try {
+		v = JSON.parse(fila.valor);
+	} catch {
+		return null;
+	}
+	const num = (x: unknown) => (typeof x === 'number' && x >= 0 ? x : null);
+	const fotos = num(v?.fotos);
+	const respaldos = num(v?.respaldos);
+	const separado = fotos !== null && respaldos !== null;
+	const bytes = separado ? fotos + respaldos : num(v?.bytes); // si no, formato viejo
+	if (bytes === null || typeof v.fecha !== 'string') return null;
+	const fraccion = bytes / GRATIS;
 	return {
-		...e,
+		bytes,
+		fotos: separado ? fotos : null,
+		respaldos: separado ? respaldos : null,
+		fecha: v.fecha,
 		fraccion,
-		quedan: Math.max(0, GRATIS - e.bytes),
+		quedan: Math.max(0, GRATIS - bytes),
 		estado: fraccion >= TOPE ? 'lleno' : fraccion >= AVISO ? 'aviso' : 'bien'
 	};
 }
@@ -79,8 +104,32 @@ export function hayEspacio(db: Db, nuevos: number): boolean {
 	return !e || e.bytes + nuevos <= GRATIS * TOPE;
 }
 
+export const MINIMO = 2; // % del ancho: con menos de 1 MB usado la parte usada no desaparece
+export type Parte = { nombre: 'fotos' | 'respaldos' | 'usado' | 'libre'; ancho: number };
+
+/** Anchos (% del gráfico) de cada parte contra los 10 GB. Con el formato viejo, un solo "usado". */
+export function partes(e: EstadoEspacio): Parte[] {
+	const usadas: Parte[] = (
+		e.fotos === null || e.respaldos === null
+			? [{ nombre: 'usado' as const, bytes: e.bytes }]
+			: [
+					{ nombre: 'fotos' as const, bytes: e.fotos },
+					{ nombre: 'respaldos' as const, bytes: e.respaldos }
+				]
+	)
+		.filter((p) => p.bytes > 0)
+		.map((p) => ({ nombre: p.nombre, ancho: Math.max(MINIMO, (p.bytes / GRATIS) * 100) }));
+	const suma = usadas.reduce((s, p) => s + p.ancho, 0);
+	if (suma > 100) for (const p of usadas) p.ancho = (p.ancho / suma) * 100; // pasado de lo gratis
+	const libre = 100 - Math.min(100, suma);
+	return libre > 0 ? [...usadas, { nombre: 'libre', ancho: libre }] : usadas;
+}
+
 /** Mide al arrancar y cada hora (~1500 listados al mes de 1 millón gratis). */
-export function programarMedicion(db: () => Db, buckets: () => ConfigS3[]) {
+export function programarMedicion(
+	db: () => Db,
+	buckets: () => { fotos: ConfigS3; respaldos?: ConfigS3 }
+) {
 	const medir = async () => {
 		try {
 			await medirEspacio(db(), buckets());

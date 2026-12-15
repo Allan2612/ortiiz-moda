@@ -32,7 +32,7 @@ Al abrir el ícono entra directo a **Ventas**. Si la sesión venció, le pide la
 
 ## Entrar al panel
 
-![Pantalla de entrada del panel: un campo para la contraseña y el botón Entrar.](guia-admin/entrar.png)
+![Pantalla de entrada del panel: el logo, un campo para la contraseña y el botón Entrar.](guia-admin/entrar.png)
 
 1. Abra el panel (desde el ícono o con la dirección que le pasamos).
 2. Escriba su contraseña y toque **Entrar**.
@@ -327,7 +327,7 @@ Cambie lo que necesite y toque **Guardar ajustes**.
 
 **Inventario**
 
-![Modos de inventario, espacio de fotos con el aviso del 80 % y las opciones Tipos de prenda, Cambiar contraseña y Cerrar sesión.](guia-admin/ajustes-inventario.png)
+![Modos de inventario; espacio de fotos al 85 %: barra con fotos 7,9 GB, respaldos 600 MB y libre 1,5 GB, y el aviso "Ya pasó del 80 %"; y las opciones Tipos de prenda, Cambiar contraseña y Cerrar sesión.](guia-admin/ajustes-inventario.png)
 
 Viene **Apagado**, que es lo recomendado si no lleva la cuenta de lo que tiene. Cambiar de modo no borra lo que ya anotó.
 
@@ -337,10 +337,10 @@ Viene **Apagado**, que es lo recomendado si no lleva la cuenta de lo que tiene. 
 | **Solo agotados** | Marca qué tallas se agotaron: en **Datos** de la prenda, o en la lista de **Productos** tocando la línea de existencias bajo la prenda. En la tienda esas tallas se ven tachadas y no se pueden pedir. Las etiquetas salen una por talla, menos las agotadas. |
 | **Cantidades** | Anota cuántas hay por talla. Se cambian con **−** y **+** en la lista de **Productos** o en la pestaña **Ventas y existencias** de la prenda, donde además anota **Llegó mercadería**, **Ajuste** y **Devolución**, y queda el historial (vea [Existencias de una prenda](#existencias-de-una-prenda)). Talla vacía es disponible, sin contar. En 0 se ve agotada. En la tienda dice "Quedan 2" cuando son 3 o menos. Las etiquetas salen una por unidad. |
 
-**Espacio de fotos**: muestra cuánto del espacio gratis para fotos lleva usado (de 10 GB). Se actualiza cada hora.
+**Espacio de fotos**: una barra muestra cuánto lleva usado de los 10 GB gratis, partida en **Fotos**, **Respaldos** (las copias diarias de la base) y **Libre**. Debajo dice cuánto ocupa cada parte, cuántas fotos hay y cuánto queda; arriba, el porcentaje usado. Se mide cada hora y dice cuándo fue la última vez. Si todavía no se ha medido, dice "se mide cada hora".
 
-- Al pasar el 80 %, sale un aviso arriba en las pantallas del panel, con el enlace **Ver espacio**. Conviene borrar fotos que ya no use.
-- Cerca del tope, el panel **no deja subir fotos nuevas** hasta que borre algunas.
+- Al pasar el 80 %, la barra se pone roja, aquí dice **Ya pasó del 80 %** y sale un aviso arriba en las pantallas del panel, con el enlace **Ver espacio**. Conviene borrar fotos que ya no use.
+- Desde el 95 % dice **Lleno**: el panel **no deja subir fotos nuevas** hasta que borre algunas.
 
 Para liberar espacio, quite fotos de prendas que ya no se vendan (en la prenda, toque la foto, **Quitar foto** y **Guardar cambios**) o elimine las prendas que ya no use.
 

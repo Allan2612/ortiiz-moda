@@ -17,7 +17,7 @@ export const init: ServerInit = () => {
 	const respaldo = configRespaldo();
 	if (respaldo) programarRespaldo(base, respaldo);
 	// Fotos y respaldos cuentan juntos para lo gratis de R2 (#64)
-	programarMedicion(base, () => [configS3(), ...(respaldo ? [respaldo] : [])]);
+	programarMedicion(base, () => ({ fotos: configS3(), respaldos: respaldo ?? undefined }));
 };
 
 // Guardia del panel (RA-01). Va aquí y no en el layout porque las acciones (POST) no pasan por el layout.
