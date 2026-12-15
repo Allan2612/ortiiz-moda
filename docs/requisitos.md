@@ -53,8 +53,8 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RI-04 | Modo `agotados`: tallas en 0 se ven tachadas y no se pueden elegir; si todas están en 0 el producto muestra "Agotado" y no se puede agregar a la bolsa | Reglas en `lib/inventario.ts` (#19); la tienda las usa en #22-#24 |
 | RI-05 | Modo `cantidades`: además muestra "Quedan N" cuando N ≤ 3 | |
 | RI-06 | Con modo `apagado` nada de inventario aparece ni en tienda ni en panel | |
-| RI-07 | **Movimientos de inventario**: ingreso (llegó mercadería), ajuste − / + con motivo (dañada, regalo, conteo), devolución. Cada uno queda con fecha, talla, cantidad y nota | Desde la ficha del producto en ≤ 3 toques |
-| RI-08 | Las existencias de cada talla son la suma de sus movimientos; el panel muestra el historial | Anular una venta devuelve las unidades |
+| RI-07 | **Movimientos de inventario**: ingreso (llegó mercadería), ajuste − / + con motivo (dañada, regalo, conteo), devolución. Cada uno queda con fecha, talla, cantidad y nota | Desde la ficha del producto en ≤ 3 toques. Hecho (#41): pestaña Existencias de la prenda (A12) con − / + por talla y la hoja de movimiento (A13): Llegó, Ajuste (quitar o sumar, con Dañada, Regalo o Conteo) y Devolución; el botón dice cómo queda la talla antes de guardar. Llegó mercadería, talla y Guardar son 3 toques |
+| RI-08 | Las existencias de cada talla son la suma de sus movimientos; el panel muestra el historial | Anular una venta devuelve las unidades. Hecho (#41) para lo que no es venta: tabla `movimiento`, historial en la pestaña Existencias y todo cambio de `tallas` (hoja, − / + de la lista y de la ficha, formulario, duplicar) deja su movimiento en la misma transacción (D-050). Venta y anulación los anota #42 con `mover()` |
 
 ## Imágenes (RIM)
 
