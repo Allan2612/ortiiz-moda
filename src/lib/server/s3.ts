@@ -4,7 +4,7 @@ import { createHash, createHmac } from 'node:crypto';
 
 export type Credenciales = { region: string; accessKeyId: string; secretAccessKey: string };
 
-/** Firma `metodo url` para que se pueda usar sin credenciales durante `segundos`. */
+/** Firma `metodo url` (con su consulta, si trae) para que se pueda usar sin credenciales durante `segundos`. */
 export function firmar(
 	metodo: string,
 	url: URL,
@@ -24,13 +24,16 @@ export function firmar(
 	const nombres = Object.keys(enc).sort();
 	const firmados = nombres.join(';');
 
-	const consulta = Object.entries({
-		'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
-		'X-Amz-Credential': `${c.accessKeyId}/${alcance}`,
-		'X-Amz-Date': fecha,
-		'X-Amz-Expires': String(segundos),
-		'X-Amz-SignedHeaders': firmados
-	})
+	const consulta = [
+		...url.searchParams,
+		...Object.entries({
+			'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
+			'X-Amz-Credential': `${c.accessKeyId}/${alcance}`,
+			'X-Amz-Date': fecha,
+			'X-Amz-Expires': String(segundos),
+			'X-Amz-SignedHeaders': firmados
+		})
+	]
 		.map(([k, v]) => `${uri(k)}=${uri(v)}`)
 		.sort()
 		.join('&');

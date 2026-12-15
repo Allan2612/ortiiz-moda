@@ -41,6 +41,7 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RA-12 | **Tipos de prenda** (letra + nombre) editables en Ajustes; vienen cargados los 12 de etiquetado.md | Una letra en uso no se puede borrar |
 | RA-13 | **Estado de la prenda**: disponible, apartada (con fecha límite, por defecto 15 días) o por encargo (con días de entrega, ej. "3 a 5 días") | Al vencer un apartado, el panel lo avisa; no se libera solo |
 | RA-14 | **Imprimir etiquetas** de 4 × 6 cm (12 por hoja carta): marcar productos y cuántas por talla | Sale con referencia grande, nombre, talla y precio de lista; se imprime desde el navegador |
+| RA-15 | **Espacio de R2**: en Ajustes, cuánto ocupan las fotos y los respaldos y cuánto queda de los 10 GB gratis de Cloudflare, con la fecha de la medición | Se mide cada hora. Desde el 80 % todas las pantallas del panel avisan; desde el 95 % no se aceptan fotos nuevas y se explica por qué (borrar sigue funcionando). Hecho en #64 |
 
 ## Inventario (RI)
 

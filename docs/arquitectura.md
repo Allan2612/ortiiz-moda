@@ -87,6 +87,7 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 - SPF y DMARC estrictos porque el dominio no manda correo: nadie puede mandar correos falsos como `@ortiiz.com`. Si un día se usa correo con el dominio, hay que cambiarlos.
 - Bucket `ortiiz-img`, clase Standard. CORS: solo `PUT` desde `https://ortiiz.com` con los encabezados `content-type` y `cache-control` (igual que `s3-init` en desarrollo). Para ver las fotos no hace falta CORS. La caché larga sale del `cache-control` de un año con que se sube cada foto.
 - Token de R2 con permiso Object Read & Write solo sobre `ortiiz-img`. Lo guarda la dueña y va al `.env` del droplet en #30; nunca al repo.
+- **Que no cobre** (#64, RA-15, D-038): R2 regala por mes 10 GB de almacenamiento Standard, 1 millón de escrituras y listados y 10 millones de lecturas; la salida de datos no se cobra. La app suma cada hora lo que ocupan `ortiiz-img` y `ortiiz-respaldos` (`src/lib/server/espacio.ts`, listado ListObjectsV2) y lo guarda en `ajuste`. Ajustes lo muestra, las demás pantallas avisan desde el 80 % y desde el 95 % `/fotos` responde 507 en vez de firmar la subida. Medir así cuesta unos 1.500 listados al mes. Las escrituras y lecturas no se pueden medir con la API de S3: se ven en Cloudflare → R2 → Métricas.
 
 ## Docker
 
