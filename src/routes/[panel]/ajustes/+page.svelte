@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
+	import { tamano } from '#lib/tamano.ts';
 
 	let { data, form } = $props();
 
@@ -41,6 +42,18 @@
 			texto: 'Anota cuántas hay por talla. Al llegar a 0 se marca agotada.'
 		}
 	] as const;
+
+	const espacio = $derived(data.espacio);
+	const medido = $derived(
+		espacio &&
+			new Date(espacio.fecha).toLocaleString('es-CR', {
+				timeZone: 'America/Costa_Rica',
+				day: 'numeric',
+				month: 'short',
+				hour: 'numeric',
+				minute: '2-digit'
+			})
+	);
 
 	const ayuda = (campo: keyof typeof e & string, extra?: string) =>
 		[e[campo] ? `${campo}-error` : '', extra ?? ''].filter(Boolean).join(' ') || undefined;
@@ -187,6 +200,41 @@
 		</div>
 	</form>
 
+	<!-- #64, RA-15: R2 cobra desde 10 GB; el panel deja de aceptar fotos al 95 % -->
+	<section id="espacio" class="grupo" aria-labelledby="espacio-titulo">
+		<h2 id="espacio-titulo" class="t3">Espacio de fotos</h2>
+		{#if espacio}
+			<div>
+				<p>
+					<span class="fuerte num">{tamano(espacio.bytes)}</span>
+					<span class="muted">de 10 GB gratis</span>
+				</p>
+				<div class="barra" class:llena={espacio.estado !== 'bien'} aria-hidden="true">
+					<span style:width="{Math.min(100, espacio.fraccion * 100)}%"></span>
+				</div>
+				<p class="small">
+					{#if espacio.estado === 'lleno'}
+						<span class="fuerte">Lleno: no se aceptan fotos nuevas.</span> Borre fotos o prendas que ya
+						no use.
+					{:else}
+						Quedan <span class="fuerte num">{tamano(espacio.quedan)}</span>{espacio.estado ===
+						'aviso'
+							? '. Ya pasó del 80 %: conviene borrar fotos que no use.'
+							: '.'}
+					{/if}
+				</p>
+			</div>
+			<p class="small muted">
+				Fotos y respaldos de la base. Cloudflare no cobra hasta 10 GB; antes de llegar, el panel
+				deja de aceptar fotos nuevas. Medido el {medido}; se mide cada hora.
+			</p>
+		{:else}
+			<p class="small muted">
+				Todavía sin medir: se mide cada hora. Cloudflare no cobra hasta 10 GB de fotos y respaldos.
+			</p>
+		{/if}
+	</section>
+
 	<section class="grupo ultimo cuenta" aria-label="Cuenta">
 		<a class="fila" href="{panel}/ajustes/contrasena">
 			<span>Cambiar contraseña</span>
@@ -302,6 +350,21 @@
 	}
 	form:last-child .fila {
 		border-bottom: 0;
+	}
+	.barra {
+		height: 8px;
+		margin: 8px 0;
+		border-radius: 2px;
+		background: var(--soft);
+		overflow: hidden;
+	}
+	.barra span {
+		display: block;
+		height: 100%;
+		background: var(--accent);
+	}
+	.barra.llena span {
+		background: var(--estado-agotado);
 	}
 	.con-icono {
 		display: flex;

@@ -58,6 +58,10 @@ export async function subirFoto(
 		headers: { 'content-type': 'application/json' },
 		body: JSON.stringify({ foto: foto.size, mini: mini.size })
 	});
+	if (r.status === 507)
+		throw new Error(
+			'Se llenó el espacio gratis para fotos. Borre fotos o prendas que ya no use para subir más (ver Ajustes).'
+		);
 	if (!r.ok)
 		throw new Error('No se pudo preparar la subida. Revise la conexión e intente de nuevo.');
 	const permiso: {
