@@ -27,7 +27,7 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RA-01 | **Entrada oculta**: el panel vive en una ruta definida por `ADMIN_PATH` y pide contraseña | Sin sesión, toda ruta bajo `ADMIN_PATH` lleva al login; rutas como `/admin` o `/login` dan 404 igual que cualquier página inexistente |
+| RA-01 | **Entrada oculta**: el panel vive en una ruta definida por `ADMIN_PATH` y pide contraseña | Sin sesión, toda ruta bajo `ADMIN_PATH` lleva al login; rutas como `/admin` o `/login`, y cualquier ruta del panel con otra dirección (páginas y endpoints, con cualquier método), dan el mismo 404 que cualquier página inexistente |
 | RA-02 | **Seguridad de login**: hash scrypt, máximo 5 intentos por 15 min por IP, sesión de 30 días en cookie `HttpOnly; Secure; SameSite=Lax` | Probado con tests |
 | RA-03 | **Lista de productos** con búsqueda por nombre/referencia, foto miniatura, precio, catálogos y switch visible/oculto | El switch guarda al tocar, sin abrir el producto. La búsqueda ignora tildes y acepta `130`, `0130` o `MV-130` |
 | RA-04 | **Crear/editar producto**: fotos (ver RIM), nombre, lado, tipo de prenda, referencia, tela, tallas (botones XS-XXL + libre), colores, precio en colones, descripción, catálogos (selección múltiple), estado, visible | Se puede crear un producto completo con una mano en el celular. El número se propone solo y solo se edita al crear. Fotos: hasta 8, la primera es la principal. Estado (apartada, por encargo) llega con #38 |
