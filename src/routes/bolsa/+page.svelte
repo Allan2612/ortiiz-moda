@@ -16,9 +16,11 @@
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import { precio as formato } from '#lib/precio.ts';
-	import { enlaceWhatsapp, mensajePedido, subtotal } from '#lib/whatsapp.ts';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { CONSULTA_COMPUTADORA, enlaceWhatsapp, mensajePedido, subtotal } from '#lib/whatsapp.ts';
 
 	let { data } = $props();
+	const computadora = new MediaQuery(CONSULTA_COMPUTADORA, false);
 
 	let estado = $state<Estado | null>(null);
 	let sinRevisar = $state(false);
@@ -205,7 +207,7 @@
 				{:else if pedido.length}
 					<a
 						class="btn"
-						href={enlaceWhatsapp(data.contacto.whatsapp, mensaje)}
+						href={enlaceWhatsapp(data.contacto.whatsapp, mensaje, computadora.current)}
 						target="_blank"
 						rel="noopener"
 						onclick={() => (enviado = true)}

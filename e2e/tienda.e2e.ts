@@ -94,3 +94,40 @@ test('panel: crear prenda → sale en la tienda → ocultarla → ya no sale', a
 	const r = await page.goto(`/p/${ref}`);
 	expect(r?.status()).toBe(404);
 });
+
+test.describe('en computadora', () => {
+	test.use({ viewport: { width: 1454, height: 853 }, hasTouch: false });
+
+	test('la foto fija del detalle no tapa "Completa el look" al bajar', async ({ page }) => {
+		await page.goto('/p/MV-001');
+		// Hasta abajo de un salto, y las dos medidas en el mismo momento
+		const { foto, look } = await page.evaluate(() => {
+			window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' });
+			const caja = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+			return {
+				foto: caja('.galeria-caja').bottom,
+				look: caja('section[aria-labelledby="look"]').top
+			};
+		});
+		expect(foto).toBeLessThanOrEqual(look + 1);
+	});
+
+	test('Pedir por WhatsApp va directo a WhatsApp Web, sin la pantalla intermedia', async ({
+		page
+	}) => {
+		await page.goto('/p/MV-001');
+		await page.getByRole('radio', { name: 'M', exact: true }).check({ force: true });
+		await page.getByRole('button', { name: /Agregar a la bolsa/ }).click();
+		await page.goto('/bolsa');
+		const mensaje = (await page.locator('pre.mensaje').innerText()).trim();
+		const pedir = page.getByRole('link', { name: /Pedir por WhatsApp/ });
+		await expect(pedir).toHaveAttribute('href', /^https:\/\/web\.whatsapp\.com\/send/);
+		const href = new URL((await pedir.getAttribute('href'))!);
+		expect(href.searchParams.get('phone')).toBe(WHATSAPP);
+		expect(href.searchParams.get('text')).toBe(mensaje);
+
+		// El ícono de WhatsApp del pie también
+		await page.goto('/todo');
+		await expect(page.locator('footer a[href^="https://web.whatsapp.com/send"]')).toHaveCount(1);
+	});
+});
