@@ -4,12 +4,13 @@ Guía corta para manejar la tienda desde el celular (#34).
 
 1. [Instalar el panel en el celular](#instalar-el-panel-en-el-celular-20)
 2. [Entrar al panel](#entrar-al-panel)
-3. [Productos](#productos)
-4. [Referencias y etiquetas](#referencias-y-etiquetas)
-5. [Catálogos](#catálogos)
-6. [Promos](#promos)
-7. [Ajustes](#ajustes)
-8. [Si algo falla](#si-algo-falla)
+3. [Ventas](#ventas)
+4. [Productos](#productos)
+5. [Referencias y etiquetas](#referencias-y-etiquetas)
+6. [Catálogos](#catálogos)
+7. [Promos](#promos)
+8. [Ajustes](#ajustes)
+9. [Si algo falla](#si-algo-falla)
 
 ## Instalar el panel en el celular (#20)
 
@@ -39,7 +40,7 @@ Al abrir el ícono entra directo a **Ventas**. Si la sesión venció, le pide la
 - Si se equivoca 5 veces seguidas, el panel la hace esperar 15 minutos antes de probar otra vez. Dice cuántos minutos faltan.
 - La sesión dura 30 días. Después, el panel le pide la contraseña de nuevo.
 
-Abajo están las secciones del panel: **Ventas**, **Productos**, **Catálogos**, **Promos** y **Ajustes**. Esta guía todavía no explica **Ventas**.
+Abajo están las secciones del panel: **Ventas**, **Productos**, **Catálogos**, **Promos** y **Ajustes**.
 
 **Cambiar la contraseña**
 
@@ -50,6 +51,72 @@ Abajo están las secciones del panel: **Ventas**, **Productos**, **Catálogos**,
 Al cambiarla, el panel se cierra en los otros aparatos donde estuviera abierto. En este sigue abierto.
 
 **Cerrar sesión**: en **Ajustes**, al final, toque **Cerrar sesión**. Hágalo si usó el panel en un celular o una compu que no es suya.
+
+## Ventas
+
+**Ventas** es lo primero que ve al abrir el panel: cuánto vendió y qué se está vendiendo. Desde aquí también anota cada venta.
+
+### Anotar una venta
+
+![Pantalla Nueva venta: el buscador, dos prendas en la venta (una con el precio cambiado a mano), el descuento, la clienta, el pago, la fecha y el botón Guardar venta con el total.](guia-admin/ventas-nueva.png)
+
+1. En **Ventas**, toque **+ Venta** (abajo a la derecha).
+2. Escriba el número de la etiqueta (por ejemplo 21), o parte del nombre o de la referencia (**MV-021**). Con el número, toque **Enter** en el teclado y la prenda queda elegida; si no, toque la prenda en la lista.
+3. Elija la **Talla** y la **Cantidad** con **−** y **+**.
+4. El **Precio** sale solo, con la promo vigente. Si cobró otro precio, cámbielo.
+5. Toque **Agregar a la venta**. Para otra prenda en la misma venta, repita desde el paso 2.
+6. Si hizo un **Descuento**, escriba solo el monto en colones. No puede ser más que el total.
+7. Escriba la **Clienta** si quiere (es opcional) y elija el **Pago**: **SINPE**, **Efectivo** u **Otro**.
+8. La **Fecha** sale con la de hoy. Cámbiela si anota una venta de otro día.
+9. Toque **Guardar venta**. El botón dice el total.
+
+Para sacar una prenda de la venta, toque la **×** que está a su lado.
+
+Un precio cambiado a mano no entra en promos: usted ya decidió cuánto cobrar. Esa prenda dice "(precio a mano)".
+
+### Qué pasa con el inventario
+
+Depende del modo que eligió en **Ajustes** (vea [Ajustes](#ajustes)):
+
+- **Cantidades**: al guardar, la venta baja la talla. No deja vender más de lo que hay; si no quedan, la talla no se puede elegir. Una talla "sin contar" (**—**) no cambia.
+- **Solo agotados**: debajo de la prenda sale la casilla **Ya no quedan: marcar talla M agotada** (con la talla que vendió). Márquela si fue la última.
+- **Apagado**: la venta no toca nada de las existencias.
+
+### Historial
+
+![Historial de ventas: las ventas agrupadas por día, con el total de cada día.](guia-admin/ventas-historial.png)
+
+En **Ventas**, el ícono del calendario (arriba a la derecha) abre el **Historial**, o toque **Ver todas** bajo las últimas ventas. Las ventas salen por día, con lo que se vendió ese día. Para buscar, escriba una clienta, el nombre de una prenda o su referencia. Si hay más, toque **Ver más ventas**. Toque una venta para abrirla.
+
+### Anular una venta
+
+![Una venta abierta con la pregunta de confirmar: Anular venta o Cancelar.](guia-admin/ventas-anular.png)
+
+1. Abra la venta desde el historial o desde las últimas ventas.
+2. Toque **Anular venta**.
+3. El panel le pregunta si está segura. Toque **Anular venta** para confirmar, o **Cancelar** para dejarla como está.
+
+Una venta anulada no se puede deshacer y no se borra: queda en el historial marcada como **Anulada**, y ya no suma en el resumen. Con el inventario en **Cantidades**, las prendas vuelven a las existencias y en la prenda queda un movimiento "Venta anulada".
+
+### Resumen
+
+![Resumen de ventas del mes: cifras con su comparación, ventas por día, lo más vendido, clientas cerca del regalo, por catálogo, pago y tallas por acabarse.](guia-admin/ventas-resumen.png)
+
+Arriba elija **Semana**, el mes o **Año**. El resumen siempre llega hasta hoy y se compara con los mismos días del periodo anterior: el 1 al 15 de diciembre contra el 1 al 15 de noviembre. Así la comparación es justa y no sale que "se vende menos" solo porque el mes va a medias. La semana empieza el lunes.
+
+- **Vendido**: el total en colones de las ventas del periodo, ya con las promos y descuentos. La flecha dice cuánto subió (▲) o bajó (▼) frente al periodo anterior.
+- **Prendas**: cuántas prendas se vendieron y en cuántas ventas.
+- **Venta promedio**: lo que gasta una clienta en cada venta, en promedio.
+- **Por lado**: qué parte de lo vendido fue de Mujer y qué parte de Hombre.
+- **Ventas por día**: una barra por día; toque una para ver el día y el monto. En el año son barras por mes.
+- **Lo más vendido**: las 5 prendas de las que se vendieron más unidades.
+- **Cerca de un regalo**: sale si tiene una promo de regalo vigente (vea [Promos](#promos)) y anota el nombre de la clienta en la venta. Dice quién lleva una prenda menos para el regalo, o ya llegó, contando las prendas de este mes. Por ejemplo, "Clienta de ejemplo lleva 3 de 4". Es un aviso para que usted se lo diga: el panel no entrega nada.
+- **Por catálogo**: cuánto se vendió de cada catálogo. Si una prenda está en dos, suma en los dos.
+- **Pago**: qué parte se pagó con **SINPE**, **Efectivo** u **Otro**.
+- **Tallas por acabarse**: solo con el inventario en **Cantidades**. Las tallas a las que quedan 3 unidades o menos, de las prendas que se vendieron en el periodo. Toque una para ir a la prenda y anotar **Llegó mercadería**.
+- **Últimas ventas**: las 5 más recientes.
+
+Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el panel le muestra el botón **Anotar la primera venta**.
 
 ## Productos
 
@@ -121,9 +188,9 @@ Toque la flecha ⌄ al lado de la prenda.
 
 ### Existencias de una prenda
 
-Al abrir una prenda salen dos pestañas: **Datos** y **Ventas y existencias**. Arriba dice cuántas se vendieron, cuánto entró y cuándo fue la última venta. Con el inventario en **Cantidades** (vea [Ajustes](#ajustes)), abajo se lleva la cuenta de cada talla.
+Al abrir una prenda salen dos pestañas: **Datos** y **Ventas y existencias**. Arriba dice cuántas se **Vendieron**, cuánto sumaron los **Ingresos** y cuándo fue la **Última** venta; eso sale siempre, también con el inventario apagado. Con el inventario en **Cantidades** (vea [Ajustes](#ajustes)), abajo se lleva la cuenta de cada talla.
 
-![Pestaña Existencias de una prenda: cantidad por talla con menos y más, los botones Llegó mercadería y Ajuste, y la lista de movimientos.](guia-admin/existencias.png)
+![Pestaña Ventas y existencias de una prenda: lo vendido arriba, cantidad por talla con menos y más, los botones Llegó mercadería y Ajuste, y la lista de movimientos.](guia-admin/existencias.png)
 
 - Cada talla muestra cuántas hay. Toque **−** o **+** para cambiarla de a una. El **—** significa "sin contar": en la tienda se ve disponible. En 0 dice **Agotada**.
 - **Llegó mercadería**: elija la talla, la cantidad y, si quiere, una nota (por ejemplo "pedido de diciembre"). Toque **Guardar**: el botón le dice cómo queda la talla, por ejemplo "M pasa de 2 a 7".
@@ -131,7 +198,7 @@ Al abrir una prenda salen dos pestañas: **Datos** y **Ventas y existencias**. A
 - **Devolución**: la hoja de movimiento tiene tres opciones arriba: **Llegó**, **Ajuste** y **Devolución**. Elija **Devolución** cuando una clienta devuelve una prenda: la suma a la talla.
 - **Movimientos**: abajo queda el historial, con el día, qué fue y cuánto cambió cada talla. Todo cambio de existencias deja su movimiento, también los de **−** y **+** y los que hace al editar las cantidades en **Datos**.
 
-Con **Solo agotados** la pestaña solo muestra lo vendido: las tallas agotadas se marcan en **Datos**.
+Con **Solo agotados** o **Apagado** la pestaña solo muestra lo vendido: las tallas agotadas se marcan en **Datos**.
 
 ## Referencias y etiquetas
 
