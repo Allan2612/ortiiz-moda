@@ -67,7 +67,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main class="lado-base">
+<main class="tienda lado-base" style:--ancho="720px">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Bolsa' }]} />
 
 	<noscript>

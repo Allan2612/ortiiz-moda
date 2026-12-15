@@ -188,6 +188,17 @@
 	color: var(--ink);
 }
 
+/* Tienda en computadora (docs/diseno.md, Escritorio): el contenido llega hasta --ancho y se centra; el
+   fondo de cada lado sigue a todo lo ancho. Cada página pone la clase .tienda en su <main>. */
+.tienda {
+	--ancho: 1200px;
+}
+@media (min-width: 768px) {
+	.tienda {
+		padding-inline: max(16px, calc((100% - var(--ancho)) / 2));
+	}
+}
+
 /* ---------- Base ---------- */
 *,
 *::before,

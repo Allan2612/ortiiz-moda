@@ -14,7 +14,7 @@
 
 <svelte:head><title>{noEsta ? 'No está' : 'Algo falló'} · Ortiiz Moda Studio</title></svelte:head>
 
-<main class="lado-base">
+<main class="tienda lado-base">
 	<span class="circulo" aria-hidden="true"><Icono nombre="percha" tamano={32} /></span>
 	<h1 class="t2">{noEsta ? mensaje : 'Algo falló'}</h1>
 	<p class="muted">

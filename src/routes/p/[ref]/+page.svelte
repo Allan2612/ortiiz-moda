@@ -115,7 +115,7 @@
 	ruta="/p/{p.ref}"
 />
 
-<main class="lado-{p.lado}">
+<main class="tienda lado-{p.lado}">
 	<BarraSuperior {atras} {migas} />
 
 	<div class="galeria-caja">
@@ -463,5 +463,26 @@
 		border-radius: 50%;
 		background: var(--surface);
 		color: var(--ink);
+	}
+	/* Computadora: galería a la izquierda (fija al bajar) y datos a la derecha */
+	@media (min-width: 1024px) {
+		main {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+			column-gap: 48px;
+			align-items: start;
+		}
+		main > :global(*) {
+			grid-column: 1 / -1;
+		}
+		.galeria-caja {
+			grid-column: 1;
+			position: sticky;
+			top: 68px;
+			margin-top: 16px;
+		}
+		.info {
+			grid-column: 2;
+		}
 	}
 </style>
