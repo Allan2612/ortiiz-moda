@@ -1,9 +1,12 @@
 // Lo que lee la tienda (RT-01, RT-02): solo prendas visibles y catálogos visibles con alguna prenda visible.
 import { and, asc, desc, eq, sql, type SQL } from 'drizzle-orm';
-import type { Lado } from '../referencia.ts';
+import { productoAgotado, type ModoInventario } from '../inventario.ts';
+import { referencia, type Lado } from '../referencia.ts';
+import { rangoTallas } from '../tallas.ts';
+import { POR_PAGINA } from '../tienda.ts';
 import { leerAjustes } from './ajustes.ts';
 import type { Db } from './db/conexion.ts';
-import { catalogo, foto, producto, productoCatalogo } from './db/schema.ts';
+import { catalogo, foto, producto, productoCatalogo, type Tallas } from './db/schema.ts';
 
 export type CatalogoTienda = {
 	lado: Lado;
@@ -125,4 +128,115 @@ export function contacto(db: Db): Contacto {
 		tiktok,
 		promo: promoActiva && promoTexto.trim() ? promoTexto.trim() : null
 	};
+}
+
+export type PrendaTienda = {
+	ref: string;
+	lado: Lado;
+	nombre: string;
+	precio: number | null;
+	/** Miniatura de la primera foto */
+	foto: string | null;
+	agotado: boolean;
+};
+
+const columnasPrenda = {
+	numero: producto.numero,
+	lado: producto.lado,
+	tipo: producto.tipo,
+	nombre: producto.nombre,
+	precio: producto.precio,
+	tallas: producto.tallas,
+	// Nombres completos: sin tabla, "id" dentro de la subconsulta sería el de la foto, no el de la prenda
+	foto: sql<
+		string | null
+	>`(select f.url_mini from foto f where f.producto_id = "producto"."id" order by f.orden limit 1)`
+};
+
+type FilaPrenda = {
+	numero: number;
+	lado: Lado;
+	tipo: string;
+	nombre: string;
+	precio: number | null;
+	tallas: Tallas;
+	foto: string | null;
+};
+
+const aTarjeta = (p: FilaPrenda, modo: ModoInventario): PrendaTienda => ({
+	ref: referencia(p.lado, p.tipo, p.numero),
+	lado: p.lado,
+	nombre: p.nombre,
+	precio: p.precio,
+	foto: p.foto,
+	agotado: productoAgotado(p.tallas, modo)
+});
+
+/** T3 · Un catálogo visible con sus prendas visibles en el orden del panel; null si no está o quedó vacío. */
+export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string) {
+	const c = db
+		.select()
+		.from(catalogo)
+		.where(
+			and(eq(catalogo.lado, lado), eq(catalogo.slug, slugCatalogo), eq(catalogo.visible, true))
+		)
+		.get();
+	if (!c) return null;
+	const filas = db
+		.select(columnasPrenda)
+		.from(productoCatalogo)
+		.innerJoin(producto, and(eq(producto.id, productoCatalogo.productoId), visible))
+		.where(eq(productoCatalogo.catalogoId, c.id))
+		.orderBy(asc(productoCatalogo.orden), asc(producto.numero))
+		.all();
+	if (!filas.length) return null;
+	const modo = leerAjustes(db).inventario;
+	return {
+		nombre: c.nombre,
+		slug: c.slug,
+		descripcion: c.descripcion,
+		portada: c.portadaUrl,
+		tallas: rangoTallas(filas.map((f) => Object.keys(f.tallas))),
+		prendas: filas.map((f) => aTarjeta(f, modo))
+	};
+}
+
+/** T5 · Todo: prendas visibles de la más nueva a la más vieja, de un lado o de los dos, y de un catálogo. */
+export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: number }) {
+	const catalogos = filtro.lado ? catalogosVisibles(db, filtro.lado) : [];
+	// Un catálogo que no es de ese lado (o no se ve) se ignora: el link viejo sigue mostrando algo
+	const elegido = catalogos.find((c) => c.slug === filtro.catalogo);
+	const idElegido = elegido
+		? db
+				.select({ id: catalogo.id })
+				.from(catalogo)
+				.where(and(eq(catalogo.lado, elegido.lado), eq(catalogo.slug, elegido.slug)))
+				.get()!.id
+		: undefined;
+	const donde = and(
+		visible,
+		filtro.lado ? eq(producto.lado, filtro.lado) : undefined,
+		idElegido
+			? sql`${producto.id} in (select ${productoCatalogo.productoId} from ${productoCatalogo} where ${productoCatalogo.catalogoId} = ${idElegido})`
+			: undefined
+	);
+	const total = db
+		.select({ n: sql<number>`count(*)` })
+		.from(producto)
+		.where(donde)
+		.get()!.n;
+	const ver = Math.min(
+		Math.max(POR_PAGINA, Math.ceil((filtro.ver ?? 0) / POR_PAGINA) * POR_PAGINA),
+		Math.max(total, POR_PAGINA)
+	);
+	const modo = leerAjustes(db).inventario;
+	const prendas = db
+		.select(columnasPrenda)
+		.from(producto)
+		.where(donde)
+		.orderBy(desc(producto.numero))
+		.limit(ver)
+		.all()
+		.map((f) => aTarjeta(f, modo));
+	return { prendas, total, catalogos, catalogo: elegido?.slug ?? null };
 }

@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { abrir } from './db/conexion';
 import { catalogo, foto, producto, productoCatalogo } from './db/schema';
 import { sembrar, type DatosCatalogo } from './db/seed';
-import { catalogosVisibles, inicio, prendasVisibles } from './tienda';
+import { POR_PAGINA } from '../tienda';
+import { ajuste } from './db/schema';
+import { catalogoDeTienda, catalogosVisibles, inicio, prendasVisibles, todo } from './tienda';
 
 const semilla: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
 
@@ -127,5 +129,113 @@ describe('inicio', () => {
 			.run();
 		expect(inicio(db).mujer.foto).toBe('portadas/2.webp');
 		expect(inicio(db).hombre.foto).toBeNull();
+	});
+});
+
+describe('página de catálogo', () => {
+	it('trae las prendas visibles en el orden del panel, con referencia y primera foto', () => {
+		const db = base();
+		const [c] = catalogosVisibles(db, 'mujer');
+		const id = idDe(db, c.nombre);
+		const ids = prendasDe(db, id);
+		db.update(producto).set({ visible: false }).where(eq(producto.id, ids[0])).run();
+		db.insert(foto)
+			.values([
+				{ productoId: ids[1], url: 'fotos/b.webp', urlMini: 'fotos/b-mini.webp', orden: 1 },
+				{ productoId: ids[1], url: 'fotos/a.webp', urlMini: 'fotos/a-mini.webp', orden: 0 }
+			])
+			.run();
+		const r = catalogoDeTienda(db, 'mujer', c.slug)!;
+		expect(r.nombre).toBe(c.nombre);
+		expect(r.prendas).toHaveLength(ids.length - 1);
+		expect(r.prendas[0].foto).toBe('fotos/a-mini.webp');
+		expect(r.prendas[1].foto).toBeNull();
+		expect(r.prendas[0].ref).toMatch(/^M[A-Z]-\d{3,}$/);
+		expect(r.tallas).toMatch(/^Talla/);
+	});
+
+	it('oculto, de otro lado, inexistente o sin prendas visibles: no está', () => {
+		const db = base();
+		const [c] = catalogosVisibles(db, 'mujer');
+		expect(catalogoDeTienda(db, 'hombre', c.slug)).toBeNull();
+		expect(catalogoDeTienda(db, 'mujer', 'no-existe')).toBeNull();
+		const id = idDe(db, c.nombre);
+		db.update(catalogo).set({ visible: false }).where(eq(catalogo.id, id)).run();
+		expect(catalogoDeTienda(db, 'mujer', c.slug)).toBeNull();
+		db.update(catalogo).set({ visible: true }).where(eq(catalogo.id, id)).run();
+		for (const p of prendasDe(db, id))
+			db.update(producto).set({ visible: false }).where(eq(producto.id, p)).run();
+		expect(catalogoDeTienda(db, 'mujer', c.slug)).toBeNull();
+	});
+
+	it('cada prenda trae su propia foto, aunque el id de una foto coincida con el de otra prenda', () => {
+		const db = base();
+		const todas = todo(db, { ver: 1000 }).prendas;
+		const ids = db
+			.select({ id: producto.id })
+			.from(producto)
+			.all()
+			.map((p) => p.id);
+		// La foto 1 es de la prenda 1: con la subconsulta mal hecha, todas salían con esa foto
+		db.insert(foto)
+			.values({
+				id: 1,
+				productoId: ids[0],
+				url: 'fotos/x.webp',
+				urlMini: 'fotos/x-mini.webp',
+				orden: 0
+			})
+			.run();
+		const con = todo(db, { ver: 1000 }).prendas.filter((p) => p.foto);
+		expect(todas.every((p) => p.foto === null)).toBe(true);
+		expect(con).toHaveLength(ids[0] === undefined ? 0 : 1);
+	});
+
+	it('marca "Agotado" solo con inventario activo y todas las tallas en 0', () => {
+		const db = base();
+		const [c] = catalogosVisibles(db, 'mujer');
+		const [primera] = prendasDe(db, idDe(db, c.nombre));
+		db.update(producto)
+			.set({ tallas: { S: 0, M: 0 } })
+			.where(eq(producto.id, primera))
+			.run();
+		expect(catalogoDeTienda(db, 'mujer', c.slug)!.prendas[0].agotado).toBe(false); // inventario apagado
+		db.insert(ajuste).values({ clave: 'inventario_modo', valor: 'cantidades' }).run();
+		expect(catalogoDeTienda(db, 'mujer', c.slug)!.prendas[0].agotado).toBe(true);
+	});
+});
+
+describe('Todo', () => {
+	it('de la más nueva a la más vieja, de a 24, y "ver" se redondea', () => {
+		const db = base();
+		const r = todo(db, {});
+		expect(r.total).toBe(prendasVisibles(db));
+		expect(r.prendas).toHaveLength(POR_PAGINA);
+		const numeros = r.prendas.map((p) => Number(p.ref.split('-')[1]));
+		expect(numeros).toEqual([...numeros].sort((a, b) => b - a));
+		expect(todo(db, { ver: 30 }).prendas).toHaveLength(48);
+		expect(todo(db, { ver: 100000 }).prendas).toHaveLength(r.total);
+		expect(todo(db, { ver: -5 }).prendas).toHaveLength(POR_PAGINA);
+		expect(r.catalogos).toEqual([]);
+	});
+
+	it('filtra por lado y por un catálogo de ese lado; un catálogo de otro lado se ignora', () => {
+		const db = base();
+		const mujer = todo(db, { lado: 'mujer', ver: 1000 });
+		expect(mujer.total).toBe(prendasVisibles(db, 'mujer'));
+		expect(mujer.prendas.every((p) => p.lado === 'mujer')).toBe(true);
+		expect(mujer.catalogos.map((c) => c.slug)).toEqual(
+			catalogosVisibles(db, 'mujer').map((c) => c.slug)
+		);
+
+		const [c] = mujer.catalogos;
+		const uno = todo(db, { lado: 'mujer', catalogo: c.slug, ver: 1000 });
+		expect(uno.catalogo).toBe(c.slug);
+		expect(uno.total).toBe(c.prendas);
+
+		const [h] = catalogosVisibles(db, 'hombre');
+		const otro = todo(db, { lado: 'mujer', catalogo: h.slug === c.slug ? 'nada' : h.slug });
+		expect(otro.catalogo).toBeNull();
+		expect(otro.total).toBe(mujer.total);
 	});
 });

@@ -128,20 +128,23 @@ src/
       fotos.ts     URLs de subida, borrar fotos y prendas con sus archivos
       almacen.ts   configuración S3 desde las variables de entorno
       ajustes.ts   contacto, promo e inventario en la tabla `ajuste`, con sus formatos (WhatsApp, SINPE, redes)
-      tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie
+      tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie, un catálogo con sus prendas y Todo con filtros
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
+    tallas.ts      rango de tallas de un catálogo ("Tallas S a XL")
+    tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
     bolsa.ts       store de la bolsa en localStorage
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
-    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos), PortadaCatalogo (portada, collage o tipográfica), PieTienda (promo y pie desde Ajustes)
+    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Productos · Catálogos), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
   params.ts        `[lado=lado]` solo acepta mujer u hombre (SvelteKit 3: un esquema por nombre)
   app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/
     +page.svelte                inicio (Mujer, Hombre, Todo, carrusel de catálogos y pie)
+    +error.svelte               "no está" sin errores técnicos, para la tienda y el panel (RT-14)
     [lado=lado]/                catálogos de mujer | hombre (con matcher, para no chocar con [panel])
-    [lado=lado]/[catalogo]/     catálogo
-    todo/                       catálogo general
+    [lado=lado]/[catalogo]/     catálogo: portada, pestañas fijas y cuadrícula; oculto o vacío da 404
+    todo/                       catálogo general: ?lado=&catalogo=&ver= (sin JavaScript también)
     p/[ref]/                    detalle de producto
     bolsa/
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
@@ -152,7 +155,7 @@ src/
       catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
       ajustes/                  contacto, promo, modo de inventario y cerrar sesión (lib/server/ajustes.ts)
       ajustes/contrasena/       cambiar la contraseña (pide la actual)
-      manifest.webmanifest/     manifest de la app instalable, solo con sesión (D-040)
+      manifest.webmanifest/     manifest de la app instalable, solo con sesión (D-042)
 docs/                           esta documentación
 ```
 
@@ -223,7 +226,7 @@ En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz
   - 5 fallos por IP en 15 minutos bloquean esa IP hasta que el más viejo sale de la ventana;
   - cambiar la contraseña (`ajustes/contrasena`) pide la actual, que cuenta como intento si está mal, exige 10 caracteres o más y cierra todas las demás sesiones (D-032).
 - El panel es la carpeta `src/routes/[panel]` (D-027). `hooks.server.ts` revisa en cada petición, incluidas las acciones POST, que el segmento sea `ADMIN_PATH` y que haya sesión; si no es la dirección secreta, responde el mismo 404 que cualquier página inexistente. Las respuestas del panel llevan `X-Robots-Tag: noindex` y `Cache-Control: no-store`.
-- Panel instalable (RA-10, D-040): `manifest.webmanifest` es un `+server.ts` y no pasa por el layout, así que revisa la dirección él mismo; si es otra, responde la página de `/404`, idéntica a la de `/no-existe`. El layout del panel pone `theme-color` (claro y oscuro) y el ícono de iPhone, y el `<link rel="manifest" crossorigin="use-credentials">` solo con sesión. Los íconos (`static/icono-*.png`) son públicos y no nombran la ruta. Sin service worker.
+- Panel instalable (RA-10, D-042): `manifest.webmanifest` es un `+server.ts` y no pasa por el layout, así que revisa la dirección él mismo; si es otra, responde la página de `/404`, idéntica a la de `/no-existe`. El layout del panel pone `theme-color` (claro y oscuro) y el ícono de iPhone, y el `<link rel="manifest" crossorigin="use-credentials">` solo con sesión. Los íconos (`static/icono-*.png`) son públicos y no nombran la ruta. Sin service worker.
 - La lista de productos funciona sin JavaScript: la búsqueda y el filtro van en la URL (`?q=…&filtro=…`), cada acción es un formulario que lleva esa misma URL (`?q=…&/visible`) para volver a la lista como estaba, y la confirmación de borrar es un `<dialog>` que se abre con `?borrar=N`. Con JavaScript, la búsqueda filtra mientras se escribe y el switch guarda sin recargar ni mover el foco. Mientras no exista Ventas (fase 3b), el panel abre en Productos.
 - Crear o editar una prenda (`productos/nuevo`, `productos/130`): las fotos suben directo a S3/R2 apenas se eligen (#12) y el formulario solo manda sus claves en `<input type="hidden" name="foto">`, en orden. Al guardar, el servidor revisa cada clave (formato y que no sea de otra prenda), conserva las filas de las fotos que siguen (con su encuadre), agrega las nuevas y borra de S3 las que se quitaron. Los catálogos que no son del lado de la prenda se ignoran; en el formulario se esconden con CSS (`:has`), así que funciona sin JavaScript. Sin JavaScript se pueden editar todos los campos, pero no subir fotos.
 - Inventario (#19, RI-01 a RI-06, D-033): `producto.tallas` guarda la cantidad por talla (`{"S": null, "M": 2, "L": 0}`, null = sin contar = disponible). `lib/inventario.ts` es puro y lo comparten panel y tienda: `estadoTallas` (agotada, "Quedan N"), `productoAgotado` y `cambiarExistencia`. Con modo ≠ `apagado` el formulario manda `inventario=1` y `existencia:<talla>` (más `agotada` en modo agotados); si no viene `inventario`, se conservan las guardadas. En la lista, `?/existencia` cambia una talla de un toque (−/+ o switch disponible).

@@ -1,4 +1,4 @@
-// Manifest del panel instalable (RA-10, D-040). hooks.server.ts exige sesión con la dirección correcta.
+// Manifest del panel instalable (RA-10, D-042). hooks.server.ts exige sesión con la dirección correcta.
 import { ADMIN_PATH } from '$app/env/private';
 
 export function GET({ params, fetch }) {
