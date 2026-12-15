@@ -133,5 +133,44 @@ SELECT producto.id, t.key, t.value, 'ajuste', 'Conteo inicial'
 FROM producto, json_each(producto.tallas) AS t
 WHERE t.type = 'integer' AND t.value > 0;
 `
+	},
+	{
+		// #42: ventas (RV-01 a RV-05, RP-05). fecha es el día de Costa Rica en que se vendió (se puede
+		// anotar otro día); creada, cuándo se anotó (UTC). Las ventas no se borran: se anulan. Cada línea
+		// guarda referencia y nombre de ese momento, así el historial se lee aunque la prenda cambie o se
+		// borre. Una prenda con parte de sus unidades en una promo va en dos filas: con la promo y sin ella.
+		// precio_lista es el de una unidad al vender; pagado, lo que se cobró por la fila con la promo.
+		nombre: '0005_ventas',
+		sql: `
+CREATE TABLE venta (
+	id INTEGER PRIMARY KEY,
+	fecha TEXT NOT NULL,
+	clienta TEXT,
+	pago TEXT NOT NULL CHECK (pago IN ('sinpe', 'efectivo', 'otro')),
+	descuento INTEGER NOT NULL DEFAULT 0 CHECK (descuento >= 0),
+	total INTEGER NOT NULL CHECK (total >= 0),
+	anulada INTEGER NOT NULL DEFAULT 0,
+	creada TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX venta_fecha ON venta (fecha);
+
+CREATE TABLE venta_item (
+	id INTEGER PRIMARY KEY,
+	venta_id INTEGER NOT NULL REFERENCES venta (id) ON DELETE CASCADE,
+	producto_id INTEGER REFERENCES producto (id) ON DELETE SET NULL,
+	referencia TEXT NOT NULL,
+	nombre TEXT NOT NULL,
+	talla TEXT,
+	cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+	precio_lista INTEGER,
+	pagado INTEGER NOT NULL CHECK (pagado >= 0),
+	promo_id INTEGER REFERENCES promo (id) ON DELETE SET NULL
+);
+CREATE INDEX venta_item_venta ON venta_item (venta_id);
+CREATE INDEX venta_item_producto ON venta_item (producto_id);
+
+ALTER TABLE movimiento ADD COLUMN venta_id INTEGER REFERENCES venta (id);
+CREATE INDEX movimiento_venta ON movimiento (venta_id);
+`
 	}
 ];

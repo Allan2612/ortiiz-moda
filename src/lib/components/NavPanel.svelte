@@ -1,10 +1,11 @@
-<!-- Barra de secciones del panel (maqueta A4). Ventas se suma con su issue (#42). -->
+<!-- Barra de secciones del panel (maqueta A4). -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import Icono from './Icono.svelte';
 
 	const panel = $derived(`/${page.params.panel}`);
 	const SECCIONES = [
+		{ ruta: 'ventas', texto: 'Ventas', icono: 'grafico' },
 		{ ruta: 'productos', texto: 'Productos', icono: 'percha' },
 		{ ruta: 'catalogos', texto: 'Catálogos', icono: 'cuadros' },
 		{ ruta: 'promos', texto: 'Promos', icono: 'regalo' },

@@ -39,6 +39,8 @@ export type Movimiento = {
 	cantidad: number;
 	motivo: Motivo;
 	nota?: string | null;
+	/** La venta que la bajó o la anulación que la devolvió (#42) */
+	ventaId?: number | null;
 };
 
 export type Resultado = { antes: number | null; despues: number } | { error: string };
