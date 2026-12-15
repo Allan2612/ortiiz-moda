@@ -1,0 +1,140 @@
+// "Ver más" en las listas largas (#112, D-058): de a 24 con el conteo, el mismo orden, y lo marcado
+// (etiquetas, agregar a un catálogo) no se pierde. Primero sin JavaScript, después con.
+import { expect, test, type Page } from '@playwright/test';
+import { CLAVE, PANEL } from './datos.ts';
+
+async function entrar(page: Page) {
+	await page.goto(`${PANEL}/entrar`);
+	await page.getByLabel('Contraseña').fill(CLAVE);
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
+}
+
+// Conjuntos (Mujer) tiene 4 prendas: las otras 122 de Mujer se pueden agregar
+const AGREGAR = `${PANEL}/catalogos/3/agregar`;
+
+test.describe('sin JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('tienda: un catálogo de a 24, en el mismo orden, hasta verlas todas', async ({ page }) => {
+		await page.goto('/mujer/navidad');
+		const tarjetas = page.locator('.grilla > li');
+		await expect(tarjetas).toHaveCount(24);
+		await expect(page.getByText('Mostrando 24 de 52')).toBeVisible();
+		const primeras = await tarjetas.allInnerTexts();
+
+		await page.getByRole('link', { name: 'Ver más prendas' }).click();
+		await expect(page).toHaveURL(/\/mujer\/navidad\?ver=48$/);
+		await expect(tarjetas).toHaveCount(48);
+		expect((await tarjetas.allInnerTexts()).slice(0, 24)).toEqual(primeras);
+
+		await page.getByRole('link', { name: 'Ver más prendas' }).click();
+		await expect(tarjetas).toHaveCount(52);
+		await expect(page.getByText('Viste las 52 prendas de Navidad')).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Ver más prendas' })).toHaveCount(0);
+	});
+
+	test('panel: Productos de a 24, buscar en todas y las etiquetas marcadas siguen con "Ver más"', async ({
+		page
+	}) => {
+		await entrar(page);
+		await page.goto(`${PANEL}/productos`);
+		const filas = page.locator('.lista > li');
+		await expect(filas).toHaveCount(24);
+		await expect(page.getByText('Mostrando 24 de 160')).toBeVisible();
+		await page.getByRole('link', { name: 'Ver más prendas' }).click();
+		await expect(page).toHaveURL(/ver=48/);
+		await expect(filas).toHaveCount(48);
+		await expect(page.getByText('Mostrando 48 de 160')).toBeVisible();
+		// Los conteos de los filtros son de todas
+		await expect(page.getByRole('link', { name: 'Todos · 160' })).toBeVisible();
+
+		// MV-001 es la más vieja: no se ve, pero la búsqueda la encuentra
+		const buscar = page.getByLabel('Buscar por nombre o número');
+		await buscar.fill('MV-001');
+		await buscar.press('Enter');
+		await expect(filas).toHaveCount(1);
+		await expect(filas.first()).toContainText('MV-001');
+
+		// Modo etiquetas: marcar, "Ver más", marcar otra e imprimir las dos
+		await page.goto(`${PANEL}/productos?marcar=1`);
+		await page.getByRole('checkbox', { name: /HJ-160/ }).check();
+		await page.getByRole('button', { name: 'Ver más prendas' }).click();
+		await expect(filas).toHaveCount(48);
+		await expect(page.getByRole('checkbox', { name: /HJ-160/ })).toBeChecked();
+		await page.getByRole('checkbox', { name: /MP-120/ }).check();
+		await page.getByRole('button', { name: 'Imprimir etiquetas' }).click();
+		await expect(page).toHaveURL(/\/productos\/etiquetas\?n=160&n=120&/);
+		await expect(page.getByText(/^2 prendas · /)).toBeVisible();
+	});
+
+	test('panel: Agregar prendas no pierde lo marcado con "Ver más" ni al buscar', async ({
+		page
+	}) => {
+		await entrar(page);
+		await page.goto(AGREGAR);
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agregar a Conjuntos');
+		const filas = page.locator('.lista > li');
+		await expect(filas).toHaveCount(24);
+		await expect(page.getByText('Mostrando 24 de 122')).toBeVisible();
+
+		// a en la primera tanda, b en la segunda y c lejos, para buscarla
+		const [a, b, c] = ['MP-125', 'MS-096', 'MB-036'];
+		await page.getByRole('checkbox', { name: new RegExp(a) }).check();
+		await page.getByRole('button', { name: 'Ver más prendas' }).click();
+		await expect(filas).toHaveCount(48);
+		await expect(page.getByRole('checkbox', { name: new RegExp(a) })).toBeChecked();
+		await page.getByRole('checkbox', { name: new RegExp(b) }).check();
+
+		// Buscar (Enter) no agrega y no pierde las dos marcadas, que ya no se ven
+		const buscar = page.getByLabel('Buscar por nombre o referencia');
+		await buscar.fill(c);
+		await buscar.press('Enter');
+		await expect(filas).toHaveCount(1);
+		await page.getByRole('checkbox', { name: new RegExp(c) }).check();
+		await page.getByRole('button', { name: /al final$/ }).click();
+
+		await expect(page.getByText('Se agregaron 3 prendas al final.')).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Prendas · 7' })).toBeVisible();
+		// Al final y en el orden de la lista (las más nuevas primero), aunque una se marcó buscando
+		const refs = await page.locator('#prendas .lista > li .meta').allInnerTexts();
+		expect(refs.slice(-3).map((t) => t.match(/M[A-Z]-\d{3}/)![0])).toEqual([a, b, c]);
+	});
+});
+
+test.describe('con JavaScript', () => {
+	test('panel: buscar en modo etiquetas ya no borra lo marcado', async ({ page }) => {
+		await entrar(page);
+		await page.goto(`${PANEL}/productos?marcar=1`);
+		await page.getByRole('checkbox', { name: /HJ-160/ }).check();
+		await page.getByRole('button', { name: 'Ver más prendas' }).click();
+		await expect(page).toHaveURL(/ver=48/);
+		await expect(page.getByRole('checkbox', { name: /HJ-160/ })).toBeChecked();
+
+		await page.getByLabel('Buscar por nombre o número').fill('MV-001');
+		await expect(page.locator('.lista > li')).toHaveCount(1);
+		await page.getByRole('checkbox', { name: /MV-001/ }).check();
+		await page.getByRole('link', { name: /^Mujer/ }).click();
+		await expect(page).toHaveURL(/filtro=mujer/);
+		await page.getByRole('button', { name: 'Imprimir etiquetas' }).click();
+		await expect(page).toHaveURL(/\/productos\/etiquetas\?/);
+		await expect(page.getByText(/^2 prendas · /)).toBeVisible();
+		await expect(page.getByRole('group', { name: /HJ-160/ })).toBeVisible();
+		await expect(page.getByRole('group', { name: /MV-001/ })).toBeVisible();
+	});
+
+	test('panel: Agregar prendas con la búsqueda mientras se escribe', async ({ page }) => {
+		await entrar(page);
+		await page.goto(AGREGAR);
+		await page.getByRole('checkbox', { name: /MP-124/ }).check();
+		await page.getByRole('button', { name: 'Ver más prendas' }).click();
+		await expect(page).toHaveURL(/ver=48/);
+		await expect(page.locator('.lista > li')).toHaveCount(48);
+		await expect(page.getByRole('checkbox', { name: /MP-124/ })).toBeChecked();
+		await page.getByLabel('Buscar por nombre o referencia').fill('MB-035');
+		await expect(page.locator('.lista > li')).toHaveCount(1);
+		await page.getByRole('checkbox', { name: /MB-035/ }).check();
+		await page.getByRole('button', { name: 'Agregar 2 prendas al final' }).click();
+		await expect(page.getByText('Se agregaron 2 prendas al final.')).toBeVisible();
+	});
+});
