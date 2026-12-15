@@ -13,9 +13,8 @@
 	import { coincide } from '#lib/producto.ts';
 	import {
 		calcular,
-		etiquetaPromo,
 		numerosDe,
-		precioConRebaja,
+		promoEnTienda,
 		validarPromo,
 		type ErroresPromo,
 		type Promo
@@ -105,6 +104,11 @@
 				).descuentos[0]
 			: undefined
 	);
+	// La tarjeta como en la tienda (promoEnTienda): con rebaja, el precio nuevo y el de lista tachado
+	const tienda = $derived.by(() => {
+		const t = promoEnTienda({ numero: 0, precio: ejemplo.precio, catalogos: [] }, [promo]);
+		return { rebaja: t.rebaja, promo: t.etiqueta };
+	});
 	const regaladas = $derived((promo.cantidad ?? 0) - (promo.paga ?? 0));
 	const foto = $derived(
 		ejemplo.prenda?.mini && PUBLIC_IMG_URL ? `${PUBLIC_IMG_URL}/${ejemplo.prenda.mini}` : undefined
@@ -455,16 +459,14 @@
 						<TarjetaProducto
 							href="/"
 							nombre={ejemplo.prenda?.nombre ?? 'Prenda de ejemplo'}
-							precio={(v.tipo === 'rebaja'
-								? precioConRebaja({ numero: 0, precio: ejemplo.precio, catalogos: [] }, [promo])
-								: null) ?? ejemplo.precio}
-							promo={etiquetaPromo(promo)}
+							precio={ejemplo.precio}
+							{...tienda}
 							{foto}
 						/>
 					</div>
 					<p class="caja small">
 						{#if v.tipo === 'regalo'}
-							En la tarjeta se ve "Regalo". Es solo un aviso: no descuenta nada en la bolsa.
+							En la tarjeta no se ve. Es un aviso en la bolsa: no descuenta nada.
 						{:else}
 							En la bolsa, con {unidades}
 							{unidades === 1 ? 'prenda' : 'prendas'} de
