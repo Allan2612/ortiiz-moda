@@ -5,7 +5,7 @@
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
-	import PortadaCatalogo from '#lib/components/PortadaCatalogo.svelte';
+	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
 	import type { Lado } from '#lib/referencia.ts';
 
 	let { data } = $props();
@@ -99,20 +99,7 @@
 				<h2 id="catalogos" class="t2">Catálogos</h2>
 				<a class="lnk" href="/{data.catalogos[0].lado}">Ver todos</a>
 			</div>
-			<ul class="fila">
-				{#each data.catalogos as c (`${c.lado}/${c.slug}`)}
-					<li>
-						<PortadaCatalogo
-							href="/{c.lado}/{c.slug}"
-							nombre={c.nombre}
-							prendas={c.prendas}
-							portada={c.portada}
-							collage={c.collage}
-							eyebrow={NOMBRE[c.lado]}
-						/>
-					</li>
-				{/each}
-			</ul>
+			<FilaCatalogos catalogos={data.catalogos} conLado />
 		</section>
 	{/if}
 
@@ -280,23 +267,5 @@
 		align-items: baseline;
 		justify-content: space-between;
 		padding: 32px 16px 12px;
-	}
-	.fila {
-		display: flex;
-		gap: 12px;
-		padding: 0 16px;
-		overflow-x: auto;
-		list-style: none;
-		scroll-snap-type: x mandatory;
-		scroll-padding: 0 16px;
-		scrollbar-width: none;
-	}
-	.fila::-webkit-scrollbar {
-		display: none;
-	}
-	.fila li {
-		flex: none;
-		width: 150px;
-		scroll-snap-align: start;
 	}
 </style>

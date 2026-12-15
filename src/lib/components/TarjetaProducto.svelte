@@ -9,7 +9,8 @@
 		precio,
 		promo,
 		foto,
-		agotado = false
+		agotado = false,
+		cargar = 'lazy'
 	}: {
 		href: string;
 		nombre: string;
@@ -19,6 +20,8 @@
 		/** URL de la miniatura (600 px) */
 		foto?: string;
 		agotado?: boolean;
+		/** Las de la primera pantalla cargan ya; el resto, al acercarse */
+		cargar?: 'lazy' | 'eager';
 	} = $props();
 
 	let rota = $state(false);
@@ -33,7 +36,7 @@
 				alt=""
 				width="600"
 				height="750"
-				loading="lazy"
+				loading={cargar}
 				onerror={() => (rota = true)}
 			/>
 		{:else}

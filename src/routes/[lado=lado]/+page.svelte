@@ -39,7 +39,7 @@
 				href="/{l}"
 				class:on={l === data.lado}
 				aria-current={l === data.lado ? 'page' : undefined}
-				data-sveltekit-noscroll
+				data-sveltekit-reset="false"
 			>
 				{NOMBRE[l]}
 			</a>

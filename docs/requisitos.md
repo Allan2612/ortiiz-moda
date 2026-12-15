@@ -8,8 +8,8 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 |---|---|---|
 | RT-01 | **Inicio** con logo y tres accesos: Mujer, Hombre, Todo | Los tres accesos caben en la primera pantalla a 375 px sin hacer scroll. Hecho (#21): caben desde 600 px de alto, porque los bloques de lado se achican con la altura visible |
 | RT-02 | **Página de lado** (Mujer u Hombre) con sus catálogos visibles, en el orden definido en el panel | Catálogos ocultos o vacíos no aparecen. Hecho (#21): "vacío" es sin prendas visibles |
-| RT-03 | **Catálogo**: cuadrícula de productos visibles (2 columnas en celular) con foto, nombre, precio y promo | Orden igual al definido en el panel; imágenes con carga diferida |
-| RT-04 | **Catálogo "Todo"** automático con todos los productos visibles y filtro Mujer / Hombre / Todos | No se administra a mano; un producto que está en ambos lados sale en los dos filtros |
+| RT-03 | **Catálogo**: cuadrícula de productos visibles (2 columnas en celular) con foto, nombre, precio y promo | Orden igual al definido en el panel; imágenes con carga diferida. Hecho (#22): miniatura en la cuadrícula; las 4 primeras cargan ya y el resto al acercarse; portada con cantidad y tallas, pestañas fijas con los otros catálogos y "Sigue explorando" al final |
+| RT-04 | **Catálogo "Todo"** automático con todos los productos visibles y filtro Mujer / Hombre / Todos | No se administra a mano; un producto que está en ambos lados sale en los dos filtros. Hecho (#22): de lo más nuevo a lo más viejo, de a 24 con "Ver más"; con un lado elegido, también por catálogo; todo va en la URL (`/todo?lado=mujer&catalogo=navidad`). Hoy una prenda es de un solo lado (el panel no deja ponerla en catálogos del otro), así que no hay prendas en los dos |
 | RT-05 | **Detalle de producto**: galería deslizable, referencia, nombre, tela, tallas, colores, precio, promo, descripción | Se puede deslizar entre fotos con el dedo; foto ampliable |
 | RT-06 | **Barra de ubicación** fija arriba con migas (`Mujer › Invierno › Blusa`) | Cada tramo navega a su nivel; visible en todas las páginas de la tienda |
 | RT-07 | **Bolsa**: agregar producto con talla (y color si tiene varios), cambiar cantidad, quitar | Persiste en el navegador al cerrar y abrir; contador visible en la barra |
@@ -21,7 +21,7 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RT-13 | *(Propuesto)* **Ordenar y filtrar** en catálogo y en Todo: orden (nuevo, precio ↑, precio ↓) y talla, en una hoja inferior | El botón muestra cuántas prendas quedan antes de aplicar |
 | RT-15 | **Estado de la prenda en la tienda**: "Apartada" (no se puede agregar a la bolsa) y "Por encargo · 3 a 5 días" (sí se agrega; el mensaje de WhatsApp lo dice) | |
 | RT-16 | **Promos en la tienda** (ver RP-03) | |
-| RT-14 | **Estados sin huecos**: esqueletos al cargar; monograma si una foto falta o no carga; portada automática (collage de 3 prendas, o tipográfica) si un catálogo no tiene portada; páginas de prenda o catálogo no disponible, bolsa vacía y sin conexión | Ninguna pantalla muestra un ícono de imagen rota ni un error técnico |
+| RT-14 | **Estados sin huecos**: esqueletos al cargar; monograma si una foto falta o no carga; portada automática (collage de 3 prendas, o tipográfica) si un catálogo no tiene portada; páginas de prenda o catálogo no disponible, bolsa vacía y sin conexión | Ninguna pantalla muestra un ícono de imagen rota ni un error técnico. Hecho en parte (#21, #22): monograma, portadas automáticas y página de "no está" (también para el panel, sin decir nada de él); faltan los esqueletos, la bolsa vacía y sin conexión |
 
 ## Panel admin (RA)
 
