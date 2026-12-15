@@ -39,7 +39,7 @@ Al abrir el ícono entra directo a **Productos**. Si la sesión venció, le pide
 - Si se equivoca 5 veces seguidas, el panel la hace esperar 15 minutos antes de probar otra vez. Dice cuántos minutos faltan.
 - La sesión dura 30 días. Después, el panel le pide la contraseña de nuevo.
 
-Abajo hay cuatro secciones: **Productos**, **Catálogos**, **Promos** y **Ajustes**.
+Abajo están las secciones del panel: **Ventas**, **Productos**, **Catálogos**, **Promos** y **Ajustes**. Esta guía todavía no explica **Ventas**.
 
 **Cambiar la contraseña**
 
@@ -65,19 +65,38 @@ Al cambiarla, el panel se cierra en los otros aparatos donde estuviera abierto. 
 ### Crear una prenda
 
 1. En **Productos**, toque **Producto** (el botón negro de abajo a la derecha).
-2. Toque **Agregar fotos** y elija hasta 8, de una vez. La primera es la principal. Se achican solas antes de subir. Si una dice **No subió**, toque **Reintentar**. Para quitar una, toque su ✕.
+2. Toque **Agregar fotos** y elija hasta 8, de una vez. La primera es la principal. Se achican solas antes de subir. Si una dice **No subió**, toque **Reintentar**. Para cambiarlas, vea [Fotos de la prenda](#fotos-de-la-prenda).
 3. Escriba el **Nombre**.
 4. Elija el **Lado** (Mujer u Hombre) y el **Tipo de prenda** en la cuadrícula. Al elegir el tipo aparece la **Referencia**, por ejemplo **MV-161**. El número se propone solo; casi siempre se deja así.
-5. Escriba el **Precio**, solo el número: `15000`. Tela, Color y Detalles son opcionales.
+5. Escriba el **Precio**, solo el número: `8500`. Tela, Color y Detalles son opcionales.
 6. Marque las **Tallas**. Si falta alguna, escríbala en **Otras tallas**, separadas por coma: `28, 30, 32`.
 7. Elija el **Estado** (más abajo se explica).
 8. En **Catálogos**, marque en cuáles va. Puede estar en varios. "Todo" es automático.
 9. Deje prendido **Visible en la tienda** si quiere que ya se vea.
 10. Toque **Crear producto**.
 
-![Formulario de producto nuevo: fotos, nombre, lado, tipo de prenda en cuadrícula, referencia MV-161, número y precio.](guia-admin/producto-nuevo.png)
+![Formulario de producto nuevo: tres fotos con la principal marcada, nombre, lado, tipo de prenda en cuadrícula, referencia MB-161, número y precio.](guia-admin/producto-nuevo.png)
 
 Lo único obligatorio es el nombre y el tipo. Para cambiar algo después, toque la prenda en la lista y luego **Guardar cambios**. El número no cambia nunca.
+
+### Fotos de la prenda
+
+Toque una foto para ver sus opciones:
+
+- **Hacer principal**: la pasa al primer lugar. La principal es la que sale en la tarjeta de la tienda, en las portadas y al compartir la prenda. (La que ya es principal no tiene este botón.)
+- **Encuadrar y centrar**: abre el editor, que se explica abajo.
+- **Girar**: la gira un cuarto de vuelta. Cuatro toques la dejan como estaba.
+- **Quitar foto**: la saca de la prenda.
+
+En el editor (**Encuadrar**) la foto se ve en el marco de la tarjeta:
+
+- Arrastre la foto para moverla y pellizque, o use la barra de abajo, para acercarla (zoom).
+- **Girar** la gira, **Centrar** la deja al centro y sin zoom, y **Original** quita el encuadre.
+- Toque **Listo** para aplicar, o la ✕ de arriba para salir sin cambiar. Abajo ve cómo queda en la tarjeta de la tienda.
+
+![Editor de encuadre de una foto: marco con la foto acercada, barra de zoom, botones Girar, Centrar y Original, y cómo queda en la tarjeta.](guia-admin/foto-encuadre.png)
+
+El panel guarda siempre la foto original, así que puede volver a encuadrarla las veces que quiera sin perder calidad. Después de encuadrar, toque **Crear producto** o **Guardar cambios**, como siempre.
 
 ### Estado de la prenda
 
@@ -99,6 +118,20 @@ Toque la flecha ⌄ al lado de la prenda.
 
 - **Duplicar** hace una copia con otro número, el nombre con "(copia)", en los mismos catálogos y **oculta**. No copia las fotos: súbalas, cambie lo que haga falta y prenda el interruptor.
 - **Eliminar…** pide confirmación. Se borran la prenda y sus fotos, y no se puede deshacer. Si solo quiere esconderla, apague el interruptor.
+
+### Existencias de una prenda
+
+Con el inventario en **Cantidades** (vea [Ajustes](#ajustes)), al abrir una prenda salen dos pestañas: **Datos** y **Existencias**. En **Existencias** se lleva la cuenta de cada talla.
+
+![Pestaña Existencias de una prenda: cantidad por talla con menos y más, los botones Llegó mercadería y Ajuste, y la lista de movimientos.](guia-admin/existencias.png)
+
+- Cada talla muestra cuántas hay. Toque **−** o **+** para cambiarla de a una. El **—** significa "sin contar": en la tienda se ve disponible. En 0 dice **Agotada**.
+- **Llegó mercadería**: elija la talla, la cantidad y, si quiere, una nota (por ejemplo "pedido de diciembre"). Toque **Guardar**: el botón le dice cómo queda la talla, por ejemplo "M pasa de 2 a 7".
+- **Ajuste**: para corregir la cuenta. Elija **Quitar** o **Sumar**, **Por qué** (**Dañada**, **Regalo** o **Conteo**), la talla y la cantidad, y toque **Guardar**.
+- **Devolución**: la hoja de movimiento tiene tres opciones arriba: **Llegó**, **Ajuste** y **Devolución**. Elija **Devolución** cuando una clienta devuelve una prenda: la suma a la talla.
+- **Movimientos**: abajo queda el historial, con el día, qué fue y cuánto cambió cada talla. Todo cambio de existencias deja su movimiento, también los de **−** y **+** y los que hace al editar las cantidades en **Datos**.
+
+Con **Solo agotados** no hay pestaña **Existencias**: las tallas agotadas se marcan en **Datos**.
 
 ## Referencias y etiquetas
 
@@ -231,15 +264,15 @@ Viene **Apagado**, que es lo recomendado si no lleva la cuenta de lo que tiene. 
 | Modo | Qué cambia |
 |---|---|
 | **Apagado** | No se piden cantidades. Todo se ve disponible. Las etiquetas salen una por talla. |
-| **Solo agotados** | Marca qué tallas se agotaron: en la prenda, o en la lista de **Productos** tocando la línea de existencias bajo la prenda. En la tienda esas tallas se ven tachadas y no se pueden pedir. Las etiquetas salen una por talla, menos las agotadas. |
-| **Cantidades** | Anota cuántas hay por talla; en la lista de **Productos** se cambian con **−** y **+**. Talla vacía es disponible, sin contar. En 0 se ve agotada. En la tienda dice "Quedan 2" cuando son 3 o menos. Las etiquetas salen una por unidad. |
+| **Solo agotados** | Marca qué tallas se agotaron: en **Datos** de la prenda, o en la lista de **Productos** tocando la línea de existencias bajo la prenda. En la tienda esas tallas se ven tachadas y no se pueden pedir. Las etiquetas salen una por talla, menos las agotadas. |
+| **Cantidades** | Anota cuántas hay por talla. Se cambian con **−** y **+** en la lista de **Productos** o en la pestaña **Existencias** de la prenda, donde además anota **Llegó mercadería**, **Ajuste** y **Devolución**, y queda el historial (vea [Existencias de una prenda](#existencias-de-una-prenda)). Talla vacía es disponible, sin contar. En 0 se ve agotada. En la tienda dice "Quedan 2" cuando son 3 o menos. Las etiquetas salen una por unidad. |
 
 **Espacio de fotos**: muestra cuánto del espacio gratis para fotos lleva usado (de 10 GB). Se actualiza cada hora.
 
 - Al pasar el 80 %, sale un aviso arriba en las pantallas del panel, con el enlace **Ver espacio**. Conviene borrar fotos que ya no use.
 - Cerca del tope, el panel **no deja subir fotos nuevas** hasta que borre algunas.
 
-Para liberar espacio, quite fotos de prendas que ya no se vendan (en la prenda, con la ✕ de la foto, y **Guardar cambios**) o elimine las prendas que ya no use.
+Para liberar espacio, quite fotos de prendas que ya no se vendan (en la prenda, toque la foto, **Quitar foto** y **Guardar cambios**) o elimine las prendas que ya no use.
 
 ## Si algo falla
 

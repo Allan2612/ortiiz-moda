@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dias, diaCR, fechaCorta, sumarDias, textoEstado, vencido } from './estado';
+import { dias, diaCR, diaDeFecha, fechaCorta, sumarDias, textoEstado, vencido } from './estado';
 
 describe('estado de la prenda', () => {
 	it('fechas de Costa Rica: hoy, sumar días y la forma corta', () => {
@@ -25,5 +25,12 @@ describe('estado de la prenda', () => {
 		expect(textoEstado({ estado: 'encargo', encargoDias: null })).toBe('Por encargo');
 		expect(textoEstado({ estado: 'disponible', encargoDias: null })).toBe('');
 		expect(dias('1')).toBe('1 día');
+	});
+});
+
+describe('diaDeFecha', () => {
+	it('pasa la hora UTC de SQLite al día de Costa Rica (UTC−6)', () => {
+		expect(diaDeFecha('2026-12-15 03:10:00')).toBe('2026-12-14');
+		expect(diaDeFecha('2026-12-15 06:00:00')).toBe('2026-12-15');
 	});
 });

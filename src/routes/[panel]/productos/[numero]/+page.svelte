@@ -5,6 +5,7 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import PestanasProducto from '#lib/components/PestanasProducto.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import {
 		DIAS_APARTADO,
@@ -88,6 +89,9 @@
 		</a>
 		<h1 class="fuerte">{data.nuevo ? 'Nuevo producto' : 'Editar producto'}</h1>
 	</header>
+	{#if !data.nuevo && data.modo === 'cantidades'}
+		<PestanasProducto numero={Number(data.valores.numero)} actual="datos" />
+	{/if}
 
 	<form
 		method="POST"
@@ -111,7 +115,7 @@
 	>
 		{#if e.general}<p class="error general" role="alert">{e.general}</p>{/if}
 
-		<Fotos {panel} inicial={v.fotos} error={e.fotos} bind:pendientes />
+		<Fotos {panel} inicial={v.fotos} encuadres={v.encuadres} error={e.fotos} bind:pendientes />
 
 		<section class="grupo">
 			<div class="campo">

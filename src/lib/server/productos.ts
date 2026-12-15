@@ -1,6 +1,7 @@
 // Productos en el panel (RA-03, RA-05): lista con búsqueda, visible/oculto y duplicar.
 import { asc, desc, eq, sql } from 'drizzle-orm';
 import { vencido, type EstadoPrenda } from '../estado.ts';
+import { anotarCambios } from './movimientos.ts';
 import { cambiarExistencia, type Cambio, type Existencias } from '../inventario.ts';
 import { coincide } from '../producto.ts';
 import { referencia, type Lado } from '../referencia.ts';
@@ -117,6 +118,7 @@ export function ajustarExistencia(
 		if (!p || !(talla in p.tallas)) return null;
 		const tallas = { ...p.tallas, [talla]: cambiarExistencia(p.tallas[talla], cambio) };
 		tx.update(producto).set({ tallas }).where(eq(producto.id, p.id)).run();
+		anotarCambios(tx, p.id, p.tallas, tallas);
 		return tallas;
 	});
 }
@@ -138,6 +140,7 @@ export function duplicarProducto(db: Db, numero: number): number | null {
 			.returning({ id: producto.id })
 			.get();
 		registrarNumero(tx, nuevo);
+		anotarCambios(tx, copia.id, {}, datos.tallas, 'Al duplicar');
 		const enCatalogos = tx
 			.select({ catalogoId: productoCatalogo.catalogoId })
 			.from(productoCatalogo)

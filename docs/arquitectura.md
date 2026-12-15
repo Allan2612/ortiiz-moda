@@ -135,10 +135,12 @@ src/
       almacen.ts   configuración S3 desde las variables de entorno
       ajustes.ts   contacto, promo e inventario en la tabla `ajuste`, con sus formatos (WhatsApp, SINPE, redes)
       promos.ts    promos del panel: leer (con objetivos), guardar, apagar, la lista de A14 por día y las vigentes para la bolsa y las ventas
+      ventas.ts    anotar una venta con su inventario, anular, el historial por día y lo vendido con cada promo
       tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie, un catálogo con sus prendas y Todo con filtros
     whatsapp.ts    arma el mensaje del pedido (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
     promos.ts      el cálculo único de promos (puro, con tests): vigente, etiqueta, precio con rebaja, descuento de una compra sin acumular (D-049), y el formulario de A15 con su validación
+    ventas.ts      la cuenta de una venta (puro, con tests): promos, filas con lo pagado y descuento a mano
     tallas.ts      rango de tallas de un catálogo ("Tallas S a XL")
     tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
     bolsa.svelte.ts  la bolsa en localStorage: sumar y revisar líneas (puro, con tests), cantidad, quitar, vaciar y contador
@@ -166,7 +168,10 @@ src/
       catalogos/                lista por lado con "Todo" fijo, ordenar y visible (lib/server/catalogos.ts)
       catalogos/[id]/           crear (nuevo) o editar un catálogo con su portada; al editar, sus prendas en orden
       catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
-      promos/                   activas, programadas y apagadas o terminadas, con interruptor (lib/server/promos.ts)
+      ventas/                   historial por día con total y búsqueda (lib/server/ventas.ts)
+      ventas/nueva/             anotar una venta (A11): se arma en el navegador con lib/ventas.ts
+      ventas/[id]/              una venta con sus filas y promos; anular con confirmación (?anular)
+      promos/                   activas, programadas y apagadas o terminadas, con interruptor y lo vendido con cada una (lib/server/promos.ts)
       promos/[id]/              crear (nueva) o editar una promo: tipo, alcance, fechas y vista previa con lib/promos.ts
       ajustes/                  contacto, promo, modo de inventario y cerrar sesión (lib/server/ajustes.ts)
       ajustes/contrasena/       cambiar la contraseña (pide la actual)
@@ -190,26 +195,28 @@ promo              id, nombre, tipo ('rebaja'|'nxm'|'combo'|'regalo'), activa,
                    desde, hasta, alcance ('todo'|'prendas'|'catalogos'),
                    precio, porcentaje, cantidad, paga, regalo, creada
 promo_objetivo     promo_id, producto_id | catalogo_id        -- uno de los dos, nunca ambos
-venta              id, fecha, clienta, metodo_pago, descuento, total, nota, anulada, creado
-venta_item         id, venta_id, producto_id, talla, cantidad, precio_lista,
-                   precio_pagado, promo_id
+venta              id, fecha (día de CR), clienta, pago ('sinpe'|'efectivo'|'otro'),
+                   descuento (a mano), total, anulada, creada (UTC)
+venta_item         id, venta_id, producto_id (null si se borró la prenda), referencia, nombre,
+                   talla, cantidad, precio_lista (de una unidad), pagado (de la fila), promo_id
 movimiento         id, producto_id, talla, cantidad (+/−), motivo ('venta'|'ingreso'|
-                   'ajuste'|'devolucion'|'anulacion'), venta_id, nota, fecha
+                   'ajuste'|'devolucion'|'anulacion'), nota, fecha (UTC), venta_id
 ajuste             clave (PK), valor
 sesion             id (token aleatorio, guardado como hash), expira
 intento_login      ip, momento
 ```
 
-- **Migraciones (D-026)**: SQL escrito a mano en `src/lib/server/db/migraciones.ts`, aplicado al arrancar el servidor (hook `init`) y registrado en la tabla `migracion`. `0002_apartado_para` (#38) agrega para quién está apartada la prenda; `0003_promos` (#44), las tablas de promos. `schema.ts` describe las mismas tablas para las consultas tipadas de Drizzle; un test compara columnas y `NOT NULL` de los dos. En #10 están `catalogo`, `tipo_prenda`, `producto`, `producto_catalogo`, `foto`, `ajuste`, `sesion` e `intento_login`; `venta`, `venta_item` y `movimiento` llegan con sus issues (#41, #42) en migraciones nuevas.
+- **Migraciones (D-026)**: SQL escrito a mano en `src/lib/server/db/migraciones.ts`, aplicado al arrancar el servidor (hook `init`) y registrado en la tabla `migracion`. `0002_apartado_para` (#38) agrega para quién está apartada la prenda; `0003_promos` (#44), las tablas de promos; `0004_movimiento` (#41), la tabla de movimientos, y anota como "Conteo inicial" las cantidades que ya había; `0005_ventas` (#42), `venta`, `venta_item` y `movimiento.venta_id`. `schema.ts` describe las mismas tablas para las consultas tipadas de Drizzle; un test compara columnas y `NOT NULL` de los dos. En #10 están `catalogo`, `tipo_prenda`, `producto`, `producto_catalogo`, `foto`, `ajuste`, `sesion` e `intento_login`; `venta`, `venta_item` y `movimiento` llegaron con sus issues (#41, #42) en migraciones nuevas.
 - **Seed**: `npm run seed` carga `datos/catalogo-actual.json` en una transacción si la base no tiene prendas (nunca pisa datos). Las 8 prendas sin precio quedan ocultas. El número más alto usado se guarda en `ajuste.ultimo_numero`, para no reutilizar números de prendas borradas.
 - `tallas` es JSON: `{"S": null, "M": 2, "L": 0}`. Valor `null` = sin cantidad (disponible).
 - Lado de un producto = lados de sus catálogos. "Todo" es una consulta, no una tabla.
 - Un solo admin: el hash scrypt de la contraseña vive en `ajuste.admin_hash`. La primera contraseña sale de `ADMIN_PASSWORD` en `.env` al iniciar si no existe hash.
 - Ajustes en `ajuste` (clave/valor): `whatsapp` (dígitos con código de país, como lo pide wa.me), `sinpe` (8 dígitos), `instagram`, `facebook`, `tiktok` (solo el usuario), `promo_activa` (`1`/`0`), `promo_texto` e `inventario_modo` (`apagado` si no existe, RI-01).
 - Referencia = `lado` + `tipo` + `numero` con 3 cifras (`MV-130`), calculada, no guardada como texto; `numero` es único en toda la tienda y nunca se reutiliza (ver [etiquetado.md](etiquetado.md)).
-- `orden = 0` en `foto` es la principal. `encuadre` = `{"x":0.5,"y":0.4,"zoom":1.2,"giro":0}`; la tienda lo aplica con CSS y la miniatura se regenera en el navegador al cambiarlo.
-- `tallas` guarda las existencias actuales y se actualiza en la misma transacción que cada `movimiento`, que es el historial.
+- `orden = 0` en `foto` es la principal. Encuadre (#39, D-051): al encuadrar, el navegador hornea la foto 4:5 (1200 × 1500 y mini 480 × 600) desde el original y la sube con claves nuevas; `url` y `url_mini` pasan a ser la horneada y `encuadre` = `{"x":0.5,"y":0.4,"zoom":1.2,"giro":90,"original":"fotos/….webp"}` guarda cómo se hizo y el original, del que se vuelve a encuadrar. La tienda no cambia: siempre muestra `url`/`url_mini`. La cuenta vive en `lib/encuadre.ts` (la misma para la vista del editor y para el canvas). El editor lee el original desde `<ADMIN_PATH>/fotos/original?clave=` (mismo dominio, con sesión), porque un canvas no se puede exportar con una imagen de otro dominio sin CORS; el bucket sigue con CORS solo para `PUT`. Al guardar, una foto es la misma fila mientras venga del mismo original, y se borran de S3 los archivos que ninguna foto usa ya (`archivosDe` en `lib/server/producto.ts`).
+- `tallas` guarda las existencias actuales y se actualiza en la misma transacción que cada `movimiento`, que es el historial (D-050). Todo pasa por `lib/server/movimientos.ts`: `mover(tx, { productoId, talla, cantidad, motivo, nota })` sube o baja una talla y anota el movimiento (no baja de 0 ni pasa de 999; si devuelve `{ error }` no escribió nada), y `anotarCambios` anota la diferencia cuando el cambio viene del formulario, de los − / + o de duplicar. Las ventas (#42) llaman `mover` dentro de la transacción de la venta, con motivo `venta` o `anulacion`.
 - Promos (#44, D-049): cada tipo usa sus columnas, el resto queda vacío. Rebaja: `precio` (nuevo) o `porcentaje`; nxm: `cantidad` (lleva) y `paga`; combo: `cantidad` y `precio` (del grupo); regalo: `cantidad` y `regalo` ("un tatuaje"). `desde` y `hasta` son días `YYYY-MM-DD` de Costa Rica; la vigencia se calcula, no se guarda. `promo_objetivo` guarda las prendas o los catálogos del alcance (`ON DELETE CASCADE`: borrar una prenda no deja filas sueltas; un `CHECK` exige uno de los dos). Las promos no se borran, se apagan. El cálculo vive en un solo módulo, `lib/promos.ts`, que usan la vista previa del panel, la bolsa (#45) y las ventas (#42).
+- Ventas (#42, D-052): `lib/ventas.ts` (puro) hace la cuenta con `calcular` de `lib/promos.ts`: las promos vigentes en la fecha de la venta, una línea con precio cambiado a mano fuera de promos, y el descuento de cada promo repartido entre sus unidades según el precio, para saber lo pagado por fila. Una prenda con parte de sus unidades en una promo se guarda en dos filas. `lib/server/ventas.ts` vuelve a calcular con los precios de la base y guarda venta, filas e inventario en una transacción: en `cantidades`, `mover(…, motivo 'venta', ventaId)` (si no alcanza, no se guarda nada); en `agotados`, la talla que se marcó; anular devuelve con `anulacion` los movimientos `venta` de esa venta. Las ventas no se borran.
 - El resumen de ventas es SQL con agregados sobre `venta`/`venta_item`; con el volumen de una tienda pequeña no hace falta precalcular.
 
 ## Variables de entorno

@@ -53,8 +53,8 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RI-04 | Modo `agotados`: tallas en 0 se ven tachadas y no se pueden elegir; si todas están en 0 el producto muestra "Agotado" y no se puede agregar a la bolsa | Reglas en `lib/inventario.ts` (#19); la tienda las usa en #22-#24 |
 | RI-05 | Modo `cantidades`: además muestra "Quedan N" cuando N ≤ 3 | |
 | RI-06 | Con modo `apagado` nada de inventario aparece ni en tienda ni en panel | |
-| RI-07 | **Movimientos de inventario**: ingreso (llegó mercadería), ajuste − / + con motivo (dañada, regalo, conteo), devolución. Cada uno queda con fecha, talla, cantidad y nota | Desde la ficha del producto en ≤ 3 toques |
-| RI-08 | Las existencias de cada talla son la suma de sus movimientos; el panel muestra el historial | Anular una venta devuelve las unidades |
+| RI-07 | **Movimientos de inventario**: ingreso (llegó mercadería), ajuste − / + con motivo (dañada, regalo, conteo), devolución. Cada uno queda con fecha, talla, cantidad y nota | Desde la ficha del producto en ≤ 3 toques. Hecho (#41): pestaña Existencias de la prenda (A12) con − / + por talla y la hoja de movimiento (A13): Llegó, Ajuste (quitar o sumar, con Dañada, Regalo o Conteo) y Devolución; el botón dice cómo queda la talla antes de guardar. Llegó mercadería, talla y Guardar son 3 toques |
+| RI-08 | Las existencias de cada talla son la suma de sus movimientos; el panel muestra el historial | Anular una venta devuelve las unidades. Hecho (#41) para lo que no es venta: tabla `movimiento`, historial en la pestaña Existencias y todo cambio de `tallas` (hoja, − / + de la lista y de la ficha, formulario, duplicar) deja su movimiento en la misma transacción (D-050). Venta y anulación los anota #42 con `mover()` |
 
 ## Imágenes (RIM)
 
@@ -63,9 +63,9 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 | RIM-01 | Compresión en el navegador antes de subir: WebP, lado mayor 1600 px + miniatura 600 px | Foto de celular de ~4 MB queda en < 400 KB |
 | RIM-02 | Subida directa del navegador a R2 con URL firmada (el archivo no pasa por el servidor) | URL firmada vence en 5 min y solo permite `image/webp` |
 | RIM-03 | Imágenes servidas desde `img.<dominio>` con caché larga | `img.ortiiz.com` con la caché de Cloudflare (#29) |
-| RIM-04 | **Subir varias fotos a la vez** desde la galería (o una con la cámara), con progreso por foto | Si una falla, se reintenta solo esa |
-| RIM-05 | **Cambiar la foto principal** con un toque ("Hacer principal") o arrastrándola al primer lugar | La tienda usa la principal en tarjetas, portadas automáticas y vista previa al compartir |
-| RIM-06 | **Encuadre sencillo**: recortar a 4:5 moviendo con el dedo y con zoom, centrar y girar 90°. Se guarda como encuadre (x, y, zoom, giro), sin perder la foto original | Se puede volver a encuadrar las veces que se quiera sin perder calidad; la miniatura se regenera |
+| RIM-04 | **Subir varias fotos a la vez** desde la galería (o una con la cámara), con progreso por foto | Si una falla, se reintenta solo esa. Hecho en #12 y #15 |
+| RIM-05 | **Cambiar la foto principal** con un toque ("Hacer principal") o arrastrándola al primer lugar | La tienda usa la principal en tarjetas, portadas automáticas y vista previa al compartir. Hecho (#39): al tocar una foto, "Hacer principal" (sin arrastrar, como en A17) |
+| RIM-06 | **Encuadre sencillo**: recortar a 4:5 moviendo con el dedo y con zoom, centrar y girar 90°. Se guarda como encuadre (x, y, zoom, giro), sin perder la foto original | Se puede volver a encuadrar las veces que se quiera sin perder calidad; la miniatura se regenera. Hecho (#39): editor A18 (arrastrar, pellizcar o barra de zoom, flechas del teclado, Girar, Centrar, Original) y "Girar" directo en las opciones. La foto 4:5 se hornea en el navegador desde el original, que se conserva (D-051) |
 
 ## Ventas y resumen (RV)
 
@@ -73,11 +73,11 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RV-01 | **Registrar una venta**: buscar la prenda por número, referencia o nombre; elegir talla y cantidad; el precio sale solo (con la promo vigente) y se puede cambiar; método de pago (SINPE, efectivo, otro); clienta (opcional); fecha (hoy por defecto) | Una venta de una prenda se registra en menos de 20 segundos |
-| RV-02 | Una venta puede tener varias prendas; muestra el total y permite un descuento manual | |
-| RV-03 | Efecto en inventario según el modo: `cantidades` descuenta la talla; `agotados` pregunta si marcarla agotada; `apagado` no toca nada | |
-| RV-04 | **Anular una venta** con confirmación; devuelve las unidades (RI-08) y deja rastro | Las ventas anuladas no suman en el resumen |
-| RV-05 | **Historial de ventas** por día, con total del día y búsqueda | |
+| RV-01 | **Registrar una venta**: buscar la prenda por número, referencia o nombre; elegir talla y cantidad; el precio sale solo (con la promo vigente) y se puede cambiar; método de pago (SINPE, efectivo, otro); clienta (opcional); fecha (hoy por defecto) | Una venta de una prenda se registra en menos de 20 segundos. Hecho (#42): Ventas → "+ Venta" (A11). Número y Enter eligen la prenda; un precio cambiado a mano no entra en promos (D-052) |
+| RV-02 | Una venta puede tener varias prendas; muestra el total y permite un descuento manual | Hecho (#42): las promos salen como líneas de descuento, igual que en la bolsa; el descuento a mano no pasa del total |
+| RV-03 | Efecto en inventario según el modo: `cantidades` descuenta la talla; `agotados` pregunta si marcarla agotada; `apagado` no toca nada | Hecho (#42): en `cantidades` no deja vender más de lo que hay y una talla sin contar no cambia; en `agotados` la pregunta es una casilla por prenda, "Ya no quedan: marcar talla M agotada" |
+| RV-04 | **Anular una venta** con confirmación; devuelve las unidades (RI-08) y deja rastro | Las ventas anuladas no suman en el resumen. Hecho (#42): en la venta, "Anular venta" con confirmación; devuelve con movimientos "Venta anulada" lo que bajó |
+| RV-05 | **Historial de ventas** por día, con total del día y búsqueda | Hecho (#42): Ventas agrupa por día con el total; busca por clienta, nombre o referencia |
 | RV-06 | **Resumen** (semana / mes / año): total vendido, prendas, venta promedio y comparación con el periodo anterior; ventas por día; 5 prendas más vendidas; por lado y por catálogo; por método de pago; tallas por acabarse (si hay inventario) | Carga en < 1 s con 2 años de ventas en el droplet |
 | RV-07 | **Ficha de ventas por artículo**: unidades vendidas, ingresos, última venta, existencias por talla y movimientos | |
 | RV-08 | **Clientas cerca del regalo**: si se anota el nombre en la venta, el resumen muestra quién va cerca de la promo "4 prendas en el mes" (ej. 3 de 4) | Los nombres solo viven en la base de datos del droplet, nunca en el repo |
@@ -90,7 +90,7 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 | RP-02 | **Alcance**: productos elegidos, uno o varios catálogos, o toda la tienda; fechas desde / hasta opcionales; interruptor | Una promo vencida se apaga sola. Panel y cálculo en #44; la tienda en #45: vale si está activa y hoy (día de Costa Rica) está entre desde y hasta; al vencer deja de valer sin tocar la base ni tareas programadas, y las promos no se borran, se apagan (D-049) |
 | RP-03 | **En la tienda**: rebaja = precio anterior tachado + precio nuevo; 3×2 y combo = etiqueta en la tarjeta y en el producto; la bolsa calcula el descuento y lo muestra como línea ("Promo 3×2 −₡3.500"); el mensaje de WhatsApp lo incluye | El total de la bolsa y el del mensaje coinciden siempre |
 | RP-04 | **No se acumulan**: si a una prenda le aplican varias, se usa la que más le ahorra a la clienta | Probado con tests. Panel y cálculo en #44 (`lib/promos.ts`); la tienda en #45. Cada unidad se usa en una sola promo: se aplica lo que más ahorra (una unidad en rebaja, un grupo en N×M y combo) y se repite con las libres (D-049) |
-| RP-05 | La venta registrada guarda el precio de lista, el precio pagado y la promo usada | El resumen muestra cuánto se vendió con cada promo |
+| RP-05 | La venta registrada guarda el precio de lista, el precio pagado y la promo usada | El resumen muestra cuánto se vendió con cada promo. Hecho (#42): cada fila de venta guarda su promo; la lista de promos dice "Vendido con la promo: ₡…" |
 
 ## No funcionales (RNF)
 

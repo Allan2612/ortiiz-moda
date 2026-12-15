@@ -40,3 +40,18 @@ export function cambiarExistencia(actual: number | null, cambio: Cambio): number
 	if (cambio.paso === 1) return Math.min((actual ?? 0) + 1, CANTIDAD_MAX);
 	return actual === null ? null : Math.max(actual - 1, 0);
 }
+
+// Movimientos (#41). venta y anulación los anotan las ventas (#42).
+export const MOTIVOS = ['venta', 'ingreso', 'ajuste', 'devolucion', 'anulacion'] as const;
+export type Motivo = (typeof MOTIVOS)[number];
+
+export const NOMBRE_MOTIVO: Record<Motivo, string> = {
+	venta: 'Venta',
+	ingreso: 'Llegó mercadería',
+	ajuste: 'Ajuste',
+	devolucion: 'Devolución',
+	anulacion: 'Venta anulada'
+};
+
+/** Razones rápidas de un ajuste (RI-07); se guardan como nota. */
+export const RAZONES_AJUSTE = ['Dañada', 'Regalo', 'Conteo'] as const;

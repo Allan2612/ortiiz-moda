@@ -109,5 +109,68 @@ CREATE TABLE promo_objetivo (
 	CHECK ((producto_id IS NULL) <> (catalogo_id IS NULL))
 );
 `
+	},
+	{
+		// #41: movimientos de inventario (RI-07, RI-08). producto.tallas guarda las existencias y se
+		// cambia en la misma transacción que cada movimiento; las cantidades que ya había quedan
+		// como "Conteo inicial", así las existencias son la suma de los movimientos desde el principio.
+		// venta_id llega con la tabla venta (#42).
+		nombre: '0004_movimiento',
+		sql: `
+CREATE TABLE movimiento (
+	id INTEGER PRIMARY KEY,
+	producto_id INTEGER NOT NULL REFERENCES producto (id) ON DELETE CASCADE,
+	talla TEXT NOT NULL,
+	cantidad INTEGER NOT NULL CHECK (cantidad <> 0),
+	motivo TEXT NOT NULL CHECK (motivo IN ('venta', 'ingreso', 'ajuste', 'devolucion', 'anulacion')),
+	nota TEXT,
+	fecha TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX movimiento_producto ON movimiento (producto_id, id);
+
+INSERT INTO movimiento (producto_id, talla, cantidad, motivo, nota)
+SELECT producto.id, t.key, t.value, 'ajuste', 'Conteo inicial'
+FROM producto, json_each(producto.tallas) AS t
+WHERE t.type = 'integer' AND t.value > 0;
+`
+	},
+	{
+		// #42: ventas (RV-01 a RV-05, RP-05). fecha es el día de Costa Rica en que se vendió (se puede
+		// anotar otro día); creada, cuándo se anotó (UTC). Las ventas no se borran: se anulan. Cada línea
+		// guarda referencia y nombre de ese momento, así el historial se lee aunque la prenda cambie o se
+		// borre. Una prenda con parte de sus unidades en una promo va en dos filas: con la promo y sin ella.
+		// precio_lista es el de una unidad al vender; pagado, lo que se cobró por la fila con la promo.
+		nombre: '0005_ventas',
+		sql: `
+CREATE TABLE venta (
+	id INTEGER PRIMARY KEY,
+	fecha TEXT NOT NULL,
+	clienta TEXT,
+	pago TEXT NOT NULL CHECK (pago IN ('sinpe', 'efectivo', 'otro')),
+	descuento INTEGER NOT NULL DEFAULT 0 CHECK (descuento >= 0),
+	total INTEGER NOT NULL CHECK (total >= 0),
+	anulada INTEGER NOT NULL DEFAULT 0,
+	creada TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX venta_fecha ON venta (fecha);
+
+CREATE TABLE venta_item (
+	id INTEGER PRIMARY KEY,
+	venta_id INTEGER NOT NULL REFERENCES venta (id) ON DELETE CASCADE,
+	producto_id INTEGER REFERENCES producto (id) ON DELETE SET NULL,
+	referencia TEXT NOT NULL,
+	nombre TEXT NOT NULL,
+	talla TEXT,
+	cantidad INTEGER NOT NULL CHECK (cantidad > 0),
+	precio_lista INTEGER,
+	pagado INTEGER NOT NULL CHECK (pagado >= 0),
+	promo_id INTEGER REFERENCES promo (id) ON DELETE SET NULL
+);
+CREATE INDEX venta_item_venta ON venta_item (venta_id);
+CREATE INDEX venta_item_producto ON venta_item (producto_id);
+
+ALTER TABLE movimiento ADD COLUMN venta_id INTEGER REFERENCES venta (id);
+CREATE INDEX movimiento_venta ON movimiento (venta_id);
+`
 	}
 ];
