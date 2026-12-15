@@ -14,6 +14,7 @@ import {
 	FILTROS,
 	listarProductos,
 	resumenParaBorrar,
+	vencidos,
 	type Filtro
 } from '#lib/server/productos.ts';
 import { referencia } from '#lib/referencia.ts';
@@ -28,6 +29,11 @@ export function load({ url }) {
 		q,
 		filtro,
 		cuentas: contar(todos),
+		vencidos: vencidos(todos).map((p) => ({
+			numero: p.numero,
+			nombre: p.nombre,
+			referencia: p.referencia
+		})),
 		productos: filtrar(todos, q, filtro),
 		borrar: borrar ? resumenParaBorrar(base(), borrar) : null,
 		modo: modoInventario(base())

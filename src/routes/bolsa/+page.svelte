@@ -15,6 +15,7 @@
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import { dias } from '#lib/estado.ts';
 	import { precio as formato } from '#lib/precio.ts';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { CONSULTA_COMPUTADORA, enlaceWhatsapp, mensajePedido, subtotal } from '#lib/whatsapp.ts';
@@ -129,11 +130,16 @@
 						<span class="small muted">
 							{[l.talla && `Talla ${l.talla}`, l.color, l.ref].filter(Boolean).join(' · ')}
 						</span>
+						{#if l.encargo && !problema}
+							<span class="small">Por encargo · se entrega en {dias(l.encargo)}</span>
+						{/if}
 						{#if problema}
 							<p class="nota small" role="status">
 								{problema === 'no-esta'
 									? 'Ya no está disponible. No va en el pedido.'
-									: `Talla ${l.talla} agotada. No va en el pedido.`}
+									: problema === 'apartada'
+										? 'Apartada. No va en el pedido.'
+										: `Talla ${l.talla} agotada. No va en el pedido.`}
 							</p>
 						{:else}
 							<span class="precio num">

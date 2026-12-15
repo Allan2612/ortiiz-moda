@@ -44,6 +44,7 @@ describe('bolsa', () => {
 
 describe('revisar la bolsa al abrirla', () => {
 	const linea = { ...vestido, cantidad: 3 };
+	const prenda = { nombre: 'Blusa', precio: 3000, foto: null, apartada: false, encargo: null };
 
 	it('pone al día nombre, precio y foto; el máximo es lo que queda de esa talla', () => {
 		const [r] = revisar([linea], {
@@ -51,7 +52,9 @@ describe('revisar la bolsa al abrirla', () => {
 				nombre: 'Vestido café',
 				precio: 4000,
 				foto: 'f.webp',
-				tallas: { M: 2, L: MAXIMO }
+				tallas: { M: 2, L: MAXIMO },
+				apartada: false,
+				encargo: null
 			}
 		});
 		expect(r.problema).toBeNull();
@@ -73,14 +76,29 @@ describe('revisar la bolsa al abrirla', () => {
 				{ ...linea, ref: 'MB-004', talla: '' }
 			],
 			{
-				'MB-002': { nombre: 'Blusa', precio: 3000, foto: null, tallas: { M: 0 } },
-				'MB-003': { nombre: 'Blusa', precio: 3000, foto: null, tallas: { S: 4 } },
-				'MB-004': { nombre: 'Bolso', precio: 3000, foto: null, tallas: {} }
+				'MB-002': { ...prenda, tallas: { M: 0 } },
+				'MB-003': { ...prenda, tallas: { S: 4 } },
+				'MB-004': { ...prenda, nombre: 'Bolso', tallas: {} }
 			}
 		);
 		expect(oculta.problema).toBe('no-esta');
 		expect(agotada.problema).toBe('agotada');
 		expect(sinTalla.problema).toBe('agotada');
 		expect(sinTallas).toMatchObject({ problema: null, maximo: MAXIMO });
+	});
+
+	it('apartada no va en el pedido; por encargo trae los días al día (#38)', () => {
+		const [apartada, encargo, yaNo] = revisar(
+			[linea, { ...linea, ref: 'MB-002' }, { ...linea, ref: 'MB-003', encargo: '8' }],
+			{
+				'MV-001': { ...prenda, tallas: { M: 2 }, apartada: true },
+				'MB-002': { ...prenda, tallas: { M: 2 }, encargo: '3 a 5' },
+				'MB-003': { ...prenda, tallas: { M: 2 } }
+			}
+		);
+		expect(apartada).toMatchObject({ problema: 'apartada', maximo: 0 });
+		expect(encargo.linea.encargo).toBe('3 a 5');
+		expect(yaNo.problema).toBeNull();
+		expect(yaNo.linea).not.toHaveProperty('encargo');
 	});
 });

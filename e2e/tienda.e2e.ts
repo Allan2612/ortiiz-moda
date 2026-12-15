@@ -130,6 +130,38 @@ test('tipos de prenda: agregar una letra, usarla en una prenda y borrarla', asyn
 	await expect(page.getByLabel('Nombre de la G')).toHaveCount(0);
 });
 
+test('apartada vencida: el panel avisa y la tienda no deja agregarla', async ({ page }) => {
+	await page.goto(`${PANEL}/entrar`);
+	await page.getByLabel('Contraseña').fill(CLAVE);
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+
+	await page.goto(`${PANEL}/productos/2`);
+	await page.getByRole('radio', { name: 'Apartada' }).check({ force: true });
+	await expect(page.getByLabel('Hasta')).toBeVisible();
+	await page.getByLabel('Hasta').fill('2026-12-01');
+	await page.getByLabel('Para (opcional)').fill('Clienta de prueba');
+	await page.getByRole('button', { name: 'Guardar cambios' }).click();
+	await expect(page).toHaveURL(/aviso=guardado/);
+
+	await expect(page.getByText(/Venció 1 apartado|Vencieron \d+ apartados/)).toBeVisible();
+	await page.getByRole('link', { name: /^Apartadas/ }).click();
+	await expect(page.getByText('Apartada · venció 1 dic')).toBeVisible();
+
+	await page.goto('/p/MB-002');
+	await expect(page.getByRole('status')).toHaveText('Apartada');
+	await expect(page.getByRole('button', { name: 'Apartada' })).toBeDisabled();
+});
+
+test('por encargo: los días salen en la prenda, la bolsa y el mensaje', async ({ page }) => {
+	await page.goto('/p/ME-126');
+	await expect(page.locator('.info').getByText('Por encargo · 3 a 5 días')).toBeVisible();
+	await page.getByRole('button', { name: /Agregar a la bolsa/ }).click();
+	await page.getByRole('link', { name: 'Ver bolsa' }).click();
+	await expect(page.getByText('Por encargo · se entrega en 3 a 5 días')).toBeVisible();
+	await expect(page.locator('pre.mensaje')).toContainText('· Por encargo (3 a 5 días) ·');
+});
+
 test.describe('en computadora', () => {
 	test.use({ viewport: { width: 1454, height: 853 }, hasTouch: false });
 
