@@ -4,6 +4,7 @@ import { getTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { describe, expect, it } from 'vitest';
 import { referencia } from '../../referencia';
 import { abrir, migrar } from './conexion';
+import { migraciones } from './migraciones';
 import { registrarNumero, siguienteNumero } from './numeros';
 import * as schema from './schema';
 import { sembrar, slug, type DatosCatalogo } from './seed';
@@ -30,7 +31,7 @@ describe('migraciones', () => {
 		const db = abrir(':memory:');
 		migrar(db.$client);
 		const aplicadas = db.all<{ nombre: string }>(sql`SELECT nombre FROM migracion`);
-		expect(aplicadas).toEqual([{ nombre: '0001_inicial' }]);
+		expect(aplicadas).toEqual(migraciones.map(({ nombre }) => ({ nombre })));
 	});
 
 	it('borrar una prenda borra sus fotos y su lugar en los catálogos', () => {

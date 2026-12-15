@@ -74,5 +74,10 @@ CREATE TABLE intento_login (
 );
 CREATE INDEX intento_login_ip ON intento_login (ip, momento);
 `
+	},
+	{
+		// #38: para quién está apartada la prenda (opcional, solo se ve en el panel)
+		nombre: '0002_apartado_para',
+		sql: `ALTER TABLE producto ADD COLUMN apartado_para TEXT;`
 	}
 ];

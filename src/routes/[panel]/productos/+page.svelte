@@ -1,26 +1,36 @@
 <!-- A2 · Productos (RA-03, RA-05, RA-06). Todo funciona también sin JavaScript:
-     búsqueda y filtro van en la URL, el switch es un formulario y borrar abre una confirmación. -->
+     búsqueda y filtro van en la URL, el switch es un formulario y borrar abre una confirmación.
+     Con ?marcar=1 (RA-14) cada fila es una casilla del formulario GET de etiquetas. -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { goto, refreshAll } from '$app/navigation';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
+	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
+	import { fechaCorta, vencido } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
 
 	let { data, form } = $props();
 
 	const panel = $derived(`/${page.params.panel}`);
 	const lista = $derived(`${panel}/productos`);
+	const marcar = $derived(page.url.searchParams.get('marcar') === '1');
 	// La lista tal como está ahora (para volver a ella después de cada acción)
 	const aqui = $derived(
 		`${lista}?${new URLSearchParams({ q: data.q, filtro: data.filtro }).toString()}`
 	);
 	const enlaceFiltro = (filtro: string) =>
-		`${lista}?${new URLSearchParams(data.q ? { q: data.q, filtro } : { filtro }).toString()}`;
+		`${lista}?${new URLSearchParams(data.q ? { q: data.q, filtro } : { filtro }).toString()}${marcar ? '&marcar=1' : ''}`;
 
-	const NOMBRES = { todos: 'Todos', mujer: 'Mujer', hombre: 'Hombre', ocultos: 'Ocultos' } as const;
+	const NOMBRES = {
+		todos: 'Todos',
+		mujer: 'Mujer',
+		hombre: 'Hombre',
+		apartadas: 'Apartadas',
+		ocultos: 'Ocultos'
+	} as const;
 
 	const aviso = $derived.by(() => {
 		if (form?.error) return form.error;
@@ -105,6 +115,9 @@
 <main class="lado-base">
 	<header class="cabeza">
 		<h1 class="t1">Productos</h1>
+		{#if !marcar && data.cuentas.todos}
+			<a class="lnk etiquetas" href="{aqui}&marcar=1">Etiquetas</a>
+		{/if}
 		<a class="icono" href="/" target="_blank" rel="noopener" aria-label="Ver la tienda">
 			<Icono nombre="tienda" />
 		</a>
@@ -134,6 +147,7 @@
 			}}
 		/>
 		{#if data.filtro !== 'todos'}<input type="hidden" name="filtro" value={data.filtro} />{/if}
+		{#if marcar}<input type="hidden" name="marcar" value="1" />{/if}
 	</form>
 
 	<nav class="chips" aria-label="Filtrar" bind:this={chips}>
@@ -151,6 +165,29 @@
 	</nav>
 
 	<p class="aviso small" role="status">{anuncio || aviso}</p>
+	{#if marcar}
+		<p class="ayuda small muted">Marque las prendas y toque "Imprimir etiquetas".</p>
+	{/if}
+
+	{#if data.vencidos.length}
+		<!-- RA-13: un apartado vencido no se libera solo; la dueña lo pasa a Disponible o le da más días -->
+		<div class="vencidos small">
+			<p>
+				<span class="fuerte">
+					{data.vencidos.length === 1
+						? 'Venció 1 apartado'
+						: `Vencieron ${data.vencidos.length} apartados`}:
+				</span>
+				{#each data.vencidos as p, i (p.numero)}{i ? ', ' : ''}<a
+						class="lnk"
+						href="{lista}/{p.numero}"
+					>
+						{p.nombre} ({p.referencia})
+					</a>{/each}.
+			</p>
+			<p class="muted">Siguen apartadas en la tienda hasta que las cambie.</p>
+		</div>
+	{/if}
 
 	{#if data.cuentas.todos === 0}
 		<div class="vacio">
@@ -161,14 +198,21 @@
 	{:else if data.productos.length === 0}
 		<div class="vacio">
 			<p class="t3">No hay prendas que coincidan{data.q ? ` con "${data.q}"` : ''}.</p>
-			<a class="lnk" href={lista}>Ver todas</a>
+			<a class="lnk" href="{lista}{marcar ? '?marcar=1' : ''}">Ver todas</a>
 		</div>
 	{:else}
 		<ul class="lista">
 			{#each data.productos as p (p.numero)}
 				{@const visible = cambiando[p.numero] ?? p.visible}
 				<li class="fila" class:oculto={!visible}>
-					<a class="datos" href="{lista}/{p.numero}">
+					<svelte:element
+						this={marcar ? 'label' : 'a'}
+						class="datos"
+						href={marcar ? undefined : `${lista}/${p.numero}`}
+					>
+						{#if marcar}
+							<input class="marca" type="checkbox" name="n" value={p.numero} form="etiquetas" />
+						{/if}
 						{#if p.mini && PUBLIC_IMG_URL}
 							<img src="{PUBLIC_IMG_URL}/{p.mini}" alt="" width="52" height="65" loading="lazy" />
 						{:else}
@@ -179,112 +223,127 @@
 							<span class="meta num">
 								{p.referencia} · {p.precio == null ? 'Sin precio' : precio(p.precio)}
 							</span>
-							{#if !visible || p.catalogos.length}
+							{#if !visible || p.catalogos.length || p.estado !== 'disponible'}
 								<span class="meta">
-									{#if !visible}<span class="tag">Oculto</span>{/if}{p.catalogos.join(', ')}
+									{#if !visible}<span class="tag">
+											Oculto
+										</span>{/if}{#if p.estado === 'apartado'}<span
+											class="tag"
+											class:vencida={vencido(p.apartadoHasta)}
+										>
+											{!p.apartadoHasta
+												? 'Apartada'
+												: vencido(p.apartadoHasta)
+													? `Apartada · venció ${fechaCorta(p.apartadoHasta)}`
+													: `Apartada hasta ${fechaCorta(p.apartadoHasta)}`}
+										</span>{:else if p.estado === 'encargo'}<span class="tag">
+											Por encargo
+										</span>{/if}{p.catalogos.join(', ')}
 								</span>
 							{/if}
 						</span>
-					</a>
+					</svelte:element>
 
-					<form
-						method="POST"
-						action="{aqui}&/visible"
-						use:enhance={() => {
-							cambiando[p.numero] = !visible;
-							// Si sale bien solo se recargan los datos: update() movería el foco al inicio
-							return async ({ result, update }) => {
-								if (result.type === 'success') await refreshAll();
-								else await update({ reset: false, navigate: false });
-								delete cambiando[p.numero];
-							};
-						}}
-					>
-						<input type="hidden" name="numero" value={p.numero} />
-						<input type="hidden" name="visible" value={visible ? '0' : '1'} />
-						<button
-							class="switch"
-							role="switch"
-							aria-checked={visible}
-							aria-label="Visible en la tienda: {p.nombre}"
+					{#if !marcar}
+						<form
+							method="POST"
+							action="{aqui}&/visible"
+							use:enhance={() => {
+								cambiando[p.numero] = !visible;
+								// Si sale bien solo se recargan los datos: update() movería el foco al inicio
+								return async ({ result, update }) => {
+									if (result.type === 'success') await refreshAll();
+									else await update({ reset: false, navigate: false });
+									delete cambiando[p.numero];
+								};
+							}}
 						>
-							<span class="pastilla"></span>
-						</button>
-					</form>
-
-					<details class="mas">
-						<summary aria-label="Más opciones para {p.nombre}">
-							<Icono nombre="abajo" tamano={18} />
-						</summary>
-						<div class="menu">
-							<form method="POST" action="{aqui}&/duplicar">
-								<input type="hidden" name="numero" value={p.numero} />
-								<button>Duplicar</button>
-							</form>
-							<a
-								class="peligro"
-								href="{aqui}&borrar={p.numero}"
-								data-sveltekit-reset="false"
-								data-sveltekit-replacestate
+							<input type="hidden" name="numero" value={p.numero} />
+							<input type="hidden" name="visible" value={visible ? '0' : '1'} />
+							<button
+								class="switch"
+								role="switch"
+								aria-checked={visible}
+								aria-label="Visible en la tienda: {p.nombre}"
 							>
-								Eliminar…
-							</a>
-						</div>
-					</details>
+								<span class="pastilla"></span>
+							</button>
+						</form>
 
-					{#if data.modo !== 'apagado' && Object.keys(p.tallas).length}
-						<details class="existencias" open={form?.numero === p.numero}>
-							<summary>
-								<span class="small">{resumen(p.tallas)}</span>
-								<Icono nombre="abajo" tamano={16} />
-								<span class="solo-lectores">: existencias de {p.nombre}</span>
+						<details class="mas">
+							<summary aria-label="Más opciones para {p.nombre}">
+								<Icono nombre="abajo" tamano={18} />
 							</summary>
-							<ul>
-								{#each Object.entries(p.tallas) as [t, n] (t)}
-									<li>
-										<span class="talla" class:agotada={n === 0}>{t}</span>
-										{#if data.modo === 'cantidades'}
-											<form method="POST" action="{aqui}&/existencia" use:enhance={recargar}>
-												<input type="hidden" name="numero" value={p.numero} />
-												<input type="hidden" name="talla" value={t} />
-												<button
-													class="paso"
-													name="paso"
-													value="-1"
-													disabled={!n}
-													aria-label="Una menos en talla {t}"
-												>
-													<Icono nombre="menos" tamano={16} />
-												</button>
-												<span class="num cuenta">{n ?? '—'}</span>
-												<button
-													class="paso"
-													name="paso"
-													value="1"
-													aria-label="Una más en talla {t}"
-												>
-													<Icono nombre="mas" tamano={16} />
-												</button>
-											</form>
-										{:else}
-											<form method="POST" action="{aqui}&/existencia" use:enhance={recargar}>
-												<input type="hidden" name="numero" value={p.numero} />
-												<input type="hidden" name="talla" value={t} />
-												<input type="hidden" name="agotada" value={n === 0 ? '0' : '1'} />
-												<button
-													class="switch"
-													role="switch"
-													aria-checked={n !== 0}
-													aria-label="Talla {t} disponible"
-												>
-													<span class="pastilla"></span>
-												</button>
-											</form>
-										{/if}
-									</li>
-								{/each}
-							</ul>
+							<div class="menu">
+								<form method="POST" action="{aqui}&/duplicar">
+									<input type="hidden" name="numero" value={p.numero} />
+									<button>Duplicar</button>
+								</form>
+								<a
+									class="peligro"
+									href="{aqui}&borrar={p.numero}"
+									data-sveltekit-reset="false"
+									data-sveltekit-replacestate
+								>
+									Eliminar…
+								</a>
+							</div>
 						</details>
+
+						{#if data.modo !== 'apagado' && Object.keys(p.tallas).length}
+							<details class="existencias" open={form?.numero === p.numero}>
+								<summary>
+									<span class="small">{resumen(p.tallas)}</span>
+									<Icono nombre="abajo" tamano={16} />
+									<span class="solo-lectores">: existencias de {p.nombre}</span>
+								</summary>
+								<ul>
+									{#each Object.entries(p.tallas) as [t, n] (t)}
+										<li>
+											<span class="talla" class:agotada={n === 0}>{t}</span>
+											{#if data.modo === 'cantidades'}
+												<form method="POST" action="{aqui}&/existencia" use:enhance={recargar}>
+													<input type="hidden" name="numero" value={p.numero} />
+													<input type="hidden" name="talla" value={t} />
+													<button
+														class="paso"
+														name="paso"
+														value="-1"
+														disabled={!n}
+														aria-label="Una menos en talla {t}"
+													>
+														<Icono nombre="menos" tamano={16} />
+													</button>
+													<span class="num cuenta">{n ?? '—'}</span>
+													<button
+														class="paso"
+														name="paso"
+														value="1"
+														aria-label="Una más en talla {t}"
+													>
+														<Icono nombre="mas" tamano={16} />
+													</button>
+												</form>
+											{:else}
+												<form method="POST" action="{aqui}&/existencia" use:enhance={recargar}>
+													<input type="hidden" name="numero" value={p.numero} />
+													<input type="hidden" name="talla" value={t} />
+													<input type="hidden" name="agotada" value={n === 0 ? '0' : '1'} />
+													<button
+														class="switch"
+														role="switch"
+														aria-checked={n !== 0}
+														aria-label="Talla {t} disponible"
+													>
+														<span class="pastilla"></span>
+													</button>
+												</form>
+											{/if}
+										</li>
+									{/each}
+								</ul>
+							</details>
+						{/if}
 					{/if}
 				</li>
 			{/each}
@@ -292,7 +351,14 @@
 	{/if}
 
 	<!-- El panel vacío tiene un solo paso (A7) -->
-	{#if data.cuentas.todos}
+	{#if marcar}
+		<form id="etiquetas" method="GET" action="{lista}/etiquetas">
+			<BarraInferior>
+				<a class="btn sec cancelar" href={aqui}>Cancelar</a>
+				<button class="btn">Imprimir etiquetas</button>
+			</BarraInferior>
+		</form>
+	{:else if data.cuentas.todos}
 		<a
 			class="fab"
 			href="{lista}/nuevo{data.filtro === 'mujer' || data.filtro === 'hombre'
@@ -303,7 +369,7 @@
 		</a>
 	{/if}
 
-	<NavPanel />
+	{#if !marcar}<NavPanel />{/if}
 
 	{#if data.borrar}
 		{@const b = data.borrar}
@@ -355,6 +421,22 @@
 	}
 	.cabeza h1 {
 		flex: 1;
+	}
+	.etiquetas {
+		margin-right: 8px;
+	}
+	.ayuda {
+		margin: 12px 16px 0;
+	}
+	.cancelar {
+		flex: none;
+		width: auto;
+	}
+	.marca {
+		flex: none;
+		width: 22px;
+		height: 22px;
+		accent-color: var(--accent);
 	}
 	.icono {
 		display: grid;
@@ -526,6 +608,17 @@
 		color: var(--muted);
 		font-size: 12px;
 		line-height: 16px;
+	}
+	.tag.vencida {
+		box-shadow: inset 0 0 0 1px var(--estado-agotado);
+	}
+	.vencidos {
+		display: grid;
+		gap: 4px;
+		margin: 12px 16px 0;
+		padding: 12px 14px;
+		border-left: 3px solid var(--estado-agotado);
+		background: var(--surface);
 	}
 	.peligro {
 		color: var(--estado-agotado);

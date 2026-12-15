@@ -43,6 +43,10 @@ const valores = (cambios: Partial<Valores> = {}): Valores => ({
 	catalogos: [],
 	visible: true,
 	fotos: [],
+	estado: 'disponible',
+	apartadoHasta: '',
+	apartadoPara: '',
+	encargoDias: '',
 	...cambios
 });
 
@@ -296,5 +300,71 @@ describe('inventario en el formulario (#19)', () => {
 		fd.append('inventario', '1');
 		fd.append('agotada', 'M');
 		expect(valoresDe(fd)).toMatchObject({ existencias: { S: '3' }, agotadas: ['M'] });
+	});
+});
+
+describe('estado de la prenda (#38)', () => {
+	it('apartada pide la fecha; el nombre es opcional y por encargo pide los días', () => {
+		expect(errores({ estado: 'apartado' }).apartadoHasta).toBeTruthy();
+		expect(errores({ estado: 'apartado', apartadoHasta: '2026-13-40' }).apartadoHasta).toBeTruthy();
+		expect(
+			errores({ estado: 'apartado', apartadoHasta: '2026-12-29', apartadoPara: 'x'.repeat(61) })
+				.apartadoPara
+		).toBeTruthy();
+		expect(errores({ estado: 'encargo' }).encargoDias).toBeTruthy();
+		expect(errores({ estado: 'encargo', encargoDias: 'días' }).encargoDias).toBeTruthy();
+	});
+
+	it('cada estado guarda solo lo suyo y "3 a 5 días" queda "3 a 5"', () => {
+		expect(
+			datos({
+				estado: 'apartado',
+				apartadoHasta: '2026-12-29',
+				apartadoPara: ' ',
+				encargoDias: '3'
+			})
+		).toMatchObject({
+			estado: 'apartado',
+			apartadoHasta: '2026-12-29',
+			apartadoPara: null,
+			encargoDias: null
+		});
+		expect(
+			datos({
+				estado: 'encargo',
+				encargoDias: '3 a 5 días',
+				apartadoHasta: '2026-12-29',
+				apartadoPara: 'Karla'
+			})
+		).toMatchObject({
+			estado: 'encargo',
+			apartadoHasta: null,
+			apartadoPara: null,
+			encargoDias: '3 a 5'
+		});
+		expect(
+			datos({ estado: 'disponible', apartadoHasta: '2026-12-29', encargoDias: '3' })
+		).toMatchObject({
+			apartadoHasta: null,
+			encargoDias: null
+		});
+	});
+
+	it('se guarda y vuelve al formulario igual; un estado raro del navegador queda disponible', () => {
+		const db = base();
+		const r = guardarProducto(
+			db,
+			datos({ estado: 'apartado', apartadoHasta: '2026-12-29', apartadoPara: 'Karla M.' }),
+			null
+		);
+		expect(valoresDeProducto(db, r.numero!)).toMatchObject({
+			estado: 'apartado',
+			apartadoHasta: '2026-12-29',
+			apartadoPara: 'Karla M.',
+			encargoDias: ''
+		});
+		const fd = new FormData();
+		fd.set('estado', 'vendido');
+		expect(valoresDe(fd).estado).toBe('disponible');
 	});
 });

@@ -14,7 +14,8 @@ const CLAVE = 'ultimo_respaldo';
 const HORA = 60 * 60 * 1000;
 
 /** AAAA-MM-DD en hora de Costa Rica. */
-export const diaCR = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'America/Costa_Rica' });
+export { diaCR } from '../estado.ts';
+import { diaCR } from '../estado.ts';
 
 export const ultimoRespaldo = (db: Db) =>
 	db.select({ valor: ajuste.valor }).from(ajuste).where(eq(ajuste.clave, CLAVE)).get()?.valor ??

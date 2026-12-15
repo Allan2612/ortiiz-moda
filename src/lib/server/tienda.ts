@@ -2,6 +2,7 @@
 import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { MAXIMO, type Estado } from '../bolsa.svelte.ts';
 import { coloresDe } from '../colores.ts';
+import { textoEstado, type EstadoPrenda } from '../estado.ts';
 import { estadoTallas, productoAgotado, type ModoInventario } from '../inventario.ts';
 import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
 import { rangoTallas } from '../tallas.ts';
@@ -162,6 +163,9 @@ export type PrendaTienda = {
 	/** Miniatura de la primera foto */
 	foto: string | null;
 	agotado: boolean;
+	/** #38: "Apartada" no se agrega; "Por encargo · 3 a 5 días" sí */
+	apartada: boolean;
+	encargo: string;
 };
 
 const columnasPrenda = {
@@ -171,6 +175,8 @@ const columnasPrenda = {
 	nombre: producto.nombre,
 	precio: producto.precio,
 	tallas: producto.tallas,
+	estado: producto.estado,
+	encargoDias: producto.encargoDias,
 	// Nombres completos: sin tabla, "id" dentro de la subconsulta sería el de la foto, no el de la prenda
 	foto: sql<
 		string | null
@@ -185,6 +191,8 @@ type FilaPrenda = {
 	precio: number | null;
 	tallas: Tallas;
 	foto: string | null;
+	estado: EstadoPrenda;
+	encargoDias: string | null;
 };
 
 const aTarjeta = (p: FilaPrenda, modo: ModoInventario): PrendaTienda => ({
@@ -193,7 +201,9 @@ const aTarjeta = (p: FilaPrenda, modo: ModoInventario): PrendaTienda => ({
 	nombre: p.nombre,
 	precio: p.precio,
 	foto: p.foto,
-	agotado: productoAgotado(p.tallas, modo)
+	agotado: productoAgotado(p.tallas, modo),
+	apartada: p.estado === 'apartado',
+	encargo: p.estado === 'encargo' ? textoEstado(p) : ''
 });
 
 /** T3 · Un catálogo visible con sus prendas visibles en el orden del panel; null si no está o quedó vacío. */
@@ -329,6 +339,10 @@ export function prendaDeTienda(db: Db, ref: string, desde?: string) {
 			.all(),
 		tallas: estadoTallas(p.tallas, modo),
 		agotado: productoAgotado(p.tallas, modo),
+		apartada: p.estado === 'apartado',
+		// Los días tal cual, para la bolsa, y el texto que se ve
+		encargoDias: p.estado === 'encargo' ? p.encargoDias : null,
+		encargo: p.estado === 'encargo' ? textoEstado(p) : '',
 		catalogos: catalogos.map(({ slug, nombre }) => ({ slug, nombre })),
 		desde: elegido ? { slug: elegido.slug, nombre: elegido.nombre } : null,
 		look
@@ -357,6 +371,8 @@ export function estadoBolsa(db: Db, refs: string[]): Estado {
 			nombre: f.nombre,
 			precio: f.precio,
 			foto: f.foto,
+			apartada: f.estado === 'apartado',
+			encargo: f.estado === 'encargo' ? f.encargoDias : null,
 			tallas: Object.fromEntries(
 				Object.entries(f.tallas).map(([t, n]) => [
 					t,

@@ -1,5 +1,6 @@
 // Crear y editar una prenda (RA-04): leer el formulario, validarlo y guardarlo con sus catálogos y fotos.
 import { and, asc, eq, sql } from 'drizzle-orm';
+import { ESTADOS, type EstadoPrenda } from '../estado.ts';
 import { precio } from '../precio.ts';
 import { CANTIDAD_MAX, type Existencias } from '../inventario.ts';
 import { MAX_FOTOS, miniDe, TALLAS, type Errores, type Valores } from '../producto.ts';
@@ -23,6 +24,10 @@ export type Datos = {
 	catalogos: number[];
 	visible: boolean;
 	fotos: string[];
+	estado: EstadoPrenda;
+	apartadoHasta: string | null;
+	apartadoPara: string | null;
+	encargoDias: string | null;
 };
 
 const CLAVE_FOTO = /^fotos\/[0-9a-f]{16}\.webp$/;
@@ -52,7 +57,13 @@ export function valoresDe(fd: FormData): Valores {
 		agotadas: fd.getAll('agotada').map(String),
 		catalogos: fd.getAll('catalogo').map(Number).filter(Number.isInteger),
 		visible: fd.get('visible') === 'on',
-		fotos: fd.getAll('foto').map(String)
+		fotos: fd.getAll('foto').map(String),
+		estado: (ESTADOS as readonly string[]).includes(texto('estado'))
+			? (texto('estado') as EstadoPrenda)
+			: 'disponible',
+		apartadoHasta: texto('apartadoHasta'),
+		apartadoPara: texto('apartadoPara'),
+		encargoDias: texto('encargoDias')
 	};
 }
 
@@ -109,6 +120,19 @@ export function validar(v: Valores, tipos: string[]): { datos: Datos } | { error
 	else if (v.fotos.some((f) => !CLAVE_FOTO.test(f))) e.fotos = 'Una de las fotos no es válida';
 	else if (new Set(v.fotos).size !== v.fotos.length) e.fotos = 'Hay una foto repetida';
 
+	// Estado (#38): cada estado guarda solo sus datos; "3 a 5 días" se guarda "3 a 5"
+	const encargoDias = v.encargoDias.replace(/\s*d[ií]as?\s*$/i, '').trim();
+	if (v.estado === 'apartado') {
+		const d = new Date(`${v.apartadoHasta}T00:00:00Z`);
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(v.apartadoHasta) || isNaN(d.getTime()))
+			e.apartadoHasta = 'Elija hasta qué día está apartada';
+		if (v.apartadoPara.length > 60) e.apartadoPara = 'Es muy largo (máximo 60 letras)';
+	}
+	if (v.estado === 'encargo') {
+		if (!encargoDias) e.encargoDias = 'Escriba en cuántos días se entrega, por ejemplo 3 a 5';
+		else if (encargoDias.length > 20) e.encargoDias = 'Es muy largo (máximo 20 letras)';
+	}
+
 	if (Object.keys(e).length) return { errores: e };
 	return {
 		datos: {
@@ -124,7 +148,11 @@ export function validar(v: Valores, tipos: string[]): { datos: Datos } | { error
 			existencias,
 			catalogos: [...new Set(v.catalogos)],
 			visible: v.visible,
-			fotos: v.fotos
+			fotos: v.fotos,
+			estado: v.estado,
+			apartadoHasta: v.estado === 'apartado' ? v.apartadoHasta : null,
+			apartadoPara: (v.estado === 'apartado' && v.apartadoPara.trim()) || null,
+			encargoDias: v.estado === 'encargo' ? encargoDias : null
 		}
 	};
 }
@@ -153,7 +181,11 @@ export function valoresNuevos(db: Db, lado: Lado): Valores {
 		agotadas: [],
 		catalogos: [],
 		visible: true,
-		fotos: []
+		fotos: [],
+		estado: 'disponible',
+		apartadoHasta: '',
+		apartadoPara: '',
+		encargoDias: ''
 	};
 }
 
@@ -189,7 +221,11 @@ export function valoresDeProducto(db: Db, numero: number): Valores | null {
 			.where(eq(foto.productoId, p.id))
 			.orderBy(asc(foto.orden))
 			.all()
-			.map((f) => f.url)
+			.map((f) => f.url),
+		estado: p.estado,
+		apartadoHasta: p.apartadoHasta ?? '',
+		apartadoPara: p.apartadoPara ?? '',
+		encargoDias: p.encargoDias ?? ''
 	};
 }
 
@@ -231,7 +267,11 @@ export function guardarProducto(db: Db, d: Datos, actual: number | null): Result
 			colores: d.colores,
 			descripcion: d.descripcion,
 			tallas,
-			visible: d.visible
+			visible: d.visible,
+			estado: d.estado,
+			apartadoHasta: d.apartadoHasta,
+			apartadoPara: d.apartadoPara,
+			encargoDias: d.encargoDias
 		};
 
 		let id: number;

@@ -71,7 +71,8 @@
 			talla: talla ?? '',
 			color: p.colores.length > 1 ? (color ?? '') : '',
 			precio: p.precio,
-			foto: p.fotos[0]?.mini ?? null
+			foto: p.fotos[0]?.mini ?? null,
+			...(p.encargoDias ? { encargo: p.encargoDias } : {})
 		});
 		agregada = true;
 	}
@@ -185,9 +186,13 @@
 				{#if p.precio != null}<span class="precio num">{formato(p.precio)}</span>{/if}
 			</div>
 			{#if detalles}<p class="small muted">{detalles}</p>{/if}
+			{#if p.encargo}<p class="encargo small">{p.encargo}</p>{/if}
 			{#if p.descripcion}<p class="descripcion">{p.descripcion}</p>{/if}
 
-			{#if p.agotado}
+			{#if p.apartada}
+				<p class="agotado" role="status">Apartada</p>
+				<p class="small muted">Ya la apartaron. Pregunta por WhatsApp si se libera.</p>
+			{:else if p.agotado}
 				<p class="agotado" role="status">Agotado</p>
 			{/if}
 
@@ -237,6 +242,8 @@
 							precio={l.precio}
 							foto={l.foto && PUBLIC_IMG_URL ? img(l.foto) : undefined}
 							agotado={l.agotado}
+							apartada={l.apartada}
+							encargo={l.encargo}
 						/>
 					</li>
 				{/each}
@@ -254,9 +261,11 @@
 					Agregada a la bolsa. <a class="lnk" href="/bolsa">Ver bolsa</a>
 				</p>
 			{/if}
-			<button class="btn" type="button" disabled={p.agotado} onclick={alAgregar}>
+			<button class="btn" type="button" disabled={p.agotado || p.apartada} onclick={alAgregar}>
 				<Icono nombre="bolsa" tamano={18} />
-				{#if p.agotado}
+				{#if p.apartada}
+					Apartada
+				{:else if p.agotado}
 					Agotado
 				{:else}
 					Agregar a la bolsa{talla ? ` · Talla ${talla}` : ''}
@@ -374,6 +383,10 @@
 	}
 	.descripcion {
 		margin-top: 8px;
+	}
+	.encargo {
+		margin-top: 8px;
+		font-weight: 600;
 	}
 	.agotado {
 		margin-top: 8px;

@@ -1,0 +1,56 @@
+// Imprimir etiquetas (RA-14, #40): marcar en Productos, ajustar por talla y medir la hoja impresa.
+import { expect, test } from '@playwright/test';
+import { CLAVE, PANEL } from './datos.ts';
+
+const CM = 96 / 2.54; // px CSS por centímetro
+
+test.beforeEach(async ({ page }) => {
+	await page.goto(`${PANEL}/entrar`);
+	await page.getByLabel('Contraseña').fill(CLAVE);
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos`));
+});
+
+test('marcar con un filtro, cambiar una talla y la hoja mide 4 × 6 cm al imprimir', async ({
+	page
+}) => {
+	// Fuera del modo marcar, la lista no tiene casillas
+	await expect(page.getByRole('checkbox')).toHaveCount(0);
+
+	await page.getByRole('link', { name: 'Etiquetas' }).click();
+	await page.getByRole('link', { name: /^Mujer/ }).click();
+	await expect(page).toHaveURL(/filtro=mujer.*marcar=1/);
+	await page.getByRole('checkbox', { name: /MV-001/ }).check();
+	await page.getByRole('checkbox', { name: /MB-002/ }).check();
+	await page.getByRole('button', { name: 'Imprimir etiquetas' }).click();
+
+	await expect(page).toHaveURL(/\/productos\/etiquetas\?n=2&n=1$/);
+	await expect(page.getByText(/^2 prendas · \d+ etiquetas · 1 hoja$/)).toBeVisible();
+
+	const vestido = page.getByRole('group', { name: /MV-001/ });
+	await vestido.getByLabel('M', { exact: true }).fill('13');
+	await page.getByRole('button', { name: 'Actualizar' }).click();
+	await expect(page).toHaveURL(/c%3A1%3AM=13/);
+	await expect(page.getByText(/^2 prendas · \d+ etiquetas · 2 hojas$/)).toBeVisible();
+	await expect(vestido.getByLabel('M', { exact: true })).toHaveValue('13');
+
+	// Al imprimir solo salen las hojas, y cada etiqueta mide 4 × 6 cm
+	await page.emulateMedia({ media: 'print' });
+	await expect(page.getByRole('button', { name: /Imprimir \d+ etiquetas/ })).toBeHidden();
+	await expect(page.getByRole('navigation')).toHaveCount(0);
+	const caja = (await page.locator('.etq').first().boundingBox())!;
+	expect(caja.width / CM).toBeCloseTo(4, 2);
+	expect(caja.height / CM).toBeCloseTo(6, 2);
+	await expect(page.locator('.hoja')).toHaveCount(2);
+});
+
+test('sin prendas o con números que no existen: lista vacía con un enlace para volver', async ({
+	page
+}) => {
+	for (const q of ['', '?n=99999', '?n=abc&c%3A1%3AM=5']) {
+		const r = await page.goto(`${PANEL}/productos/etiquetas${q}`);
+		expect(r?.status()).toBe(200);
+		await expect(page.getByText('0 prendas · 0 etiquetas · 0 hojas')).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Marcar prendas en Productos' })).toBeVisible();
+	}
+});

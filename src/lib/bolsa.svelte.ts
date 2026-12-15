@@ -10,6 +10,8 @@ export type Linea = {
 	/** Clave de la miniatura */
 	foto: string | null;
 	cantidad: number;
+	/** Por encargo (#38): días de entrega, "3 a 5" */
+	encargo?: string;
 };
 
 const CLAVE = 'ortiiz-bolsa';
@@ -35,7 +37,8 @@ export function leer(texto: string | null): Linea[] {
 				typeof l.talla === 'string' &&
 				typeof l.color === 'string' &&
 				Number.isInteger(l.cantidad) &&
-				l.cantidad > 0
+				l.cantidad > 0 &&
+				(l.encargo === undefined || typeof l.encargo === 'string')
 		);
 	} catch {
 		return [];
@@ -45,23 +48,43 @@ export function leer(texto: string | null): Linea[] {
 /** Cómo está hoy cada prenda en la tienda, según el servidor (bolsa/estado). Falta = oculta o borrada. */
 export type Estado = Record<
 	string,
-	{ nombre: string; precio: number | null; foto: string | null; tallas: Record<string, number> }
+	{
+		nombre: string;
+		precio: number | null;
+		foto: string | null;
+		tallas: Record<string, number>;
+		/** #38: apartada no se puede pedir; por encargo lleva los días */
+		apartada: boolean;
+		encargo: string | null;
+	}
 >;
 
 /** Lo que puede pasar con una línea al abrir la bolsa (D-042). */
-export type Revision = { linea: Linea; problema: 'no-esta' | 'agotada' | null; maximo: number };
+export type Revision = {
+	linea: Linea;
+	problema: 'no-esta' | 'apartada' | 'agotada' | null;
+	maximo: number;
+};
 
 /**
- * Pone al día nombre, precio y foto y marca lo que ya no se puede pedir: prenda oculta o borrada, o talla
- * agotada. `maximo` es lo que queda de esa talla (o MAXIMO si no se cuenta). Puro, para probarlo.
+ * Pone al día nombre, precio, foto y días de encargo, y marca lo que ya no se puede pedir: prenda oculta,
+ * borrada o apartada, o talla agotada. `maximo` es lo que queda de esa talla (o MAXIMO si no se cuenta). Puro, para probarlo.
  */
 export function revisar(lineas: Linea[], estado: Estado): Revision[] {
 	return lineas.map((l) => {
 		const e = estado[l.ref];
 		if (!e) return { linea: l, problema: 'no-esta', maximo: 0 };
+		if (e.apartada) return { linea: l, problema: 'apartada', maximo: 0 };
 		// Una talla que ya no está en la prenda cuenta como agotada
 		const hay = l.talla ? (e.tallas[l.talla] ?? 0) : MAXIMO;
-		const linea = { ...l, nombre: e.nombre, precio: e.precio, foto: e.foto };
+		const { encargo: _, ...resto } = l;
+		const linea = {
+			...resto,
+			nombre: e.nombre,
+			precio: e.precio,
+			foto: e.foto,
+			...(e.encargo ? { encargo: e.encargo } : {})
+		};
 		return { linea, problema: hay === 0 ? 'agotada' : null, maximo: Math.min(hay, MAXIMO) };
 	});
 }

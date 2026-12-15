@@ -1,5 +1,6 @@
 // Productos en el panel (RA-03, RA-05): lista con búsqueda, visible/oculto y duplicar.
 import { asc, desc, eq, sql } from 'drizzle-orm';
+import { vencido, type EstadoPrenda } from '../estado.ts';
 import { cambiarExistencia, type Cambio, type Existencias } from '../inventario.ts';
 import { coincide } from '../producto.ts';
 import { referencia, type Lado } from '../referencia.ts';
@@ -20,9 +21,12 @@ export type FilaProducto = {
 	/** Clave de la miniatura de la foto principal, si tiene */
 	mini: string | null;
 	catalogos: string[];
+	/** #38 */
+	estado: EstadoPrenda;
+	apartadoHasta: string | null;
 };
 
-export const FILTROS = ['todos', 'mujer', 'hombre', 'ocultos'] as const;
+export const FILTROS = ['todos', 'mujer', 'hombre', 'apartadas', 'ocultos'] as const;
 export type Filtro = (typeof FILTROS)[number];
 
 /** Todas las prendas, las más nuevas primero. */
@@ -56,7 +60,9 @@ export function listarProductos(db: Db): FilaProducto[] {
 			visible: p.visible,
 			tallas: p.tallas,
 			mini: minis.get(p.id) ?? null,
-			catalogos: catalogos.get(p.id) ?? []
+			catalogos: catalogos.get(p.id) ?? [],
+			estado: p.estado,
+			apartadoHasta: p.apartadoHasta
 		}));
 }
 
@@ -67,7 +73,12 @@ export function listarProductos(db: Db): FilaProducto[] {
 export function filtrar(lista: FilaProducto[], q: string, filtro: Filtro): FilaProducto[] {
 	return lista.filter(
 		(p) =>
-			(filtro === 'todos' || (filtro === 'ocultos' ? !p.visible : p.lado === filtro)) &&
+			(filtro === 'todos' ||
+				(filtro === 'ocultos'
+					? !p.visible
+					: filtro === 'apartadas'
+						? p.estado === 'apartado'
+						: p.lado === filtro)) &&
 			coincide(p, q)
 	);
 }
@@ -77,9 +88,14 @@ export function contar(lista: FilaProducto[]): Record<Filtro, number> {
 		todos: lista.length,
 		mujer: lista.filter((p) => p.lado === 'mujer').length,
 		hombre: lista.filter((p) => p.lado === 'hombre').length,
+		apartadas: lista.filter((p) => p.estado === 'apartado').length,
 		ocultos: lista.filter((p) => !p.visible).length
 	};
 }
+
+/** Apartados cuya fecha ya pasó: el panel avisa y la dueña decide (RA-13: no se liberan solos). */
+export const vencidos = (lista: FilaProducto[], hoy?: string) =>
+	lista.filter((p) => p.estado === 'apartado' && vencido(p.apartadoHasta, hoy));
 
 export function buscarPorNumero(db: Db, numero: number) {
 	return db.select().from(producto).where(eq(producto.numero, numero)).get();

@@ -1,4 +1,5 @@
-<!-- Tarjeta de producto (RT-03): foto 4:5, referencia, nombre, precio y promo. -->
+<!-- Tarjeta de producto (RT-03): foto 4:5, referencia, nombre, precio y promo. Apartada: atenuada como
+     agotada; por encargo: los días de entrega (RT-15). -->
 <script lang="ts">
 	import { precio as formato } from '#lib/precio.ts';
 
@@ -10,6 +11,8 @@
 		promo,
 		foto,
 		agotado = false,
+		apartada = false,
+		encargo = '',
 		cargar = 'lazy'
 	}: {
 		href: string;
@@ -20,6 +23,9 @@
 		/** URL de la miniatura (600 px) */
 		foto?: string;
 		agotado?: boolean;
+		apartada?: boolean;
+		/** "Por encargo · 3 a 5 días" */
+		encargo?: string;
 		/** Las de la primera pantalla cargan ya; el resto, al acercarse */
 		cargar?: 'lazy' | 'eager';
 	} = $props();
@@ -27,7 +33,7 @@
 	let rota = $state(false);
 </script>
 
-<a class="tarjeta" class:agotado {href}>
+<a class="tarjeta" class:agotado={agotado || apartada} {href}>
 	<div class="foto">
 		{#if foto && !rota}
 			<!-- alt vacío: el nombre ya está en el texto del enlace -->
@@ -46,9 +52,12 @@
 				<span class="small">Foto pendiente</span>
 			</div>
 		{/if}
-		{#if agotado}<span class="aviso">Agotado</span>{/if}
+		{#if apartada}<span class="aviso">Apartada</span>{:else if agotado}<span class="aviso">
+				Agotado
+			</span>{/if}
 	</div>
 	{#if referencia}<p class="ref">{referencia}</p>{/if}
+	{#if encargo}<p class="encargo">{encargo}</p>{/if}
 	<p class="nombre">{nombre}</p>
 	{#if precio != null || promo}
 		<p class="precio">
@@ -111,6 +120,13 @@
 			sans-serif;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
+	}
+	.encargo {
+		margin-top: 2px;
+		color: var(--ink);
+		font:
+			500 12px/16px 'DM Sans',
+			sans-serif;
 	}
 	.nombre {
 		margin-top: 8px;

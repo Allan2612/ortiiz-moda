@@ -90,6 +90,8 @@
 						precio={p.precio}
 						foto={p.foto && PUBLIC_IMG_URL ? `${PUBLIC_IMG_URL}/${p.foto}` : undefined}
 						agotado={p.agotado}
+						apartada={p.apartada}
+						encargo={p.encargo}
 						cargar={i < 4 ? 'eager' : 'lazy'}
 					/>
 				</li>

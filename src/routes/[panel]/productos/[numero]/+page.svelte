@@ -6,6 +6,14 @@
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import {
+		DIAS_APARTADO,
+		DIAS_ENCARGO,
+		diaCR,
+		fechaCorta,
+		sumarDias,
+		vencido
+	} from '#lib/estado.ts';
 	import { TALLAS } from '#lib/producto.ts';
 	import { referencia } from '#lib/referencia.ts';
 	import Fotos from './Fotos.svelte';
@@ -62,6 +70,11 @@
 	let espera = $state('');
 
 	const ayuda = (campo: keyof typeof e & string) => (e[campo] ? `${campo}-error` : undefined);
+
+	// Estado (#38): los campos de cada estado se muestran con CSS según el elegido; llevan ya el valor
+	// por defecto (15 días, "3 a 5") para que al elegir el estado no haya que escribir nada
+	const hoy = diaCR();
+	const hasta = $derived(v.apartadoHasta || sumarDias(hoy, DIAS_APARTADO));
 </script>
 
 <svelte:head>
@@ -313,6 +326,87 @@
 			{/if}
 		</section>
 
+		<section class="grupo estado">
+			<fieldset class="campo">
+				<legend class="t3">Estado</legend>
+				<div class="seg tres">
+					{#each [['disponible', 'Disponible'], ['apartado', 'Apartada'], ['encargo', 'Por encargo']] as [valor, nombre] (valor)}
+						<label>
+							<input
+								type="radio"
+								name="estado"
+								value={valor}
+								checked={v.estado === valor}
+							/>{nombre}
+						</label>
+					{/each}
+				</div>
+			</fieldset>
+			<div class="si-apartado">
+				<div class="campo">
+					<label for="apartadoHasta">Hasta</label>
+					<input
+						id="apartadoHasta"
+						name="apartadoHasta"
+						type="date"
+						class="entrada"
+						value={hasta}
+						aria-invalid={!!e.apartadoHasta}
+						aria-describedby={e.apartadoHasta ? 'apartadoHasta-error' : 'apartadoHasta-ayuda'}
+					/>
+					{#if e.apartadoHasta}
+						<p id="apartadoHasta-error" class="error">{e.apartadoHasta}</p>
+					{:else if vencido(v.apartadoHasta, hoy)}
+						<p id="apartadoHasta-ayuda" class="small vencio">
+							Venció el {fechaCorta(v.apartadoHasta)}. No se libera sola: pásela a Disponible si ya
+							no la quieren.
+						</p>
+					{:else}
+						<p id="apartadoHasta-ayuda" class="small muted">
+							{DIAS_APARTADO} días si no cambia la fecha
+						</p>
+					{/if}
+				</div>
+				<div class="campo">
+					<label for="apartadoPara">Para (opcional)</label>
+					<input
+						id="apartadoPara"
+						name="apartadoPara"
+						class="entrada"
+						maxlength="60"
+						autocomplete="off"
+						value={v.apartadoPara}
+						aria-invalid={!!e.apartadoPara}
+						aria-describedby={ayuda('apartadoPara')}
+					/>
+					{#if e.apartadoPara}<p id="apartadoPara-error" class="error">{e.apartadoPara}</p>{/if}
+				</div>
+				<p class="small muted ancho">
+					En la tienda se ve "Apartada" y no se puede agregar a la bolsa.
+				</p>
+			</div>
+			<div class="si-encargo campo">
+				<label for="encargoDias">Se entrega en (días)</label>
+				<input
+					id="encargoDias"
+					name="encargoDias"
+					class="entrada"
+					maxlength="20"
+					autocomplete="off"
+					value={v.encargoDias || DIAS_ENCARGO}
+					aria-invalid={!!e.encargoDias}
+					aria-describedby={e.encargoDias ? 'encargoDias-error' : 'encargoDias-ayuda'}
+				/>
+				{#if e.encargoDias}
+					<p id="encargoDias-error" class="error">{e.encargoDias}</p>
+				{:else}
+					<p id="encargoDias-ayuda" class="small muted">
+						En la tienda y en el mensaje de WhatsApp: "Por encargo · 3 a 5 días".
+					</p>
+				{/if}
+			</div>
+		</section>
+
 		<section class="grupo">
 			<fieldset>
 				<legend class="t3">Catálogos</legend>
@@ -432,6 +526,28 @@
 		grid-template-columns: 1fr 1fr;
 		border: 1px solid var(--muted);
 		border-radius: 2px;
+	}
+	.seg.tres {
+		grid-template-columns: repeat(3, 1fr);
+	}
+	/* Cada estado muestra solo sus campos (sin JavaScript también) */
+	.si-apartado,
+	.si-encargo {
+		display: none;
+	}
+	.estado:has([value='apartado']:checked) .si-apartado {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 12px;
+	}
+	.estado:has([value='encargo']:checked) .si-encargo {
+		display: flex;
+	}
+	.si-apartado .ancho {
+		grid-column: 1 / -1;
+	}
+	.vencio {
+		color: var(--estado-agotado);
 	}
 	.seg label {
 		display: grid;

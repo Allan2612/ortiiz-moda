@@ -236,6 +236,13 @@
 	</section>
 
 	<section class="grupo ultimo cuenta" aria-label="Cuenta">
+		<a class="fila" href="{panel}/ajustes/tipos">
+			<span class="bloque">
+				<span>Tipos de prenda</span>
+				<span class="small muted">Las letras de las referencias, como la V de MV-130</span>
+			</span>
+			<Icono nombre="derecha" tamano={18} />
+		</a>
 		<a class="fila" href="{panel}/ajustes/contrasena">
 			<span>Cambiar contraseña</span>
 			<Icono nombre="derecha" tamano={18} />
