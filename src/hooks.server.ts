@@ -31,7 +31,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	event.locals.conSesion = sesionValida(base(), event.cookies.get('sesion'));
-	if (!event.locals.conSesion && event.route.id !== '/[panel]/entrar') {
+	// Sin sesión solo se ven la entrada y el manifest (el celular lo pide sin cookies para instalar)
+	const libre =
+		event.route.id === '/[panel]/entrar' || event.route.id === '/[panel]/manifest.webmanifest';
+	if (!event.locals.conSesion && !libre) {
 		return new Response(null, { status: 303, headers: { location: `${ADMIN_PATH}/entrar` } });
 	}
 

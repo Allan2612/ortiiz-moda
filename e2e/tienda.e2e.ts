@@ -39,6 +39,22 @@ test('compra: Inicio → catálogo → prenda → bolsa → link de WhatsApp', a
 	await expect(pedir).toHaveAttribute('target', '_blank');
 });
 
+test('panel instalable: manifest sin sesión, y con otra dirección el 404 de siempre', async ({
+	request
+}) => {
+	const m = await request.get(`${PANEL}/manifest.webmanifest`);
+	expect(m.status()).toBe(200);
+	const manifest = await m.json();
+	expect(manifest.start_url).toBe(`${PANEL}/productos`);
+	expect(manifest.display).toBe('standalone');
+	for (const i of manifest.icons) expect((await request.get(i.src)).status()).toBe(200);
+
+	const mal = await request.get('/panel-otra-direccion/manifest.webmanifest');
+	const cualquiera = await request.get('/panel-otra-direccion');
+	expect(mal.status()).toBe(404);
+	expect(mal.headers()['content-type']).toBe(cualquiera.headers()['content-type']);
+});
+
 test('panel: crear prenda → sale en la tienda → ocultarla → ya no sale', async ({ page }) => {
 	await page.goto(`${PANEL}/entrar`);
 	await page.getByLabel('Contraseña').fill(CLAVE);
