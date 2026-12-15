@@ -103,10 +103,10 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 
 ## Despliegue (#30, D-036)
 
-- **Publicar** (desde la compu, en Git Bash o WSL): `bash scripts/deploy.sh`. Entra por SSH a `ortiiz@ortiiz.com`, trae `main`, reconstruye y levanta (`docker compose -f compose.prod.yaml up -d --build`), borra las imágenes viejas y muestra el estado y la RAM. El build tarda ~80 s en el droplet.
+- **Publicar** (desde la compu, en Git Bash o WSL): `bash scripts/deploy.sh`. Si el `Caddyfile` cambió, el script también recrea Caddy: está montado como archivo y, cuando git lo reemplaza, el contenedor seguiría leyendo el viejo. Entra por SSH a `ortiiz@ortiiz.com`, trae `main`, reconstruye y levanta (`docker compose -f compose.prod.yaml up -d --build`), borra las imágenes viejas y muestra el estado y la RAM. El build tarda ~80 s en el droplet.
 - **SSH**: en `~/.ssh/config` de la compu, `Host ortiiz.com` con `User ortiiz` e `IdentityFile ~/.ssh/ortiiz_droplet`.
 - **`.env` de producción**: solo existe en el droplet (permiso 600). Se crea una vez con `ssh -t ortiiz@ortiiz.com 'cd ~/ortiiz-moda && sh scripts/env-produccion.sh'`, que pide la contraseña del panel y las claves de R2 sin mostrarlas e inventa la dirección del panel (`/panel-` + 12 letras y números al azar). Ni las claves ni la dirección pasan por el repo.
-- **Caddy** (`Caddyfile`): certificados de Let's Encrypt automáticos para `ortiiz.com` y `www` (se renuevan solos), `www` → raíz con la misma ruta, HTTP → HTTPS, compresión zstd/gzip, HTTP/3 y encabezados de seguridad (ver Seguridad). Para probar en local: `DOMINIO=localhost`.
+- **Caddy** (`Caddyfile`): las fuentes (`/fonts/*`) van con un año de caché (#26; los archivos de `/_app/immutable/` ya los marca SvelteKit). certificados de Let's Encrypt automáticos para `ortiiz.com` y `www` (se renuevan solos), `www` → raíz con la misma ruta, HTTP → HTTPS, compresión zstd/gzip, HTTP/3 y encabezados de seguridad (ver Seguridad). Para probar en local: `DOMINIO=localhost`.
 - **Carga inicial en producción** (#32, hecha el 2026-12-14): la imagen no trae `scripts/` ni `datos/`, así que se corre la semilla del repo del droplet con el Node y las dependencias de la imagen. Antes se copia la base dentro del volumen:
   ```
   docker compose -f compose.prod.yaml exec -T app node -e "new (require('better-sqlite3'))('/data/ortiiz.db').backup('/data/antes-carga.db')"
