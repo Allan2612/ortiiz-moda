@@ -151,7 +151,7 @@
 	}
 	.seg a {
 		flex: 1;
-		padding: 10px;
+		padding: 12px; /* 44 px de alto */
 		color: var(--muted);
 		font:
 			500 14px/20px 'DM Sans',
@@ -175,7 +175,7 @@
 	}
 	.chips a {
 		flex: none;
-		padding: 9px 14px;
+		padding: 12px 14px; /* 44 px de alto */
 		border: 1px solid var(--line);
 		border-radius: 999px;
 		background: var(--surface);

@@ -97,8 +97,8 @@ Las compras no pasan por la tienda (se piden por WhatsApp y se pagan por SINPE o
 | ID | Requisito |
 |---|---|
 | RNF-01 | Celular primero: diseñado y probado a 375 px; funciona de 320 px a escritorio |
-| RNF-02 | Lighthouse móvil ≥ 90 en rendimiento, accesibilidad, buenas prácticas y SEO en inicio, catálogo y producto |
-| RNF-03 | Accesibilidad WCAG 2.2 AA: contraste, foco visible, áreas táctiles ≥ 44 px, textos alternativos |
+| RNF-02 | Lighthouse móvil ≥ 90 en rendimiento, accesibilidad, buenas prácticas y SEO en inicio, catálogo y producto | Medido (#26, 2026-12-14) con PageSpeed Insights en ortiiz.com: 100 en las cuatro en Inicio, `/mujer/otono-invierno` y `/p/MV-001`, LCP 0,9 s en 4G lento. Sin fotos todavía: medir otra vez cuando estén (#33) |
+| RNF-03 | Accesibilidad WCAG 2.2 AA: contraste, foco visible, áreas táctiles ≥ 44 px, textos alternativos | Revisado (#26) en las 10 páginas de la tienda a 375 px: contraste AA en claro y oscuro, área tocable real ≥ 44 px (medida con `elementFromPoint`), foco visible y no tapado por las barras fijas, sin imágenes sin `alt`, movimiento reducido también en la galería. Falta lector de pantalla real (VoiceOver/TalkBack, #33) |
 | RNF-04 | Corre en un droplet de 1 vCPU / 1 GB RAM con al menos 50 % de RAM libre en uso normal | Medido al publicar (#30): 56 % libre |
 | RNF-05 | Respaldo diario de la base de datos a R2, con 30 días de retención y restauración probada | Hecho (#31): primer respaldo real comprobado en R2; restauración probada en local |
 | RNF-06 | Ningún secreto en el repositorio (repo público) |

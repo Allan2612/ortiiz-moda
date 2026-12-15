@@ -34,7 +34,9 @@
 	.fila {
 		display: flex;
 		gap: 12px;
-		padding: 0 16px;
+		/* 4 px arriba y abajo para que el contorno del foco (2 + 2) no quede recortado */
+		margin: -4px 0;
+		padding: 4px 16px;
 		overflow-x: auto;
 		list-style: none;
 		scroll-snap-type: x mandatory;

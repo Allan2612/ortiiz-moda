@@ -30,7 +30,9 @@
 		actual = Math.round(galeria.scrollLeft / galeria.clientWidth);
 	}
 	function irA(i: number) {
-		galeria?.scrollTo({ left: i * galeria.clientWidth, behavior: 'smooth' });
+		// El CSS de movimiento reducido no alcanza a un scrollTo con 'smooth'
+		const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		galeria?.scrollTo({ left: i * galeria.clientWidth, behavior: quieto ? 'auto' : 'smooth' });
 	}
 
 	// Con una sola talla (o color) disponible ya va elegida
