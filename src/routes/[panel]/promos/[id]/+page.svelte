@@ -484,7 +484,7 @@
 			{/if}
 		</section>
 
-		<BarraInferior>
+		<BarraInferior panel>
 			<button class="btn" disabled={enviando}>
 				{enviando ? 'Guardando…' : data.nueva ? 'Crear promo' : 'Guardar cambios'}
 			</button>

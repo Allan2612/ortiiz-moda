@@ -7,7 +7,6 @@
 	import { page } from '$app/state';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { precio } from '#lib/precio.ts';
 
 	let { data, form } = $props();
@@ -106,7 +105,6 @@
 	{/each}
 
 	<a class="fab" href="{panel}/promos/nueva"><Icono nombre="mas" tamano={18} />Promo</a>
-	<NavPanel />
 </main>
 
 <style>
@@ -133,6 +131,16 @@
 	.lista {
 		list-style: none;
 		border-top: 1px solid var(--line);
+	}
+	/* Desde 768 px, en dos columnas (D-061) */
+	@media (min-width: 768px) {
+		.lista {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.fila:nth-child(odd) {
+			border-right: 1px solid var(--line);
+		}
 	}
 	.fila {
 		display: flex;

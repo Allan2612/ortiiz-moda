@@ -10,7 +10,6 @@
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import NavPanel from '#lib/components/NavPanel.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
 	import { fechaCorta, vencido } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
@@ -405,7 +404,7 @@
 			{#if data.q}<input type="hidden" name="q" value={data.q} />{/if}
 			<input type="hidden" name="filtro" value={data.filtro} />
 			<input type="hidden" name="marcar" value="1" />
-			<BarraInferior>
+			<BarraInferior panel>
 				<a class="btn sec cancelar" href={aqui}>Cancelar</a>
 				<button class="btn">Imprimir etiquetas</button>
 			</BarraInferior>
@@ -420,8 +419,6 @@
 			<Icono nombre="mas" tamano={18} />Producto
 		</a>
 	{/if}
-
-	{#if !marcar}<NavPanel />{/if}
 
 	{#if data.borrar}
 		{@const b = data.borrar}
@@ -551,6 +548,16 @@
 		list-style: none;
 		margin-top: 12px;
 		border-top: 1px solid var(--line);
+	}
+	/* Desde 768 px, en dos columnas (D-061) */
+	@media (min-width: 768px) {
+		.lista {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.fila:nth-child(odd) {
+			border-right: 1px solid var(--line);
+		}
 	}
 	.fila {
 		display: flex;

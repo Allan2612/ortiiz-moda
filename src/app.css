@@ -563,3 +563,31 @@ html {
 		sans-serif;
 	box-shadow: 0 12px 30px -12px var(--sombra);
 }
+/* Desde 1024 px (D-061) deja de flotar: va arriba a la derecha, a la altura del título (maquetas EP1 y EP2).
+   La página pasa a dos columnas con la cabeza y el botón en la primera fila; lo demás ocupa las dos. */
+@media (min-width: 1024px) {
+	main:has(> .fab) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-content: start;
+	}
+	main:has(> .fab) > * {
+		grid-column: 1 / -1;
+		min-width: 0;
+	}
+	main:has(> .fab) > .cabeza {
+		grid-area: 1 / 1;
+	}
+	main:has(> .fab) > .fab {
+		grid-area: 1 / 2;
+	}
+	.fab {
+		position: static;
+		align-self: end;
+		height: 44px;
+		margin-right: 16px;
+		padding: 0 18px 0 14px;
+		border-radius: 2px;
+		box-shadow: none;
+	}
+}

@@ -1,7 +1,11 @@
-<!-- Barra de secciones del panel (maqueta A4). -->
+<!-- Secciones del panel: barra abajo en el celular (maqueta A4) y, desde 1024 px, menú lateral de 232 px con
+     la marca (maquetas EP1 a EP3). Va una sola vez, en el layout del panel (D-061). -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import Icono from './Icono.svelte';
+
+	// abajo: si en el celular se ve la barra (solo en las secciones, no en las pantallas de editar)
+	let { abajo }: { abajo: boolean } = $props();
 
 	const panel = $derived(`/${page.params.panel}`);
 	const SECCIONES = [
@@ -13,7 +17,11 @@
 	] as const;
 </script>
 
-<nav aria-label="Secciones del panel">
+<nav aria-label="Secciones del panel" class:abajo>
+	<p class="marca">
+		<span class="logo">Ortiiz</span>
+		<span class="logo-sub">Panel</span>
+	</p>
 	{#each SECCIONES as s (s.ruta)}
 		{@const actual = page.url.pathname.startsWith(`${panel}/${s.ruta}`)}
 		<a href="{panel}/{s.ruta}" aria-current={actual ? 'page' : undefined}>
@@ -35,6 +43,9 @@
 		background: var(--surface);
 		border-top: 1px solid var(--line);
 	}
+	.marca {
+		display: none;
+	}
 	a {
 		flex: 1;
 		display: flex;
@@ -51,5 +62,57 @@
 	a[aria-current='page'] {
 		color: var(--ink);
 		font-weight: 600;
+	}
+	@media (width < 1024px) {
+		nav:not(.abajo) {
+			display: none;
+		}
+	}
+	@media (min-width: 1024px) {
+		nav {
+			top: 0;
+			right: auto;
+			width: 232px;
+			flex-direction: column;
+			gap: 2px;
+			padding: 22px 14px;
+			border-top: 0;
+			border-right: 1px solid var(--line);
+		}
+		.marca {
+			display: grid;
+			padding: 0 10px 22px;
+		}
+		.logo {
+			font:
+				600 24px/26px 'Cormorant Garamond',
+				serif;
+		}
+		.logo-sub {
+			color: var(--muted);
+			font:
+				500 10px/14px 'DM Sans',
+				sans-serif;
+			letter-spacing: 0.34em;
+			text-transform: uppercase;
+		}
+		a {
+			flex: none;
+			flex-direction: row;
+			justify-content: flex-start;
+			gap: 12px;
+			min-height: 44px;
+			padding: 0 12px;
+			border-radius: 2px;
+			font-size: 14px;
+			line-height: 20px;
+		}
+		a :global(svg) {
+			width: 18px;
+			height: 18px;
+		}
+		a[aria-current='page'] {
+			background: var(--soft);
+		}
 	}
 </style>

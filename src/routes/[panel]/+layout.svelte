@@ -1,8 +1,29 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, children } = $props();
+
+	// Las secciones del celular: las únicas con la barra abajo, como antes (D-061)
+	const SECCIONES = [
+		'/ventas',
+		'/ventas/historial',
+		'/productos',
+		'/catalogos',
+		'/promos',
+		'/ajustes'
+	];
+	// Listas y resumen llegan a 1040 px; lo demás (formularios y listas que se ordenan arrastrando), a 640
+	const LISTAS = ['/ventas', '/ventas/historial', '/productos', '/promos'];
+
+	const ruta = $derived(page.route.id?.slice('/[panel]'.length) ?? '');
+	// Sin menú: la entrada y la hoja de etiquetas, que se imprime
+	const menu = $derived(ruta !== '/entrar' && ruta !== '/productos/etiquetas');
+	// Al marcar etiquetas, la barra de imprimir ocupa el lugar de la de secciones
+	const abajo = $derived(
+		SECCIONES.includes(ruta) && !(ruta === '/productos' && page.url.searchParams.has('marcar'))
+	);
 
 	// En Ajustes se ve el detalle; en las demás pantallas, solo el aviso desde el 80 % (#64)
 	const espacio = $derived(
@@ -18,22 +39,28 @@
 	<meta name="apple-mobile-web-app-title" content="Ortiiz" />
 </svelte:head>
 
-{#if espacio}
-	<p class="espacio small" role="status">
-		{#if espacio.estado === 'lleno'}
-			<span class="fuerte">Se llenó el espacio gratis para fotos.</span> No se pueden subir más hasta
-			borrar algunas.
-		{:else}
-			<span class="fuerte">
-				Las fotos usan el {Math.round(espacio.fraccion * 100)} % del espacio gratis.
-			</span>
-			Quedan {tamano(espacio.quedan)}.
-		{/if}
-		<a class="lnk" href="/{page.params.panel}/ajustes#espacio">Ver espacio</a>
-	</p>
-{/if}
+<!-- Desde 1024 px el contenido va a la derecha del menú, con el aviso del espacio en su columna -->
+<div class:columna={menu} class:angosta={menu && !LISTAS.includes(ruta)}>
+	{#if espacio}
+		<p class="espacio small" role="status">
+			{#if espacio.estado === 'lleno'}
+				<span class="fuerte">Se llenó el espacio gratis para fotos.</span> No se pueden subir más hasta
+				borrar algunas.
+			{:else}
+				<span class="fuerte">
+					Las fotos usan el {Math.round(espacio.fraccion * 100)} % del espacio gratis.
+				</span>
+				Quedan {tamano(espacio.quedan)}.
+			{/if}
+			<a class="lnk" href="/{page.params.panel}/ajustes#espacio">Ver espacio</a>
+		</p>
+	{/if}
 
-{@render children()}
+	{@render children()}
+</div>
+
+<!-- Después del contenido: en el celular el orden con Tab sigue siendo el de antes -->
+{#if menu}<NavPanel {abajo} />{/if}
 
 <style>
 	.espacio {
@@ -42,5 +69,18 @@
 		border-left: 3px solid var(--estado-agotado);
 		background: var(--surface);
 		color: var(--ink);
+	}
+	@media (min-width: 1024px) {
+		.columna {
+			margin-left: 232px;
+			padding: 0 24px;
+		}
+		/* Alineado a la izquierda, junto al menú: el título no salta al pasar de una lista a un formulario */
+		.columna > :global(*) {
+			max-width: 1040px;
+		}
+		.angosta > :global(*) {
+			max-width: 640px;
+		}
 	}
 </style>
