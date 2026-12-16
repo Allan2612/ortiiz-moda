@@ -1,5 +1,6 @@
 <!-- A3 · Producto, crear o editar (RA-04). Una columna, guardar fijo abajo. Sin JavaScript funciona
-     todo menos subir fotos: los catálogos del otro lado se esconden con CSS, no con código. -->
+     todo menos subir fotos: los catálogos del otro lado se esconden con CSS, no con código.
+     EP3 (≥ 1024 px): fotos a la izquierda y datos a la derecha; "Guardar" en la cabeza, que no se mueve. -->
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -88,12 +89,21 @@
 			<Icono nombre="cerrar" />
 		</a>
 		<h1 class="fuerte">{data.nuevo ? 'Nuevo producto' : 'Editar producto'}</h1>
+		<!-- Solo desde 1024 px, cuando la barra de abajo se oculta: el mismo botón del formulario -->
+		{#if !data.nuevo}<p class="prenda muted">{data.valores.nombre}</p>{/if}
+		<div class="arriba">
+			{#if espera}<p class="error" role="alert">{espera}</p>{/if}
+			<button class="btn peq" form="producto" disabled={enviando}>
+				{enviando ? 'Guardando…' : data.nuevo ? 'Crear producto' : 'Guardar cambios'}
+			</button>
+		</div>
 	</header>
 	{#if !data.nuevo}
 		<PestanasProducto numero={Number(data.valores.numero)} actual="datos" />
 	{/if}
 
 	<form
+		id="producto"
 		method="POST"
 		novalidate
 		use:enhance={({ cancel }) => {
@@ -117,348 +127,350 @@
 
 		<Fotos {panel} inicial={v.fotos} encuadres={v.encuadres} error={e.fotos} bind:pendientes />
 
-		<section class="grupo">
-			<div class="campo">
-				<label for="nombre">Nombre</label>
-				<input
-					id="nombre"
-					name="nombre"
-					class="entrada"
-					value={v.nombre}
-					maxlength="120"
-					autocomplete="off"
-					aria-invalid={!!e.nombre}
-					aria-describedby={ayuda('nombre')}
-				/>
-				{#if e.nombre}<p id="nombre-error" class="error">{e.nombre}</p>{/if}
-			</div>
-
-			<fieldset class="campo">
-				<legend>Lado</legend>
-				<div class="seg">
-					<label><input type="radio" name="lado" value="mujer" bind:group={lado} />Mujer</label>
-					<label><input type="radio" name="lado" value="hombre" bind:group={lado} />Hombre</label>
-				</div>
-			</fieldset>
-
-			<!-- A19: radios con estilo, como Lado; sin JavaScript y con teclado -->
-			<fieldset class="campo" aria-describedby={ayuda('tipo')}>
-				<legend>Tipo de prenda</legend>
-				<div class="tipos" class:invalido={!!e.tipo}>
-					{#each data.tipos as t (t.letra)}
-						<label>
-							<input type="radio" name="tipo" value={t.letra} bind:group={tipo} />{t.letra}
-							<small>{t.corto}</small>
-						</label>
-					{/each}
-				</div>
-				{#if e.tipo}<p id="tipo-error" class="error">{e.tipo}</p>{/if}
-			</fieldset>
-
-			<div id="numero-ref" class="refbox" aria-live="polite">
-				<p class="small">Referencia</p>
-				{#if ref}
-					<p class="ref num">{ref}</p>
-					{#if data.nuevo && numero === data.valores.numero}
-						<p class="small">Siguiente número libre</p>
-					{/if}
-				{:else}
-					<p class="fuerte">Elija el tipo para verla</p>
-				{/if}
-			</div>
-
-			<div class="dos">
+		<div class="datos">
+			<section class="grupo">
 				<div class="campo">
-					{#if data.nuevo}
-						<label for="numero">Número</label>
-						<input
-							id="numero"
-							name="numero"
-							class="entrada num"
-							inputmode="numeric"
-							bind:value={numero}
-							aria-invalid={!!e.numero}
-							aria-describedby={e.numero ? 'numero-error' : 'numero-ref'}
-						/>
-					{:else}
-						<span class="etiqueta" id="numero-etiqueta">Número</span>
-						<p class="entrada fija num" aria-labelledby="numero-etiqueta">{numero}</p>
-					{/if}
-					{#if e.numero}<p id="numero-error" class="error">{e.numero}</p>{/if}
-				</div>
-				<div class="campo">
-					<label for="precio">Precio</label>
-					<div class="con-signo">
-						<span aria-hidden="true">₡</span>
-						<input
-							id="precio"
-							name="precio"
-							class="entrada num"
-							inputmode="numeric"
-							value={v.precio}
-							placeholder="3500"
-							aria-invalid={!!e.precio}
-							aria-describedby={ayuda('precio')}
-						/>
-					</div>
-					{#if e.precio}<p id="precio-error" class="error">{e.precio}</p>{/if}
-				</div>
-			</div>
-			{#if !data.nuevo}<p class="small muted">
-					El número no cambia. Si cambia el lado o el tipo, cambia la letra de la referencia.
-				</p>{/if}
-
-			<div class="dos">
-				<div class="campo">
-					<label for="tela">Tela <span class="muted">(opcional)</span></label>
+					<label for="nombre">Nombre</label>
 					<input
-						id="tela"
-						name="tela"
+						id="nombre"
+						name="nombre"
 						class="entrada"
-						value={v.tela}
-						maxlength="60"
-						aria-invalid={!!e.tela}
-					/>
-					{#if e.tela}<p class="error">{e.tela}</p>{/if}
-				</div>
-				<div class="campo">
-					<label for="colores">Color <span class="muted">(opcional)</span></label>
-					<input
-						id="colores"
-						name="colores"
-						class="entrada"
-						value={v.colores}
-						maxlength="60"
-						aria-invalid={!!e.colores}
-					/>
-					{#if e.colores}<p class="error">{e.colores}</p>{/if}
-				</div>
-			</div>
-
-			<div class="campo">
-				<label for="descripcion">Detalles <span class="muted">(opcional)</span></label>
-				<textarea
-					id="descripcion"
-					name="descripcion"
-					class="entrada"
-					rows="3"
-					maxlength="1000"
-					aria-invalid={!!e.descripcion}
-					aria-describedby={ayuda('descripcion')}>{v.descripcion}</textarea
-				>
-				{#if e.descripcion}<p id="descripcion-error" class="error">{e.descripcion}</p>{/if}
-			</div>
-		</section>
-
-		<section class="grupo">
-			<fieldset>
-				<legend class="t3">Tallas</legend>
-				<div class="tallas">
-					{#each TALLAS as t (t)}
-						<label class:ancha={t.length > 3}>
-							<input type="checkbox" name="talla" value={t} bind:group={elegidas} />{t}
-						</label>
-					{/each}
-				</div>
-			</fieldset>
-			<div class="campo">
-				<label for="tallasOtras">
-					Otras tallas <span class="muted">(separadas por coma)</span>
-				</label>
-				<input
-					id="tallasOtras"
-					name="tallasOtras"
-					class="entrada"
-					bind:value={otras}
-					placeholder="Ej.: 28, 30, 32"
-					aria-invalid={!!e.tallasOtras}
-					aria-describedby={ayuda('tallasOtras')}
-				/>
-				{#if e.tallasOtras}<p id="tallasOtras-error" class="error">{e.tallasOtras}</p>{/if}
-			</div>
-
-			{#if data.modo === 'apagado'}
-				<p class="small muted">Con el inventario apagado no se piden cantidades.</p>
-			{:else}
-				<div
-					class="campo"
-					role="group"
-					aria-labelledby="existencias-titulo"
-					aria-describedby="existencias-ayuda{e.existencias ? ' existencias-error' : ''}"
-				>
-					<input type="hidden" name="inventario" value="1" />
-					<p id="existencias-titulo" class="etiqueta">
-						{data.modo === 'cantidades' ? 'Cantidad por talla' : 'Tallas agotadas'}
-					</p>
-					{#if tallasForm.length === 0}
-						<p class="small muted">Elija las tallas primero.</p>
-					{:else if data.modo === 'cantidades'}
-						<div class="existencias">
-							{#each tallasForm as t (t)}
-								<label>
-									<span>{t}</span>
-									<input
-										class="entrada"
-										name="existencia:{t}"
-										inputmode="numeric"
-										maxlength="3"
-										placeholder="—"
-										value={v.existencias?.[t] ?? ''}
-										aria-label="Cantidad en talla {t}"
-										aria-invalid={!!e.existencias && !cantidadValida(v.existencias?.[t])}
-									/>
-								</label>
-							{/each}
-						</div>
-					{:else}
-						<div class="tallas agotadas">
-							{#each tallasForm as t (t)}
-								<label class:ancha={t.length > 3}>
-									<input
-										type="checkbox"
-										name="agotada"
-										value={t}
-										checked={v.agotadas.includes(t)}
-										aria-label="Talla {t} agotada"
-									/>{t}
-								</label>
-								<input type="hidden" name="existencia:{t}" value={previa(t)} />
-							{/each}
-						</div>
-					{/if}
-					<p id="existencias-ayuda" class="small muted">
-						{data.modo === 'cantidades'
-							? 'Vacía: disponible, sin contar. En 0 se ve agotada en la tienda.'
-							: 'Las marcadas se ven tachadas en la tienda y no se pueden pedir.'}
-					</p>
-					{#if e.existencias}<p id="existencias-error" class="error">{e.existencias}</p>{/if}
-				</div>
-			{/if}
-		</section>
-
-		<section class="grupo estado">
-			<fieldset class="campo">
-				<legend class="t3">Estado</legend>
-				<div class="seg tres">
-					{#each [['disponible', 'Disponible'], ['apartado', 'Apartada'], ['encargo', 'Por encargo']] as [valor, nombre] (valor)}
-						<label>
-							<input
-								type="radio"
-								name="estado"
-								value={valor}
-								checked={v.estado === valor}
-							/>{nombre}
-						</label>
-					{/each}
-				</div>
-			</fieldset>
-			<div class="si-apartado">
-				<div class="campo">
-					<label for="apartadoHasta">Hasta</label>
-					<input
-						id="apartadoHasta"
-						name="apartadoHasta"
-						type="date"
-						class="entrada"
-						value={hasta}
-						aria-invalid={!!e.apartadoHasta}
-						aria-describedby={e.apartadoHasta ? 'apartadoHasta-error' : 'apartadoHasta-ayuda'}
-					/>
-					{#if e.apartadoHasta}
-						<p id="apartadoHasta-error" class="error">{e.apartadoHasta}</p>
-					{:else if vencido(v.apartadoHasta, hoy)}
-						<p id="apartadoHasta-ayuda" class="small vencio">
-							Venció el {fechaCorta(v.apartadoHasta)}. No se libera sola: pásela a Disponible si ya
-							no la quieren.
-						</p>
-					{:else}
-						<p id="apartadoHasta-ayuda" class="small muted">
-							{DIAS_APARTADO} días si no cambia la fecha
-						</p>
-					{/if}
-				</div>
-				<div class="campo">
-					<label for="apartadoPara">Para (opcional)</label>
-					<input
-						id="apartadoPara"
-						name="apartadoPara"
-						class="entrada"
-						maxlength="60"
+						value={v.nombre}
+						maxlength="120"
 						autocomplete="off"
-						value={v.apartadoPara}
-						aria-invalid={!!e.apartadoPara}
-						aria-describedby={ayuda('apartadoPara')}
+						aria-invalid={!!e.nombre}
+						aria-describedby={ayuda('nombre')}
 					/>
-					{#if e.apartadoPara}<p id="apartadoPara-error" class="error">{e.apartadoPara}</p>{/if}
+					{#if e.nombre}<p id="nombre-error" class="error">{e.nombre}</p>{/if}
 				</div>
-				<p class="small muted ancho">
-					En la tienda se ve "Apartada" y no se puede agregar a la bolsa.
-				</p>
-			</div>
-			<div class="si-encargo campo">
-				<label for="encargoDias">Se entrega en (días)</label>
-				<input
-					id="encargoDias"
-					name="encargoDias"
-					class="entrada"
-					maxlength="20"
-					autocomplete="off"
-					value={v.encargoDias || DIAS_ENCARGO}
-					aria-invalid={!!e.encargoDias}
-					aria-describedby={e.encargoDias ? 'encargoDias-error' : 'encargoDias-ayuda'}
-				/>
-				{#if e.encargoDias}
-					<p id="encargoDias-error" class="error">{e.encargoDias}</p>
-				{:else}
-					<p id="encargoDias-ayuda" class="small muted">
-						En la tienda y en el mensaje de WhatsApp: "Por encargo · 3 a 5 días".
-					</p>
-				{/if}
-			</div>
-		</section>
 
-		<section class="grupo">
-			<fieldset>
-				<legend class="t3">Catálogos</legend>
-				<p class="small muted">Puede estar en varios. "Todo" es automático.</p>
-				<div class="chips">
-					{#each data.catalogos as c (c.id)}
-						<label class="chip" data-lado={c.lado}>
+				<fieldset class="campo">
+					<legend>Lado</legend>
+					<div class="seg">
+						<label><input type="radio" name="lado" value="mujer" bind:group={lado} />Mujer</label>
+						<label><input type="radio" name="lado" value="hombre" bind:group={lado} />Hombre</label>
+					</div>
+				</fieldset>
+
+				<!-- A19: radios con estilo, como Lado; sin JavaScript y con teclado -->
+				<fieldset class="campo" aria-describedby={ayuda('tipo')}>
+					<legend>Tipo de prenda</legend>
+					<div class="tipos" class:invalido={!!e.tipo}>
+						{#each data.tipos as t (t.letra)}
+							<label>
+								<input type="radio" name="tipo" value={t.letra} bind:group={tipo} />{t.letra}
+								<small>{t.corto}</small>
+							</label>
+						{/each}
+					</div>
+					{#if e.tipo}<p id="tipo-error" class="error">{e.tipo}</p>{/if}
+				</fieldset>
+
+				<div id="numero-ref" class="refbox" aria-live="polite">
+					<p class="small">Referencia</p>
+					{#if ref}
+						<p class="ref num">{ref}</p>
+						{#if data.nuevo && numero === data.valores.numero}
+							<p class="small">Siguiente número libre</p>
+						{/if}
+					{:else}
+						<p class="fuerte">Elija el tipo para verla</p>
+					{/if}
+				</div>
+
+				<div class="dos">
+					<div class="campo">
+						{#if data.nuevo}
+							<label for="numero">Número</label>
 							<input
-								type="checkbox"
-								name="catalogo"
-								value={c.id}
-								checked={v.catalogos.includes(c.id)}
-							/><Icono nombre="check" tamano={16} />{c.nombre}
-						</label>
-					{/each}
+								id="numero"
+								name="numero"
+								class="entrada num"
+								inputmode="numeric"
+								bind:value={numero}
+								aria-invalid={!!e.numero}
+								aria-describedby={e.numero ? 'numero-error' : 'numero-ref'}
+							/>
+						{:else}
+							<span class="etiqueta" id="numero-etiqueta">Número</span>
+							<p class="entrada fija num" aria-labelledby="numero-etiqueta">{numero}</p>
+						{/if}
+						{#if e.numero}<p id="numero-error" class="error">{e.numero}</p>{/if}
+					</div>
+					<div class="campo">
+						<label for="precio">Precio</label>
+						<div class="con-signo">
+							<span aria-hidden="true">₡</span>
+							<input
+								id="precio"
+								name="precio"
+								class="entrada num"
+								inputmode="numeric"
+								value={v.precio}
+								placeholder="3500"
+								aria-invalid={!!e.precio}
+								aria-describedby={ayuda('precio')}
+							/>
+						</div>
+						{#if e.precio}<p id="precio-error" class="error">{e.precio}</p>{/if}
+					</div>
 				</div>
-			</fieldset>
-		</section>
+				{#if !data.nuevo}<p class="small muted">
+						El número no cambia. Si cambia el lado o el tipo, cambia la letra de la referencia.
+					</p>{/if}
 
-		<section class="grupo ultimo">
-			<label class="opcion">
-				<span>
-					<span class="t3">Visible en la tienda</span>
-					<span class="small muted">Apagado: nadie la ve, pero no se borra</span>
-				</span>
-				<input
-					type="checkbox"
-					role="switch"
-					name="visible"
-					class="interruptor"
-					checked={v.visible}
-				/>
-			</label>
-			{#if !data.nuevo}
-				<a
-					class="btn sec eliminar"
-					href="{lista}?q={data.valores.numero}&borrar={data.valores.numero}"
-				>
-					Eliminar producto
-				</a>
-			{/if}
-		</section>
+				<div class="dos">
+					<div class="campo">
+						<label for="tela">Tela <span class="muted">(opcional)</span></label>
+						<input
+							id="tela"
+							name="tela"
+							class="entrada"
+							value={v.tela}
+							maxlength="60"
+							aria-invalid={!!e.tela}
+						/>
+						{#if e.tela}<p class="error">{e.tela}</p>{/if}
+					</div>
+					<div class="campo">
+						<label for="colores">Color <span class="muted">(opcional)</span></label>
+						<input
+							id="colores"
+							name="colores"
+							class="entrada"
+							value={v.colores}
+							maxlength="60"
+							aria-invalid={!!e.colores}
+						/>
+						{#if e.colores}<p class="error">{e.colores}</p>{/if}
+					</div>
+				</div>
+
+				<div class="campo">
+					<label for="descripcion">Detalles <span class="muted">(opcional)</span></label>
+					<textarea
+						id="descripcion"
+						name="descripcion"
+						class="entrada"
+						rows="3"
+						maxlength="1000"
+						aria-invalid={!!e.descripcion}
+						aria-describedby={ayuda('descripcion')}>{v.descripcion}</textarea
+					>
+					{#if e.descripcion}<p id="descripcion-error" class="error">{e.descripcion}</p>{/if}
+				</div>
+			</section>
+
+			<section class="grupo">
+				<fieldset>
+					<legend class="t3">Tallas</legend>
+					<div class="tallas">
+						{#each TALLAS as t (t)}
+							<label class:ancha={t.length > 3}>
+								<input type="checkbox" name="talla" value={t} bind:group={elegidas} />{t}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+				<div class="campo">
+					<label for="tallasOtras">
+						Otras tallas <span class="muted">(separadas por coma)</span>
+					</label>
+					<input
+						id="tallasOtras"
+						name="tallasOtras"
+						class="entrada"
+						bind:value={otras}
+						placeholder="Ej.: 28, 30, 32"
+						aria-invalid={!!e.tallasOtras}
+						aria-describedby={ayuda('tallasOtras')}
+					/>
+					{#if e.tallasOtras}<p id="tallasOtras-error" class="error">{e.tallasOtras}</p>{/if}
+				</div>
+
+				{#if data.modo === 'apagado'}
+					<p class="small muted">Con el inventario apagado no se piden cantidades.</p>
+				{:else}
+					<div
+						class="campo"
+						role="group"
+						aria-labelledby="existencias-titulo"
+						aria-describedby="existencias-ayuda{e.existencias ? ' existencias-error' : ''}"
+					>
+						<input type="hidden" name="inventario" value="1" />
+						<p id="existencias-titulo" class="etiqueta">
+							{data.modo === 'cantidades' ? 'Cantidad por talla' : 'Tallas agotadas'}
+						</p>
+						{#if tallasForm.length === 0}
+							<p class="small muted">Elija las tallas primero.</p>
+						{:else if data.modo === 'cantidades'}
+							<div class="existencias">
+								{#each tallasForm as t (t)}
+									<label>
+										<span>{t}</span>
+										<input
+											class="entrada"
+											name="existencia:{t}"
+											inputmode="numeric"
+											maxlength="3"
+											placeholder="—"
+											value={v.existencias?.[t] ?? ''}
+											aria-label="Cantidad en talla {t}"
+											aria-invalid={!!e.existencias && !cantidadValida(v.existencias?.[t])}
+										/>
+									</label>
+								{/each}
+							</div>
+						{:else}
+							<div class="tallas agotadas">
+								{#each tallasForm as t (t)}
+									<label class:ancha={t.length > 3}>
+										<input
+											type="checkbox"
+											name="agotada"
+											value={t}
+											checked={v.agotadas.includes(t)}
+											aria-label="Talla {t} agotada"
+										/>{t}
+									</label>
+									<input type="hidden" name="existencia:{t}" value={previa(t)} />
+								{/each}
+							</div>
+						{/if}
+						<p id="existencias-ayuda" class="small muted">
+							{data.modo === 'cantidades'
+								? 'Vacía: disponible, sin contar. En 0 se ve agotada en la tienda.'
+								: 'Las marcadas se ven tachadas en la tienda y no se pueden pedir.'}
+						</p>
+						{#if e.existencias}<p id="existencias-error" class="error">{e.existencias}</p>{/if}
+					</div>
+				{/if}
+			</section>
+
+			<section class="grupo estado">
+				<fieldset class="campo">
+					<legend class="t3">Estado</legend>
+					<div class="seg tres">
+						{#each [['disponible', 'Disponible'], ['apartado', 'Apartada'], ['encargo', 'Por encargo']] as [valor, nombre] (valor)}
+							<label>
+								<input
+									type="radio"
+									name="estado"
+									value={valor}
+									checked={v.estado === valor}
+								/>{nombre}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+				<div class="si-apartado">
+					<div class="campo">
+						<label for="apartadoHasta">Hasta</label>
+						<input
+							id="apartadoHasta"
+							name="apartadoHasta"
+							type="date"
+							class="entrada"
+							value={hasta}
+							aria-invalid={!!e.apartadoHasta}
+							aria-describedby={e.apartadoHasta ? 'apartadoHasta-error' : 'apartadoHasta-ayuda'}
+						/>
+						{#if e.apartadoHasta}
+							<p id="apartadoHasta-error" class="error">{e.apartadoHasta}</p>
+						{:else if vencido(v.apartadoHasta, hoy)}
+							<p id="apartadoHasta-ayuda" class="small vencio">
+								Venció el {fechaCorta(v.apartadoHasta)}. No se libera sola: pásela a Disponible si
+								ya no la quieren.
+							</p>
+						{:else}
+							<p id="apartadoHasta-ayuda" class="small muted">
+								{DIAS_APARTADO} días si no cambia la fecha
+							</p>
+						{/if}
+					</div>
+					<div class="campo">
+						<label for="apartadoPara">Para (opcional)</label>
+						<input
+							id="apartadoPara"
+							name="apartadoPara"
+							class="entrada"
+							maxlength="60"
+							autocomplete="off"
+							value={v.apartadoPara}
+							aria-invalid={!!e.apartadoPara}
+							aria-describedby={ayuda('apartadoPara')}
+						/>
+						{#if e.apartadoPara}<p id="apartadoPara-error" class="error">{e.apartadoPara}</p>{/if}
+					</div>
+					<p class="small muted ancho">
+						En la tienda se ve "Apartada" y no se puede agregar a la bolsa.
+					</p>
+				</div>
+				<div class="si-encargo campo">
+					<label for="encargoDias">Se entrega en (días)</label>
+					<input
+						id="encargoDias"
+						name="encargoDias"
+						class="entrada"
+						maxlength="20"
+						autocomplete="off"
+						value={v.encargoDias || DIAS_ENCARGO}
+						aria-invalid={!!e.encargoDias}
+						aria-describedby={e.encargoDias ? 'encargoDias-error' : 'encargoDias-ayuda'}
+					/>
+					{#if e.encargoDias}
+						<p id="encargoDias-error" class="error">{e.encargoDias}</p>
+					{:else}
+						<p id="encargoDias-ayuda" class="small muted">
+							En la tienda y en el mensaje de WhatsApp: "Por encargo · 3 a 5 días".
+						</p>
+					{/if}
+				</div>
+			</section>
+
+			<section class="grupo">
+				<fieldset>
+					<legend class="t3">Catálogos</legend>
+					<p class="small muted">Puede estar en varios. "Todo" es automático.</p>
+					<div class="chips">
+						{#each data.catalogos as c (c.id)}
+							<label class="chip" data-lado={c.lado}>
+								<input
+									type="checkbox"
+									name="catalogo"
+									value={c.id}
+									checked={v.catalogos.includes(c.id)}
+								/><Icono nombre="check" tamano={16} />{c.nombre}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+			</section>
+
+			<section class="grupo ultimo">
+				<label class="opcion">
+					<span>
+						<span class="t3">Visible en la tienda</span>
+						<span class="small muted">Apagado: nadie la ve, pero no se borra</span>
+					</span>
+					<input
+						type="checkbox"
+						role="switch"
+						name="visible"
+						class="interruptor"
+						checked={v.visible}
+					/>
+				</label>
+				{#if !data.nuevo}
+					<a
+						class="btn sec eliminar"
+						href="{lista}?q={data.valores.numero}&borrar={data.valores.numero}"
+					>
+						Eliminar producto
+					</a>
+				{/if}
+			</section>
+		</div>
 
 		<BarraInferior panel>
 			<div class="acciones">
@@ -740,5 +752,54 @@
 	}
 	.acciones .btn {
 		width: 100%;
+	}
+	.prenda,
+	.arriba {
+		display: none;
+	}
+	@media (min-width: 1024px) {
+		.cabeza {
+			position: sticky;
+			top: 0;
+			z-index: 5;
+			gap: 12px;
+			height: 64px;
+			background: var(--bg);
+		}
+		.prenda {
+			display: block;
+			flex: 1;
+			min-width: 0;
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+		.arriba {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			margin-left: auto;
+		}
+		.arriba .error {
+			margin: 0;
+		}
+		form {
+			display: grid;
+			grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+			column-gap: 24px;
+			align-items: start;
+		}
+		.general {
+			grid-column: 1 / -1;
+		}
+		/* Las fotos (Fotos.svelte) se quedan a la vista bajo la cabeza mientras se llenan los datos */
+		form > :global(section) {
+			position: sticky;
+			top: 64px;
+		}
+		/* Un solo "Guardar" a la vista: el de la cabeza */
+		form > :global(.barra) {
+			display: none;
+		}
 	}
 </style>

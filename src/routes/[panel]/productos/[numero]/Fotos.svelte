@@ -1,12 +1,13 @@
 <!-- Fotos de la prenda (RA-04, RIM-04 a RIM-06, A17): varias a la vez, progreso y reintento por foto.
      Al tocar una foto: hacer principal, encuadrar (A18), girar o quitar. Cada foto lista va en un
      <input type="hidden" name="foto">, y si está encuadrada su encuadre en "encuadre:<clave>": se
-     guardan junto con el formulario. Encuadrar hornea una foto 4:5 nueva desde el original (#39). -->
+     guardan junto con el formulario. Encuadrar hornea una foto 4:5 nueva desde el original (#39).
+     En computadora (EP3) también se pueden soltar varias fotos sobre la zona: siguen el mismo camino. -->
 <script lang="ts">
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import Icono from '#lib/components/Icono.svelte';
 	import { leerEncuadre, normalizar, SIN_AJUSTE, type Ajuste } from '#lib/encuadre.ts';
-	import { hornear, subirFoto, subirPar } from '#lib/imagen.ts';
+	import { FOTO_INVALIDA, hornear, subirFoto, subirPar } from '#lib/imagen.ts';
 	import { MAX_FOTOS, miniDe } from '#lib/producto.ts';
 	import Encuadre from './Encuadre.svelte';
 
@@ -75,15 +76,22 @@
 		}
 	}
 
-	function agregar(e: Event) {
+	function elegir(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const archivos = [...(input.files ?? [])];
 		input.value = '';
+		agregar(archivos);
+	}
+
+	function agregar(archivos: File[], otro = '') {
 		const libres = MAX_FOTOS - fotos.length;
-		aviso =
-			archivos.length > libres
-				? `Solo caben ${MAX_FOTOS} fotos: se ${libres === 1 ? 'agregó 1' : `agregaron ${libres}`}.`
-				: '';
+		const lleno =
+			archivos.length <= libres
+				? ''
+				: libres <= 0
+					? `Solo caben ${MAX_FOTOS} fotos.`
+					: `Solo caben ${MAX_FOTOS} fotos: se ${libres === 1 ? 'agregó 1' : `agregaron ${libres}`}.`;
+		aviso = [lleno, otro].filter(Boolean).join(' ');
 		for (const archivo of archivos.slice(0, Math.max(0, libres))) {
 			fotos.push({
 				id: siguiente++,
@@ -94,6 +102,23 @@
 			});
 			subir(fotos[fotos.length - 1]);
 		}
+	}
+
+	// Soltar fotos desde la computadora; lo que no es imagen se ignora con el aviso de foto inválida
+	let encima = $state(false);
+	const conArchivos = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+	function sobre(e: DragEvent) {
+		if (!conArchivos(e)) return;
+		e.preventDefault();
+		encima = true;
+	}
+	function soltar(e: DragEvent) {
+		if (!conArchivos(e)) return;
+		e.preventDefault();
+		encima = false;
+		const todos = [...e.dataTransfer!.files];
+		const imagenes = todos.filter((a) => a.type.startsWith('image/'));
+		agregar(imagenes, imagenes.length < todos.length ? FOTO_INVALIDA : '');
 	}
 
 	function quitar(f: Foto) {
@@ -174,7 +199,22 @@
 	}
 </script>
 
-<section class="grupo" aria-labelledby="fotos-titulo">
+<!-- Una foto soltada fuera de la zona abriría la imagen en la pestaña y se perdería lo escrito -->
+<svelte:window
+	ondragover={(e) => conArchivos(e) && e.preventDefault()}
+	ondrop={(e) => conArchivos(e) && e.preventDefault()}
+/>
+
+<section
+	class="grupo"
+	class:encima
+	aria-labelledby="fotos-titulo"
+	ondragover={sobre}
+	ondragleave={(e) => {
+		if (!e.currentTarget.contains(e.relatedTarget as Node | null)) encima = false;
+	}}
+	ondrop={soltar}
+>
 	<div class="titulo">
 		<h2 id="fotos-titulo" class="t3">Fotos</h2>
 		<span class="small muted num">{fotos.length} de {MAX_FOTOS}</span>
@@ -216,8 +256,9 @@
 			<li class="agregar">
 				<label>
 					<Icono nombre="mas" />
-					Agregar fotos
-					<input type="file" accept="image/*" multiple onchange={agregar} class="solo-lectores" />
+					<span class="cel">Agregar fotos</span>
+					<span class="pc">Arrastre fotos aquí o elija varias</span>
+					<input type="file" accept="image/*" multiple onchange={elegir} class="solo-lectores" />
 				</label>
 			</li>
 		{/if}
@@ -429,5 +470,38 @@
 	}
 	.agregar {
 		background: transparent;
+	}
+	.pc {
+		display: none;
+	}
+	.encima {
+		outline: 2px dashed var(--focus);
+		outline-offset: -2px;
+		background: var(--soft);
+	}
+	/* EP3: cuadrícula de 3 en vez de la tira que se desliza */
+	@media (min-width: 1024px) {
+		.fotos {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			margin: 0;
+			padding: 0;
+			overflow: visible;
+		}
+		.fotos li,
+		.fotos .ppal {
+			width: auto;
+			height: auto;
+			aspect-ratio: 4 / 5;
+		}
+		.agregar label {
+			padding: 8px;
+		}
+		.cel {
+			display: none;
+		}
+		.pc {
+			display: inline;
+		}
 	}
 </style>
