@@ -36,13 +36,16 @@ for (const ancho of [1280, 1024]) {
 			expect(boton.x).toBeGreaterThan(titulo.x + titulo.width);
 			expect(boton.y).toBeLessThan(titulo.y + titulo.height);
 
-			// Al editar: el mismo menú, el formulario hasta 640 px y Guardar al final, no fijo abajo
-			await page.goto(`${PANEL}/productos/1`);
+			// Al editar: el mismo menú, el formulario hasta 640 px y Guardar al final, no fijo abajo (editar
+			// producto es la excepción: 1040 px y Guardar arriba, ver ventas-producto-computadora.e2e.ts)
+			await page.goto(`${PANEL}/ajustes/contrasena`);
 			expect(await menu.boundingBox()).toEqual({ x: 0, y: 0, width: 232, height: 800 });
 			const formulario = (await page.getByRole('main').boundingBox())!;
 			expect(formulario.x).toBeGreaterThanOrEqual(232);
 			expect(formulario.width).toBeLessThanOrEqual(640);
-			await expect(page.getByRole('button', { name: 'Guardar cambios' })).not.toBeInViewport();
+			await expect(
+				page.getByRole('button', { name: 'Cambiar contraseña' }).locator('..')
+			).toHaveCSS('position', 'static');
 		});
 	});
 }

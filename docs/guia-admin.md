@@ -145,7 +145,7 @@ Para hacer lo mismo con varias prendas a la vez:
    - **Ocultar**: las quita de la tienda de una vez. Para volver a mostrarlas, prenda **Visible** en cada una.
 3. Las prendas siguen marcadas, por si quiere hacer otra cosa con ellas. Toque **Cancelar** para salir.
 
-![Productos en la computadora con prendas marcadas y, arriba, 3 seleccionadas, Imprimir etiquetas, el catálogo, Agregar a catálogo y Ocultar.](guia-admin/productos-computadora-marcar.png)
+![Productos en la computadora con tres prendas marcadas y, arriba, 3 seleccionadas, Imprimir etiquetas, el catálogo, Agregar a catálogo y Ocultar.](guia-admin/productos-computadora-marcar.png)
 
 ### Crear una prenda
 

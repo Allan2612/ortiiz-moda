@@ -14,8 +14,9 @@
 		'/promos',
 		'/ajustes'
 	];
-	// Listas y resumen llegan a 1040 px; lo demás (formularios y listas que se ordenan arrastrando), a 640
-	const LISTAS = ['/ventas', '/ventas/historial', '/productos', '/promos'];
+	// Listas, resumen y la ficha de la prenda (fotos y datos lado a lado) llegan a 1040 px; lo demás
+	// (formularios y listas que se ordenan arrastrando), a 640
+	const LISTAS = ['/ventas', '/ventas/historial', '/productos', '/promos', '/productos/[numero]'];
 
 	const ruta = $derived(page.route.id?.slice('/[panel]'.length) ?? '');
 	// Sin menú: la entrada y la hoja de etiquetas, que se imprime
@@ -81,6 +82,10 @@
 		}
 		.angosta > :global(*) {
 			max-width: 640px;
+		}
+		/* Sin barra abajo ni botón flotante: fuera el relleno que cada página les reservaba */
+		.columna > :global(main) {
+			padding-bottom: 32px;
 		}
 	}
 </style>

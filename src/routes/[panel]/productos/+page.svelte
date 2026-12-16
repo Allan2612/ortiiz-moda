@@ -792,13 +792,9 @@
 	.lote {
 		display: none;
 	}
-	/* EP2: desde 1024 px la lista es una tabla (D-062). Cada fila es una subgrilla de la lista, y el enlace o
+	/* EP2: desde 1024 px la lista es una tabla (D-063). Cada fila es una subgrilla de la lista, y el enlace o
 	   la casilla de la fila otra: así cada dato cae en su columna sin cambiar el orden del HTML. */
 	@media (min-width: 1024px) {
-		/* Sin barra de secciones ni botón flotante abajo */
-		main {
-			padding-bottom: 32px;
-		}
 		.encabezados,
 		.lista {
 			display: grid;
@@ -812,7 +808,7 @@
 		/* En modo etiquetas: la casilla al principio y, en vez del interruptor, "Oculto" */
 		.marcar {
 			--marca: [marca] 22px;
-			--fin: [visible] 64px;
+			--fin: [visible] 76px;
 		}
 		.cantidades {
 			--exist: [exist] 112px;

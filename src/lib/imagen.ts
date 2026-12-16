@@ -4,6 +4,7 @@ import { dibujar, VISTA, VISTA_MINI, type Ajuste } from './encuadre.ts';
 
 export const LADO_FOTO = 1600;
 export const LADO_MINI = 600;
+export const FOTO_INVALIDA = 'No se pudo abrir la foto. Pruebe con una en JPG o PNG.';
 
 /** Medidas para que el lado mayor no pase de `max`, sin agrandar fotos chicas. */
 export function medidas(ancho: number, alto: number, max: number) {
@@ -16,7 +17,7 @@ export async function comprimir(archivo: Blob): Promise<{ foto: Blob; mini: Blob
 	try {
 		bitmap = await createImageBitmap(archivo);
 	} catch {
-		throw new Error('No se pudo abrir la foto. Pruebe con una en JPG o PNG.');
+		throw new Error(FOTO_INVALIDA);
 	}
 	try {
 		return {
