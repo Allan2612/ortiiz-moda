@@ -7,7 +7,6 @@
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import FilaVenta from '#lib/components/FilaVenta.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { fechaCorta, nombreDia } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
 	import { NOMBRE_PAGO } from '#lib/ventas.ts';
@@ -328,8 +327,6 @@
 
 		<a class="fab" href="{panel}/ventas/nueva"><Icono nombre="mas" tamano={18} />Venta</a>
 	{/if}
-
-	<NavPanel />
 </main>
 
 <style>

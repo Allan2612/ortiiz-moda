@@ -84,7 +84,7 @@
 			</p>
 		</section>
 
-		<BarraInferior>
+		<BarraInferior panel>
 			<button class="btn" disabled={enviando}>
 				{enviando ? 'Cambiando…' : 'Cambiar contraseña'}
 			</button>

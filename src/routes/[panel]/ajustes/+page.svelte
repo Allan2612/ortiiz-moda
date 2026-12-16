@@ -5,7 +5,6 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
-	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, form } = $props();
@@ -286,8 +285,6 @@
 			</button>
 		</form>
 	</section>
-
-	<NavPanel />
 </main>
 
 <style>

@@ -148,7 +148,7 @@ src/
     colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
-    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (barra Ventas · Productos · Catálogos · Promos · Ajustes), FilaVenta (una venta en el resumen y el historial), EstadoVacio (los vacíos del panel, A7), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
+    components/    UI compartida: BarraSuperior, BarraInferior, TarjetaProducto, SelectorTalla, CambiarTema, Icono, NavPanel (Ventas · Productos · Catálogos · Promos · Ajustes: barra abajo en el celular y menú lateral desde 1024 px; va una sola vez, en `[panel]/+layout.svelte`, D-061), FilaVenta (una venta en el resumen y el historial), EstadoVacio (los vacíos del panel, A7), PortadaCatalogo (portada, collage o tipográfica), FilaCatalogos (carrusel de portadas), PieTienda (promo y pie desde Ajustes)
   params.ts        `[lado=lado]` solo acepta mujer u hombre (SvelteKit 3: un esquema por nombre)
   app.css          tokens de diseño, tipografía y clases base (docs/diseno.md)
   routes/

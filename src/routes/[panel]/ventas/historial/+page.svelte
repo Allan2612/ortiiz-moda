@@ -6,7 +6,6 @@
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import FilaVenta from '#lib/components/FilaVenta.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { nombreDia } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
 
@@ -103,7 +102,6 @@
 	{/if}
 
 	<a class="fab" href="{panel}/ventas/nueva"><Icono nombre="mas" tamano={18} />Venta</a>
-	<NavPanel />
 </main>
 
 <style>
@@ -122,6 +120,15 @@
 	.cabeza h1 {
 		font-size: 16px;
 		line-height: 20px;
+	}
+	/* Esta cabeza es una línea con borde: el botón de crear (app.css) va encima de su extremo derecho */
+	@media (min-width: 1024px) {
+		main > .cabeza {
+			grid-column: 1 / -1;
+		}
+		.fab {
+			align-self: center;
+		}
 	}
 	.icono {
 		display: grid;
@@ -164,6 +171,19 @@
 	.lista {
 		list-style: none;
 		border-top: 1px solid var(--line);
+	}
+	/* Desde 768 px, en dos columnas (D-061); la fila llena su celda para que las líneas coincidan */
+	@media (min-width: 768px) {
+		.lista {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.lista li {
+			display: grid;
+		}
+		.lista li:nth-child(odd) {
+			border-right: 1px solid var(--line);
+		}
 	}
 	.vacio {
 		padding: 16px;

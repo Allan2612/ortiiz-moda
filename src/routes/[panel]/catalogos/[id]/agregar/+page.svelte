@@ -132,7 +132,7 @@
 		/>
 	</form>
 
-	<BarraInferior>
+	<BarraInferior panel>
 		<button class="btn" form="agregar">
 			{elegidas.length === 0
 				? 'Agregar al final'

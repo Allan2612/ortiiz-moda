@@ -426,7 +426,7 @@
 			{#if error}<p id="error-venta" class="error" role="alert" tabindex="-1">{error}</p>{/if}
 		</section>
 
-		<BarraInferior>
+		<BarraInferior panel>
 			<button class="btn" disabled={enviando || !lineas.length || !!errorDescuento}>
 				{enviando ? 'Guardando…' : `Guardar venta · ${formato(cuenta.total)}`}
 			</button>

@@ -8,7 +8,6 @@
 	import { page } from '$app/state';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { arrastrar, moverEn } from '#lib/ordenar.ts';
 
 	let { data, form } = $props();
@@ -209,7 +208,6 @@
 	<a class="fab" href="{panel}/catalogos/nuevo?lado={data.lado}">
 		<Icono nombre="mas" tamano={18} />Catálogo
 	</a>
-	<NavPanel />
 </main>
 
 <style>

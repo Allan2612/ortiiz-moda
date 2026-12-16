@@ -367,7 +367,7 @@
 		</section>
 	{/if}
 
-	<BarraInferior>
+	<BarraInferior panel>
 		<div class="acciones">
 			{#if espera}<p class="error" role="alert">{espera}</p>{/if}
 			<button class="btn" form="datos" disabled={enviando}>
