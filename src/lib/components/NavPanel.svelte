@@ -1,5 +1,6 @@
 <!-- Secciones del panel: barra abajo en el celular (maqueta A4) y, desde 1024 px, menú lateral de 232 px con
-     la marca (maquetas EP1 a EP3). Va una sola vez, en el layout del panel (D-061). -->
+     la marca, y abajo "Ver la tienda" y "Cerrar sesión" (maquetas EP1 a EP3). Va una sola vez, en el layout
+     del panel (D-061). -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import Icono from './Icono.svelte';
@@ -29,6 +30,13 @@
 			{s.texto}
 		</a>
 	{/each}
+	<!-- Solo en el menú lateral; en el celular siguen en las cabezas y en Ajustes -->
+	<div class="pie">
+		<a href="/" target="_blank" rel="noopener"><Icono nombre="tienda" />Ver la tienda</a>
+		<form method="POST" action="{panel}?/salir">
+			<button><Icono nombre="salir" />Cerrar sesión</button>
+		</form>
+	</div>
 </nav>
 
 <style>
@@ -43,7 +51,8 @@
 		background: var(--surface);
 		border-top: 1px solid var(--line);
 	}
-	.marca {
+	.marca,
+	.pie {
 		display: none;
 	}
 	a {
@@ -96,8 +105,20 @@
 			letter-spacing: 0.34em;
 			text-transform: uppercase;
 		}
-		a {
+		.pie {
+			display: grid;
+			gap: 2px;
+			margin-top: auto;
+			padding-top: 14px;
+			border-top: 1px solid var(--line);
+		}
+		a,
+		button {
 			flex: none;
+			display: flex;
+			align-items: center;
+			width: 100%;
+			color: var(--muted);
 			flex-direction: row;
 			justify-content: flex-start;
 			gap: 12px;
@@ -107,7 +128,14 @@
 			font-size: 14px;
 			line-height: 20px;
 		}
-		a :global(svg) {
+		button {
+			font:
+				500 14px/20px 'DM Sans',
+				sans-serif;
+			cursor: pointer;
+		}
+		a :global(svg),
+		button :global(svg) {
 			width: 18px;
 			height: 18px;
 		}

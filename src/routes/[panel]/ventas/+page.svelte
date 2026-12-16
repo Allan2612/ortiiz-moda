@@ -151,7 +151,7 @@
 			</div>
 		</div>
 
-		<section class="bloque" aria-labelledby="dias-titulo">
+		<section class="bloque dias" aria-labelledby="dias-titulo">
 			<div class="titulo">
 				<h2 id="dias-titulo" class="t3">{r.porMes ? 'Ventas por mes' : 'Ventas por día'}</h2>
 				<p class="xs muted num" aria-live="polite">
@@ -211,7 +211,7 @@
 		</section>
 
 		{#if data.top.length}
-			<section class="bloque" aria-labelledby="top-titulo">
+			<section class="bloque mas-vendido" aria-labelledby="top-titulo">
 				<h2 id="top-titulo" class="t3">Lo más vendido</h2>
 				<ol class="top">
 					{#each data.top as t (t.referencia)}
@@ -558,5 +558,61 @@
 	.lista {
 		list-style: none;
 		border-top: 1px solid var(--line);
+	}
+
+	/* EP1 (≥ 1024 px): el resumen sin deslizar. Solo cambia la cuadrícula; el orden del DOM (y de lectura en el
+	   celular) sigue igual. Las filas 1 a 5 van fijas; regalo, catálogo, pago y tallas se acomodan solas en
+	   lo que quede libre y debajo. */
+	@media (min-width: 1024px) {
+		main:has(> .fab) {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+		main:has(> .fab) > .cabeza {
+			grid-area: 1 / 1 / 2 / 6;
+		}
+		main:has(> .fab) > .seg {
+			grid-area: 1 / 6 / 2 / 11;
+			align-self: end;
+			margin: 0 0 0 16px;
+		}
+		main:has(> .fab) > .fab {
+			grid-area: 1 / 11 / 2 / 13;
+			justify-self: end;
+		}
+		.aviso {
+			grid-row: 2;
+		}
+		.cifras {
+			grid-row: 3;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+		.bloque,
+		.caja {
+			grid-column: span 6;
+		}
+		.caja {
+			align-self: start;
+		}
+		section.dias {
+			grid-area: 4 / 1 / 5 / -1;
+		}
+		.barras,
+		.marco {
+			height: 180px;
+		}
+		/* Sin ventas en el periodo no hay "Lo más vendido": lo libre a su lado lo toman las cajas de abajo */
+		.ultimas {
+			grid-area: 5 / 1 / 6 / 8;
+		}
+		section.mas-vendido {
+			grid-area: 5 / 8 / 6 / -1;
+			align-content: start;
+		}
+	}
+	@media (min-width: 1280px) {
+		.bloque,
+		.caja {
+			grid-column: span 3;
+		}
 	}
 </style>
