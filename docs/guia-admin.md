@@ -130,6 +130,23 @@ Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el pa
 - Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas** u **Ocultos**. Cada uno dice cuántas prendas tiene.
 - La lista se ve de a partes: al final, toque **Ver más prendas** para seguir. La búsqueda y los filtros buscan en todas, no solo en las que se ven.
 
+### En la computadora
+
+En una pantalla ancha, **Productos** se ve como una tabla: foto, referencia, nombre, catálogos, precio, estado y el interruptor de **Visible**. Si lleva las cantidades por talla (vea [Ajustes](#ajustes)), también sale la columna **Existencias**; toque el resumen para cambiar una talla con − y +.
+
+![Productos en la computadora: la tabla con sus columnas y el interruptor de Visible en cada fila.](guia-admin/productos-computadora.png)
+
+Para hacer lo mismo con varias prendas a la vez:
+
+1. Toque **Etiquetas** (arriba) y marque las prendas.
+2. Arriba de la tabla dice cuántas marcó. Elija una acción:
+   - **Imprimir etiquetas**, como en el celular (vea [Imprimir etiquetas](#imprimir-etiquetas)).
+   - **Agregar a catálogo**: elija el catálogo en la lista y toque el botón. Entran al final del catálogo. Las del otro lado (de Hombre en un catálogo de Mujer, o al revés) y las que ya estaban no se agregan, y el aviso le dice cuántas.
+   - **Ocultar**: las quita de la tienda de una vez. Para volver a mostrarlas, prenda **Visible** en cada una.
+3. Las prendas siguen marcadas, por si quiere hacer otra cosa con ellas. Toque **Cancelar** para salir.
+
+![Productos en la computadora con tres prendas marcadas y, arriba, 3 seleccionadas, Imprimir etiquetas, el catálogo, Agregar a catálogo y Ocultar.](guia-admin/productos-computadora-marcar.png)
+
 ### Crear una prenda
 
 1. En **Productos**, toque **Producto** (el botón negro de abajo a la derecha).

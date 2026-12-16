@@ -336,3 +336,46 @@ export function agregarPrendas(db: Db, catalogoId: number, ids: number[]): numbe
 	});
 	return nuevas.length;
 }
+
+/** Los catálogos de los dos lados, para elegir uno al agregar desde Productos (EP2). */
+export const nombresDeCatalogos = (db: Db) =>
+	db
+		.select({ id: catalogo.id, nombre: catalogo.nombre, lado: catalogo.lado })
+		.from(catalogo)
+		.orderBy(asc(catalogo.orden), asc(catalogo.id))
+		.all();
+
+/**
+ * "Agregar a catálogo" con varias marcadas en Productos (EP2): por número de prenda y con `agregarPrendas`.
+ * Las que no existen se ignoran. Cuenta las que no entraron y por qué. null si el catálogo no existe.
+ */
+export function agregarPorNumero(db: Db, catalogoId: number, numeros: number[]) {
+	const c = db.select().from(catalogo).where(eq(catalogo.id, catalogoId)).get();
+	if (!c) return null;
+	const porNumero = new Map(
+		(numeros.length
+			? db
+					.select({ id: producto.id, numero: producto.numero, lado: producto.lado })
+					.from(producto)
+					.where(inArray(producto.numero, numeros))
+					.all()
+			: []
+		).map((p) => [p.numero, p])
+	);
+	// En el orden de la lista
+	const prendas = [...new Set(numeros)].flatMap((n) => porNumero.get(n) ?? []);
+	const otroLado = prendas.filter((p) => p.lado !== c.lado).length;
+	const agregadas = agregarPrendas(
+		db,
+		catalogoId,
+		prendas.map((p) => p.id)
+	)!;
+	return {
+		nombre: c.nombre,
+		lado: c.lado,
+		encontradas: prendas.length,
+		agregadas,
+		otroLado,
+		yaEstaban: prendas.length - otroLado - agregadas
+	};
+}

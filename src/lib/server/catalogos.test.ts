@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import {
+	agregarPorNumero,
 	agregarPrendas,
 	cambiarVisibleCatalogo,
 	guardarCatalogo,
@@ -15,12 +16,13 @@ import {
 	prendasVisibles,
 	quitarPrenda,
 	moverPrenda,
+	nombresDeCatalogos,
 	valoresDeCatalogo,
 	valoresDeFormulario,
 	type ValoresCatalogo
 } from './catalogos';
 import { abrir } from './db/conexion';
-import { catalogo, foto, productoCatalogo } from './db/schema';
+import { catalogo, foto, producto, productoCatalogo } from './db/schema';
 import { sembrar, type DatosCatalogo } from './db/seed';
 
 const semilla: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
@@ -311,5 +313,51 @@ describe('prendas del catálogo (RA-08)', () => {
 		expect(quitarPrenda(db, c, n2)).toBe(true);
 		expect(quitarPrenda(db, c, n2)).toBe(false);
 		expect(ids(db, c)).toEqual([...antes, n1]);
+	});
+});
+
+describe('agregar desde Productos (EP2)', () => {
+	it('agrega por número las del lado del catálogo y cuenta las de otro lado y las que ya estaban', () => {
+		const db = base();
+		const c = listarCatalogos(db, 'mujer')[0];
+		const numeros = db
+			.select({ id: producto.id, numero: producto.numero, lado: producto.lado })
+			.from(producto)
+			.all();
+		const ya = new Set(prendasDelCatalogo(db, c.id).map((p) => p.numero));
+		const estaba = [...ya][0];
+		const [m1, m2] = numeros
+			.filter((p) => p.lado === 'mujer' && !ya.has(p.numero))
+			.map((p) => p.numero);
+		const [h1, h2] = numeros.filter((p) => p.lado === 'hombre').map((p) => p.numero);
+		const antes = prendasDelCatalogo(db, c.id).length;
+
+		expect(agregarPorNumero(db, c.id, [m2, h1, m1, estaba, h2, m2, 99999])).toEqual({
+			nombre: c.nombre,
+			lado: 'mujer',
+			encontradas: 5,
+			agregadas: 2,
+			otroLado: 2,
+			yaEstaban: 1
+		});
+		// Al final, en el orden de la lista
+		const despues = prendasDelCatalogo(db, c.id).map((p) => p.numero);
+		expect(despues).toHaveLength(antes + 2);
+		expect(despues.slice(-2)).toEqual([m2, m1]);
+
+		expect(agregarPorNumero(db, c.id, [99999])).toMatchObject({ encontradas: 0, agregadas: 0 });
+		expect(agregarPorNumero(db, c.id, [])).toMatchObject({ encontradas: 0 });
+		expect(agregarPorNumero(db, 99999, [m1])).toBeNull();
+	});
+
+	it('lista los catálogos de los dos lados para elegir', () => {
+		const db = base();
+		const todos = nombresDeCatalogos(db);
+		expect(todos.filter((c) => c.lado === 'mujer').map((c) => c.nombre)).toEqual(
+			nombres(db, 'mujer')
+		);
+		expect(todos.filter((c) => c.lado === 'hombre').map((c) => c.nombre)).toEqual(
+			nombres(db, 'hombre')
+		);
 	});
 });

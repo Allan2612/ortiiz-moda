@@ -1,5 +1,5 @@
 // Productos en el panel (RA-03, RA-05): lista con búsqueda, visible/oculto y duplicar.
-import { asc, desc, eq, sql } from 'drizzle-orm';
+import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { vencido, type EstadoPrenda } from '../estado.ts';
 import { anotarCambios } from './movimientos.ts';
 import { cambiarExistencia, type Cambio, type Existencias } from '../inventario.ts';
@@ -120,6 +120,23 @@ export function buscarPorNumero(db: Db, numero: number) {
 
 export function cambiarVisible(db: Db, numero: number, visible: boolean): boolean {
 	return db.update(producto).set({ visible }).where(eq(producto.numero, numero)).run().changes > 0;
+}
+
+/**
+ * "Ocultar" con varias marcadas (EP2): todas de una vez. Las que no existen se ignoran y las ya ocultas
+ * cuentan como ocultas. Devuelve cuántas existen.
+ */
+export function ocultarPrendas(db: Db, numeros: number[]): number {
+	if (!numeros.length) return 0;
+	return db.transaction((tx) => {
+		const dondeEstan = inArray(producto.numero, numeros);
+		tx.update(producto).set({ visible: false }).where(dondeEstan).run();
+		return tx
+			.select({ n: sql<number>`count(*)` })
+			.from(producto)
+			.where(dondeEstan)
+			.get()!.n;
+	});
 }
 
 /** − / + o "Agotada" de una talla desde la lista (RI-03). Devuelve las tallas nuevas, o null si no existe. */
