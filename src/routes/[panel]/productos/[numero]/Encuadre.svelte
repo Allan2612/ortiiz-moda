@@ -130,7 +130,10 @@
 		/>
 		<span class="tercios" aria-hidden="true"></span>
 	</div>
-	<p id="encuadre-ayuda" class="small muted centro">Arrastra para mover · pellizca para acercar</p>
+	<p id="encuadre-ayuda" class="small muted centro">
+		<span class="tactil">Arrastre para mover · pellizque para acercar</span>
+		<span class="mouse">Arrastre para mover · use la barra o + y − para acercar</span>
+	</p>
 
 	<label class="zoom">
 		<Icono nombre="menos" tamano={16} />
@@ -243,6 +246,18 @@
 	}
 	.centro {
 		text-align: center;
+	}
+	/* Una sola ayuda según haya mouse o dedo; la oculta sale del árbol de accesibilidad */
+	.mouse {
+		display: none;
+	}
+	@media (pointer: fine) {
+		.tactil {
+			display: none;
+		}
+		.mouse {
+			display: inline;
+		}
 	}
 	.zoom {
 		display: flex;

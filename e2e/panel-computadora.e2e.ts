@@ -36,6 +36,14 @@ for (const ancho of [1280, 1024]) {
 			expect(boton.x).toBeGreaterThan(titulo.x + titulo.width);
 			expect(boton.y).toBeLessThan(titulo.y + titulo.height);
 
+			// "Ver la tienda" una sola vez, la del menú lateral (#123): el ícono de la cabeza se oculta
+			for (const seccion of ['productos', 'catalogos', 'promos']) {
+				await page.goto(`${PANEL}/${seccion}`);
+				const tienda = page.getByRole('link', { name: 'Ver la tienda' }).filter({ visible: true });
+				await expect(tienda).toHaveCount(1);
+				await expect(menu.getByRole('link', { name: 'Ver la tienda' })).toBeVisible();
+			}
+
 			// Al editar: el mismo menú, el formulario hasta 640 px y Guardar al final, no fijo abajo (editar
 			// producto es la excepción: 1040 px y Guardar arriba, ver ventas-producto-computadora.e2e.ts)
 			await page.goto(`${PANEL}/ajustes/contrasena`);
@@ -63,6 +71,9 @@ test('a 375 px: la barra va abajo en las secciones y no aparece al editar', asyn
 		'position',
 		'fixed'
 	);
+
+	// Sin menú lateral, "Ver la tienda" sigue en la cabeza (#123)
+	await expect(page.getByRole('main').getByRole('link', { name: 'Ver la tienda' })).toBeVisible();
 
 	await page.goto(`${PANEL}/productos/1`);
 	await expect(page.getByRole('heading', { name: 'Editar producto' })).toBeVisible();
