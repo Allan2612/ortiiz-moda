@@ -12,6 +12,7 @@ import {
 	filtrar,
 	listaDelPanel,
 	listarProductos,
+	ocultarPrendas,
 	resumenParaBorrar,
 	ajustarExistencia,
 	vencidos
@@ -58,6 +59,19 @@ describe('lista de productos', () => {
 		expect(c.todos).toBe(160);
 		expect(c.mujer + c.hombre).toBe(160);
 		expect(c.ocultos).toBe(8);
+	});
+});
+
+describe('ocultar varias (EP2)', () => {
+	it('oculta las marcadas de una vez; las ya ocultas cuentan y las que no existen se ignoran', () => {
+		const db = base();
+		const yaOculta = listarProductos(db).find((p) => !p.visible)!.numero;
+		expect(cambiarVisible(db, 2, true)).toBe(true);
+		expect(ocultarPrendas(db, [1, 2, yaOculta, 99999])).toBe(3);
+		for (const n of [1, 2, yaOculta]) expect(buscarPorNumero(db, n)!.visible).toBe(false);
+		expect(contar(listarProductos(db)).ocultos).toBe(8 + 2);
+		expect(ocultarPrendas(db, [])).toBe(0);
+		expect(ocultarPrendas(db, [99999])).toBe(0);
 	});
 });
 
