@@ -8,6 +8,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
@@ -212,16 +213,25 @@
 	{/if}
 
 	{#if data.cuentas.todos === 0}
-		<div class="vacio">
-			<p class="t2">Todavía no hay prendas</p>
-			<p class="muted">Empiece con la primera: una foto, el nombre y el precio.</p>
+		<EstadoVacio
+			icono="percha"
+			titulo="Todavía no hay prendas"
+			texto="Empiece con la primera: una foto, el nombre y el precio."
+		>
 			<a class="btn" href="{lista}/nuevo">Agregar la primera prenda</a>
-		</div>
+		</EstadoVacio>
 	{:else if data.productos.length === 0}
-		<div class="vacio">
-			<p class="t3">No hay prendas que coincidan{data.q ? ` con "${data.q}"` : ''}.</p>
-			<a class="lnk" href="{lista}{marcar ? '?marcar=1' : ''}">Ver todas</a>
-		</div>
+		<p class="vacio small">
+			{#if data.q}
+				No hay prendas con "{data.q}".
+				<a class="lnk" href="{lista}?filtro={data.filtro}{marcar ? '&marcar=1' : ''}">
+					Borrar la búsqueda
+				</a>
+			{:else}
+				No hay prendas en este filtro.
+				<a class="lnk" href="{lista}{marcar ? '?marcar=1' : ''}">Ver todas</a>
+			{/if}
+		</p>
 	{:else}
 		<ul class="lista">
 			{#each data.productos as p (p.numero)}
@@ -667,10 +677,7 @@
 		border-top: 1px solid var(--line);
 	}
 	.vacio {
-		display: grid;
-		gap: 12px;
-		justify-items: start;
-		padding: 32px 16px;
+		padding: 16px;
 	}
 	dialog {
 		inset: auto 0 0;

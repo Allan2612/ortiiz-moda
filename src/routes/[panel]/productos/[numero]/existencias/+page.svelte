@@ -113,9 +113,11 @@
 			</div>
 			<div class="cifra">
 				<p class="small muted">Última</p>
-				<p class="valor corto">
-					{data.ventas.ultima ? nombreDia(data.ventas.ultima).split(',')[0] : '—'}
-				</p>
+				{#if data.ventas.ultima}
+					<p class="valor corto">{nombreDia(data.ventas.ultima).split(',')[0]}</p>
+				{:else}
+					<p class="small fuerte">Todavía no se vende</p>
+				{/if}
 			</div>
 		</div>
 	</section>

@@ -3,6 +3,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import FilaVenta from '#lib/components/FilaVenta.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
@@ -58,10 +59,19 @@
 		/>
 	</form>
 
-	{#if data.dias.length === 0}
-		<p class="vacio muted">
-			{data.q ? `No hay ventas que coincidan con "${data.q}".` : 'Todavía no hay ventas.'}
+	{#if data.dias.length === 0 && data.q}
+		<p class="vacio small">
+			No hay ventas con "{data.q}".
+			<a class="lnk" href="{panel}/ventas/historial">Borrar la búsqueda</a>
 		</p>
+	{:else if data.dias.length === 0}
+		<EstadoVacio
+			icono="grafico"
+			titulo="Todavía no hay ventas"
+			texto="Anote cada venta con el número de la etiqueta: toma unos segundos y aquí verá qué se vende."
+		>
+			<a class="btn" href="{panel}/ventas/nueva">Anotar la primera venta</a>
+		</EstadoVacio>
 	{/if}
 
 	{#each data.dias as d (d.fecha)}
@@ -156,7 +166,7 @@
 		border-top: 1px solid var(--line);
 	}
 	.vacio {
-		padding: 32px 16px;
+		padding: 16px;
 	}
 	.mas {
 		margin: 16px;

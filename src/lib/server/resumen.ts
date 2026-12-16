@@ -63,9 +63,20 @@ export function rango(periodo: Periodo, hoy = diaCR()) {
 	};
 }
 
-/** Cambio porcentual redondeado; null si antes no hubo nada con qué comparar. */
+/** Cambio porcentual redondeado; null (no se compara) si alguno de los dos tramos está vacío. */
 const cambio = (ahora: number, antes: number) =>
-	antes > 0 ? Math.round(((ahora - antes) / antes) * 100) : null;
+	ahora > 0 && antes > 0 ? Math.round(((ahora - antes) / antes) * 100) : null;
+
+/**
+ * Adónde lleva el aviso de un periodo sin ventas (#114): el resumen no navega a periodos pasados, así que
+ * si la última venta es de este mes se ofrece el mes, si es de este año el año y si no, el historial.
+ */
+export const haciaUltima = (ultima: string, hoy = diaCR()) =>
+	ultima.slice(0, 7) === hoy.slice(0, 7)
+		? 'mes'
+		: ultima.slice(0, 4) === hoy.slice(0, 4)
+			? 'ano'
+			: 'historial';
 
 export function resumenVentas(db: Db, periodo: Periodo, hoy = diaCR()) {
 	const r = rango(periodo, hoy);
@@ -188,6 +199,12 @@ export function resumenVentas(db: Db, periodo: Periodo, hoy = diaCR()) {
 		.orderBy(desc(sql`sum(${venta.total})`))
 		.all();
 
+	const { ultimaVenta } = db
+		.select({ ultimaVenta: sql<string | null>`max(${venta.fecha})` })
+		.from(venta)
+		.where(eq(venta.anulada, false))
+		.get()!;
+
 	return {
 		periodo,
 		rango: r,
@@ -205,7 +222,9 @@ export function resumenVentas(db: Db, periodo: Periodo, hoy = diaCR()) {
 		catalogos,
 		pagos: pagos as { pago: Pago; total: number }[],
 		porAcabarse: porAcabarse(db, r.desde, r.hasta),
-		regalo: cercaDelRegalo(db, hoy)
+		regalo: cercaDelRegalo(db, hoy),
+		ultimaVenta,
+		hacia: ultimaVenta ? haciaUltima(ultimaVenta, hoy) : null
 	};
 }
 

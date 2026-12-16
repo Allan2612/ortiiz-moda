@@ -10,6 +10,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
 	import { subirFoto } from '#lib/imagen.ts';
@@ -282,7 +283,16 @@
 			<p class="aviso small" role="status">{form?.error ?? (anuncio || form?.aviso || aviso)}</p>
 
 			{#if lista.length === 0}
-				<p class="small muted">Todavía no tiene prendas. En la tienda no se muestra vacío.</p>
+				<EstadoVacio
+					compacto
+					icono="percha"
+					titulo="Todavía no tiene prendas"
+					texto="En la tienda no se muestra vacío."
+				>
+					<a class="btn sec" href="{aqui}/agregar">
+						<Icono nombre="mas" tamano={18} />Agregar prendas
+					</a>
+				</EstadoVacio>
 			{/if}
 			<ul class="lista" bind:this={ul}>
 				{#each lista as p, i (p.id)}
@@ -349,9 +359,11 @@
 				{#each lista as p (p.id)}<input type="hidden" name="producto" value={p.id} />{/each}
 			</form>
 
-			<a class="btn sec agregar" href="{aqui}/agregar">
-				<Icono nombre="mas" tamano={18} />Agregar prendas
-			</a>
+			{#if lista.length}
+				<a class="btn sec agregar" href="{aqui}/agregar">
+					<Icono nombre="mas" tamano={18} />Agregar prendas
+				</a>
+			{/if}
 		</section>
 	{/if}
 

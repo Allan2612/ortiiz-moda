@@ -199,7 +199,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogos | Selector de lado, "Todo" fijo y bloqueado, lista con portada, cantidad, switch y arrastre | RA-07 |
 | Catálogo (crear / editar) | Portada con vista previa en tarjeta y destacado, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
 | Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), contraseña, cerrar sesión | RA-09, RI-01 |
-| Estados | Panel vacío, confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06 |
+| Estados | Vacíos con `EstadoVacio` (tabla de abajo), confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06, RV-06 |
 | Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" | RV-06, RV-08 |
 | Nueva venta (A11) | Búsqueda por número, prenda elegida con tallas y cantidad, precio automático, líneas con la promo aplicada, clienta, pago, fecha; guardar con total | RV-01 a RV-03 |
 | Ficha del artículo (A12, A13) | Pestaña "Ventas y existencias": cifras, existencias por talla con −/+, "Llegó mercadería", historial; hoja de movimiento con motivo y resultado | RV-07, RI-07 |
@@ -207,6 +207,23 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Etiquetas (A16) | Prendas marcadas con cantidad por talla y vista previa de la hoja carta | RA-14 |
 | Fotos y encuadre (A17, A18) | Cuadrícula con la principal marcada, "Subir varias", hoja de opciones; editor oscuro 4:5 con arrastre, zoom, girar, centrar, original | RIM-04 a RIM-06 |
 | Referencia y estado (A19) | Lado y tipo en botones, referencia con el siguiente número, estado disponible / apartada / por encargo | RA-11, RA-13 |
+
+#### Estados vacíos del panel (#114, D-060)
+
+Un solo componente, `EstadoVacio` (A7): ícono de la sección en un círculo `soft` de 72 px, título `t2`, una línea `muted` y una acción opcional que no se estira a todo el ancho. La variante `compacto` (círculo de 48 px, título `t3`) va dentro de una sección o del marco de un gráfico.
+
+| Caso | Qué se ve |
+|---|---|
+| Ventas sin ninguna venta (resumen e historial) | `EstadoVacio` con "Todavía no hay ventas" y "Anotar la primera venta"; el resumen no muestra el selector de periodo |
+| Periodo sin ventas (hay en otros) | El gráfico conserva título y eje; adentro, `compacto` con "Sin ventas esta semana / en diciembre / en 2026", "La última fue el 3 de noviembre." y "Ver el mes", "Ver el año" o "Ver el historial". Lo más vendido, Por catálogo y Pago se ocultan juntos; Tallas por acabarse y Cerca del regalo siguen igual |
+| Cifras sin ventas | Sin comparación si alguno de los dos tramos está vacío; Prendas dice "sin ventas" y Venta promedio "—" |
+| Prenda sin ventas (Ventas y existencias) | Las tres tarjetas; "Última" dice "Todavía no se vende" |
+| Productos sin ninguna prenda | `EstadoVacio` con "Agregar la primera prenda" |
+| Promos sin ninguna | `EstadoVacio` con "Crear una promo" |
+| Catálogos sin ninguno en un lado | `EstadoVacio` con "Crear un catálogo". Las filas ya no dicen "sin portada": la miniatura muestra el collage o la "O" |
+| Catálogo sin prendas | `compacto` con "Todavía no tiene prendas", "En la tienda no se muestra vacío." y "Agregar prendas" (el botón de abajo no se repite) |
+| Búsqueda sin resultados (Productos, Nueva venta, Agregar prendas, Historial) | Una línea: `No hay prendas con "x".` o `No hay ventas con "x".` y "Borrar la búsqueda" (en Agregar prendas no pierde lo marcado) |
+| Existencias sin movimientos | La línea "Todavía no hay movimientos." dentro de su sección |
 
 La barra inferior del panel pasa a 5 secciones: **Ventas · Productos · Catálogos · Promos · Ajustes**. En la tienda se suman las etiquetas de promo en tarjetas (rebaja tachada, 3×2, combo), los estados apartada / por encargo y la bolsa con descuentos por promo (RP-03, RT-15). La etiqueta física y la tabla de tipos están en la sección "Referencias y etiquetas" de las maquetas y en [etiquetado.md](etiquetado.md).
 
