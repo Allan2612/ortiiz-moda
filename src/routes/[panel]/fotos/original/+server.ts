@@ -1,6 +1,7 @@
 // El original de una foto, desde el mismo dominio del panel (#39): el editor de encuadre lo dibuja en
 // un canvas y el navegador no deja leer un canvas con una imagen de otro dominio sin CORS. hooks.server.ts
-// exige sesión; solo sirve claves de fotos, nunca otra cosa del bucket.
+// exige la dirección del panel y la sesión (con otra dirección ni llega aquí); solo sirve claves de
+// fotos, nunca otra cosa del bucket.
 import { error } from '@sveltejs/kit';
 import { configS3 } from '#lib/server/almacen.ts';
 import { leerObjeto } from '#lib/server/fotos.ts';

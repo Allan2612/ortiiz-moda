@@ -1,7 +1,8 @@
 <!-- A5 · Catálogo, crear o editar (RA-07). Al elegir la portada se ve al instante cómo queda en
      tarjeta (4:5) y en destacado (4:3), con el nombre encima (D-014). Al editar, abajo van sus prendas en su
      orden propio (RA-08): se ordenan arrastrando, con el teclado o con el menú de cada fila, y se guardan al
-     instante, aparte del formulario. -->
+     instante, aparte del formulario. Se ven de a 24 con "Ver más": arrastrar ordena las que se ven y el menú
+     mueve sobre todo el catálogo (D-058). -->
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -9,7 +10,9 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 	import { subirFoto } from '#lib/imagen.ts';
 	import { arrastrar, moverEn } from '#lib/ordenar.ts';
 	import { precio } from '#lib/precio.ts';
@@ -49,6 +52,9 @@
 	let ul = $state<HTMLElement>();
 	let formOrden = $state<HTMLFormElement>();
 	const aqui = $derived(`${panel}/catalogos/${page.params.id}`);
+	// Sin JavaScript, las acciones vuelven con las mismas prendas a la vista
+	const ver = $derived(page.url.searchParams.get('ver'));
+	const accion = (nombre: string) => `?${ver ? `ver=${encodeURIComponent(ver)}&` : ''}/${nombre}`;
 	const aviso = $derived.by(() => {
 		const n = Number(page.url.searchParams.get('n'));
 		return page.url.searchParams.get('aviso') === 'agregadas'
@@ -67,7 +73,7 @@
 		if (j < 0 || j >= lista.length) return;
 		ev.preventDefault();
 		moverEn(lista, i, j);
-		anuncio = `${lista[j].nombre}: lugar ${j + 1} de ${lista.length}`;
+		anuncio = `${lista[j].nombre}: lugar ${j + 1} de ${data.total}`;
 		guardarOrden();
 	}
 
@@ -224,8 +230,8 @@
 					<input type="hidden" name="lado" value={lado} />
 					<p class="entrada fija">{lado === 'mujer' ? 'Mujer' : 'Hombre'}</p>
 					<p id="lado-nota" class="small muted">
-						Tiene <span class="num">{data.prendas.length}</span>
-						{data.prendas.length === 1 ? 'prenda' : 'prendas'} de este lado, así que no se puede cambiar.
+						Tiene <span class="num">{data.total}</span>
+						{data.total === 1 ? 'prenda' : 'prendas'} de este lado, así que no se puede cambiar.
 					</p>
 				{:else}
 					<div class="seg">
@@ -270,14 +276,23 @@
 		<section class="grupo ultimo prendas" id="prendas" aria-labelledby="prendas-titulo">
 			<div class="titulo">
 				<h2 id="prendas-titulo" class="t3" tabindex="-1">
-					Prendas · <span class="num">{lista.length}</span>
+					Prendas · <span class="num">{data.total}</span>
 				</h2>
 				{#if lista.length > 1}<span class="small muted">Arrastre ⠿ para ordenar</span>{/if}
 			</div>
 			<p class="aviso small" role="status">{form?.error ?? (anuncio || form?.aviso || aviso)}</p>
 
 			{#if lista.length === 0}
-				<p class="small muted">Todavía no tiene prendas. En la tienda no se muestra vacío.</p>
+				<EstadoVacio
+					compacto
+					icono="percha"
+					titulo="Todavía no tiene prendas"
+					texto="En la tienda no se muestra vacío."
+				>
+					<a class="btn sec" href="{aqui}/agregar">
+						<Icono nombre="mas" tamano={18} />Agregar prendas
+					</a>
+				</EstadoVacio>
 			{/if}
 			<ul class="lista" bind:this={ul}>
 				{#each lista as p, i (p.id)}
@@ -286,7 +301,7 @@
 							type="button"
 							class="asa"
 							aria-label="Mover {p.nombre}, lugar {i +
-								1} de {lista.length}. Use las flechas arriba y abajo."
+								1} de {data.total}. Use las flechas arriba y abajo."
 							onpointerdown={(ev) =>
 								ul && arrastrar(ev, ul, i, (de, a) => moverEn(lista, de, a), guardarOrden)}
 							onkeydown={(ev) => conTeclado(ev, i)}
@@ -311,15 +326,15 @@
 								<Icono nombre="abajo" tamano={18} />
 							</summary>
 							<div class="menu">
-								{#each [['arriba', 'Subir', i === 0], ['abajo', 'Bajar', i === lista.length - 1], ['inicio', 'Al principio', i === 0], ['fin', 'Al final', i === lista.length - 1]] as const as [paso, texto, borde] (paso)}
-									<form method="POST" action="?/mover" use:enhance={sinMoverFoco}>
+								{#each [['arriba', 'Subir', i === 0], ['abajo', 'Bajar', i === data.total - 1], ['inicio', 'Al principio', i === 0], ['fin', 'Al final', i === data.total - 1]] as const as [paso, texto, borde] (paso)}
+									<form method="POST" action={accion('mover')} use:enhance={sinMoverFoco}>
 										<input type="hidden" name="producto" value={p.id} />
 										<input type="hidden" name="paso" value={paso} />
 										<button disabled={borde}>{texto}</button>
 									</form>
 								{/each}
 								<a href="{panel}/productos/{p.numero}">Editar prenda</a>
-								<form method="POST" action="?/quitar" use:enhance={sinMoverFoco}>
+								<form method="POST" action={accion('quitar')} use:enhance={sinMoverFoco}>
 									<input type="hidden" name="producto" value={p.id} />
 									<button class="peligro">Quitar del catálogo</button>
 								</form>
@@ -328,10 +343,15 @@
 					</li>
 				{/each}
 			</ul>
+			<VerMas
+				mostradas={lista.length}
+				total={data.total}
+				enlace={(n) => `${aqui}?ver=${n}#prendas`}
+			/>
 
 			<form
 				method="POST"
-				action="?/ordenar"
+				action={accion('ordenar')}
 				bind:this={formOrden}
 				use:enhance={sinMoverFoco}
 				hidden
@@ -339,13 +359,15 @@
 				{#each lista as p (p.id)}<input type="hidden" name="producto" value={p.id} />{/each}
 			</form>
 
-			<a class="btn sec agregar" href="{aqui}/agregar">
-				<Icono nombre="mas" tamano={18} />Agregar prendas
-			</a>
+			{#if lista.length}
+				<a class="btn sec agregar" href="{aqui}/agregar">
+					<Icono nombre="mas" tamano={18} />Agregar prendas
+				</a>
+			{/if}
 		</section>
 	{/if}
 
-	<BarraInferior>
+	<BarraInferior panel>
 		<div class="acciones">
 			{#if espera}<p class="error" role="alert">{espera}</p>{/if}
 			<button class="btn" form="datos" disabled={enviando}>

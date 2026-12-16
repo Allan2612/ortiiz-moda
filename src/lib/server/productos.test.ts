@@ -10,11 +10,14 @@ import {
 	contar,
 	duplicarProducto,
 	filtrar,
+	listaDelPanel,
 	listarProductos,
+	ocultarPrendas,
 	resumenParaBorrar,
 	ajustarExistencia,
 	vencidos
 } from './productos';
+import { POR_PAGINA } from '../tienda';
 
 const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
 
@@ -59,6 +62,19 @@ describe('lista de productos', () => {
 	});
 });
 
+describe('ocultar varias (EP2)', () => {
+	it('oculta las marcadas de una vez; las ya ocultas cuentan y las que no existen se ignoran', () => {
+		const db = base();
+		const yaOculta = listarProductos(db).find((p) => !p.visible)!.numero;
+		expect(cambiarVisible(db, 2, true)).toBe(true);
+		expect(ocultarPrendas(db, [1, 2, yaOculta, 99999])).toBe(3);
+		for (const n of [1, 2, yaOculta]) expect(buscarPorNumero(db, n)!.visible).toBe(false);
+		expect(contar(listarProductos(db)).ocultos).toBe(8 + 2);
+		expect(ocultarPrendas(db, [])).toBe(0);
+		expect(ocultarPrendas(db, [99999])).toBe(0);
+	});
+});
+
 describe('búsqueda', () => {
 	const lista = listarProductos(base());
 	const nums = (q: string, f: Parameters<typeof filtrar>[2] = 'todos') =>
@@ -79,6 +95,37 @@ describe('búsqueda', () => {
 		expect(filtrar(lista, '', 'ocultos').every((p) => !p.visible)).toBe(true);
 		expect(nums('MV-001', 'hombre')).toEqual([]);
 		expect(nums('esto no existe')).toEqual([]);
+	});
+});
+
+describe('lista del panel de a 24 (#112)', () => {
+	const db = base();
+
+	it('manda solo la primera tanda, en el mismo orden, y cuenta todas', () => {
+		const r = listaDelPanel(db, '', 'todos');
+		expect(r.productos.map((p) => p.numero)).toEqual(
+			listarProductos(db)
+				.slice(0, POR_PAGINA)
+				.map((p) => p.numero)
+		);
+		expect(r.total).toBe(160);
+		expect(r.cuentas).toEqual(contar(listarProductos(db)));
+		expect(listaDelPanel(db, '', 'todos', '48').productos).toHaveLength(48);
+		expect(listaDelPanel(db, '', 'todos', '9999').productos).toHaveLength(160);
+		expect(listaDelPanel(db, '', 'todos', 'abc').productos).toHaveLength(POR_PAGINA);
+	});
+
+	it('la búsqueda y el filtro valen sobre todas, no solo sobre la primera tanda', () => {
+		// MV-001 es la más vieja: no está en la primera tanda
+		expect(listaDelPanel(db, '', 'todos').productos.some((p) => p.numero === 1)).toBe(false);
+		const r = listaDelPanel(db, 'MV-001', 'todos');
+		expect(r.productos.map((p) => p.numero)).toEqual([1]);
+		expect(r.total).toBe(1);
+		// Los conteos de los filtros no cambian con la búsqueda
+		expect(r.cuentas.todos).toBe(160);
+		const ocultos = listaDelPanel(db, '', 'ocultos');
+		expect(ocultos.total).toBe(8);
+		expect(ocultos.productos.every((p) => !p.visible)).toBe(true);
 	});
 });
 

@@ -264,6 +264,17 @@ export function ordenarPrendas(db: Db, catalogoId: number, ids: number[]): boole
 	return true;
 }
 
+/**
+ * Al arrastrar con la lista cortada en "Ver más" (#112, D-058): `ids` son las primeras del catálogo en su
+ * orden nuevo; las que no se ven quedan detrás, igual. Si no son justo las primeras (otra pestaña cambió el
+ * catálogo), no guarda nada.
+ */
+export function ordenarPrimeras(db: Db, catalogoId: number, ids: number[]): boolean {
+	const actuales = idsEnCatalogo(db, catalogoId);
+	if (!actuales.slice(0, ids.length).every((id) => ids.includes(id))) return false;
+	return ordenarPrendas(db, catalogoId, [...ids, ...actuales.slice(ids.length)]);
+}
+
 export const PASOS = ['arriba', 'abajo', 'inicio', 'fin'] as const;
 export type Paso = (typeof PASOS)[number];
 
@@ -324,4 +335,47 @@ export function agregarPrendas(db: Db, catalogoId: number, ids: number[]): numbe
 		);
 	});
 	return nuevas.length;
+}
+
+/** Los catálogos de los dos lados, para elegir uno al agregar desde Productos (EP2). */
+export const nombresDeCatalogos = (db: Db) =>
+	db
+		.select({ id: catalogo.id, nombre: catalogo.nombre, lado: catalogo.lado })
+		.from(catalogo)
+		.orderBy(asc(catalogo.orden), asc(catalogo.id))
+		.all();
+
+/**
+ * "Agregar a catálogo" con varias marcadas en Productos (EP2): por número de prenda y con `agregarPrendas`.
+ * Las que no existen se ignoran. Cuenta las que no entraron y por qué. null si el catálogo no existe.
+ */
+export function agregarPorNumero(db: Db, catalogoId: number, numeros: number[]) {
+	const c = db.select().from(catalogo).where(eq(catalogo.id, catalogoId)).get();
+	if (!c) return null;
+	const porNumero = new Map(
+		(numeros.length
+			? db
+					.select({ id: producto.id, numero: producto.numero, lado: producto.lado })
+					.from(producto)
+					.where(inArray(producto.numero, numeros))
+					.all()
+			: []
+		).map((p) => [p.numero, p])
+	);
+	// En el orden de la lista
+	const prendas = [...new Set(numeros)].flatMap((n) => porNumero.get(n) ?? []);
+	const otroLado = prendas.filter((p) => p.lado !== c.lado).length;
+	const agregadas = agregarPrendas(
+		db,
+		catalogoId,
+		prendas.map((p) => p.id)
+	)!;
+	return {
+		nombre: c.nombre,
+		lado: c.lado,
+		encontradas: prendas.length,
+		agregadas,
+		otroLado,
+		yaEstaban: prendas.length - otroLado - agregadas
+	};
 }

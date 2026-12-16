@@ -7,7 +7,7 @@
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
-	import { POR_PAGINA } from '#lib/tienda.ts';
+	import VerMas from '#lib/components/VerMas.svelte';
 
 	let { data } = $props();
 
@@ -99,21 +99,12 @@
 				</li>
 			{/each}
 		</ul>
-		{#if data.prendas.length < data.total}
-			<div class="mas">
-				<a
-					class="btn sec"
-					href={enlace({ ver: data.prendas.length + POR_PAGINA })}
-					data-sveltekit-reset="false"
-					data-sveltekit-replacestate
-				>
-					Ver más prendas
-				</a>
-				<p class="small muted">Mostrando {data.prendas.length} de {data.total}</p>
-			</div>
-		{:else}
-			<p class="fin small muted">Viste las {plural(data.total)}</p>
-		{/if}
+		<VerMas
+			mostradas={data.prendas.length}
+			total={data.total}
+			enlace={(ver) => enlace({ ver })}
+			fin="Viste las {plural(data.total)}"
+		/>
 	{:else}
 		<div class="vacio">
 			<span class="circulo" aria-hidden="true"><Icono nombre="percha" tamano={32} /></span>
@@ -202,16 +193,6 @@
 		gap: 24px 12px;
 		padding: 16px 16px 0;
 		list-style: none;
-	}
-	.mas {
-		display: grid;
-		gap: 8px;
-		padding: 24px 16px 0;
-		text-align: center;
-	}
-	.fin {
-		padding: 32px 16px 0;
-		text-align: center;
 	}
 	.vacio {
 		display: grid;

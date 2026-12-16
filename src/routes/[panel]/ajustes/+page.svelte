@@ -5,7 +5,6 @@
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
-	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, form } = $props();
@@ -54,6 +53,14 @@
 				minute: '2-digit'
 			})
 	);
+
+	// Con menos de 1 MB el porcentaje redondeado sería 0 %: se dice "menos de 0,1 %"
+	const porcentaje = (f: number) =>
+		f > 0 && f < 0.001
+			? 'menos de 0,1\u00a0%'
+			: `${(Math.round(f * 1000) / 10).toString().replace('.', ',')}\u00a0%`;
+	const cuantas = $derived(`${data.cuantasFotos} ${data.cuantasFotos === 1 ? 'foto' : 'fotos'}`);
+	const gb = (b: number) => `${(Math.round(b / 1e8) / 10).toString().replace('.', ',')}\u00a0GB`;
 
 	const ayuda = (campo: keyof typeof e & string, extra?: string) =>
 		[e[campo] ? `${campo}-error` : '', extra ?? ''].filter(Boolean).join(' ') || undefined;
@@ -203,30 +210,55 @@
 	<!-- #64, RA-15: R2 cobra desde 10 GB; el panel deja de aceptar fotos al 95 % -->
 	<section id="espacio" class="grupo" aria-labelledby="espacio-titulo">
 		<h2 id="espacio-titulo" class="t3">Espacio de fotos</h2>
-		{#if espacio}
-			<div>
-				<p>
-					<span class="fuerte num">{tamano(espacio.bytes)}</span>
-					<span class="muted">de 10 GB gratis</span>
-				</p>
-				<div class="barra" class:llena={espacio.estado !== 'bien'} aria-hidden="true">
-					<span style:width="{Math.min(100, espacio.fraccion * 100)}%"></span>
-				</div>
-				<p class="small">
-					{#if espacio.estado === 'lleno'}
-						<span class="fuerte">Lleno: no se aceptan fotos nuevas.</span> Borre fotos o prendas que ya
-						no use.
-					{:else}
-						Quedan <span class="fuerte num">{tamano(espacio.quedan)}</span>{espacio.estado ===
-						'aviso'
-							? '. Ya pasó del 80 %: conviene borrar fotos que no use.'
-							: '.'}
-					{/if}
-				</p>
+		{#if espacio && data.partes}
+			<p>
+				<span class="fuerte num">{porcentaje(espacio.fraccion)}</span>
+				<span class="muted">usado de 10 GB gratis</span>
+			</p>
+			<!-- El dibujo es aria-hidden: la leyenda de abajo dice lo mismo con palabras -->
+			<div class="grafico" data-estado={espacio.estado} aria-hidden="true">
+				{#each data.partes as p (p.nombre)}
+					<span class="parte {p.nombre}" style:width="{p.ancho}%"></span>
+				{/each}
 			</div>
+			<ul class="leyenda small">
+				{#if espacio.fotos !== null && espacio.respaldos !== null}
+					<li>
+						<span class="muestra fotos" data-estado={espacio.estado}></span>
+						<span>Fotos</span>
+						<span class="num">{tamano(espacio.fotos)} · {cuantas}</span>
+					</li>
+					<li>
+						<span class="muestra respaldos"></span>
+						<span>Respaldos</span>
+						<span class="num">{tamano(espacio.respaldos)}</span>
+					</li>
+				{:else}
+					<li>
+						<span class="muestra fotos" data-estado={espacio.estado}></span>
+						<span>Fotos y respaldos</span>
+						<span class="num">{tamano(espacio.bytes)}</span>
+					</li>
+				{/if}
+				<li>
+					<span class="muestra libre"></span>
+					<span>Libre</span>
+					<span class="num">{gb(espacio.quedan)}</span>
+				</li>
+			</ul>
+			{#if espacio.estado === 'lleno'}
+				<p class="small alerta">
+					<span class="fuerte">Lleno: no se aceptan fotos nuevas.</span> Borre fotos o prendas que ya
+					no use.
+				</p>
+			{:else if espacio.estado === 'aviso'}
+				<p class="small alerta">
+					<span class="fuerte">Ya pasó del 80 %:</span> conviene borrar fotos que no use.
+				</p>
+			{/if}
 			<p class="small muted">
-				Fotos y respaldos de la base. Cloudflare no cobra hasta 10 GB; antes de llegar, el panel
-				deja de aceptar fotos nuevas. Medido el {medido}; se mide cada hora.
+				Cloudflare no cobra hasta 10 GB; antes de llegar, el panel deja de aceptar fotos nuevas.
+				Medido el {medido}; se mide cada hora.
 			</p>
 		{:else}
 			<p class="small muted">
@@ -253,8 +285,6 @@
 			</button>
 		</form>
 	</section>
-
-	<NavPanel />
 </main>
 
 <style>
@@ -358,20 +388,61 @@
 	form:last-child .fila {
 		border-bottom: 0;
 	}
-	.barra {
-		height: 8px;
-		margin: 8px 0;
+	.grafico {
+		display: flex;
+		gap: 2px;
+		height: 16px;
+		margin: 4px 0;
 		border-radius: 2px;
-		background: var(--soft);
 		overflow: hidden;
 	}
-	.barra span {
-		display: block;
-		height: 100%;
+	.parte,
+	.muestra {
+		flex: none;
+		background: var(--soft);
+	}
+	.parte.libre {
+		flex: 1;
+	}
+	.fotos,
+	.usado {
 		background: var(--accent);
 	}
-	.barra.llena span {
+	.respaldos {
+		background: var(--muted);
+	}
+	[data-estado='aviso'] .fotos,
+	[data-estado='aviso'] .usado,
+	[data-estado='lleno'] .fotos,
+	[data-estado='lleno'] .usado,
+	.muestra.fotos:not([data-estado='bien']) {
 		background: var(--estado-agotado);
+	}
+	.leyenda {
+		display: grid;
+		gap: 6px;
+		max-width: 400px; /* en computadora, que el número no quede lejos de su nombre */
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.leyenda li {
+		display: grid;
+		grid-template-columns: 12px 1fr auto;
+		align-items: center;
+		gap: 8px;
+	}
+	.muestra {
+		width: 12px;
+		height: 12px;
+		border-radius: 2px;
+	}
+	.muestra.libre {
+		box-shadow: inset 0 0 0 1px var(--line);
+	}
+	.alerta {
+		padding-left: 10px;
+		border-left: 3px solid var(--estado-agotado);
 	}
 	.con-icono {
 		display: flex;

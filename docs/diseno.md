@@ -199,7 +199,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogos | Selector de lado, "Todo" fijo y bloqueado, lista con portada, cantidad, switch y arrastre | RA-07 |
 | Catálogo (crear / editar) | Portada con vista previa en tarjeta y destacado, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
 | Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), contraseña, cerrar sesión | RA-09, RI-01 |
-| Estados | Panel vacío, confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06 |
+| Estados | Vacíos con `EstadoVacio` (tabla de abajo), confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06, RV-06 |
 | Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" | RV-06, RV-08 |
 | Nueva venta (A11) | Búsqueda por número, prenda elegida con tallas y cantidad, precio automático, líneas con la promo aplicada, clienta, pago, fecha; guardar con total | RV-01 a RV-03 |
 | Ficha del artículo (A12, A13) | Pestaña "Ventas y existencias": cifras, existencias por talla con −/+, "Llegó mercadería", historial; hoja de movimiento con motivo y resultado | RV-07, RI-07 |
@@ -207,6 +207,23 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Etiquetas (A16) | Prendas marcadas con cantidad por talla y vista previa de la hoja carta | RA-14 |
 | Fotos y encuadre (A17, A18) | Cuadrícula con la principal marcada, "Subir varias", hoja de opciones; editor oscuro 4:5 con arrastre, zoom, girar, centrar, original | RIM-04 a RIM-06 |
 | Referencia y estado (A19) | Lado y tipo en botones, referencia con el siguiente número, estado disponible / apartada / por encargo | RA-11, RA-13 |
+
+#### Estados vacíos del panel (#114, D-060)
+
+Un solo componente, `EstadoVacio` (A7): ícono de la sección en un círculo `soft` de 72 px, título `t2`, una línea `muted` y una acción opcional que no se estira a todo el ancho. La variante `compacto` (círculo de 48 px, título `t3`) va dentro de una sección o del marco de un gráfico.
+
+| Caso | Qué se ve |
+|---|---|
+| Ventas sin ninguna venta (resumen e historial) | `EstadoVacio` con "Todavía no hay ventas" y "Anotar la primera venta"; el resumen no muestra el selector de periodo |
+| Periodo sin ventas (hay en otros) | El gráfico conserva título y eje; adentro, `compacto` con "Sin ventas esta semana / en diciembre / en 2026", "La última fue el 3 de noviembre." y "Ver el mes", "Ver el año" o "Ver el historial". Lo más vendido, Por catálogo y Pago se ocultan juntos; Tallas por acabarse y Cerca del regalo siguen igual |
+| Cifras sin ventas | Sin comparación si alguno de los dos tramos está vacío; Prendas dice "sin ventas" y Venta promedio "—" |
+| Prenda sin ventas (Ventas y existencias) | Las tres tarjetas; "Última" dice "Todavía no se vende" |
+| Productos sin ninguna prenda | `EstadoVacio` con "Agregar la primera prenda" |
+| Promos sin ninguna | `EstadoVacio` con "Crear una promo" |
+| Catálogos sin ninguno en un lado | `EstadoVacio` con "Crear un catálogo". Las filas ya no dicen "sin portada": la miniatura muestra el collage o la "O" |
+| Catálogo sin prendas | `compacto` con "Todavía no tiene prendas", "En la tienda no se muestra vacío." y "Agregar prendas" (el botón de abajo no se repite) |
+| Búsqueda sin resultados (Productos, Nueva venta, Agregar prendas, Historial) | Una línea: `No hay prendas con "x".` o `No hay ventas con "x".` y "Borrar la búsqueda" (en Agregar prendas no pierde lo marcado) |
+| Existencias sin movimientos | La línea "Todavía no hay movimientos." dentro de su sección |
 
 La barra inferior del panel pasa a 5 secciones: **Ventas · Productos · Catálogos · Promos · Ajustes**. En la tienda se suman las etiquetas de promo en tarjetas (rebaja tachada, 3×2, combo), los estados apartada / por encargo y la bolsa con descuentos por promo (RP-03, RT-15). La etiqueta física y la tabla de tipos están en la sección "Referencias y etiquetas" de las maquetas y en [etiquetado.md](etiquetado.md).
 
@@ -221,6 +238,8 @@ Se diseña primero para el celular, pero la tienda y el panel también se usan e
 | ≥ 1024 px | Menú arriba (Mujer, Hombre, Todo, Catálogos) con buscador por nombre o número; contenido hasta 1200 px; prendas en 4 columnas (5 en "Lo nuevo"); filtros fijos a la izquierda del catálogo; producto en dos columnas (galería con miniaturas + datos que no se mueven); la bolsa se abre como panel a la derecha | Menú lateral de 232 px; resumen de ventas completo sin deslizar; productos en tabla con selección múltiple (etiquetas, catálogo, ocultar); editar producto con fotos y datos lado a lado, arrastrar fotos desde la computadora; "Guardar" arriba |
 
 Hecho en la tienda (2026-12-14): contenido hasta 1200 px centrado con el fondo del lado a lo ancho (clase `.tienda` en `app.css`; la bolsa, hasta 720 px), prendas y catálogos en 3 columnas desde 768 px y 4 desde 1024 px, Mujer y Hombre lado a lado en Inicio, selector Mujer/Hombre de 420 px como máximo y producto en dos columnas desde 1024 px (galería fija a la izquierda). Falta el menú de arriba con buscador, los filtros a la izquierda, la bolsa como panel lateral y la portada a media pantalla.
+
+Hecho en el panel (2026-12-15, D-061, D-062 y D-063; #113 completo): desde 1024 px, menú lateral de 232 px con la marca arriba y la sección actual en `soft`, en todas las pantallas menos la entrada y la hoja de etiquetas. El contenido va a su derecha, alineado a la izquierda: listas y resumen hasta 1040 px; formularios, Catálogos y las prendas de un catálogo (se ordenan arrastrando) hasta 640 px. El botón de crear (`.fab`) pasa junto al título y las acciones de `BarraInferior` van al final del formulario. De 768 a 1023 px la barra sigue abajo y Productos, Promos e Historial van a dos columnas. A 375 px no cambia nada. Abajo del menú, "Ver la tienda" (pestaña nueva) y "Cerrar sesión"; en el celular siguen en las cabezas y en Ajustes. Sin barra ni botón flotante, desde 1024 px el layout quita el relleno de abajo de las páginas (D-062). EP1 y EP3 (D-062): el resumen de Ventas va en una cuadrícula de 12 columnas, solo con CSS (el orden del DOM no cambia): título, periodo y "+ Venta" en una fila; las 4 cifras en otra; el gráfico a todo el ancho y de 180 px; "Últimas ventas" (filas `FilaVenta`, no la tabla de la maqueta) a la izquierda y "Lo más vendido" a la derecha; regalo, catálogo, pago y tallas por acabarse llenan lo que quede, de 2 en 2 hasta 1279 px y de 4 en 4 desde 1280. Sin ventas en el periodo, el marco del gráfico sigue igual y las cajas ocupan el lugar de "Lo más vendido". Editar y crear producto llegan a 1040 px: fotos a la izquierda (cuadrícula de 3, se quedan a la vista al bajar) y datos a la derecha; la cabeza no se mueve y lleva el nombre de la prenda y "Guardar cambios" o "Crear producto" (el mismo formulario, con el mismo aviso de espera); la barra de abajo se oculta. Se pueden soltar varias fotos sobre la zona: siguen el camino de "Agregar fotos" y la zona dice "Arrastre fotos aquí o elija varias". EP2 (D-063): desde 1024 px Productos es una tabla con foto de 40 × 50, ref., nombre, catálogos, precio, existencias (solo con "Cantidades"; las − / + se abren encima, como el menú de la fila), estado ("Disponible" o la etiqueta de siempre) y visible; a 1024 px el nombre y los catálogos usan hasta dos renglones. En modo Etiquetas, la barra va arriba de la tabla en `surface` con borde `line`: "N seleccionadas", Cancelar, Imprimir etiquetas (la única en `accent`), el catálogo, Agregar a catálogo y Ocultar; en la maqueta la barra es `accent`, pero así el botón principal sigue siendo uno.
 
 Reglas que no cambian: un solo acento por lado, Hombre igual en claro y oscuro, botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
 
@@ -239,7 +258,7 @@ Reglas que no cambian: un solo acento por lado, Hombre igual en claro y oscuro, 
 
 - `src/app.css`: fuentes, primitivos, tokens claro/oscuro, juego por lado (`.lado-base`, `.lado-mujer`, `.lado-hombre`), tipografía (`.display`, `.t1`… `.price`), botones (`.btn`, `.btn.sec`, `.btn.peq`), campos (`.campo`, `.entrada`, `.error`) y `.promo`.
 - El tema se pone en `src/app.html` antes de pintar; `CambiarTema.svelte` es la luna/sol.
-- Componentes en `src/lib/components/`: `BarraSuperior` (atrás, migas y bolsa), `BarraInferior` (acción fija abajo, respeta la zona segura del iPhone), `TarjetaProducto` (foto 4:5, monograma si falta o no carga, agotado), `SelectorTalla` (radios reales, las agotadas tachadas y punteadas), `CambiarTema` e `Icono`.
+- Componentes en `src/lib/components/`: `BarraSuperior` (atrás, migas y bolsa), `BarraInferior` (acción fija abajo, respeta la zona segura del iPhone; con `panel`, desde 1024 px va al final del formulario), `TarjetaProducto` (foto 4:5, monograma si falta o no carga, agotado), `SelectorTalla` (radios reales, las agotadas tachadas y punteadas), `CambiarTema` e `Icono`.
 - Botón desactivado: fondo transparente con borde punteado y texto `muted`, como las tallas agotadas. No va `muted` sobre `soft` (regla 11).
 - `/componentes` muestra todo en los tres lados, solo con `npm run dev` (en producción da 404).
 

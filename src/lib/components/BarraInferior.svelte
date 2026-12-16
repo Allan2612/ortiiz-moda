@@ -2,11 +2,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	let { children }: { children: Snippet } = $props();
+	// panel: desde 1024 px deja de ser fija y va al final del formulario, a su ancho (D-061). La tienda no la pasa.
+	let { children, panel = false }: { children: Snippet; panel?: boolean } = $props();
 </script>
 
-<div class="espacio" aria-hidden="true"></div>
-<div class="barra">{@render children()}</div>
+<div class="espacio" class:panel aria-hidden="true"></div>
+<div class="barra" class:panel>{@render children()}</div>
 
 <style>
 	/* Reserva el alto de la barra para que no tape el final de la página */
@@ -31,6 +32,14 @@
 		}
 		.barra > :global(*) {
 			max-width: 420px;
+		}
+	}
+	@media (min-width: 1024px) {
+		.espacio.panel {
+			display: none;
+		}
+		.barra.panel {
+			position: static;
 		}
 	}
 </style>

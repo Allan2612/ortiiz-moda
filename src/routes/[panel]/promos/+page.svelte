@@ -5,8 +5,8 @@
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
+	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { precio } from '#lib/precio.ts';
 
 	let { data, form } = $props();
@@ -46,9 +46,13 @@
 	<p class="aviso small" role="status">{form?.error ?? aviso}</p>
 
 	{#if grupos.length === 0}
-		<p class="vacio muted">
-			Todavía no hay promos. Cree una con 3×2, combo, rebaja o un regalo por cantidad.
-		</p>
+		<EstadoVacio
+			icono="regalo"
+			titulo="Todavía no hay promos"
+			texto="Cree una con 3×2, combo, rebaja o un regalo por cantidad."
+		>
+			<a class="btn" href="{panel}/promos/nueva">Crear una promo</a>
+		</EstadoVacio>
 	{/if}
 
 	{#each grupos as g (g.id)}
@@ -101,7 +105,6 @@
 	{/each}
 
 	<a class="fab" href="{panel}/promos/nueva"><Icono nombre="mas" tamano={18} />Promo</a>
-	<NavPanel />
 </main>
 
 <style>
@@ -128,6 +131,16 @@
 	.lista {
 		list-style: none;
 		border-top: 1px solid var(--line);
+	}
+	/* Desde 768 px, en dos columnas (D-061) */
+	@media (min-width: 768px) {
+		.lista {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.fila:nth-child(odd) {
+			border-right: 1px solid var(--line);
+		}
 	}
 	.fila {
 		display: flex;
@@ -174,8 +187,5 @@
 		color: var(--muted);
 		font-size: 12px;
 		line-height: 16px;
-	}
-	.vacio {
-		padding: 16px;
 	}
 </style>

@@ -2,40 +2,43 @@ import { fail, redirect } from '@sveltejs/kit';
 import type { Cambio } from '#lib/inventario.ts';
 import { configS3 } from '#lib/server/almacen.ts';
 import { modoInventario } from '#lib/server/ajustes.ts';
+import { agregarPorNumero, nombresDeCatalogos } from '#lib/server/catalogos.ts';
 import { base } from '#lib/server/db/index.ts';
 import { borrarObjeto, borrarProducto } from '#lib/server/fotos.ts';
 import {
 	ajustarExistencia,
 	buscarPorNumero,
 	cambiarVisible,
-	contar,
 	duplicarProducto,
-	filtrar,
 	FILTROS,
-	listarProductos,
+	listaDelPanel,
+	ocultarPrendas,
 	resumenParaBorrar,
-	vencidos,
 	type Filtro
 } from '#lib/server/productos.ts';
+import { leerPedido } from '#lib/etiquetas.ts';
 import { referencia } from '#lib/referencia.ts';
 
 export function load({ url }) {
 	const q = url.searchParams.get('q') ?? '';
 	const f = url.searchParams.get('filtro');
 	const filtro: Filtro = FILTROS.includes(f as Filtro) ? (f as Filtro) : 'todos';
-	const todos = listarProductos(base());
+	const { vencidos, ...lista } = listaDelPanel(base(), q, filtro, url.searchParams.get('ver'));
 	const borrar = Number(url.searchParams.get('borrar'));
 	return {
 		q,
 		filtro,
-		cuentas: contar(todos),
-		vencidos: vencidos(todos).map((p) => ({
+		...lista,
+		vencidos: vencidos.map((p) => ({
 			numero: p.numero,
 			nombre: p.nombre,
 			referencia: p.referencia
 		})),
-		productos: filtrar(todos, q, filtro),
+		// Modo etiquetas: lo ya marcado viene en la URL (n=…) al tocar "Ver más", buscar o filtrar (#112)
+		marcadas: leerPedido(url.searchParams).numeros,
 		borrar: borrar ? resumenParaBorrar(base(), borrar) : null,
+		// Para "Agregar a catálogo" con las marcadas (EP2)
+		catalogos: url.searchParams.get('marcar') === '1' ? nombresDeCatalogos(base()) : [],
 		modo: modoInventario(base())
 	};
 }
@@ -45,6 +48,35 @@ async function leer(request: Request) {
 	const datos = await request.formData();
 	const numero = Number(datos.get('numero'));
 	return { datos, numero: Number.isInteger(numero) && numero > 0 ? numero : null };
+}
+
+/**
+ * Lo marcado que llega del formulario (n=…, frontera de confianza): enteros positivos y sin repetir.
+ * Los que no existen los ignora la base.
+ */
+const marcadasDe = (datos: FormData) =>
+	[...new Set(datos.getAll('n').map(Number))].filter((n) => Number.isInteger(n) && n > 0);
+
+const SIN_MARCAR = 'Marque al menos una prenda.';
+const NOMBRE = { mujer: 'Mujer', hombre: 'Hombre' } as const;
+
+/** "Se agregaron 3 prendas a "Básicos". 2 de Hombre no se agregaron a un catálogo de Mujer. 1 ya estaba." */
+function avisoAgregar(r: NonNullable<ReturnType<typeof agregarPorNumero>>) {
+	const otro = NOMBRE[r.lado === 'mujer' ? 'hombre' : 'mujer'];
+	return [
+		r.agregadas === 0
+			? `No se agregó ninguna prenda a "${r.nombre}".`
+			: r.agregadas === 1
+				? `Se agregó 1 prenda a "${r.nombre}".`
+				: `Se agregaron ${r.agregadas} prendas a "${r.nombre}".`,
+		r.otroLado === 1 && `1 de ${otro} no se agregó a un catálogo de ${NOMBRE[r.lado]}.`,
+		r.otroLado > 1 &&
+			`${r.otroLado} de ${otro} no se agregaron a un catálogo de ${NOMBRE[r.lado]}.`,
+		r.yaEstaban === 1 && '1 ya estaba.',
+		r.yaEstaban > 1 && `${r.yaEstaban} ya estaban.`
+	]
+		.filter(Boolean)
+		.join(' ');
 }
 
 /** Vuelve a la lista con la misma búsqueda y filtro (vienen en la URL de la acción). */
@@ -91,6 +123,29 @@ export const actions = {
 			numero,
 			aviso: `Talla ${talla}: ${n === null ? 'sin contar' : n === 0 ? 'agotada' : n}`
 		};
+	},
+
+	// Con varias marcadas (EP2). La página vuelve en el modo Etiquetas con las mismas marcadas (marcadas),
+	// para seguir con otra acción; la acción va a la URL de la lista con marcar=1.
+	ocultar: async ({ request }) => {
+		const marcadas = marcadasDe(await request.formData());
+		const n = ocultarPrendas(base(), marcadas);
+		if (!n) return fail(400, { error: SIN_MARCAR, marcadas });
+		return { aviso: n === 1 ? 'Se ocultó 1 prenda.' : `Se ocultaron ${n} prendas.`, marcadas };
+	},
+
+	agregar: async ({ request }) => {
+		const datos = await request.formData();
+		const marcadas = marcadasDe(datos);
+		const id = Number(datos.get('catalogo'));
+		if (!marcadas.length) return fail(400, { error: SIN_MARCAR, marcadas });
+		if (!Number.isInteger(id) || id <= 0) {
+			return fail(400, { error: 'Elija un catálogo.', marcadas });
+		}
+		const r = agregarPorNumero(base(), id, marcadas);
+		if (!r) return fail(400, { error: 'No se encontró el catálogo.', marcadas });
+		if (!r.encontradas) return fail(400, { error: SIN_MARCAR, marcadas });
+		return { aviso: avisoAgregar(r), marcadas };
 	},
 
 	duplicar: async ({ request, url }) => {

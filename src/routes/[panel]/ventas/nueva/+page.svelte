@@ -287,7 +287,19 @@
 						{/each}
 					</ul>
 				{:else}
-					<p class="small muted">No hay prendas con "{q.trim()}".</p>
+					<p class="small">
+						No hay prendas con "{q.trim()}".
+						<button
+							type="button"
+							class="lnk"
+							onclick={() => {
+								q = '';
+								buscador?.focus();
+							}}
+						>
+							Borrar la búsqueda
+						</button>
+					</p>
 				{/if}
 			{/if}
 		{/if}
@@ -414,7 +426,7 @@
 			{#if error}<p id="error-venta" class="error" role="alert" tabindex="-1">{error}</p>{/if}
 		</section>
 
-		<BarraInferior>
+		<BarraInferior panel>
 			<button class="btn" disabled={enviando || !lineas.length || !!errorDescuento}>
 				{enviando ? 'Guardando…' : `Guardar venta · ${formato(cuenta.total)}`}
 			</button>
