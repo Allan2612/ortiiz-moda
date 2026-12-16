@@ -239,6 +239,8 @@ Se diseña primero para el celular, pero la tienda y el panel también se usan e
 
 Hecho en la tienda (2026-12-14): contenido hasta 1200 px centrado con el fondo del lado a lo ancho (clase `.tienda` en `app.css`; la bolsa, hasta 720 px), prendas y catálogos en 3 columnas desde 768 px y 4 desde 1024 px, Mujer y Hombre lado a lado en Inicio, selector Mujer/Hombre de 420 px como máximo y producto en dos columnas desde 1024 px (galería fija a la izquierda). Falta el menú de arriba con buscador, los filtros a la izquierda, la bolsa como panel lateral y la portada a media pantalla.
 
+Hecho en el panel (2026-12-15, D-061): desde 1024 px, menú lateral de 232 px con la marca arriba y la sección actual en `soft`, en todas las pantallas menos la entrada y la hoja de etiquetas. El contenido va a su derecha, alineado a la izquierda: listas y resumen hasta 1040 px; formularios, Catálogos y las prendas de un catálogo (se ordenan arrastrando) hasta 640 px. El botón de crear (`.fab`) pasa junto al título y las acciones de `BarraInferior` van al final del formulario. De 768 a 1023 px la barra sigue abajo y Productos, Promos e Historial van a dos columnas (desde 1024 px también, hasta que Productos sea tabla). A 375 px no cambia nada. Falta EP1 (el resumen de Ventas sin deslizar), EP2 (Productos en tabla con selección múltiple) y EP3 (editar producto con fotos y datos lado a lado, arrastrar fotos y "Guardar" arriba).
+
 Reglas que no cambian: un solo acento por lado, Hombre igual en claro y oscuro, botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
 
 | Pantalla | Qué tiene | Req. |
@@ -256,7 +258,7 @@ Reglas que no cambian: un solo acento por lado, Hombre igual en claro y oscuro, 
 
 - `src/app.css`: fuentes, primitivos, tokens claro/oscuro, juego por lado (`.lado-base`, `.lado-mujer`, `.lado-hombre`), tipografía (`.display`, `.t1`… `.price`), botones (`.btn`, `.btn.sec`, `.btn.peq`), campos (`.campo`, `.entrada`, `.error`) y `.promo`.
 - El tema se pone en `src/app.html` antes de pintar; `CambiarTema.svelte` es la luna/sol.
-- Componentes en `src/lib/components/`: `BarraSuperior` (atrás, migas y bolsa), `BarraInferior` (acción fija abajo, respeta la zona segura del iPhone), `TarjetaProducto` (foto 4:5, monograma si falta o no carga, agotado), `SelectorTalla` (radios reales, las agotadas tachadas y punteadas), `CambiarTema` e `Icono`.
+- Componentes en `src/lib/components/`: `BarraSuperior` (atrás, migas y bolsa), `BarraInferior` (acción fija abajo, respeta la zona segura del iPhone; con `panel`, desde 1024 px va al final del formulario), `TarjetaProducto` (foto 4:5, monograma si falta o no carga, agotado), `SelectorTalla` (radios reales, las agotadas tachadas y punteadas), `CambiarTema` e `Icono`.
 - Botón desactivado: fondo transparente con borde punteado y texto `muted`, como las tallas agotadas. No va `muted` sobre `soft` (regla 11).
 - `/componentes` muestra todo en los tres lados, solo con `npm run dev` (en producción da 404).
 
