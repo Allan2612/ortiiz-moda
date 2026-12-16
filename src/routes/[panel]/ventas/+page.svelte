@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
+	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import FilaVenta from '#lib/components/FilaVenta.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
@@ -35,6 +36,21 @@
 					.toLocaleDateString('es-CR', { month: 'short', timeZone: 'UTC' })
 					.replace('.', '')
 			: fechaCorta(clave);
+	// Periodo sin ventas (hay en otros): el marco del gráfico lo dice y lleva a la última (#114)
+	const sinVentas = $derived(
+		data.periodo === 'semana'
+			? 'Sin ventas esta semana'
+			: `Sin ventas en ${data.periodo === 'mes' ? r.nombre.toLowerCase() : r.nombre}`
+	);
+	const ultima = $derived(
+		data.ultimaVenta &&
+			new Date(`${data.ultimaVenta}T12:00:00Z`).toLocaleDateString('es-CR', {
+				day: 'numeric',
+				month: 'long',
+				year: data.ultimaVenta.slice(0, 4) === data.rango.hasta.slice(0, 4) ? undefined : 'numeric',
+				timeZone: 'UTC'
+			})
+	);
 	const max = $derived(Math.max(...data.barras.map((b) => b.total)));
 	const mayor = $derived(data.barras.find((b) => b.total === max));
 	let elegida = $state<number | null>(null);
@@ -51,9 +67,7 @@
 </svelte:head>
 
 {#snippet cambio(n: number | null)}
-	{#if n === null}
-		<p class="xs muted">sin ventas {r.antes === 'la semana pasada' ? r.antes : `en ${r.antes}`}</p>
-	{:else}
+	{#if n !== null}
 		<p class="delta" class:baja={n < 0}>
 			<span aria-hidden="true">{n < 0 ? '▼' : '▲'}</span>
 			<span class="solo-lectores">{n < 0 ? 'Baja' : 'Sube'}</span>
@@ -75,13 +89,13 @@
 	<p class="aviso small" role="status">{aviso}</p>
 
 	{#if data.ultimas.length === 0}
-		<div class="vacio">
-			<p class="t2">Todavía no hay ventas</p>
-			<p class="muted">
-				Anote cada venta con el número de la etiqueta: toma unos segundos y aquí verá qué se vende.
-			</p>
+		<EstadoVacio
+			icono="grafico"
+			titulo="Todavía no hay ventas"
+			texto="Anote cada venta con el número de la etiqueta: toma unos segundos y aquí verá qué se vende."
+		>
 			<a class="btn" href="{panel}/ventas/nueva">Anotar la primera venta</a>
-		</div>
+		</EstadoVacio>
 	{:else}
 		<nav class="seg" aria-label="Periodo">
 			{#each periodos as p (p.valor)}
@@ -106,13 +120,17 @@
 				<p class="xs muted">Prendas</p>
 				<p class="valor num">{data.ahora.prendas}</p>
 				<p class="xs muted">
-					en {data.ahora.ventas}
-					{data.ahora.ventas === 1 ? 'venta' : 'ventas'}
+					{#if data.ahora.ventas}
+						en {data.ahora.ventas}
+						{data.ahora.ventas === 1 ? 'venta' : 'ventas'}
+					{:else}
+						sin ventas
+					{/if}
 				</p>
 			</div>
 			<div class="cifra">
 				<p class="xs muted">Venta promedio</p>
-				<p class="valor num">{precio(data.ahora.promedio)}</p>
+				<p class="valor num">{data.ahora.ventas ? precio(data.ahora.promedio) : '—'}</p>
 				{@render cambio(data.cambio.promedio)}
 			</div>
 			<div class="cifra">
@@ -145,24 +163,48 @@
 					{/if}
 				</p>
 			</div>
-			<ul class="barras" onmouseleave={() => (elegida = null)}>
-				{#each data.barras as b, i (b.clave)}
-					<li>
-						<button
-							type="button"
-							class="barra"
-							class:cero={b.total === 0}
-							class:elegida={elegida === i}
-							style="height: {max ? Math.max((b.total / max) * 100, 2) : 2}%"
-							aria-label="{etiqueta(b.clave)}: {precio(b.total)}"
-							onmouseenter={() => (elegida = i)}
-							onfocus={() => (elegida = i)}
-							onblur={() => (elegida = null)}
-							onclick={() => (elegida = i)}
-						></button>
-					</li>
-				{/each}
-			</ul>
+			{#if data.ahora.ventas === 0}
+				<div class="marco">
+					<EstadoVacio
+						compacto
+						icono="grafico"
+						titulo={sinVentas}
+						texto={ultima ? `La última fue el ${ultima}.` : undefined}
+					>
+						{#if data.hacia === 'historial'}
+							<a class="lnk" href="{panel}/ventas/historial">Ver el historial</a>
+						{:else if data.hacia}
+							<a
+								class="lnk"
+								href="?periodo={data.hacia}"
+								data-sveltekit-replacestate
+								data-sveltekit-reset="false"
+							>
+								{data.hacia === 'mes' ? 'Ver el mes' : 'Ver el año'}
+							</a>
+						{/if}
+					</EstadoVacio>
+				</div>
+			{:else}
+				<ul class="barras" onmouseleave={() => (elegida = null)}>
+					{#each data.barras as b, i (b.clave)}
+						<li>
+							<button
+								type="button"
+								class="barra"
+								class:cero={b.total === 0}
+								class:elegida={elegida === i}
+								style="height: {max ? Math.max((b.total / max) * 100, 2) : 2}%"
+								aria-label="{etiqueta(b.clave)}: {precio(b.total)}"
+								onmouseenter={() => (elegida = i)}
+								onfocus={() => (elegida = i)}
+								onblur={() => (elegida = null)}
+								onclick={() => (elegida = i)}
+							></button>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 			<div class="eje xs muted" aria-hidden="true">
 				<span>{etiqueta(data.barras[0].clave)}</span>
 				<span>{etiqueta(data.barras.at(-1)!.clave)}</span>
@@ -310,12 +352,6 @@
 		width: 44px;
 		height: 44px;
 	}
-	.vacio {
-		display: grid;
-		gap: 12px;
-		justify-items: start;
-		padding: 32px 16px;
-	}
 	.seg {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
@@ -412,6 +448,12 @@
 		height: 100%;
 		display: flex;
 		align-items: flex-end;
+	}
+	.marco {
+		display: grid;
+		place-items: center;
+		min-height: 120px;
+		border-bottom: 1px solid var(--line);
 	}
 	.barra {
 		width: 100%;

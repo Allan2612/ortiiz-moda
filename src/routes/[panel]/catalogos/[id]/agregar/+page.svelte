@@ -79,7 +79,17 @@
 				Todas las prendas de {data.lado === 'mujer' ? 'Mujer' : 'Hombre'} ya están en este catálogo.
 			</p>
 		{:else if data.total === 0}
-			<p class="vacio muted">Ninguna prenda coincide con "{data.q}".</p>
+			<!-- Borrar la búsqueda conserva lo marcado: aquí no hay casillas a la vista, todo va en la URL -->
+			<p class="vacio small">
+				No hay prendas con "{data.q}".
+				<a
+					class="lnk"
+					href="?{elegidas.map((id) => `producto=${id}`).join('&')}"
+					onclick={() => (q = '')}
+				>
+					Borrar la búsqueda
+				</a>
+			</p>
 		{/if}
 		<ul class="lista">
 			{#each data.prendas as p (p.id)}

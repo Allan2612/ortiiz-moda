@@ -5,7 +5,7 @@ import { abrir } from './db/conexion';
 import { ajuste, producto, promo } from './db/schema';
 import { sembrar, type DatosCatalogo } from './db/seed';
 import { buscarPorNumero } from './productos';
-import { cercaDelRegalo, rango, resumenVentas, ventasDePrenda } from './resumen';
+import { cercaDelRegalo, haciaUltima, rango, resumenVentas, ventasDePrenda } from './resumen';
 import { anularVenta, registrarVenta, type ValoresVenta } from './ventas';
 
 const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
@@ -117,6 +117,34 @@ describe('resumen de ventas (RV-06)', () => {
 		const r = resumenVentas(db, 'ano', HOY);
 		expect(r.barras.map((b) => b.total)).toEqual([0, 0, 3500, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 		expect(r.cambio.total).toBeNull();
+	});
+
+	it('sin ventas en el tramo de ahora no se compara (ni "▼ 100 %") y dice cuál fue la última', () => {
+		const db = base();
+		vender(db, 1, '2026-11-03');
+		anularVenta(db, vender(db, 2, '2026-11-10').id); // la anulada no es la última
+		const r = resumenVentas(db, 'mes', HOY);
+		expect(r.ahora.ventas).toBe(0);
+		expect(r.cambio).toEqual({ total: null, promedio: null });
+		expect(r.ultimaVenta).toBe('2026-11-03');
+		expect(r.hacia).toBe('ano');
+		expect(r.top).toEqual([]);
+	});
+
+	it('sin ninguna venta (o solo anuladas) no hay última', () => {
+		const db = base();
+		expect(resumenVentas(db, 'mes', HOY)).toMatchObject({ ultimaVenta: null, hacia: null });
+		anularVenta(db, vender(db, 1, HOY).id);
+		expect(resumenVentas(db, 'semana', HOY)).toMatchObject({ ultimaVenta: null, hacia: null });
+	});
+
+	it('el aviso de un periodo vacío lleva al mes, al año o al historial', () => {
+		expect(haciaUltima('2026-12-02', HOY)).toBe('mes');
+		expect(haciaUltima('2026-11-03', HOY)).toBe('ano');
+		expect(haciaUltima('2025-06-15', HOY)).toBe('historial');
+		// Fin de año: unos días antes, pero de otro año
+		expect(haciaUltima('2026-12-28', '2027-01-03')).toBe('historial');
+		expect(haciaUltima('2026-01-01', '2026-12-31')).toBe('ano');
 	});
 
 	it('tallas por acabarse: con 1 a 3 unidades, de lo vendido en el periodo (modo cantidades)', () => {

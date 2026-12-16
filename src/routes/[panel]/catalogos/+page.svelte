@@ -6,6 +6,7 @@
 	import { refreshAll } from '$app/navigation';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
+	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { arrastrar, moverEn } from '#lib/ordenar.ts';
@@ -100,9 +101,13 @@
 	</div>
 
 	{#if lista.length === 0}
-		<p class="vacio muted">
-			Todavía no hay catálogos de {data.lado === 'mujer' ? 'Mujer' : 'Hombre'}.
-		</p>
+		<EstadoVacio
+			icono="cuadros"
+			titulo="Todavía no hay catálogos de {data.lado === 'mujer' ? 'Mujer' : 'Hombre'}"
+			texto="Cree uno para agrupar las prendas en la tienda."
+		>
+			<a class="btn" href="{panel}/catalogos/nuevo?lado={data.lado}">Crear un catálogo</a>
+		</EstadoVacio>
 	{/if}
 
 	<ul class="lista" bind:this={ul}>
@@ -138,7 +143,7 @@
 						<span class="t3 nombre">{c.nombre}</span>
 						<span class="meta">
 							{#if !visible}<span class="tag">Oculto</span>{/if}<span class="num">{c.prendas}</span>
-							{c.prendas === 1 ? 'prenda' : 'prendas'}{c.portada ? '' : ' · sin portada'}
+							{c.prendas === 1 ? 'prenda' : 'prendas'}
 						</span>
 					</span>
 				</a>
@@ -322,7 +327,6 @@
 		font-size: 12px;
 		line-height: 16px;
 	}
-	.vacio,
 	.pista {
 		padding: 16px;
 	}

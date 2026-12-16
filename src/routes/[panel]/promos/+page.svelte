@@ -5,6 +5,7 @@
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
+	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { precio } from '#lib/precio.ts';
@@ -46,9 +47,13 @@
 	<p class="aviso small" role="status">{form?.error ?? aviso}</p>
 
 	{#if grupos.length === 0}
-		<p class="vacio muted">
-			Todavía no hay promos. Cree una con 3×2, combo, rebaja o un regalo por cantidad.
-		</p>
+		<EstadoVacio
+			icono="regalo"
+			titulo="Todavía no hay promos"
+			texto="Cree una con 3×2, combo, rebaja o un regalo por cantidad."
+		>
+			<a class="btn" href="{panel}/promos/nueva">Crear una promo</a>
+		</EstadoVacio>
 	{/if}
 
 	{#each grupos as g (g.id)}
@@ -174,8 +179,5 @@
 		color: var(--muted);
 		font-size: 12px;
 		line-height: 16px;
-	}
-	.vacio {
-		padding: 16px;
 	}
 </style>
