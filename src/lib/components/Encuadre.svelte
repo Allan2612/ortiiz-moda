@@ -10,13 +10,19 @@
 		fuente,
 		inicial,
 		onlisto,
-		oncerrar
+		oncerrar,
+		proporcion = 1.25,
+		donde = 'la tarjeta de la tienda'
 	}: {
 		/** URL (blob:) del original */
 		fuente: string;
 		inicial: Ajuste;
 		onlisto: (a: Ajuste) => void;
 		oncerrar: () => void;
+		/** Alto del marco sobre su ancho: 1.25 es 4:5 (#151) */
+		proporcion?: number;
+		/** Dónde se ve la foto, para la muestra y el lector de pantalla */
+		donde?: string;
 	} = $props();
 
 	// svelte-ignore state_referenced_locally
@@ -24,14 +30,15 @@
 	let ancho = $state(0);
 	let alto = $state(0);
 	let W = $state(0);
-	const H = $derived(W * 1.25);
+	const H = $derived(W * proporcion);
 	const listo = $derived(ancho > 0 && W > 0);
 
 	const estilo = (w: number) => {
-		const s = estiloVista(ancho, alto, a, w, w * 1.25);
+		const s = estiloVista(ancho, alto, a, w, w * proporcion);
 		return `width:${s.width};height:${s.height};left:${s.left};top:${s.top};transform:${s.transform}`;
 	};
-	const poner = (cambio: Partial<Ajuste>) => (a = normalizar(ancho, alto, { ...a, ...cambio }));
+	const poner = (cambio: Partial<Ajuste>) =>
+		(a = normalizar(ancho, alto, { ...a, ...cambio }, proporcion));
 
 	// Arrastrar con un dedo mueve; con dos, la distancia entre ellos acerca o aleja
 	const dedos = new Map<number, { x: number; y: number }>();
@@ -107,7 +114,7 @@
 		bind:clientWidth={W}
 		style:height="{H}px"
 		role="application"
-		aria-label="Foto en el marco de la tarjeta. Las flechas la mueven; más y menos acercan."
+		aria-label="Foto en el marco de {donde}. Las flechas la mueven; más y menos acercan."
 		aria-describedby="encuadre-ayuda"
 		tabindex="0"
 		onpointerdown={bajar}
@@ -125,7 +132,7 @@
 				const img = e.currentTarget as HTMLImageElement;
 				ancho = img.naturalWidth;
 				alto = img.naturalHeight;
-				a = normalizar(ancho, alto, a);
+				a = normalizar(ancho, alto, a, proporcion);
 			}}
 		/>
 		<span class="tercios" aria-hidden="true"></span>
@@ -162,10 +169,10 @@
 	</div>
 
 	<div class="muestra">
-		<div class="tarjeta" aria-hidden="true">
+		<div class="tarjeta" aria-hidden="true" style:height="{64 * proporcion}px">
 			{#if listo}<img src={fuente} alt="" style={estilo(64)} />{/if}
 		</div>
-		<p class="small muted">Así se ve en la tarjeta de la tienda</p>
+		<p class="small muted">Así se ve en {donde}</p>
 	</div>
 </dialog>
 
@@ -283,7 +290,6 @@
 		position: relative;
 		flex: none;
 		width: 64px;
-		height: 80px;
 		overflow: hidden;
 		border-radius: 2px;
 		background: var(--soft);

@@ -10,6 +10,9 @@ export const GIROS = [0, 90, 180, 270];
 /** La foto horneada: grande para el detalle y la vista previa al compartir, mini para las tarjetas */
 export const VISTA = { ancho: 1200, alto: 1500 };
 export const VISTA_MINI = { ancho: 480, alto: 600 };
+/** La foto de Mujer y Hombre en Inicio (#151): 2:1, nítida en computadora; la mini para el celular */
+export const VISTA_LADO = { ancho: 1600, alto: 800 };
+export const VISTA_LADO_MINI = { ancho: 800, alto: 400 };
 export const SIN_AJUSTE: Ajuste = { x: 0.5, y: 0.5, zoom: 1, giro: 0 };
 
 const entre = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -28,12 +31,15 @@ export function colocar(ancho: number, alto: number, a: Ajuste, W: number, H: nu
 	return { escala, dw, dh, izq, arr };
 }
 
-/** El mismo ajuste con x e y donde de verdad quedan (al mover o alejar, la foto no deja huecos). */
-export function normalizar(ancho: number, alto: number, a: Ajuste): Ajuste {
+/**
+ * El mismo ajuste con x e y donde de verdad quedan (al mover o alejar, la foto no deja huecos), en un
+ * marco de alto `proporcion` × el ancho: 1.25 es la tarjeta 4:5, 0.5 la foto de un lado en Inicio (#151).
+ */
+export function normalizar(ancho: number, alto: number, a: Ajuste, proporcion = 1.25): Ajuste {
 	const giro = (((Math.round(a.giro / 90) * 90) % 360) + 360) % 360;
 	const zoom = entre(a.zoom, 1, ZOOM_MAX);
-	const c = colocar(ancho, alto, { ...a, giro, zoom }, 4, 5);
-	return { x: (2 - c.izq) / c.dw, y: (2.5 - c.arr) / c.dh, zoom, giro };
+	const c = colocar(ancho, alto, { ...a, giro, zoom }, 1, proporcion);
+	return { x: (0.5 - c.izq) / c.dw, y: (proporcion / 2 - c.arr) / c.dh, zoom, giro };
 }
 
 /** Estilo del <img> (sin girar) dentro de un marco de W × H con overflow oculto. */

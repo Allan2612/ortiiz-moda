@@ -9,7 +9,7 @@
 	import { leerEncuadre, normalizar, SIN_AJUSTE, type Ajuste } from '#lib/encuadre.ts';
 	import { FOTO_INVALIDA, hornear, subirFoto, subirPar } from '#lib/imagen.ts';
 	import { MAX_FOTOS, miniDe } from '#lib/producto.ts';
-	import Encuadre from './Encuadre.svelte';
+	import Encuadre from '#lib/components/Encuadre.svelte';
 
 	type Foto = {
 		id: number;

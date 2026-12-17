@@ -2,29 +2,23 @@
      collage de sus prendas; si tampoco hay fotos (o no cargan), una portada tipográfica. Nunca una imagen rota. -->
 <script lang="ts">
 	import { PUBLIC_IMG_URL } from '$app/env/public';
-	import { posicion, type Foco } from '#lib/foco.ts';
-	import { miniDe } from '#lib/producto.ts';
-	import Icono from './Icono.svelte';
+	import { ANCHO_TARJETA, juego, miniDe } from '#lib/producto.ts';
 
 	let {
 		href,
 		nombre,
 		prendas,
 		portada,
-		foco = null,
 		collage = [],
 		eyebrow,
-		grande = false,
 		cargar = 'lazy'
 	}: {
 		href: string;
 		nombre: string;
 		prendas: number;
 		portada: string | null;
-		foco?: Foco | null;
 		collage?: string[];
 		eyebrow?: string;
-		grande?: boolean;
 		cargar?: 'lazy' | 'eager';
 	} = $props();
 
@@ -33,14 +27,15 @@
 	const conFoto = $derived(!rota && !!PUBLIC_IMG_URL && (!!portada || collage.length > 0));
 </script>
 
-<a class="cov" class:grande class:tipo={!conFoto} {href}>
+<a class="cov" class:tipo={!conFoto} {href}>
 	{#if conFoto && portada}
 		<!-- alt vacío: el nombre del catálogo ya está en el enlace -->
 		<img
-			src={url(grande ? portada : miniDe(portada))}
+			src={url(miniDe(portada))}
+			srcset={juego(url(portada))}
+			sizes={ANCHO_TARJETA}
 			alt=""
 			loading={cargar}
-			style:object-position={posicion(foco)}
 			onerror={() => (rota = true)}
 		/>
 	{:else if conFoto}
@@ -56,9 +51,6 @@
 		<p class="nm">{nombre}</p>
 		<p class="ct">{prendas} {prendas === 1 ? 'prenda' : 'prendas'}</p>
 	</div>
-	{#if grande}<span class="circ" aria-hidden="true">
-			<Icono nombre="flecha" tamano={18} />
-		</span>{/if}
 </a>
 
 <style>
@@ -130,32 +122,6 @@
 		font-size: 12px;
 		line-height: 16px;
 	}
-	.grande {
-		aspect-ratio: 4 / 3;
-		grid-column: span 2;
-	}
-	.grande .nm {
-		font-size: 38px;
-		line-height: 40px;
-	}
-	.grande .ov {
-		left: 16px;
-		right: 64px;
-		bottom: 16px;
-	}
-	.circ {
-		position: absolute;
-		right: 14px;
-		bottom: 14px;
-		z-index: 1;
-		display: grid;
-		place-items: center;
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		background: color-mix(in srgb, var(--foto-texto) 22%, transparent);
-		backdrop-filter: blur(6px);
-	}
 	/* Tipográfica: ink sobre soft (regla 11), sin degradado */
 	.tipo {
 		display: grid;
@@ -174,11 +140,6 @@
 	.tipo .eyebrow,
 	.tipo .ct {
 		opacity: 1;
-	}
-	.tipo .circ {
-		background: none;
-		box-shadow: inset 0 0 0 1px var(--line);
-		backdrop-filter: none;
 	}
 	.regla {
 		display: block;

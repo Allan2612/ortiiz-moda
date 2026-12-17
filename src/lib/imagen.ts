@@ -39,13 +39,17 @@ async function aWebp(bitmap: ImageBitmap, max: number, calidad: number): Promise
 	});
 }
 
-/** La foto 4:5 encuadrada (#39), grande y mini, horneada desde el original. */
-export async function hornear(original: Blob, a: Ajuste): Promise<{ foto: Blob; mini: Blob }> {
+/** La foto encuadrada (#39), grande y mini, horneada desde el original: 4:5 o los tamaños que se pidan. */
+export async function hornear(
+	original: Blob,
+	a: Ajuste,
+	[grande, chica] = [VISTA, VISTA_MINI]
+): Promise<{ foto: Blob; mini: Blob }> {
 	const bitmap = await createImageBitmap(original);
 	try {
 		const una = (m: { ancho: number; alto: number }, calidad: number) =>
 			lienzo(m.ancho, m.alto, calidad, (ctx) => dibujar(ctx, bitmap, a, m.ancho, m.alto));
-		return { foto: await una(VISTA, 0.82), mini: await una(VISTA_MINI, 0.8) };
+		return { foto: await una(grande, 0.82), mini: await una(chica, 0.8) };
 	} finally {
 		bitmap.close();
 	}

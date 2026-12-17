@@ -1,12 +1,13 @@
 // Catálogos en el panel (RA-07): lista por lado, crear y editar con portada, visible y orden.
 import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
-import { leerFoco, textoFoco, type Foco } from '../foco.ts';
+import { leerEncuadre, type Encuadre } from '../encuadre.ts';
 import { moverEn } from '../ordenar.ts';
 import type { Lado } from '../referencia.ts';
 import { miniDe } from '../producto.ts';
 import type { Db } from './db/conexion.ts';
 import { catalogo, foto, producto, productoCatalogo } from './db/schema.ts';
 import { slug } from './db/seed.ts';
+import { archivosDe } from './producto.ts';
 import { listarProductos, type FilaProducto } from './productos.ts';
 
 export type FilaCatalogo = {
@@ -16,7 +17,6 @@ export type FilaCatalogo = {
 	prendas: number;
 	/** Miniatura de la portada, si tiene */
 	portada: string | null;
-	foco: Foco | null;
 	/** Sin portada: miniaturas de las 3 primeras prendas con foto (D-014) */
 	collage: string[];
 };
@@ -53,7 +53,6 @@ export function listarCatalogos(db: Db, lado: Lado): FilaCatalogo[] {
 			visible: c.visible,
 			prendas,
 			portada: c.portadaUrl ? miniDe(c.portadaUrl) : null,
-			foco: c.portadaFoco,
 			collage
 		};
 	});
@@ -105,8 +104,8 @@ export type ValoresCatalogo = {
 	visible: boolean;
 	/** Clave de la foto de portada, o vacío */
 	portada: string;
-	/** Qué parte de la portada se ve (#134): "x,y" de 0 a 1, o vacío para el centro */
-	foco: string;
+	/** Encuadre de la portada (#151, JSON con el original), o vacío si se subió antes de encuadrar */
+	encuadre: string;
 };
 export type ErroresCatalogo = Partial<Record<keyof ValoresCatalogo | 'general', string>>;
 
@@ -120,7 +119,7 @@ export function valoresDeFormulario(fd: FormData): ValoresCatalogo {
 		descripcion: texto('descripcion'),
 		visible: fd.get('visible') === 'on',
 		portada: texto('portada'),
-		foco: texto('foco')
+		encuadre: texto('encuadre')
 	};
 }
 
@@ -133,7 +132,7 @@ export function valoresDeCatalogo(db: Db, id: number): ValoresCatalogo | null {
 		descripcion: c.descripcion ?? '',
 		visible: c.visible,
 		portada: c.portadaUrl ?? '',
-		foco: textoFoco(c.portadaFoco)
+		encuadre: c.portadaEncuadre ? JSON.stringify(c.portadaEncuadre) : ''
 	};
 }
 
@@ -190,13 +189,17 @@ export function guardarCatalogo(db: Db, v: ValoresCatalogo, id: number | null): 
 			descripcion: v.descripcion || null,
 			visible: v.visible,
 			portadaUrl: v.portada || null,
-			// Sin portada no hay punto; uno roto también vuelve al centro
-			portadaFoco: v.portada ? leerFoco(v.foco) : null
+			// Sin portada no hay encuadre; uno roto se olvida (la portada horneada sigue sirviendo)
+			portadaEncuadre: v.portada ? leerEncuadre(v.encuadre) : null
 		};
 		if (previo) {
 			tx.update(catalogo).set(campos).where(eq(catalogo.id, previo.id)).run();
-			const vieja = previo.portadaUrl && previo.portadaUrl !== v.portada ? previo.portadaUrl : null;
-			return { id: previo.id, quitadas: vieja ? [vieja, miniDe(vieja)] : [] };
+			// Lo que ya no se usa: la portada vieja y su original, si la nueva no sale del mismo
+			const sigue = new Set(archivosDePortada(campos.portadaUrl, campos.portadaEncuadre));
+			const quitadas = archivosDePortada(previo.portadaUrl, previo.portadaEncuadre).filter(
+				(c) => !sigue.has(c)
+			);
+			return { id: previo.id, quitadas };
 		}
 
 		// Slug libre en el lado: "verano", "verano-2"…
@@ -388,3 +391,7 @@ export function agregarPorNumero(db: Db, catalogoId: number, numeros: number[]) 
 		yaEstaban: prendas.length - otroLado - agregadas
 	};
 }
+
+/** Archivos de una portada: la foto, su mini y, si está encuadrada, el original con su mini. */
+export const archivosDePortada = (url: string | null, encuadre: Encuadre | null) =>
+	url ? archivosDe({ url, urlMini: miniDe(url), encuadre }) : [];
