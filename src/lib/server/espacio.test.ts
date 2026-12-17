@@ -6,6 +6,7 @@ import {
 	MINIMO,
 	hayEspacio,
 	leerEspacio,
+	listarBucket,
 	medirBucket,
 	medirEspacio,
 	partes,
@@ -30,6 +31,21 @@ const pagina = (tamanos: number[], siguiente?: string) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe('espacio de R2', () => {
+	it('lista clave, tamaño y fecha, con el prefijo pedido (#133)', async () => {
+		let pedido: URL | undefined;
+		vi.stubGlobal('fetch', async (url: string) => {
+			pedido = new URL(url);
+			return new Response(
+				'<ListBucketResult><IsTruncated>false</IsTruncated><Contents><Key>fotos/a&amp;b.webp</Key>' +
+					'<LastModified>2026-12-01T10:00:00.000Z</LastModified><Size>42</Size></Contents></ListBucketResult>'
+			);
+		});
+		expect(await listarBucket(cfg('ortiiz-img'), 'fotos/')).toEqual([
+			{ clave: 'fotos/a&b.webp', bytes: 42, fecha: new Date('2026-12-01T10:00:00.000Z') }
+		]);
+		expect(pedido?.searchParams.get('prefix')).toBe('fotos/');
+	});
+
 	it('suma todas las páginas del listado y sigue el token tal cual', async () => {
 		const pedidos: URL[] = [];
 		vi.stubGlobal('fetch', async (url: string) => {
