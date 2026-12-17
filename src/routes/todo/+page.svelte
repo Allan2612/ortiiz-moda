@@ -4,6 +4,7 @@
 	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
+	import BuscarTienda from '#lib/components/BuscarTienda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
@@ -29,7 +30,9 @@
 </script>
 
 <Compartir
-	titulo="Todo{data.lado ? ` ${NOMBRE[data.lado]}` : ''}"
+	titulo={data.q
+		? `Buscar «${data.q}» · ${plural(data.total)}`
+		: `Todo${data.lado ? ` ${NOMBRE[data.lado]}` : ''}`}
 	descripcion="Todas las prendas de Ortiiz Moda Studio: {de}. Pedidos por WhatsApp."
 	ruta={data.lado ? `/todo?lado=${data.lado}` : '/todo'}
 />
@@ -40,24 +43,12 @@
 	<div class="cabeza">
 		<h1 class="t1">{data.q ? 'Buscar' : 'Todo'}</h1>
 		<p class="small muted">
-			{#if data.q}«{data.q}» ·
-			{/if}{de} · {plural(data.total)}
+			{data.q ? `«${data.q}» · ` : ''}{de} · {plural(data.total)}
 		</p>
 		<!-- En computadora el buscador va en el menú de arriba (#135) -->
-		<form class="buscar solo-celular" role="search" action="/todo" method="GET">
-			{#if data.lado}<input type="hidden" name="lado" value={data.lado} />{/if}
-			<label class="solo-lectores" for="buscar-todo">Buscar prendas</label>
-			<input
-				id="buscar-todo"
-				class="entrada"
-				type="search"
-				name="q"
-				value={data.q}
-				maxlength="60"
-				placeholder="Buscar por nombre o número"
-				autocomplete="off"
-			/>
-		</form>
+		<div class="buscar solo-celular">
+			<BuscarTienda id="buscar-todo" valor={data.q} lado={data.lado} />
+		</div>
 	</div>
 
 	<div class="filtros">
@@ -129,7 +120,7 @@
 			<span class="circulo" aria-hidden="true"><Icono nombre="percha" tamano={32} /></span>
 			{#if data.q}
 				<h2 class="t2">No encontramos «{data.q}»</h2>
-				<p class="muted">Pruebe con otra palabra o con el número de la etiqueta.</p>
+				<p class="muted">Prueba con otra palabra o con el número de la etiqueta.</p>
 				<a class="btn" href={data.lado ? `/todo?lado=${data.lado}` : '/todo'}>Ver todo</a>
 			{:else}
 				<h2 class="t2">Muy pronto</h2>

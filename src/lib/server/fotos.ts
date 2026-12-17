@@ -108,8 +108,12 @@ export async function borrarArchivos(claves: string[], borrar: Borrar): Promise<
 	return fallos.length;
 }
 
-/** Lo que se guarda en una subida que nunca se usa: tiempo de sobra para dejar un formulario abierto */
-export const ESPERA_SUELTAS = 72 * 60 * 60 * 1000;
+/**
+ * Cuánto espera una foto suelta antes de borrarse: más que los 30 días que se guardan los respaldos (#142).
+ * Así, restaurar cualquier respaldo no deja sin archivo lo que se subió después, y un formulario abierto
+ * por días no guarda una foto ya borrada.
+ */
+export const ESPERA_SUELTAS = 45 * 24 * 60 * 60 * 1000;
 
 /** Todos los archivos que la base usa: fotos de prendas (con originales encuadrados) y portadas. */
 export function clavesEnUso(db: Db): Set<string> {
@@ -121,7 +125,7 @@ export function clavesEnUso(db: Db): Set<string> {
 }
 
 /**
- * Borra de `fotos/` lo que nadie usa y tiene más de 72 h (#133): fotos subidas que no se guardaron (quitadas
+ * Borra de `fotos/` lo que nadie usa y tiene más de 45 días (#133, #142): fotos subidas que no se guardaron (quitadas
  * antes de guardar, formulario cerrado, encuadre sin guardar) y borrados que fallaron. Si sobra más de la
  * mitad del bucket, algo raro pasa (¿base vacía o restaurada?): no borra nada y lo deja en el log.
  */
@@ -142,10 +146,9 @@ export async function limpiarSueltas(
 		);
 		return { borradas: 0, fallos: 0, frenado: true };
 	}
-	const fallos = await borrarArchivos(
-		sueltas.map((o) => o.clave),
-		borrar
-	);
+	// De a una (#142): la primera vez pueden ser cientos, cada una con su purga de Cloudflare
+	let fallos = 0;
+	for (const o of sueltas) fallos += await borrarArchivos([o.clave], borrar);
 	return { borradas: sueltas.length - fallos, fallos, frenado: false };
 }
 
