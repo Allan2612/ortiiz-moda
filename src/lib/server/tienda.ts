@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { MAXIMO, type Estado } from '../bolsa.svelte.ts';
 import { coloresDe } from '../colores.ts';
 import { textoEstado, type EstadoPrenda } from '../estado.ts';
+import type { Foco } from '../foco.ts';
 import { estadoTallas, productoAgotado, type ModoInventario } from '../inventario.ts';
 import { promoEnTienda, type Promo } from '../promos.ts';
 import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
@@ -21,11 +22,19 @@ export type CatalogoTienda = {
 	prendas: number;
 	/** Clave de la portada (tamaño completo), si tiene */
 	portada: string | null;
+	/** Qué parte de la portada se ve (#134) */
+	foco: Foco | null;
 	/** Sin portada: miniaturas de las 3 primeras prendas con foto (D-014) */
 	collage: string[];
 };
 
-export type LadoInicio = { catalogos: number; prendas: number; foto: string | null };
+export type LadoInicio = {
+	catalogos: number;
+	prendas: number;
+	foto: string | null;
+	/** Si la foto es una portada, su punto de interés (#134) */
+	foco: Foco | null;
+};
 
 const visible = eq(producto.visible, true);
 
@@ -38,6 +47,7 @@ export function catalogosVisibles(db: Db, lado?: Lado): CatalogoTienda[] {
 			slug: catalogo.slug,
 			nombre: catalogo.nombre,
 			portada: catalogo.portadaUrl,
+			foco: catalogo.portadaFoco,
 			prendas: sql<number>`count(${producto.id})`
 		})
 		.from(catalogo)
@@ -122,7 +132,8 @@ export function inicio(db: Db) {
 		return {
 			catalogos: catalogos.filter((c) => c.lado === l).length,
 			prendas: prendasVisibles(db, l),
-			foto: fotoDeLado(db, catalogos, l)
+			foto: fotoDeLado(db, catalogos, l),
+			foco: catalogos.find((c) => c.lado === l && c.portada)?.foco ?? null
 		};
 	};
 	return {
@@ -255,6 +266,7 @@ export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string, ver?:
 		slug: c.slug,
 		descripcion: c.descripcion,
 		portada: c.portadaUrl,
+		foco: c.portadaFoco,
 		// Sin portada, la vista previa al compartir usa la foto grande de la primera prenda que tenga
 		fotoPrenda:
 			db

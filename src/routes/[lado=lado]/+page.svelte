@@ -57,6 +57,7 @@
 						nombre={c.nombre}
 						prendas={c.prendas}
 						portada={c.portada}
+						foco={c.foco}
 						collage={c.collage}
 						grande={i === 0}
 						cargar={i < 3 ? 'eager' : 'lazy'}

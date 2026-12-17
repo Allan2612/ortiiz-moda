@@ -2,6 +2,7 @@
      collage de sus prendas; si tampoco hay fotos (o no cargan), una portada tipográfica. Nunca una imagen rota. -->
 <script lang="ts">
 	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import { posicion, type Foco } from '#lib/foco.ts';
 	import { miniDe } from '#lib/producto.ts';
 	import Icono from './Icono.svelte';
 
@@ -10,6 +11,7 @@
 		nombre,
 		prendas,
 		portada,
+		foco = null,
 		collage = [],
 		eyebrow,
 		grande = false,
@@ -19,6 +21,7 @@
 		nombre: string;
 		prendas: number;
 		portada: string | null;
+		foco?: Foco | null;
 		collage?: string[];
 		eyebrow?: string;
 		grande?: boolean;
@@ -37,6 +40,7 @@
 			src={url(grande ? portada : miniDe(portada))}
 			alt=""
 			loading={cargar}
+			style:object-position={posicion(foco)}
 			onerror={() => (rota = true)}
 		/>
 	{:else if conFoto}

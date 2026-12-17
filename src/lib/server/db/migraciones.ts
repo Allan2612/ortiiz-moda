@@ -172,5 +172,10 @@ CREATE INDEX venta_item_producto ON venta_item (producto_id);
 ALTER TABLE movimiento ADD COLUMN venta_id INTEGER REFERENCES venta (id);
 CREATE INDEX movimiento_venta ON movimiento (venta_id);
 `
+	},
+	{
+		// Punto de interés de la portada (#134): {x, y} de 0 a 1, o null para recortar al centro
+		nombre: '0006_portada_foco',
+		sql: `ALTER TABLE catalogo ADD COLUMN portada_foco TEXT;`
 	}
 ];
