@@ -87,8 +87,13 @@ describe('sesión', () => {
 describe('límite de intentos', () => {
 	it('bloquea la IP después de 5 fallos durante 15 minutos', () => {
 		const db = conClave();
+		// Cada fallo dice cuántos quedan: 4, 3, 2, 1, 0
 		for (let i = 0; i < 5; i++) {
-			expect(entrar(db, 'mal', '2.2.2.2', T + i)).toEqual({ ok: false, motivo: 'incorrecta' });
+			expect(entrar(db, 'mal', '2.2.2.2', T + i)).toEqual({
+				ok: false,
+				motivo: 'incorrecta',
+				quedan: 4 - i
+			});
 		}
 		// Ni la contraseña correcta entra mientras está bloqueada
 		expect(entrar(db, 'clave-de-prueba', '2.2.2.2', T + 10)).toEqual({
@@ -106,9 +111,19 @@ describe('límite de intentos', () => {
 	it('entrar bien borra los fallos de esa IP', () => {
 		const db = conClave();
 		for (let i = 0; i < 4; i++) entrar(db, 'mal', '4.4.4.4', T);
-		expect(entrar(db, 'clave-de-prueba', '4.4.4.4', T).ok).toBe(true);
-		for (let i = 0; i < 4; i++) entrar(db, 'mal', '4.4.4.4', T + 1);
+		// Un acierto no dice cuántos quedan
+		expect(entrar(db, 'clave-de-prueba', '4.4.4.4', T)).not.toHaveProperty('quedan');
+		// Los fallos de antes del acierto ya no cuentan
+		expect(entrar(db, 'mal', '4.4.4.4', T + 1)).toMatchObject({ quedan: 4 });
+		for (let i = 0; i < 3; i++) entrar(db, 'mal', '4.4.4.4', T + 1);
 		expect(esperaPorIntentos(db, '4.4.4.4', T + 1)).toBe(0);
+	});
+
+	it('los fallos al cambiar la contraseña se descuentan de los que quedan', () => {
+		const db = conClave();
+		const mala = { actual: 'mala', nueva: 'otra-clave-larga', repetir: 'otra-clave-larga' };
+		cambiarContrasena(db, mala, 't', '5.5.5.5', T);
+		expect(entrar(db, 'mal', '5.5.5.5', T)).toMatchObject({ quedan: 3 });
 	});
 });
 

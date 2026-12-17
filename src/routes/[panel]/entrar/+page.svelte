@@ -5,7 +5,9 @@
 		form?.motivo === 'bloqueado'
 			? `Demasiados intentos. Hay que esperar ${form.minutos} ${form.minutos === 1 ? 'minuto' : 'minutos'} para volver a probar.`
 			: form?.motivo === 'incorrecta'
-				? 'Contraseña incorrecta. Después de 5 intentos hay que esperar 15 minutos.'
+				? form.quedan === 0
+					? 'Contraseña incorrecta. Ya no le quedan intentos: hay que esperar 15 minutos.'
+					: `Contraseña incorrecta. ${form.quedan === 1 ? 'Le queda 1 intento' : `Le quedan ${form.quedan} intentos`}; después hay que esperar 15 minutos.`
 				: form?.motivo === 'sin-contrasena'
 					? 'El panel todavía no tiene contraseña: falta configurar ADMIN_PASSWORD.'
 					: ''

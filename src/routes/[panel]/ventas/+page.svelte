@@ -193,7 +193,7 @@
 								class="barra"
 								class:cero={b.total === 0}
 								class:elegida={elegida === i}
-								style="height: {max ? Math.max((b.total / max) * 100, 2) : 2}%"
+								style="--alto: {max ? (b.total / max) * 100 : 0}%"
 								aria-label="{etiqueta(b.clave)}: {precio(b.total)}"
 								onmouseenter={() => (elegida = i)}
 								onfocus={() => (elegida = i)}
@@ -438,7 +438,6 @@
 		list-style: none;
 		display: flex;
 		align-items: flex-end;
-		gap: 2px;
 		height: 120px;
 		border-bottom: 1px solid var(--line);
 	}
@@ -454,19 +453,29 @@
 		min-height: 120px;
 		border-bottom: 1px solid var(--line);
 	}
+	/* Se toca toda la columna, también en un día de ₡0 (#154); lo que se ve es la barra de abajo */
 	.barra {
+		position: relative;
 		width: 100%;
-		min-height: 2px;
+		height: 100%;
 		padding: 0;
 		border: 0;
-		border-radius: 4px 4px 0 0;
-		background: var(--accent);
+		background: none;
 		cursor: pointer;
 	}
-	.barra.cero {
+	.barra::before {
+		content: '';
+		position: absolute;
+		inset: auto 1px 0;
+		height: var(--alto);
+		min-height: 2px;
+		border-radius: 4px 4px 0 0;
+		background: var(--accent);
+	}
+	.barra.cero::before {
 		background: var(--line);
 	}
-	.barra.elegida {
+	.barra.elegida::before {
 		opacity: 0.7;
 	}
 	.barra:focus-visible {

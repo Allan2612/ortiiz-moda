@@ -28,7 +28,14 @@ const variables = new Set(['date', 'content-length', 'keep-alive', 'connection']
 // El nonce de la CSP es nuevo en cada respuesta (#129): se compara todo lo demás
 const sinNonce = (t: string) => t.replace(/nonce-[\w+/=-]+|nonce="[\w+/=-]+"/g, 'nonce');
 
-const rutas = ['', '/ventas', '/fotos/original?clave=fotos/0123456789abcdef.webp', ...endpoints];
+// /entrar con POST: la acción de entrar no corre, así no dice cuántos intentos quedan (D-057, #154)
+const rutas = [
+	'',
+	'/ventas',
+	'/entrar',
+	'/fotos/original?clave=fotos/0123456789abcdef.webp',
+	...endpoints
+];
 for (const ruta of rutas) {
 	test(`otra dirección: ${ruta || '/'} responde como una página que no existe`, async ({
 		request
