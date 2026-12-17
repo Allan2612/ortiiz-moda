@@ -1,18 +1,39 @@
 # HTTPS automático (Let's Encrypt), www → raíz, compresión y encabezados de seguridad (#30).
 # DOMINIO viene de compose.prod.yaml (ortiiz.com); para probar en local: DOMINIO=localhost
+
+# Tiempos máximos (#127): una conexión que manda los encabezados o el cuerpo a cuentagotas no queda
+# abierta para siempre. Las páginas salen en milisegundos y las fotos no pasan por aquí (van directo a R2).
+{
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 30s
+			write 60s
+			idle 2m
+		}
+	}
+}
 www.{$DOMINIO} {
 	redir https://{$DOMINIO}{uri} permanent
 }
 
 {$DOMINIO} {
 	encode zstd gzip
+	# Los formularios del panel pesan unos KB; las fotos suben directo a R2 (#127)
+	request_body {
+		max_size 1MB
+	}
 	header {
-		Strict-Transport-Security "max-age=31536000"
+		# Con subdominios: www redirige con HTTPS e img.ortiiz.com es de Cloudflare, también HTTPS (#127)
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		Cross-Origin-Opener-Policy "same-origin"
+		X-Frame-Options "DENY"
 		-Server
+		-Via
 	}
 	# Las fuentes no cambian de nombre al publicar, pero tampoco de contenido (#26): un año en caché
 	@fuentes path /fonts/*
