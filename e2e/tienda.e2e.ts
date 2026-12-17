@@ -218,3 +218,18 @@ test('logo y tema en todas las páginas; Mujer y Hombre con los mismos colores (
 	expect(await fondo()).toBe(hombreOscuro);
 	await page.evaluate(() => localStorage.removeItem('tema'));
 });
+
+test('al quitar la última prenda, el foco va a "Tu bolsa está vacía" y se anuncia (#146)', async ({
+	page
+}) => {
+	await page.goto('/p/MV-001');
+	await page.getByRole('radio', { name: 'M', exact: true }).check({ force: true });
+	await page.getByRole('button', { name: /Agregar a la bolsa/ }).click();
+	await expect(page.getByRole('button', { name: 'Agregada' })).toBeVisible();
+	await page.goto('/bolsa');
+	await page.getByRole('button', { name: /Quitar Vestido color café/ }).click();
+	await expect(page.getByRole('heading', { name: 'Tu bolsa está vacía' })).toBeFocused();
+	await expect(
+		page.getByRole('status').filter({ hasText: 'Se quitó Vestido color café' })
+	).toHaveCount(1);
+});

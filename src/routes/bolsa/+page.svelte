@@ -106,13 +106,13 @@
 		tocada = true;
 		cambiarCantidad(i, cantidad);
 	}
-	let titulo = $state<HTMLElement>();
 	async function quitarLinea(i: number, nombre: string) {
 		tocada = true;
 		quitar(i);
 		quitada = `Se quitó ${nombre} de la bolsa.`;
 		await tick();
-		titulo?.focus();
+		// El de la bolsa, o el de "Tu bolsa está vacía" si era la última
+		document.querySelector<HTMLElement>('main h1')?.focus();
 	}
 	const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const salir = (n: Element) => fade(n, { duration: quieto() ? 0 : 160 });
@@ -127,6 +127,8 @@
 
 <main class="tienda lado-base bolsa">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Bolsa' }]} />
+	<!-- Fuera de la lista: se anuncia también al quitar la última -->
+	<p class="solo-lectores" role="status">{quitada}</p>
 
 	<noscript>
 		<p class="aviso">La bolsa necesita JavaScript activado para guardar las prendas.</p>
@@ -138,7 +140,7 @@
 	{:else if !bolsa.lineas.length}
 		<div class="vacio">
 			<span class="circulo" aria-hidden="true"><Icono nombre="bolsa" tamano={32} /></span>
-			<h1 class="t2">Tu bolsa está vacía</h1>
+			<h1 class="t2" tabindex="-1">Tu bolsa está vacía</h1>
 			<p class="muted">
 				Elige una prenda y su talla, y aparece aquí lista para pedir por WhatsApp.
 			</p>
@@ -149,14 +151,13 @@
 		<div class="llena">
 			<div class="izquierda">
 				<div class="cabeza">
-					<h1 class="t1" tabindex="-1" bind:this={titulo}>Tu bolsa</h1>
+					<h1 class="t1" tabindex="-1">Tu bolsa</h1>
 					<p class="small muted">
 						{plural(prendas)}{fuera
 							? ` · ${fuera} ${fuera === 1 ? 'no disponible' : 'no disponibles'}`
 							: ''}
 					</p>
 				</div>
-				<p class="solo-lectores" role="status">{quitada}</p>
 				{#if sinRevisar}
 					<p class="aviso small error" role="status">
 						No se pudo revisar si todo sigue disponible. Igual puedes pedir: la tienda te confirma
