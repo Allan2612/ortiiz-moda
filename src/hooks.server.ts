@@ -1,8 +1,10 @@
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { dev } from '$app/env';
-import { ADMIN_PASSWORD, ADMIN_PATH } from '$app/env/private';
+import { ADMIN_PASSWORD, ADMIN_PATH, S3_ENDPOINT } from '$app/env/private';
+import { PUBLIC_IMG_URL } from '$app/env/public';
 import { configRespaldo, configS3 } from '#lib/server/almacen.ts';
 import { contrasenaInicial, sesionValida } from '#lib/server/auth.ts';
+import { conOrigenes } from '#lib/server/csp.ts';
 import { base } from '#lib/server/db/index.ts';
 import { programarMedicion } from '#lib/server/espacio.ts';
 import { programarRespaldo } from '#lib/server/respaldo.ts';
@@ -21,7 +23,20 @@ export const init: ServerInit = () => {
 };
 
 // Guardia del panel (RA-01). Va aquí y no en el layout porque las acciones (POST) no pasan por el layout.
-export const handle: Handle = async ({ event, resolve }) => {
+export const handle: Handle = async ({ event, resolve: resolver }) => {
+	// La CSP de SvelteKit más las fotos de este entorno (#129). El S3 (sube fotos) solo en el panel de verdad:
+	// su dirección lleva el ID de la cuenta de Cloudflare (#142)
+	const panel = event.route.id?.startsWith('/[panel]') && `/${event.params.panel}` === ADMIN_PATH;
+	const resolve = async (e: typeof event) => {
+		const r = await resolver(e);
+		const csp = r.headers.get('content-security-policy');
+		if (csp)
+			r.headers.set(
+				'content-security-policy',
+				conOrigenes(csp, PUBLIC_IMG_URL, panel ? S3_ENDPOINT : undefined)
+			);
+		return r;
+	};
 	if (!event.route.id?.startsWith('/[panel]')) return resolve(event);
 
 	if (`/${event.params.panel}` !== ADMIN_PATH) {

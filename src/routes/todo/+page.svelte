@@ -4,6 +4,7 @@
 	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
+	import BuscarTienda from '#lib/components/BuscarTienda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
@@ -21,6 +22,7 @@
 		if (lado) q.set('lado', lado);
 		const catalogo = 'catalogo' in cambio ? cambio.catalogo : data.catalogo;
 		if (lado && catalogo) q.set('catalogo', catalogo);
+		if (data.q) q.set('q', data.q);
 		if (cambio.ver) q.set('ver', String(cambio.ver));
 		const s = q.toString();
 		return s ? `/todo?${s}` : '/todo';
@@ -28,7 +30,9 @@
 </script>
 
 <Compartir
-	titulo="Todo{data.lado ? ` ${NOMBRE[data.lado]}` : ''}"
+	titulo={data.q
+		? `Buscar «${data.q}» · ${plural(data.total)}`
+		: `Todo${data.lado ? ` ${NOMBRE[data.lado]}` : ''}`}
 	descripcion="Todas las prendas de Ortiiz Moda Studio: {de}. Pedidos por WhatsApp."
 	ruta={data.lado ? `/todo?lado=${data.lado}` : '/todo'}
 />
@@ -37,8 +41,14 @@
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Todo' }]} />
 
 	<div class="cabeza">
-		<h1 class="t1">Todo</h1>
-		<p class="small muted">{de} · {plural(data.total)}</p>
+		<h1 class="t1">{data.q ? 'Buscar' : 'Todo'}</h1>
+		<p class="small muted">
+			{data.q ? `«${data.q}» · ` : ''}{de} · {plural(data.total)}
+		</p>
+		<!-- En computadora el buscador va en el menú de arriba (#135) -->
+		<div class="buscar solo-celular">
+			<BuscarTienda id="buscar-todo" valor={data.q} lado={data.lado} />
+		</div>
 	</div>
 
 	<div class="filtros">
@@ -108,9 +118,15 @@
 	{:else}
 		<div class="vacio">
 			<span class="circulo" aria-hidden="true"><Icono nombre="percha" tamano={32} /></span>
-			<h2 class="t2">Muy pronto</h2>
-			<p class="muted">Todavía no hay prendas{data.lado ? ` de ${NOMBRE[data.lado]}` : ''}.</p>
-			<a class="btn" href="/">Volver al inicio</a>
+			{#if data.q}
+				<h2 class="t2">No encontramos «{data.q}»</h2>
+				<p class="muted">Prueba con otra palabra o con el número de la etiqueta.</p>
+				<a class="btn" href={data.lado ? `/todo?lado=${data.lado}` : '/todo'}>Ver todo</a>
+			{:else}
+				<h2 class="t2">Muy pronto</h2>
+				<p class="muted">Todavía no hay prendas{data.lado ? ` de ${NOMBRE[data.lado]}` : ''}.</p>
+				<a class="btn" href="/">Volver al inicio</a>
+			{/if}
 		</div>
 	{/if}
 
@@ -122,6 +138,9 @@
 		display: grid;
 		gap: 4px;
 		padding: 0 16px;
+	}
+	.buscar {
+		margin-top: 10px;
 	}
 	/* Fijos bajo la barra de ubicación al bajar */
 	.filtros {
@@ -222,6 +241,11 @@
 	@media (min-width: 1024px) {
 		.grilla {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1800px) {
+		.grilla {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
 	}
 </style>

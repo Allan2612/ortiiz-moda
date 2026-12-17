@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { eq } from 'drizzle-orm';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { abrir } from './db/conexion';
-import { foto, producto } from './db/schema';
+import { catalogo, foto, producto } from './db/schema';
 import { sembrar, type DatosCatalogo } from './db/seed';
 import {
 	borrarFoto,
 	borrarObjeto,
 	borrarProducto,
+	clavesEnUso,
+	ESPERA_SUELTAS,
+	limpiarSueltas,
 	MAX_BYTES,
 	pedirSubida,
 	type ConfigS3
@@ -21,6 +24,8 @@ const cfg: ConfigS3 = {
 	accessKeyId: 'clave',
 	secretAccessKey: 'secreto'
 };
+afterEach(() => vi.unstubAllGlobals());
+
 const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
 
 describe('pedir subida', () => {
@@ -127,5 +132,119 @@ describe('borrar', () => {
 	it('no borra nada fuera de fotos/', async () => {
 		await expect(borrarObjeto(cfg, 'backups/2026-12-14.db')).rejects.toThrow(/inválida/);
 		await expect(borrarObjeto(cfg, 'fotos/../backups/x.webp')).rejects.toThrow(/inválida/);
+	});
+});
+
+describe('fotos sueltas (#133)', () => {
+	const AHORA = new Date('2026-12-17T12:00:00Z');
+	const hace = (ms: number) => new Date(AHORA.getTime() - ms);
+	const VIEJA = hace(ESPERA_SUELTAS);
+	function base() {
+		const db = abrir(':memory:');
+		sembrar(db, datos);
+		const p = db.select().from(producto).where(eq(producto.numero, 1)).get()!;
+		db.insert(foto)
+			.values({
+				productoId: p.id,
+				url: 'fotos/a.webp',
+				urlMini: 'fotos/a-mini.webp',
+				encuadre: { x: 0.5, y: 0.5, zoom: 1, giro: 0, original: 'fotos/o.webp' }
+			})
+			.run();
+		db.update(catalogo).set({ portadaUrl: 'fotos/p.webp' }).where(eq(catalogo.id, 1)).run();
+		return db;
+	}
+	const usadas = [
+		'fotos/a.webp',
+		'fotos/a-mini.webp',
+		'fotos/o.webp',
+		'fotos/o-mini.webp',
+		'fotos/p.webp',
+		'fotos/p-mini.webp'
+	];
+
+	it('la base usa la foto, su mini, el original encuadrado y la portada con su mini', () => {
+		expect([...clavesEnUso(base())].sort()).toEqual([...usadas].sort());
+	});
+
+	it('borra solo lo que nadie usa y tiene más de 45 días; nunca lo de afuera de fotos/', async () => {
+		const objetos = [
+			...usadas.map((clave) => ({ clave, bytes: 1, fecha: VIEJA })),
+			{ clave: 'fotos/suelta.webp', bytes: 1, fecha: VIEJA },
+			{ clave: 'fotos/suelta-mini.webp', bytes: 1, fecha: VIEJA },
+			{ clave: 'fotos/recien.webp', bytes: 1, fecha: hace(ESPERA_SUELTAS - 1) },
+			{ clave: 'otra/cosa.webp', bytes: 1, fecha: VIEJA }
+		];
+		const borradas: string[] = [];
+		const r = await limpiarSueltas(base(), objetos, async (c) => void borradas.push(c), AHORA);
+		expect(borradas).toEqual(['fotos/suelta.webp', 'fotos/suelta-mini.webp']);
+		expect(r).toEqual({ borradas: 2, fallos: 0, frenado: false });
+	});
+
+	it('si sobra más de la mitad del bucket no borra nada (¿base vacía o restaurada?)', async () => {
+		const objetos = Array.from({ length: 12 }, (_, i) => ({
+			clave: `fotos/x${i}.webp`,
+			bytes: 1,
+			fecha: VIEJA
+		}));
+		const borrar = vi.fn(async () => {});
+		const r = await limpiarSueltas(base(), objetos, borrar, AHORA);
+		expect(r.frenado).toBe(true);
+		expect(borrar).not.toHaveBeenCalled();
+	});
+
+	it('cuenta los fallos y sigue: se vuelven a intentar en la próxima hora', async () => {
+		const objetos = ['fotos/s1.webp', 'fotos/s2.webp'].map((clave) => ({
+			clave,
+			bytes: 1,
+			fecha: VIEJA
+		}));
+		const r = await limpiarSueltas(
+			base(),
+			[...usadas.map((clave) => ({ clave, bytes: 1, fecha: VIEJA })), ...objetos],
+			async (c) => {
+				if (c === 'fotos/s1.webp') throw new Error('503');
+			},
+			AHORA
+		);
+		expect(r).toEqual({ borradas: 1, fallos: 1, frenado: false });
+	});
+});
+
+describe('purga de la caché (#133)', () => {
+	const conPurga: ConfigS3 = {
+		...cfg,
+		purga: { zona: 'zona123', token: 'tok', base: 'https://img.ejemplo.com/' }
+	};
+
+	it('después de borrar, pide a Cloudflare sacar esa dirección de la caché', async () => {
+		const pedidos: { url: string; init?: RequestInit }[] = [];
+		vi.stubGlobal('fetch', async (url: string | URL, init?: RequestInit) => {
+			pedidos.push({ url: String(url), init });
+			return new Response('{}');
+		});
+		await borrarObjeto(conPurga, 'fotos/0123456789abcdef.webp');
+		expect(pedidos[0].init?.method).toBe('DELETE');
+		expect(pedidos[1].url).toBe('https://api.cloudflare.com/client/v4/zones/zona123/purge_cache');
+		expect(new Headers(pedidos[1].init?.headers).get('authorization')).toBe('Bearer tok');
+		expect(JSON.parse(String(pedidos[1].init?.body))).toEqual({
+			files: ['https://img.ejemplo.com/fotos/0123456789abcdef.webp']
+		});
+	});
+
+	it('sin configuración no purga, y si la purga falla el borrado igual cuenta', async () => {
+		const llamadas: string[] = [];
+		vi.stubGlobal('fetch', async (url: string | URL) => {
+			llamadas.push(String(url));
+			return String(url).includes('cloudflare')
+				? new Response('', { status: 500 })
+				: new Response('');
+		});
+		await borrarObjeto(cfg, 'fotos/0123456789abcdef.webp');
+		expect(llamadas).toHaveLength(1);
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		await expect(borrarObjeto(conPurga, 'fotos/0123456789abcdef.webp')).resolves.toBeUndefined();
+		expect(error).toHaveBeenCalled();
+		error.mockRestore();
 	});
 });

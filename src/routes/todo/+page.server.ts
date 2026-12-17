@@ -14,7 +14,8 @@ export function load({ url }) {
 		...todo(db, {
 			lado,
 			catalogo: q.get('catalogo') ?? undefined,
-			ver: Number(q.get('ver')) || undefined
+			ver: Number(q.get('ver')) || undefined,
+			q: q.get('q') ?? undefined
 		}),
 		contacto: contacto(db)
 	};

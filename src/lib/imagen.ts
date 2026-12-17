@@ -2,7 +2,9 @@
 // Sin librerías: createImageBitmap ya respeta la orientación EXIF y canvas sabe exportar WebP.
 import { dibujar, VISTA, VISTA_MINI, type Ajuste } from './encuadre.ts';
 
-export const LADO_FOTO = 1600;
+// 1500 y no 1600 (#133): pesa ~10 % menos con el mismo SSIM (0,986) en fotos de celular, y una vertical
+// 4:5 queda de 1200 × 1500, como la encuadrada
+export const LADO_FOTO = 1500;
 export const LADO_MINI = 600;
 export const FOTO_INVALIDA = 'No se pudo abrir la foto. Pruebe con una en JPG o PNG.';
 

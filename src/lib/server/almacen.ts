@@ -8,8 +8,11 @@ import {
 	S3_SECRET_ACCESS_KEY,
 	RESPALDO_ACCESS_KEY_ID,
 	RESPALDO_BUCKET,
-	RESPALDO_SECRET_ACCESS_KEY
+	RESPALDO_SECRET_ACCESS_KEY,
+	CLOUDFLARE_ZONA_ID,
+	CLOUDFLARE_TOKEN_CACHE
 } from '$app/env/private';
+import { PUBLIC_IMG_URL } from '$app/env/public';
 import type { ConfigS3 } from './fotos.ts';
 
 export function configS3(): ConfigS3 {
@@ -22,7 +25,11 @@ export function configS3(): ConfigS3 {
 		bucket: S3_BUCKET,
 		region: S3_REGION,
 		accessKeyId: S3_ACCESS_KEY_ID,
-		secretAccessKey: S3_SECRET_ACCESS_KEY
+		secretAccessKey: S3_SECRET_ACCESS_KEY,
+		purga:
+			CLOUDFLARE_ZONA_ID && CLOUDFLARE_TOKEN_CACHE && PUBLIC_IMG_URL
+				? { zona: CLOUDFLARE_ZONA_ID, token: CLOUDFLARE_TOKEN_CACHE, base: PUBLIC_IMG_URL }
+				: undefined
 	};
 }
 

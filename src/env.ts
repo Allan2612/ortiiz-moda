@@ -37,6 +37,10 @@ export const variables = defineEnvVars({
 	RESPALDO_BUCKET: { schema: (valor) => valor || undefined },
 	RESPALDO_ACCESS_KEY_ID: { schema: (valor) => valor || undefined },
 	RESPALDO_SECRET_ACCESS_KEY: { schema: (valor) => valor || undefined },
+	// Purga de la caché de img.<dominio> al borrar una foto (#133): token de Cloudflare solo con permiso
+	// "Zone · Cache Purge" de esa zona. Sin los dos, las fotos borradas pueden seguir en la caché un tiempo
+	CLOUDFLARE_ZONA_ID: { schema: (valor) => valor || undefined },
+	CLOUDFLARE_TOKEN_CACHE: { schema: (valor) => valor || undefined },
 	PUBLIC_IMG_URL: {
 		public: true,
 		description: 'Dirección pública de las fotos (img.<dominio> en producción)',

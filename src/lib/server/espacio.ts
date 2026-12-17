@@ -5,7 +5,7 @@
 import { eq } from 'drizzle-orm';
 import type { Db } from './db/conexion.ts';
 import { ajuste } from './db/schema.ts';
-import type { ConfigS3 } from './fotos.ts';
+import { borrarObjeto, limpiarSueltas, type ConfigS3 } from './fotos.ts';
 import { firmar } from './s3.ts';
 
 export const GRATIS = 10e9; // bytes; GB de 10⁹, el más chico de los dos que podría usar Cloudflare
@@ -29,24 +29,38 @@ export type EstadoEspacio = {
 	estado: 'bien' | 'aviso' | 'lleno';
 };
 
-/** Suma el tamaño de todo lo que hay en un bucket (ListObjectsV2, de 1000 en 1000). */
-export async function medirBucket(cfg: ConfigS3): Promise<number> {
-	let bytes = 0;
+export type Objeto = { clave: string; bytes: number; fecha: Date };
+
+/** Todo lo que hay en un bucket, con tamaño y fecha (ListObjectsV2, de 1000 en 1000). */
+export async function listarBucket(cfg: ConfigS3, prefijo = ''): Promise<Objeto[]> {
+	const objetos: Objeto[] = [];
 	let siguiente: string | undefined;
 	do {
 		const url = new URL(`${cfg.endpointInterno.replace(/\/$/, '')}/${cfg.bucket}/`);
 		url.searchParams.set('list-type', '2');
+		if (prefijo) url.searchParams.set('prefix', prefijo);
 		if (siguiente) url.searchParams.set('continuation-token', siguiente);
 		const r = await fetch(firmar('GET', url, cfg, { segundos: 60 }));
-		if (!r.ok) throw new Error(`R2 respondió ${r.status} al medir ${cfg.bucket}`);
+		if (!r.ok) throw new Error(`R2 respondió ${r.status} al listar ${cfg.bucket}`);
 		const xml = await r.text();
-		for (const m of xml.matchAll(/<Size>(\d+)<\/Size>/g)) bytes += Number(m[1]);
+		for (const [, c] of xml.matchAll(/<Contents>([\s\S]*?)<\/Contents>/g)) {
+			const campo = (n: string) => c.match(new RegExp(`<${n}>([^<]*)</${n}>`))?.[1] ?? '';
+			objetos.push({
+				clave: desescapar(campo('Key'))!,
+				bytes: Number(campo('Size')),
+				fecha: new Date(campo('LastModified'))
+			});
+		}
 		siguiente = xml.includes('<IsTruncated>true</IsTruncated>')
 			? desescapar(xml.match(/<NextContinuationToken>([^<]+)</)?.[1])
 			: undefined;
 	} while (siguiente);
-	return bytes;
+	return objetos;
 }
+
+/** Suma el tamaño de todo lo que hay en un bucket. */
+export const medirBucket = async (cfg: ConfigS3) =>
+	(await listarBucket(cfg)).reduce((s, o) => s + o.bytes, 0);
 
 const desescapar = (t?: string) =>
 	t?.replace(
@@ -125,18 +139,32 @@ export function partes(e: EstadoEspacio): Parte[] {
 	return libre > 0 ? [...usadas, { nombre: 'libre', ancho: libre }] : usadas;
 }
 
-/** Mide al arrancar y cada hora (~1500 listados al mes de 1 millón gratis). */
+/**
+ * Mide al arrancar y cada hora (~3000 listados al mes de 1 millón gratis), y de paso borra las fotos que
+ * ya nadie usa (#133): subidas que no se guardaron o borrados que fallaron. Al arrancar no borra (#142):
+ * puede ser justo después de restaurar un respaldo.
+ */
 export function programarMedicion(
 	db: () => Db,
 	buckets: () => { fotos: ConfigS3; respaldos?: ConfigS3 }
 ) {
-	const medir = async () => {
+	const medir = async (limpiar: boolean) => {
 		try {
 			await medirEspacio(db(), buckets());
 		} catch (e) {
 			console.error('No se pudo medir el espacio de R2; se intenta en una hora.', e);
 		}
+		if (!limpiar) return;
+		try {
+			const { fotos } = buckets();
+			const r = await limpiarSueltas(db(), await listarBucket(fotos, 'fotos/'), (k) =>
+				borrarObjeto(fotos, k)
+			);
+			if (r.borradas) console.log(`Se borraron ${r.borradas} fotos que nadie usaba.`);
+		} catch (e) {
+			console.error('No se pudieron limpiar las fotos sueltas; se intenta en una hora.', e);
+		}
 	};
-	void medir();
-	setInterval(medir, HORA).unref();
+	void medir(false);
+	setInterval(() => medir(true), HORA).unref();
 }

@@ -57,6 +57,7 @@
 						nombre={c.nombre}
 						prendas={c.prendas}
 						portada={c.portada}
+						foco={c.foco}
 						collage={c.collage}
 						grande={i === 0}
 						cargar={i < 3 ? 'eager' : 'lazy'}
@@ -166,6 +167,11 @@
 	@media (min-width: 1024px) {
 		.cgrid {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1800px) {
+		.cgrid {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
 	}
 </style>

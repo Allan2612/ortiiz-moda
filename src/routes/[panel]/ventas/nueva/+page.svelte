@@ -324,7 +324,7 @@
 		<section class="grupo ultimo" aria-labelledby="venta-titulo">
 			<h2 id="venta-titulo" class="eyebrow muted">En esta venta</h2>
 			{#if lineas.length === 0}
-				<p class="small muted">Todavía no hay prendas. Busque la primera arriba.</p>
+				<p class="small muted">Todavía no hay prendas. Busque la primera por número o nombre.</p>
 			{:else}
 				<ul class="lineas">
 					{#each lineas as l, i (`${l.prenda.id}-${l.talla}-${l.precio}`)}
@@ -691,5 +691,22 @@
 		position: absolute;
 		opacity: 0;
 		pointer-events: none;
+	}
+	/* Desde 1440 px (#135): buscar a la izquierda y la venta a la derecha, a la vista al bajar */
+	@media (min-width: 1440px) {
+		main {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			column-gap: 32px;
+			align-items: start;
+			align-content: start;
+		}
+		main > .cabeza {
+			grid-column: 1 / -1;
+		}
+		main > form {
+			position: sticky;
+			top: 0;
+		}
 	}
 </style>

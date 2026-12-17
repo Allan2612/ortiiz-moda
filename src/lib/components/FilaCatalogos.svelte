@@ -1,5 +1,6 @@
 <!-- Carrusel de portadas de catálogo (Inicio y "Sigue explorando"): se desliza de lado y se detiene en cada una. -->
 <script lang="ts">
+	import type { Foco } from '#lib/foco.ts';
 	import type { Lado } from '#lib/referencia.ts';
 	import PortadaCatalogo from './PortadaCatalogo.svelte';
 
@@ -9,6 +10,7 @@
 		nombre: string;
 		prendas: number;
 		portada: string | null;
+		foco: Foco | null;
 		collage: string[];
 	};
 	let { catalogos, conLado = false }: { catalogos: Catalogo[]; conLado?: boolean } = $props();
@@ -23,6 +25,7 @@
 				nombre={c.nombre}
 				prendas={c.prendas}
 				portada={c.portada}
+				foco={c.foco}
 				collage={c.collage}
 				eyebrow={conLado ? NOMBRE[c.lado] : undefined}
 			/>
@@ -50,5 +53,15 @@
 		flex: none;
 		width: 150px;
 		scroll-snap-align: start;
+	}
+	/* En computadora caben 6 a 8 a lo ancho, del tamaño de una tarjeta de prenda (#135) */
+	@media (min-width: 1024px) {
+		.fila {
+			gap: 16px;
+		}
+		li {
+			width: calc((100% - 5 * 16px) / 6);
+			min-width: 180px;
+		}
 	}
 </style>

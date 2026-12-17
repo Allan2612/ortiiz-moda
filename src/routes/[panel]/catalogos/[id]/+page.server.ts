@@ -40,7 +40,8 @@ export function load({ params, url }) {
 						url.searchParams.get('lado') === 'hombre' ? ('hombre' as const) : ('mujer' as const),
 					descripcion: '',
 					visible: true,
-					portada: ''
+					portada: '',
+					foco: ''
 				}
 			: valoresDeCatalogo(base(), id);
 	if (!valores) error(404, 'Not Found');
@@ -61,7 +62,7 @@ export const actions = {
 		const valores = valoresDeFormulario(await request.formData());
 		const r = guardarCatalogo(base(), valores, id);
 		if (r.errores) return fail(400, { valores, errores: r.errores });
-		// shortcut: si S3 falla, la portada vieja queda suelta en el bucket; ver pedirSubida
+		// Si S3 falla, la portada vieja la borra la limpieza de cada hora (#133)
 		if (r.quitadas.length) await borrarArchivos(r.quitadas, (k) => borrarObjeto(configS3(), k));
 		redirect(
 			303,

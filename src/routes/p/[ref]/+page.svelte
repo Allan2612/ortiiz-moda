@@ -227,6 +227,9 @@
 				</div>
 			{/if}
 
+			<!-- En computadora la acción va aquí, junto a las tallas; en el celular, en la barra de abajo (#135) -->
+			<div class="en-ficha solo-compu">{@render accion()}</div>
+
 			{#if p.catalogos.length > 1}
 				<p class="eyebrow muted tambien">También está en</p>
 				<nav class="chips" aria-label="Catálogos de esta prenda">
@@ -264,27 +267,29 @@
 
 	<PieTienda contacto={data.contacto} />
 
-	<BarraInferior>
-		<div class="accion">
-			{#if falta}<p class="falta small" role="alert">{falta}</p>{/if}
-			{#if agregada}
-				<p class="listo small" role="status">
-					Agregada a la bolsa. <a class="lnk" href="/bolsa">Ver bolsa</a>
-				</p>
-			{/if}
-			<button class="btn" type="button" disabled={p.agotado || p.apartada} onclick={alAgregar}>
-				<Icono nombre="bolsa" tamano={18} />
-				{#if p.apartada}
-					Apartada
-				{:else if p.agotado}
-					Agotado
-				{:else}
-					Agregar a la bolsa{talla ? ` · Talla ${talla}` : ''}
-				{/if}
-			</button>
-		</div>
-	</BarraInferior>
+	<BarraInferior soloCelular>{@render accion()}</BarraInferior>
 </main>
+
+{#snippet accion()}
+	<div class="accion">
+		{#if falta}<p class="falta small" role="alert">{falta}</p>{/if}
+		{#if agregada}
+			<p class="listo small" role="status">
+				Agregada a la bolsa. <a class="lnk" href="/bolsa">Ver bolsa</a>
+			</p>
+		{/if}
+		<button class="btn" type="button" disabled={p.agotado || p.apartada} onclick={alAgregar}>
+			<Icono nombre="bolsa" tamano={18} />
+			{#if p.apartada}
+				Apartada
+			{:else if p.agotado}
+				Agotado
+			{:else}
+				Agregar a la bolsa{talla ? ` · Talla ${talla}` : ''}
+			{/if}
+		</button>
+	</div>
+{/snippet}
 
 <dialog
 	class="ampliada"
@@ -470,6 +475,10 @@
 		gap: 8px;
 		width: 100%;
 	}
+	.en-ficha {
+		max-width: 420px;
+		margin-top: 24px;
+	}
 	.falta {
 		color: var(--estado-agotado);
 		font-weight: 600;
@@ -524,6 +533,7 @@
 		}
 		.info {
 			grid-column: 2;
+			max-width: 600px;
 		}
 	}
 </style>

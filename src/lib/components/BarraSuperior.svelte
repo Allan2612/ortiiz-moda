@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { prendasEnBolsa } from '../bolsa.svelte.ts';
 	import Icono from './Icono.svelte';
+	import MenuTienda from './MenuTienda.svelte';
 
 	type Miga = { texto: string; href?: string };
 	let {
@@ -40,6 +41,8 @@
 		</ol>
 	</nav>
 
+	<MenuTienda />
+
 	<a
 		class="icono"
 		href={hrefBolsa}
@@ -75,6 +78,11 @@
 	nav {
 		flex: 1;
 		min-width: 0;
+	}
+	@media (min-width: 1024px) {
+		.barra {
+			gap: 16px;
+		}
 	}
 	ol {
 		display: flex;

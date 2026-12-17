@@ -3,6 +3,7 @@
 import { sql } from 'drizzle-orm';
 import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import type { Encuadre } from '../../encuadre.ts';
+import type { Foco } from '../../foco.ts';
 
 const creado = () =>
 	text('creado')
@@ -16,6 +17,7 @@ export const catalogo = sqliteTable('catalogo', {
 	slug: text('slug').notNull(),
 	descripcion: text('descripcion'),
 	portadaUrl: text('portada_url'),
+	portadaFoco: text('portada_foco', { mode: 'json' }).$type<Foco>(),
 	visible: integer('visible', { mode: 'boolean' }).notNull().default(true),
 	orden: integer('orden').notNull().default(0),
 	creado: creado()
