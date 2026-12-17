@@ -161,7 +161,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
 | Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto, tarjeta "Todo junto" con mosaico, carrusel de portadas, promo, pie | RT-01, RT-09 |
-| Catálogos (lado) | Selector Mujer / Hombre, primer catálogo destacado (4:3) y el resto en cuadrícula 4:5, "Ver todo Mujer" | RT-02 |
+| Catálogos (lado) | Selector Mujer / Hombre, cuadrícula de portadas 4:5 (todas iguales, #151), "Ver todo Mujer" | RT-02 |
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas; ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con lado · catálogo; "Ver más" de a 8 | RT-04, RT-13 |
 | Ordenar y filtrar | Hoja inferior: orden, talla, "solo disponibles" (si hay inventario), "Ver N prendas" | RT-13 |
@@ -171,7 +171,8 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 ### Portadas de catálogo (D-014)
 
 - Una **foto de ambiente** que cuente el catálogo (playa → Verano, hojas y café → Otoño, luces → Fiesta), no una prenda sola.
-- Vertical, mínimo **1200 × 1500 px**. Se recorta sola: **4:5** en tarjetas, **4:3** en el destacado de Catálogos, **1:1** en el encabezado del catálogo. Lo importante al centro (zona segura del 60 %).
+- Vertical, **4:5** en todos lados (D-072): se encuadra con el editor de las prendas y se hornea a 1200 × 1500. En el celular la cabecera del catálogo es la foto a lo ancho con el título encima; desde 768 px, la foto vertical al lado del título. No hay recortes horizontales: estiraban la foto y se veía borrosa.
+- **Mujer y Hombre en Inicio**: foto propia de cada lado, **2:1** (1600 × 800), elegida en Ajustes; sin ella, la portada del primer catálogo del lado.
 - El nombre lo pone la tienda sobre un degradado oscuro (`--scrim`) en el tercio de abajo, con texto `foto/texto`. Sin texto ni logos en la foto.
 - **Sin portada**: collage con las 3 primeras prendas del catálogo. **Sin fotos**: portada tipográfica (fondo `accent-soft`, nombre en serif).
 - Fuentes posibles: fotos propias, bancos gratuitos con uso comercial o IA. Los ejemplos de Otoño / Invierno, Fiesta y Camisas en las maquetas están generados con IA.
@@ -197,8 +198,8 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Productos | Búsqueda, chips Todos / Mujer / Hombre / Ocultos con cantidades, lista con miniatura, ref, precio, catálogos, switch visible, botón flotante "+ Producto", barra inferior | RA-03, RI-03 |
 | Producto (crear / editar) | Fotos arriba (principal, arrastrar, quitar, progreso de subida, reintentar), campos en una columna, lado, referencia automática, promo, tallas, catálogos como chips, visible, eliminar; guardar fijo abajo | RA-04, RA-06 |
 | Catálogos | Selector de lado, "Todo" fijo y bloqueado, lista con portada, cantidad, switch y arrastre | RA-07 |
-| Catálogo (crear / editar) | Portada con vista previa en tarjeta y destacado, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
-| Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), contraseña, cerrar sesión | RA-09, RI-01 |
+| Catálogo (crear / editar) | Portada 4:5 encuadrada con el editor de las prendas y vista previa de la tarjeta, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
+| Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), fotos de Inicio (Mujer y Hombre, 2:1), contraseña, cerrar sesión | RA-09, RI-01 |
 | Estados | Vacíos con `EstadoVacio` (tabla de abajo), confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06, RV-06 |
 | Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" | RV-06, RV-08 |
 | Nueva venta (A11) | Búsqueda por número, prenda elegida con tallas y cantidad, precio automático, líneas con la promo aplicada, clienta, pago, fecha; guardar con total | RV-01 a RV-03 |

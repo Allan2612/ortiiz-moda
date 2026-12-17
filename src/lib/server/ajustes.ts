@@ -1,9 +1,13 @@
-// Ajustes del panel (RA-09, RI-01): contacto, promo vigente y modo de inventario.
+// Ajustes del panel (RA-09, RI-01): contacto, promo vigente, modo de inventario y fotos de Inicio (#151).
 // Se guardan en la tabla clave/valor `ajuste`; lo que falta toma el valor por defecto.
-import { inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { Db } from './db/conexion.ts';
+import { leerEncuadre, type Encuadre } from '../encuadre.ts';
 import { MODOS, type ModoInventario } from '../inventario.ts';
+import { miniDe } from '../producto.ts';
+import type { Lado } from '../referencia.ts';
 import { ajuste } from './db/schema.ts';
+import { archivosDe } from './producto.ts';
 
 export type Ajustes = {
 	/** Solo dígitos, con código de país: 50688887777 (el formato de wa.me) */
@@ -180,3 +184,51 @@ export function validarAjustes(
 
 /** El modo de inventario, para las pantallas que solo necesitan eso. */
 export const modoInventario = (db: Db) => leerAjustes(db).inventario;
+
+// ── Foto de Mujer y Hombre en Inicio (#151): propia, 2:1 y horneada con el editor de encuadre ──
+
+export type FotoLado = { url: string; encuadre: Encuadre };
+const CLAVE_FOTO = /^fotos\/[0-9a-f]{16}\.webp$/;
+const claveLado = (l: Lado) => `foto_${l}`;
+
+/** La foto propia del lado, o null (Inicio usa entonces la portada del primer catálogo). */
+export function leerFotoLado(db: Db, l: Lado): FotoLado | null {
+	const fila = db
+		.select()
+		.from(ajuste)
+		.where(eq(ajuste.clave, claveLado(l)))
+		.get();
+	if (!fila) return null;
+	try {
+		return validarFotoLado(JSON.parse(fila.valor));
+	} catch {
+		return null;
+	}
+}
+
+/** Lo que manda el panel: la foto horneada y su encuadre con el original. null si no sirve. */
+export function validarFotoLado(v: unknown): FotoLado | null {
+	if (!v || typeof v !== 'object') return null;
+	const { url, encuadre } = v as Record<string, unknown>;
+	if (typeof url !== 'string' || !CLAVE_FOTO.test(url)) return null;
+	const e = leerEncuadre(JSON.stringify(encuadre ?? null));
+	return e ? { url, encuadre: e } : null;
+}
+
+export const archivosDeFotoLado = (f: FotoLado | null) =>
+	f ? archivosDe({ url: f.url, urlMini: miniDe(f.url), encuadre: f.encuadre }) : [];
+
+/** Guarda (o quita, con null) la foto del lado. Devuelve los archivos que ya no se usan. */
+export function guardarFotoLado(db: Db, l: Lado, f: FotoLado | null): string[] {
+	const antes = leerFotoLado(db, l);
+	const clave = claveLado(l);
+	if (f) {
+		const valor = JSON.stringify(f);
+		db.insert(ajuste)
+			.values({ clave, valor })
+			.onConflictDoUpdate({ target: ajuste.clave, set: { valor } })
+			.run();
+	} else db.delete(ajuste).where(eq(ajuste.clave, clave)).run();
+	const sigue = new Set(archivosDeFotoLado(f));
+	return archivosDeFotoLado(antes).filter((c) => !sigue.has(c));
+}

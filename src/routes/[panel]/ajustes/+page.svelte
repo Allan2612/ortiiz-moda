@@ -1,10 +1,11 @@
-<!-- A6 · Ajustes (RA-09, RI-01). Cada opción dice en una línea qué cambia en la tienda. El inventario
+<!-- A6 · Ajustes (RA-09, RI-01, #151). Cada opción dice en una línea qué cambia en la tienda. El inventario
      viene apagado por defecto: lo que la dueña probablemente no use, apagado. -->
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
+	import FotoInicio from './FotoInicio.svelte';
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, form } = $props();
@@ -79,6 +80,7 @@
 
 	<form
 		method="POST"
+		action="?/guardar"
 		novalidate
 		use:enhance={() => {
 			enviando = true;
@@ -206,6 +208,22 @@
 			<button class="btn" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar ajustes'}</button>
 		</div>
 	</form>
+
+	<!-- #151: foto propia de cada lado en Inicio, 2:1, encuadrada como las de las prendas -->
+	<section class="grupo" aria-labelledby="inicio-titulo">
+		<h2 id="inicio-titulo" class="t3">Fotos de Inicio</h2>
+		<p class="small muted">
+			La foto de Mujer y la de Hombre en la primera pantalla. Mejor horizontal y sin texto. Sin foto
+			propia, Inicio usa la portada del primer catálogo del lado.
+		</p>
+		{#each ['mujer', 'hombre'] as const as l (l)}
+			<FotoInicio
+				lado={l}
+				foto={data.fotosLado[l]}
+				error={form?.errorFoto?.lado === l ? form.errorFoto.texto : ''}
+			/>
+		{/each}
+	</section>
 
 	<!-- #64, RA-15: R2 cobra desde 10 GB; el panel deja de aceptar fotos al 95 % -->
 	<section id="espacio" class="grupo" aria-labelledby="espacio-titulo">

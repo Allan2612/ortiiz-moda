@@ -3,7 +3,6 @@
      catálogos (nunca un callejón). -->
 <script lang="ts">
 	import Compartir from '#lib/components/Compartir.svelte';
-	import { posicion } from '#lib/foco.ts';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
@@ -50,7 +49,6 @@
 				src="{PUBLIC_IMG_URL}/{c.portada}"
 				alt=""
 				fetchpriority="high"
-				style:object-position={posicion(c.foco)}
 				onerror={() => (portadaRota = true)}
 			/>
 		{/if}
@@ -122,9 +120,11 @@
 		display: grid;
 		padding: 8px 16px 0;
 	}
+	/* La portada es vertical 4:5 (#151): en el celular, a lo ancho con el título encima */
 	.portada.con-foto {
 		position: relative;
-		height: clamp(300px, 58svh, 520px);
+		aspect-ratio: 4 / 5;
+		max-height: 560px;
 		padding: 0;
 		overflow: hidden;
 		color: var(--foto-texto);
@@ -166,6 +166,45 @@
 			600 44px/46px 'Cormorant Garamond',
 			serif;
 		text-wrap: balance;
+	}
+	/* Desde 768 px la foto vertical va al lado del título: estirarla a lo ancho la dejaba borrosa (#151) */
+	@media (min-width: 768px) {
+		.portada.con-foto {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) min(400px, 42%);
+			align-items: end;
+			gap: 32px;
+			aspect-ratio: auto;
+			max-height: none;
+			padding: 24px 16px 0;
+			color: var(--ink);
+		}
+		.portada.con-foto img {
+			position: static;
+			grid-column: 2;
+			grid-row: 1;
+			height: auto;
+			aspect-ratio: 4 / 5;
+			border-radius: 2px;
+		}
+		.con-foto::after {
+			display: none;
+		}
+		.con-foto .ov {
+			position: static;
+			grid-column: 1;
+			grid-row: 1;
+			padding-bottom: 8px;
+		}
+		.con-foto .eyebrow,
+		.con-foto .small {
+			color: var(--muted);
+			opacity: 1;
+		}
+		.ttl {
+			font-size: 64px;
+			line-height: 66px;
+		}
 	}
 	.descripcion {
 		padding: 16px 16px 0;

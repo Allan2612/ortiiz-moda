@@ -51,15 +51,13 @@
 	{#if data.catalogos.length}
 		<ul class="cgrid">
 			{#each data.catalogos as c, i (c.slug)}
-				<li class:grande={i === 0}>
+				<li>
 					<PortadaCatalogo
 						href="/{c.lado}/{c.slug}"
 						nombre={c.nombre}
 						prendas={c.prendas}
 						portada={c.portada}
-						foco={c.foco}
 						collage={c.collage}
-						grande={i === 0}
 						cargar={i < 3 ? 'eager' : 'lazy'}
 					/>
 				</li>
@@ -126,9 +124,6 @@
 		padding: 16px 16px 0;
 		list-style: none;
 	}
-	.cgrid .grande {
-		grid-column: span 2;
-	}
 	.todo {
 		padding: 16px 16px 0;
 	}
@@ -151,17 +146,11 @@
 		background: var(--soft);
 		color: var(--ink);
 	}
-	/* La primera portada ocupa dos columnas solo en el celular; en pantallas anchas quedaría enorme */
+	/* Todas las portadas verticales 4:5, también la primera (#151) */
 	@media (min-width: 768px) {
 		.cgrid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			gap: 24px 16px;
-		}
-		.cgrid .grande {
-			grid-column: auto;
-		}
-		.cgrid .grande :global(.cov) {
-			aspect-ratio: 4 / 5;
 		}
 	}
 	@media (min-width: 1024px) {

@@ -2,9 +2,10 @@
 import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Db } from './db/conexion.ts';
-import { miniDe } from '../producto.ts';
 import { catalogo, foto, producto } from './db/schema.ts';
 import type { Objeto } from './espacio.ts';
+import { archivosDeFotoLado, leerFotoLado } from './ajustes.ts';
+import { archivosDePortada } from './catalogos.ts';
 import { archivosDe } from './producto.ts';
 import { firmar, type Credenciales } from './s3.ts';
 
@@ -115,12 +116,14 @@ export async function borrarArchivos(claves: string[], borrar: Borrar): Promise<
  */
 export const ESPERA_SUELTAS = 45 * 24 * 60 * 60 * 1000;
 
-/** Todos los archivos que la base usa: fotos de prendas (con originales encuadrados) y portadas. */
+/** Todos los archivos que la base usa: fotos de prendas y portadas (con sus originales) y fotos de Inicio. */
 export function clavesEnUso(db: Db): Set<string> {
 	const claves = db.select().from(foto).all().flatMap(archivosDe);
-	for (const c of db.select({ p: catalogo.portadaUrl }).from(catalogo).all()) {
-		if (c.p) claves.push(c.p, miniDe(c.p));
+	for (const c of db.select().from(catalogo).all()) {
+		claves.push(...archivosDePortada(c.portadaUrl, c.portadaEncuadre));
 	}
+	for (const l of ['mujer', 'hombre'] as const)
+		claves.push(...archivosDeFotoLado(leerFotoLado(db, l)));
 	return new Set(claves);
 }
 
