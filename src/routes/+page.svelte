@@ -7,6 +7,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import ContadorBolsa from '#lib/components/ContadorBolsa.svelte';
 	import MenuTienda from '#lib/components/MenuTienda.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
@@ -53,7 +54,7 @@
 			aria-label={enBolsa ? `Bolsa, ${enBolsa} ${enBolsa === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
 		>
 			<Icono nombre="bolsa" />
-			{#if enBolsa}<span class="contador" aria-hidden="true">{enBolsa}</span>{/if}
+			<ContadorBolsa n={enBolsa} />
 		</a>
 	</header>
 
@@ -67,7 +68,7 @@
 		{#each ['mujer', 'hombre'] as const as l, i (l)}
 			{@const d = data[l]}
 			{@const foto = d.foto && PUBLIC_IMG_URL && !rotas[l] ? d.foto : null}
-			<a class="lt lado-{l}" class:sin-foto={!foto} href="/{l}">
+			<a class="lt" class:sin-foto={!foto} href="/{l}">
 				{#if foto}
 					<!-- La primera es lo más grande de la primera pantalla: carga ya -->
 					<img
@@ -173,23 +174,6 @@
 		width: 44px;
 		height: 44px;
 	}
-	/* Igual que en BarraSuperior */
-	.contador {
-		position: absolute;
-		top: 6px;
-		right: 5px;
-		min-width: 17px;
-		height: 17px;
-		padding: 0 4px;
-		border-radius: 9px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font:
-			700 10px/17px 'DM Sans',
-			sans-serif;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
-	}
 	.intro {
 		display: grid;
 		gap: 4px;
@@ -235,15 +219,12 @@
 			600 36px/38px 'Cormorant Garamond',
 			serif;
 	}
-	.lt.lado-hombre .nm {
-		color: var(--accent);
-	}
 	.lt .ct {
 		font-size: 12px;
 		line-height: 16px;
 		opacity: 0.9;
 	}
-	/* Sin foto: el color de cada lado y el texto en ink, sin degradado */
+	/* Sin foto: soft y el texto en ink, sin degradado (los dos lados iguales, D-070) */
 	.lt.sin-foto {
 		box-shadow: inset 0 0 0 1px var(--line);
 		background: var(--soft);
@@ -254,10 +235,6 @@
 	}
 	.lt.sin-foto .ct {
 		opacity: 1;
-	}
-	.lado-mujer,
-	.lado-hombre {
-		min-height: 0;
 	}
 	.circ {
 		position: absolute;

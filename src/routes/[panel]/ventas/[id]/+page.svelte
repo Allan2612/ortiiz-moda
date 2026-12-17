@@ -40,7 +40,7 @@
 		<h1 class="fuerte">Venta del {fechaCorta(v.fecha)}</h1>
 	</header>
 
-	<p class="aviso small" role="status">{form?.error ?? aviso}</p>
+	<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
 
 	{#if v.anulada}
 		<p class="anulada-aviso small"><span class="tag">Anulada</span> No suma en las ventas.</p>

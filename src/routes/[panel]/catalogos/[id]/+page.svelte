@@ -389,7 +389,9 @@
 				</h2>
 				{#if lista.length > 1}<span class="small muted">Arrastre ⠿ para ordenar</span>{/if}
 			</div>
-			<p class="aviso small" role="status">{form?.error ?? (anuncio || form?.aviso || aviso)}</p>
+			<p class="aviso small" class:error={!!form?.error} role="status">
+				{form?.error ?? (anuncio || form?.aviso || aviso)}
+			</p>
 
 			{#if lista.length === 0}
 				<EstadoVacio

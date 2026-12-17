@@ -39,6 +39,10 @@
 	const disponibles = $derived(p.tallas.filter((t) => !t.agotada));
 	let falta = $state('');
 	let agregada = $state(false);
+	// Cuántas veces se agregó: el aviso vuelve a entrar y el botón confirma un momento (#146)
+	let veces = $state(0);
+	let confirmando = $state(false);
+	let espera: ReturnType<typeof setTimeout>;
 	let talla = $state<string>();
 	let color = $state<string>();
 	$effect.pre(() => {
@@ -46,6 +50,7 @@
 		color = p.colores.length === 1 ? p.colores[0] : undefined;
 		actual = 0;
 		agregada = false;
+		confirmando = false;
 		falta = '';
 	});
 	const quedan = $derived(p.tallas.find((t) => t.talla === talla)?.quedan ?? null);
@@ -75,6 +80,10 @@
 			...(p.encargoDias ? { encargo: p.encargoDias } : {})
 		});
 		agregada = true;
+		veces++;
+		confirmando = true;
+		clearTimeout(espera);
+		espera = setTimeout(() => (confirmando = false), 1600);
 	}
 
 	// Como en la maqueta: la miga llega hasta el catálogo; el nombre de la prenda ya es el título
@@ -118,7 +127,7 @@
 	ruta="/p/{p.ref}"
 />
 
-<main class="tienda lado-{p.lado}">
+<main class="tienda lado-base">
 	<BarraSuperior {atras} {migas} />
 
 	<!-- Galería y datos van juntos: así en computadora la foto fija no se sale de aquí al bajar -->
@@ -272,15 +281,27 @@
 
 {#snippet accion()}
 	<div class="accion">
-		{#if falta}<p class="falta small" role="alert">{falta}</p>{/if}
+		{#if falta}<p class="falta small entra" role="alert">{falta}</p>{/if}
 		{#if agregada}
-			<p class="listo small" role="status">
-				Agregada a la bolsa. <a class="lnk" href="/bolsa">Ver bolsa</a>
-			</p>
+			{#key veces}
+				<p class="listo small entra" role="status">
+					<Icono nombre="check" tamano={16} />
+					<span>Agregada a la bolsa.</span>
+					<a class="lnk ver" href="/bolsa">Ver bolsa <Icono nombre="flecha" tamano={14} /></a>
+				</p>
+			{/key}
 		{/if}
-		<button class="btn" type="button" disabled={p.agotado || p.apartada} onclick={alAgregar}>
-			<Icono nombre="bolsa" tamano={18} />
-			{#if p.apartada}
+		<button
+			class="btn"
+			class:confirmando
+			type="button"
+			disabled={p.agotado || p.apartada}
+			onclick={alAgregar}
+		>
+			<Icono nombre={confirmando ? 'check' : 'bolsa'} tamano={18} />
+			{#if confirmando}
+				Agregada
+			{:else if p.apartada}
 				Apartada
 			{:else if p.agotado}
 				Agotado
@@ -474,6 +495,25 @@
 		display: grid;
 		gap: 8px;
 		width: 100%;
+	}
+	.listo {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+	}
+	.listo > :global(svg) {
+		color: var(--estado-ok);
+	}
+	.ver {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		margin-left: auto;
+	}
+	/* Un momento después de agregar, el botón confirma con un ✓ (#146) */
+	.btn.confirmando {
+		animation: latido 400ms var(--curva);
 	}
 	.en-ficha {
 		max-width: 420px;

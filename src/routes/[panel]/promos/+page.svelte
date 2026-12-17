@@ -43,7 +43,7 @@
 		</a>
 	</header>
 
-	<p class="aviso small" role="status">{form?.error ?? aviso}</p>
+	<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
 
 	{#if grupos.length === 0}
 		<EstadoVacio

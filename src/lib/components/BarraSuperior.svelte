@@ -1,7 +1,10 @@
-<!-- Barra de ubicación (RT-06): atrás, migas y bolsa con contador. -->
+<!-- Barra de ubicación (RT-06): atrás, logo (lleva a Inicio), migas, menú en computadora, tema y bolsa con
+     contador (#145: el logo y el tema en todas las páginas de la tienda, no solo en Inicio). -->
 <script lang="ts">
 	import { prendasEnBolsa } from '../bolsa.svelte.ts';
+	import CambiarTema from './CambiarTema.svelte';
 	import Icono from './Icono.svelte';
+	import ContadorBolsa from './ContadorBolsa.svelte';
 	import MenuTienda from './MenuTienda.svelte';
 
 	type Miga = { texto: string; href?: string };
@@ -21,6 +24,18 @@
 	{:else}
 		<span class="icono" aria-hidden="true"></span>
 	{/if}
+
+	<a class="marca" href="/" aria-label="Ortiiz Moda Studio, inicio">
+		<img
+			src="/logo-128.webp"
+			srcset="/logo-128.webp 128w, /logo-256.webp 256w"
+			sizes="32px"
+			width="32"
+			height="32"
+			alt=""
+		/>
+		<span class="nombre solo-compu" aria-hidden="true">Ortiiz</span>
+	</a>
 
 	<nav aria-label="Estás en">
 		<ol>
@@ -42,6 +57,7 @@
 	</nav>
 
 	<MenuTienda />
+	<CambiarTema />
 
 	<a
 		class="icono"
@@ -49,7 +65,7 @@
 		aria-label={n ? `Bolsa, ${n} ${n === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
 	>
 		<Icono nombre="bolsa" />
-		{#if n}<span class="contador" aria-hidden="true">{n}</span>{/if}
+		<ContadorBolsa {n} />
 	</a>
 </header>
 
@@ -78,6 +94,21 @@
 	nav {
 		flex: 1;
 		min-width: 0;
+	}
+	.marca {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 8px;
+		min-width: 44px;
+		height: 44px;
+		justify-content: center;
+		margin-right: 4px;
+	}
+	.nombre {
+		font:
+			600 22px/22px 'Cormorant Garamond',
+			serif;
 	}
 	@media (min-width: 1024px) {
 		.barra {
@@ -129,21 +160,5 @@
 		text-overflow: ellipsis;
 		color: var(--ink);
 		font-weight: 600;
-	}
-	.contador {
-		position: absolute;
-		top: 6px;
-		right: 5px;
-		min-width: 17px;
-		height: 17px;
-		padding: 0 4px;
-		border-radius: 9px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font:
-			700 10px/17px 'DM Sans',
-			sans-serif;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
 	}
 </style>
