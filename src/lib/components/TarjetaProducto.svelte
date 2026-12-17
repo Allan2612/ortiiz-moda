@@ -3,6 +3,7 @@
      de entrega (RT-15). -->
 <script lang="ts">
 	import { precio as formato } from '#lib/precio.ts';
+	import { ANCHO_TARJETA, juego } from '#lib/producto.ts';
 
 	let {
 		href,
@@ -54,6 +55,8 @@
 			<!-- alt vacío: el nombre ya está en el texto del enlace -->
 			<img
 				src={foto}
+				srcset={juego(foto)}
+				sizes={ANCHO_TARJETA}
 				alt=""
 				width="600"
 				height="750"
@@ -68,7 +71,9 @@
 				<span class="small">Foto pendiente</span>
 			</div>
 		{/if}
-		{#if apartada}<span class="aviso">Apartada</span>{:else if agotado}<span class="aviso">
+		{#if apartada}<span class="estado">Apartada</span>{:else if agotado}<span
+				class="estado agotado"
+			>
 				Agotado
 			</span>{:else if promo}<span class="promo">{promo}</span>{/if}
 	</div>
@@ -137,17 +142,21 @@
 			serif;
 		color: var(--accent);
 	}
-	.aviso {
+	/* No "aviso": esa clase global es la de los avisos del panel (borde verde y margen) */
+	.estado {
 		position: absolute;
 		left: 8px;
 		top: 8px;
-		padding: 3px 8px;
+		padding: 2px 7px;
 		border-radius: 2px;
 		background: var(--surface);
-		color: var(--estado-agotado);
+		color: var(--ink);
 		font:
 			600 11px/16px 'DM Sans',
 			sans-serif;
+	}
+	.estado.agotado {
+		color: var(--estado-agotado);
 	}
 	.promo {
 		position: absolute;

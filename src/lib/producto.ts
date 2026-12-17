@@ -43,6 +43,21 @@ export type Errores = Partial<Record<keyof Valores | 'general', string>>;
 /** fotos/abc.webp → fotos/abc-mini.webp (así las nombra pedirSubida). */
 export const miniDe = (clave: string) => clave.replace(/\.webp$/, '-mini.webp');
 
+/**
+ * srcset de una foto 4:5 desde su mini o su grande (#151): la mini (480 px) alcanza en el celular, la grande
+ * (1200 px) se pide en pantallas densas o anchas. Sin pareja conocida, nada.
+ */
+export function juego(url: string) {
+	// Solo fotos subidas (fotos/<16 hex>.webp y su -mini): las de ejemplo no tienen pareja
+	if (!/fotos\/[0-9a-f]{16}(-mini)?\.webp$/.test(url)) return undefined;
+	const grande = url.replace(/-mini\.webp$/, '.webp');
+	return `${miniDe(grande)} 480w, ${grande} 1200w`;
+}
+
+/** Ancho de una tarjeta en la cuadrícula de la tienda: 2 columnas, 3 desde 768, 4 desde 1024, 6 desde 1800 */
+export const ANCHO_TARJETA =
+	'(min-width: 1800px) 270px, (min-width: 1024px) 330px, (min-width: 768px) 33vw, 50vw';
+
 // "Café" se encuentra escribiendo "cafe"
 export const normal = (texto: string) =>
 	texto

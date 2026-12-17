@@ -41,7 +41,7 @@ export function load({ params, url }) {
 					descripcion: '',
 					visible: true,
 					portada: '',
-					foco: ''
+					encuadre: ''
 				}
 			: valoresDeCatalogo(base(), id);
 	if (!valores) error(404, 'Not Found');

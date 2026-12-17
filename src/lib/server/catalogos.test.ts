@@ -24,6 +24,7 @@ import {
 import { abrir } from './db/conexion';
 import { catalogo, foto, producto, productoCatalogo } from './db/schema';
 import { sembrar, type DatosCatalogo } from './db/seed';
+import { miniDe } from '../producto';
 
 const semilla: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
 
@@ -41,7 +42,7 @@ const v = (c: Partial<ValoresCatalogo> = {}): ValoresCatalogo => ({
 	descripcion: '',
 	visible: true,
 	portada: '',
-	foco: '',
+	encuadre: '',
 	...c
 });
 const nombres = (db: ReturnType<typeof base>, lado: 'mujer' | 'hombre') =>
@@ -180,23 +181,32 @@ describe('guardar', () => {
 		expect(guardarCatalogo(db, v(), 9999).errores?.general).toBeTruthy();
 	});
 
-	it('guarda el punto de interés de la portada y lo devuelve a la tienda y al panel (#134)', () => {
+	it('guarda el encuadre de la portada y al cambiarla devuelve solo lo que ya no se usa (#151)', () => {
 		const db = base();
-		const { id } = guardarCatalogo(db, v({ portada: P1, foco: '0.2,0.75' }), null);
-		expect(db.select().from(catalogo).where(eq(catalogo.id, id!)).get()!.portadaFoco).toEqual({
-			x: 0.2,
-			y: 0.75
-		});
-		expect(valoresDeCatalogo(db, id!)?.foco).toBe('0.2,0.75');
-		expect(listarCatalogos(db, 'mujer').find((c) => c.id === id)?.foco).toEqual({
-			x: 0.2,
-			y: 0.75
-		});
-		// Roto o sin portada: vuelve al centro
-		guardarCatalogo(db, v({ portada: P1, foco: '3,1' }), id!);
-		expect(valoresDeCatalogo(db, id!)?.foco).toBe('');
-		guardarCatalogo(db, v({ foco: '0.2,0.75' }), id!);
-		expect(db.select().from(catalogo).where(eq(catalogo.id, id!)).get()!.portadaFoco).toBeNull();
+		const ORIGINAL = 'fotos/00000000000000aa.webp';
+		const enc = (original: string) =>
+			JSON.stringify({ x: 0.5, y: 0.4, zoom: 1.2, giro: 0, original });
+		const { id } = guardarCatalogo(db, v({ portada: P1, encuadre: enc(ORIGINAL) }), null);
+		expect(db.select().from(catalogo).where(eq(catalogo.id, id!)).get()!.portadaEncuadre).toEqual(
+			JSON.parse(enc(ORIGINAL))
+		);
+		expect(valoresDeCatalogo(db, id!)?.encuadre).toBe(enc(ORIGINAL));
+		// Reencuadrar: otra portada horneada del mismo original; el original sigue
+		const P3 = 'fotos/00000000000000bb.webp';
+		expect(guardarCatalogo(db, v({ portada: P3, encuadre: enc(ORIGINAL) }), id!).quitadas).toEqual([
+			P1,
+			miniDe(P1)
+		]);
+		// Sin portada: se van la horneada y su original
+		expect(guardarCatalogo(db, v(), id!).quitadas).toEqual([
+			P3,
+			miniDe(P3),
+			ORIGINAL,
+			miniDe(ORIGINAL)
+		]);
+		// Un encuadre roto se olvida, la portada queda
+		guardarCatalogo(db, v({ portada: P1, encuadre: '{"x":3}' }), id!);
+		expect(valoresDeCatalogo(db, id!)).toMatchObject({ portada: P1, encuadre: '' });
 	});
 
 	it('al editar conserva el slug y el orden, y devuelve la portada vieja', () => {
@@ -241,14 +251,14 @@ describe('guardar', () => {
 		fd.append('lado', 'hombre');
 		fd.append('visible', 'on');
 		fd.append('portada', P1);
-		fd.append('foco', '0.3,0.6');
+		fd.append('encuadre', '{}');
 		expect(valoresDeFormulario(fd)).toEqual({
 			nombre: 'Verano',
 			lado: 'hombre',
 			descripcion: '',
 			visible: true,
 			portada: P1,
-			foco: '0.3,0.6'
+			encuadre: '{}'
 		});
 	});
 });

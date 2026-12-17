@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+	guardarFotoLado,
+	leerFotoLado,
+	validarFotoLado,
 	formatoWhatsapp,
 	guardarAjustes,
 	leerAjustes,
@@ -107,5 +110,40 @@ describe('ajustes', () => {
 			validarAjustes(formulario({ promoTexto: 'x'.repeat(121), inventario: 'apagado' })).errores
 				?.promoTexto
 		).toBeTruthy();
+	});
+});
+
+describe('foto de Mujer y Hombre en Inicio (#151)', () => {
+	const F1 = 'fotos/00000000000000a1.webp';
+	const F2 = 'fotos/00000000000000a2.webp';
+	const ORIGINAL = 'fotos/00000000000000b1.webp';
+	const encuadre = { x: 0.5, y: 0.3, zoom: 1, giro: 0, original: ORIGINAL };
+
+	it('valida lo que manda el panel', () => {
+		expect(validarFotoLado({ url: F1, encuadre })).toEqual({ url: F1, encuadre });
+		expect(validarFotoLado({ url: 'otra/cosa.webp', encuadre })).toBeNull();
+		expect(validarFotoLado({ url: F1, encuadre: { ...encuadre, original: 'x' } })).toBeNull();
+		expect(validarFotoLado({ url: F1 })).toBeNull();
+		expect(validarFotoLado('texto')).toBeNull();
+	});
+
+	it('guarda cada lado aparte y devuelve solo los archivos que ya no se usan', () => {
+		const db = abrir(':memory:');
+		expect(guardarFotoLado(db, 'mujer', { url: F1, encuadre })).toEqual([]);
+		expect(leerFotoLado(db, 'mujer')).toEqual({ url: F1, encuadre });
+		expect(leerFotoLado(db, 'hombre')).toBeNull();
+		// Reencuadrar: misma foto original, otra horneada
+		expect(guardarFotoLado(db, 'mujer', { url: F2, encuadre })).toEqual([
+			F1,
+			'fotos/00000000000000a1-mini.webp'
+		]);
+		// Quitar: se va todo, original incluido
+		expect(guardarFotoLado(db, 'mujer', null)).toEqual([
+			F2,
+			'fotos/00000000000000a2-mini.webp',
+			ORIGINAL,
+			'fotos/00000000000000b1-mini.webp'
+		]);
+		expect(leerFotoLado(db, 'mujer')).toBeNull();
 	});
 });

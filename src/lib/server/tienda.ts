@@ -4,13 +4,12 @@ import { MAXIMO, type Estado } from '../bolsa.svelte.ts';
 import { coloresDe } from '../colores.ts';
 import { textoEstado, type EstadoPrenda } from '../estado.ts';
 import { coincide } from '../producto.ts';
-import type { Foco } from '../foco.ts';
 import { estadoTallas, productoAgotado, type ModoInventario } from '../inventario.ts';
 import { promoEnTienda, type Promo } from '../promos.ts';
 import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
 import { rangoTallas } from '../tallas.ts';
 import { hasta } from '../tienda.ts';
-import { leerAjustes } from './ajustes.ts';
+import { leerAjustes, leerFotoLado } from './ajustes.ts';
 import type { Db } from './db/conexion.ts';
 import { promosVigentes } from './promos.ts';
 import { catalogo, foto, producto, productoCatalogo, type Tallas } from './db/schema.ts';
@@ -23,8 +22,6 @@ export type CatalogoTienda = {
 	prendas: number;
 	/** Clave de la portada (tamaño completo), si tiene */
 	portada: string | null;
-	/** Qué parte de la portada se ve (#134) */
-	foco: Foco | null;
 	/** Sin portada: miniaturas de las 3 primeras prendas con foto (D-014) */
 	collage: string[];
 };
@@ -33,8 +30,6 @@ export type LadoInicio = {
 	catalogos: number;
 	prendas: number;
 	foto: string | null;
-	/** Si la foto es una portada, su punto de interés (#134) */
-	foco: Foco | null;
 };
 
 const visible = eq(producto.visible, true);
@@ -48,7 +43,6 @@ export function catalogosVisibles(db: Db, lado?: Lado): CatalogoTienda[] {
 			slug: catalogo.slug,
 			nombre: catalogo.nombre,
 			portada: catalogo.portadaUrl,
-			foco: catalogo.portadaFoco,
 			prendas: sql<number>`count(${producto.id})`
 		})
 		.from(catalogo)
@@ -101,9 +95,10 @@ export const prendasVisibles = (db: Db, lado?: Lado) =>
 		.where(and(visible, lado ? eq(producto.lado, lado) : undefined))
 		.get()!.n;
 
-/** La foto de un lado (Inicio y vista previa al compartir): la portada del primer catálogo que tenga una; si
- *  ninguno tiene, la foto de la prenda más nueva del lado. */
+/** La foto de un lado (Inicio y vista previa al compartir): la propia (#151, Ajustes); si no hay, la portada
+ *  del primer catálogo que tenga una; si ninguno tiene, la foto de la prenda más nueva del lado. */
 export const fotoDeLado = (db: Db, catalogos: CatalogoTienda[], l: Lado) =>
+	leerFotoLado(db, l)?.url ??
 	catalogos.find((c) => c.lado === l && c.portada)?.portada ??
 	fotosNuevas(db, 1, l)[0]?.url ??
 	null;
@@ -133,8 +128,7 @@ export function inicio(db: Db) {
 		return {
 			catalogos: catalogos.filter((c) => c.lado === l).length,
 			prendas: prendasVisibles(db, l),
-			foto: fotoDeLado(db, catalogos, l),
-			foco: catalogos.find((c) => c.lado === l && c.portada)?.foco ?? null
+			foto: fotoDeLado(db, catalogos, l)
 		};
 	};
 	return {
@@ -267,7 +261,6 @@ export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string, ver?:
 		slug: c.slug,
 		descripcion: c.descripcion,
 		portada: c.portadaUrl,
-		foco: c.portadaFoco,
 		// Sin portada, la vista previa al compartir usa la foto grande de la primera prenda que tenga
 		fotoPrenda:
 			db

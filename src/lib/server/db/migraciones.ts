@@ -177,5 +177,11 @@ CREATE INDEX movimiento_venta ON movimiento (venta_id);
 		// Punto de interés de la portada (#134): {x, y} de 0 a 1, o null para recortar al centro
 		nombre: '0006_portada_foco',
 		sql: `ALTER TABLE catalogo ADD COLUMN portada_foco TEXT;`
+	},
+	{
+		// Portada siempre vertical y horneada con el editor de encuadre (#151): el punto de interés sobra
+		nombre: '0007_portada_encuadre',
+		sql: `ALTER TABLE catalogo DROP COLUMN portada_foco;
+ALTER TABLE catalogo ADD COLUMN portada_encuadre TEXT;`
 	}
 ];
