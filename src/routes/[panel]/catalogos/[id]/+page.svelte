@@ -584,6 +584,19 @@
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
+	/* Desde 1440 px (#135): la portada a la izquierda y los datos a la derecha */
+	@media (min-width: 1440px) {
+		#datos {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			column-gap: 32px;
+			align-items: start;
+			align-content: start;
+		}
+		#datos > .general {
+			grid-column: 1 / -1;
+		}
+	}
 	/* Vista previa: tarjeta 4:5 y destacado 4:3, como en la tienda */
 	.prev {
 		display: flex;

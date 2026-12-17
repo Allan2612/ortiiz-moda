@@ -21,6 +21,7 @@
 		if (lado) q.set('lado', lado);
 		const catalogo = 'catalogo' in cambio ? cambio.catalogo : data.catalogo;
 		if (lado && catalogo) q.set('catalogo', catalogo);
+		if (data.q) q.set('q', data.q);
 		if (cambio.ver) q.set('ver', String(cambio.ver));
 		const s = q.toString();
 		return s ? `/todo?${s}` : '/todo';
@@ -37,8 +38,26 @@
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Todo' }]} />
 
 	<div class="cabeza">
-		<h1 class="t1">Todo</h1>
-		<p class="small muted">{de} · {plural(data.total)}</p>
+		<h1 class="t1">{data.q ? 'Buscar' : 'Todo'}</h1>
+		<p class="small muted">
+			{#if data.q}«{data.q}» ·
+			{/if}{de} · {plural(data.total)}
+		</p>
+		<!-- En computadora el buscador va en el menú de arriba (#135) -->
+		<form class="buscar solo-celular" role="search" action="/todo" method="GET">
+			{#if data.lado}<input type="hidden" name="lado" value={data.lado} />{/if}
+			<label class="solo-lectores" for="buscar-todo">Buscar prendas</label>
+			<input
+				id="buscar-todo"
+				class="entrada"
+				type="search"
+				name="q"
+				value={data.q}
+				maxlength="60"
+				placeholder="Buscar por nombre o número"
+				autocomplete="off"
+			/>
+		</form>
 	</div>
 
 	<div class="filtros">
@@ -108,9 +127,15 @@
 	{:else}
 		<div class="vacio">
 			<span class="circulo" aria-hidden="true"><Icono nombre="percha" tamano={32} /></span>
-			<h2 class="t2">Muy pronto</h2>
-			<p class="muted">Todavía no hay prendas{data.lado ? ` de ${NOMBRE[data.lado]}` : ''}.</p>
-			<a class="btn" href="/">Volver al inicio</a>
+			{#if data.q}
+				<h2 class="t2">No encontramos «{data.q}»</h2>
+				<p class="muted">Pruebe con otra palabra o con el número de la etiqueta.</p>
+				<a class="btn" href={data.lado ? `/todo?lado=${data.lado}` : '/todo'}>Ver todo</a>
+			{:else}
+				<h2 class="t2">Muy pronto</h2>
+				<p class="muted">Todavía no hay prendas{data.lado ? ` de ${NOMBRE[data.lado]}` : ''}.</p>
+				<a class="btn" href="/">Volver al inicio</a>
+			{/if}
 		</div>
 	{/if}
 
@@ -122,6 +147,9 @@
 		display: grid;
 		gap: 4px;
 		padding: 0 16px;
+	}
+	.buscar {
+		margin-top: 10px;
 	}
 	/* Fijos bajo la barra de ubicación al bajar */
 	.filtros {
@@ -222,6 +250,11 @@
 	@media (min-width: 1024px) {
 		.grilla {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	@media (min-width: 1800px) {
+		.grilla {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
 		}
 	}
 </style>

@@ -692,4 +692,21 @@
 		opacity: 0;
 		pointer-events: none;
 	}
+	/* Desde 1440 px (#135): buscar a la izquierda y la venta a la derecha, a la vista al bajar */
+	@media (min-width: 1440px) {
+		main {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			column-gap: 32px;
+			align-items: start;
+			align-content: start;
+		}
+		main > .cabeza {
+			grid-column: 1 / -1;
+		}
+		main > form {
+			position: sticky;
+			top: 0;
+		}
+	}
 </style>

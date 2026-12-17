@@ -229,4 +229,9 @@
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
+	@media (min-width: 1800px) {
+		.grilla {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+	}
 </style>

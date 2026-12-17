@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { MAXIMO, type Estado } from '../bolsa.svelte.ts';
 import { coloresDe } from '../colores.ts';
 import { textoEstado, type EstadoPrenda } from '../estado.ts';
+import { coincide } from '../producto.ts';
 import type { Foco } from '../foco.ts';
 import { estadoTallas, productoAgotado, type ModoInventario } from '../inventario.ts';
 import { promoEnTienda, type Promo } from '../promos.ts';
@@ -284,7 +285,18 @@ export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string, ver?:
 }
 
 /** T5 · Todo: prendas visibles de la más nueva a la más vieja, de un lado o de los dos, y de un catálogo. */
-export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: number }) {
+export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: number; q?: string }) {
+	// Búsqueda (#135): por nombre sin tildes, número o referencia, como en el panel (RA-11)
+	const q = filtro.q?.trim().slice(0, 60) ?? '';
+	const buscadas = q
+		? db
+				.select({ id: producto.id, numero: producto.numero, nombre: producto.nombre })
+				.from(producto)
+				.where(and(visible, filtro.lado ? eq(producto.lado, filtro.lado) : undefined))
+				.all()
+				.filter((p) => coincide(p, q))
+				.map((p) => p.id)
+		: null;
 	const catalogos = filtro.lado ? catalogosVisibles(db, filtro.lado) : [];
 	// Un catálogo que no es de ese lado (o no se ve) se ignora: el link viejo sigue mostrando algo
 	const elegido = catalogos.find((c) => c.slug === filtro.catalogo);
@@ -300,7 +312,8 @@ export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: num
 		filtro.lado ? eq(producto.lado, filtro.lado) : undefined,
 		idElegido
 			? sql`${producto.id} in (select ${productoCatalogo.productoId} from ${productoCatalogo} where ${productoCatalogo.catalogoId} = ${idElegido})`
-			: undefined
+			: undefined,
+		buscadas ? inArray(producto.id, buscadas.length ? buscadas : [-1]) : undefined
 	);
 	const total = db
 		.select({ n: sql<number>`count(*)` })
@@ -318,7 +331,7 @@ export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: num
 		.limit(ver)
 		.all()
 		.map((f) => aTarjeta(f, modo, promos));
-	return { prendas, total, catalogos, catalogo: elegido?.slug ?? null };
+	return { prendas, total, catalogos, catalogo: elegido?.slug ?? null, q };
 }
 
 /**

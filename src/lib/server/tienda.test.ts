@@ -247,6 +247,19 @@ describe('Todo', () => {
 		expect(r.catalogos).toEqual([]);
 	});
 
+	it('busca por nombre sin tildes, número o referencia, también dentro de un lado (#135)', () => {
+		const db = base();
+		expect(todo(db, { q: 'MV-001' }).prendas.map((p) => p.ref)).toEqual(['MV-001']);
+		expect(todo(db, { q: '1' }).prendas.map((p) => p.ref)).toEqual(['MV-001']);
+		const cafe = todo(db, { q: 'CAFE', ver: 1000 });
+		expect(cafe.q).toBe('CAFE');
+		expect(cafe.total).toBeGreaterThan(0);
+		expect(cafe.prendas.every((p) => /caf[eé]/i.test(p.nombre))).toBe(true);
+		expect(todo(db, { q: 'MV-001', lado: 'hombre' }).total).toBe(0);
+		expect(todo(db, { q: 'zzz-no-existe' })).toMatchObject({ total: 0, prendas: [] });
+		expect(todo(db, { q: '   ' }).total).toBe(prendasVisibles(db));
+	});
+
 	it('filtra por lado y por un catálogo de ese lado; un catálogo de otro lado se ignora', () => {
 		const db = base();
 		const mujer = todo(db, { lado: 'mujer', ver: 1000 });
