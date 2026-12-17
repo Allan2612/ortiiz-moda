@@ -7,6 +7,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import ContadorBolsa from '#lib/components/ContadorBolsa.svelte';
 	import MenuTienda from '#lib/components/MenuTienda.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
@@ -53,7 +54,7 @@
 			aria-label={enBolsa ? `Bolsa, ${enBolsa} ${enBolsa === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
 		>
 			<Icono nombre="bolsa" />
-			{#if enBolsa}<span class="contador" aria-hidden="true">{enBolsa}</span>{/if}
+			<ContadorBolsa n={enBolsa} />
 		</a>
 	</header>
 
@@ -172,23 +173,6 @@
 		place-items: center;
 		width: 44px;
 		height: 44px;
-	}
-	/* Igual que en BarraSuperior */
-	.contador {
-		position: absolute;
-		top: 6px;
-		right: 5px;
-		min-width: 17px;
-		height: 17px;
-		padding: 0 4px;
-		border-radius: 9px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font:
-			700 10px/17px 'DM Sans',
-			sans-serif;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
 	}
 	.intro {
 		display: grid;

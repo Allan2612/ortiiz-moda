@@ -90,7 +90,9 @@
 		{/each}
 	</nav>
 
-	<p class="aviso small" role="status">{form?.error ?? (anuncio || aviso)}</p>
+	<p class="aviso small" class:error={!!form?.error} role="status">
+		{form?.error ?? (anuncio || aviso)}
+	</p>
 
 	<div class="fila todo">
 		<span class="asa" aria-hidden="true"><Icono nombre="candado" tamano={18} /></span>

@@ -36,6 +36,16 @@
 	} = $props();
 
 	let rota = $state(false);
+
+	// La foto aparece suave cuando termina de cargar (#146). Si ya estaba (caché, o cargó antes de hidratar)
+	// no se toca: nunca queda escondida.
+	function suave(img: HTMLImageElement) {
+		if (img.complete) return;
+		img.classList.add('esperando');
+		const listo = () => img.classList.remove('esperando');
+		img.addEventListener('load', listo, { once: true });
+		img.addEventListener('error', listo, { once: true });
+	}
 </script>
 
 <a class="tarjeta" class:agotado={agotado || apartada} {href}>
@@ -48,6 +58,7 @@
 				width="600"
 				height="750"
 				loading={cargar}
+				use:suave
 				onerror={() => (rota = true)}
 			/>
 		{:else}
@@ -90,6 +101,24 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+		transition:
+			opacity var(--medio),
+			transform var(--medio) var(--curva);
+	}
+	img:global(.esperando) {
+		opacity: 0;
+	}
+	/* Al tocar, la tarjeta se hunde; con mouse, la foto se acerca un poco (#146) */
+	.foto {
+		transition: transform var(--rapido) var(--curva);
+	}
+	.tarjeta:active .foto {
+		transform: scale(0.98);
+	}
+	@media (hover: hover) {
+		.tarjeta:hover img {
+			transform: scale(1.04);
+		}
 	}
 	.agotado img {
 		opacity: 0.5;

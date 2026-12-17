@@ -4,6 +4,7 @@
 	import { prendasEnBolsa } from '../bolsa.svelte.ts';
 	import CambiarTema from './CambiarTema.svelte';
 	import Icono from './Icono.svelte';
+	import ContadorBolsa from './ContadorBolsa.svelte';
 	import MenuTienda from './MenuTienda.svelte';
 
 	type Miga = { texto: string; href?: string };
@@ -64,7 +65,7 @@
 		aria-label={n ? `Bolsa, ${n} ${n === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
 	>
 		<Icono nombre="bolsa" />
-		{#if n}<span class="contador" aria-hidden="true">{n}</span>{/if}
+		<ContadorBolsa {n} />
 	</a>
 </header>
 
@@ -159,21 +160,5 @@
 		text-overflow: ellipsis;
 		color: var(--ink);
 		font-weight: 600;
-	}
-	.contador {
-		position: absolute;
-		top: 6px;
-		right: 5px;
-		min-width: 17px;
-		height: 17px;
-		padding: 0 4px;
-		border-radius: 9px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font:
-			700 10px/17px 'DM Sans',
-			sans-serif;
-		text-align: center;
-		font-variant-numeric: tabular-nums;
 	}
 </style>
