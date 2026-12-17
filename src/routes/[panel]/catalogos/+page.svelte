@@ -328,4 +328,10 @@
 	.pista {
 		padding: 16px;
 	}
+	/* Desde 1024 px "Ver la tienda" está en el menú lateral (D-062) */
+	@media (min-width: 1024px) {
+		.icono {
+			display: none;
+		}
+	}
 </style>
