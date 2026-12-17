@@ -1,13 +1,22 @@
-<!-- A16 · Imprimir etiquetas (RA-14). Un GET: las cantidades viajan en la URL y "Actualizar" la
-     vuelve a pedir. La hoja se mide en cm: al imprimir sale solo la hoja, a tamaño real. Con reverso
+<!-- A16 · Imprimir etiquetas (RA-14). Un GET: las cantidades viajan en la URL y, sin JavaScript,
+     "Actualizar" la vuelve a pedir; con JavaScript, lo escrito se ve al momento (D-074). La hoja se mide en cm: al imprimir sale solo la hoja, a tamaño real. Con reverso
      (#105), después de cada hoja va otra con el logo detrás de cada etiqueta, para imprimir a doble cara. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import { replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import { campo, MAX_ETIQUETAS, MAX_PRENDAS, reverso } from '#lib/etiquetas.ts';
+	import {
+		campo,
+		etiquetas,
+		hojas,
+		leerPedido,
+		MAX_ETIQUETAS,
+		MAX_PRENDAS,
+		reverso
+	} from '#lib/etiquetas.ts';
 	import { precio } from '#lib/precio.ts';
 
 	let { data } = $props();
@@ -18,6 +27,26 @@
 	// Sin JavaScript no hay botón (no haría nada): se usa "Imprimir" del navegador
 	let conJs = $state(false);
 	onMount(() => (conJs = true));
+
+	// Lo escrito, leído como lo lee el servidor (0 a 99 por talla; lo que no vale deja lo de antes). Arranca
+	// con lo de `data` y la vista previa, el resumen y "Imprimir" salen de aquí: imprime lo que se ve (#153)
+	let escrito = $derived({ escritas: new Map<string, number>(), conReverso: data.conReverso });
+	const prendas = $derived(
+		data.prendas.map((p) => ({
+			...p,
+			lineas: p.lineas.map((l) => ({
+				...l,
+				cantidad: escrito.escritas.get(campo(p.numero, l.talla)) ?? l.cantidad
+			}))
+		}))
+	);
+	const pedido = $derived(etiquetas(prendas));
+	const lasHojas = $derived(hojas(pedido.lista));
+	function leer(form: HTMLFormElement) {
+		const datos = new URLSearchParams(new FormData(form) as unknown as string[][]);
+		escrito = { escritas: leerPedido(datos).escritas, conReverso: datos.get('reverso') !== 'no' };
+		replaceState(`?${datos}`, {}); // al recargar sigue lo escrito
+	}
 </script>
 
 <svelte:head>
@@ -37,17 +66,17 @@
 			<h1 class="t2">Imprimir etiquetas</h1>
 			<p class="small muted num">
 				{cuantas(data.prendas.length, 'prenda', 'prendas')} · {cuantas(
-					data.total,
+					pedido.lista.length,
 					'etiqueta',
 					'etiquetas'
-				)} · {cuantas(data.hojas.length, 'hoja', 'hojas')}
+				)} · {cuantas(lasHojas.length, 'hoja', 'hojas')}
 			</p>
 		</div>
 
-		{#if data.sobranPrendas || data.sobran}
+		{#if data.sobranPrendas || pedido.sobran}
 			<p class="limite small" role="status">
 				{data.sobranPrendas ? `Se tomaron las primeras ${MAX_PRENDAS} prendas marcadas. ` : ''}
-				{data.sobran
+				{pedido.sobran
 					? `Se imprimen como mucho ${MAX_ETIQUETAS} etiquetas (${MAX_ETIQUETAS / 12} hojas) por vez.`
 					: ''}
 			</p>
@@ -59,7 +88,7 @@
 				<a class="lnk" href="{lista}?marcar=1">Marcar prendas en Productos</a>
 			</div>
 		{:else}
-			<form method="GET">
+			<form method="GET" oninput={(e) => leer(e.currentTarget)}>
 				<ul class="prendas">
 					{#each data.prendas as p (p.numero)}
 						<li>
@@ -103,15 +132,17 @@
 							<input type="radio" name="reverso" value="no" checked={!data.conReverso} />Nada
 						</label>
 					</div>
-					{#if data.conReverso}
+					{#if escrito.conReverso}
 						<p class="small muted">
 							Imprima a doble cara, volteando por el borde largo. Pruebe primero con una hoja.
 						</p>
 					{/if}
 				</fieldset>
-				<div class="actualizar">
-					<button class="btn sec peq">Actualizar</button>
-				</div>
+				{#if !conJs}
+					<div class="actualizar">
+						<button class="btn sec peq">Actualizar</button>
+					</div>
+				{/if}
 			</form>
 
 			<p class="eyebrow muted vista-titulo">Vista previa</p>
@@ -120,7 +151,7 @@
 
 	<!-- Lo único que se imprime -->
 	<div class="vista">
-		{#each data.hojas as hoja, i (i)}
+		{#each lasHojas as hoja, i (i)}
 			<div class="hoja">
 				{#each hoja as e, j (j)}
 					<div class="etq">
@@ -134,7 +165,7 @@
 					</div>
 				{/each}
 			</div>
-			{#if data.conReverso}
+			{#if escrito.conReverso}
 				<div class="hoja atras">
 					{#each reverso(hoja.length) as logo, k (k)}
 						<div class="logo">
@@ -146,13 +177,13 @@
 		{/each}
 	</div>
 
-	{#if data.total}
+	{#if pedido.lista.length}
 		<div class="pantalla">
 			<BarraInferior>
 				<div class="imprimir">
 					{#if conJs}
 						<button class="btn" onclick={() => window.print()}>
-							Imprimir {cuantas(data.total, 'etiqueta', 'etiquetas')}
+							Imprimir {cuantas(pedido.lista.length, 'etiqueta', 'etiquetas')}
 						</button>
 					{:else}
 						<p class="small fuerte">Use "Imprimir" del navegador.</p>

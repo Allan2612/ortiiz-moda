@@ -1,5 +1,5 @@
-// Imprimir etiquetas (RA-14, #40, #105): marcar en Productos, ajustar por talla, medir la hoja impresa y
-// su reverso con el logo.
+// Imprimir etiquetas (RA-14, #40, #105, #153): marcar en Productos, ajustar por talla (con JavaScript se
+// ve al momento, sin "Actualizar"), medir la hoja impresa y su reverso con el logo.
 import { expect, test } from '@playwright/test';
 import { CLAVE, PANEL } from './datos.ts';
 
@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 	await page.goto(`${PANEL}/productos`);
 });
 
-test('marcar con un filtro, cambiar una talla y la hoja mide 4 × 6 cm al imprimir', async ({
+test('marcar con un filtro, cambiar una talla sin actualizar y la hoja mide 4 × 6 cm al imprimir', async ({
 	page
 }) => {
 	// Fuera del modo marcar, la lista no tiene casillas
@@ -33,14 +33,26 @@ test('marcar con un filtro, cambiar una talla y la hoja mide 4 × 6 cm al imprim
 
 	// Con la búsqueda y el filtro, para que "Ver más" vuelva a la misma lista
 	await expect(page).toHaveURL(/\/productos\/etiquetas\?n=2&n=1&filtro=mujer&marcar=1$/);
-	await expect(page.getByText(/^2 prendas · \d+ etiquetas · 1 hoja$/)).toBeVisible();
+	// Una por talla: MV-001 en M, L y XL; MB-002 en M y L
+	await expect(page.getByText('2 prendas · 5 etiquetas · 1 hoja')).toBeVisible();
+	await expect(page.locator('.etq')).toHaveCount(5);
 
+	// Lo escrito cuenta al momento: el botón, el resumen y la vista previa (lo que se imprime)
+	await expect(page.getByRole('button', { name: 'Actualizar' })).toHaveCount(0);
 	const vestido = page.getByRole('group', { name: /MV-001/ });
 	await vestido.getByLabel('M', { exact: true }).fill('13');
-	await page.getByRole('button', { name: 'Actualizar' }).click();
+	await expect(page.getByRole('button', { name: 'Imprimir 17 etiquetas' })).toBeVisible();
+	await expect(page.getByText('2 prendas · 17 etiquetas · 2 hojas')).toBeVisible();
+	await expect(page.locator('.etq')).toHaveCount(17);
+	// Fuera de 0 a 99 no vale: queda lo de antes, como en el servidor
+	await vestido.getByLabel('M', { exact: true }).fill('100');
+	await expect(page.locator('.etq')).toHaveCount(5);
+	await vestido.getByLabel('M', { exact: true }).fill('13');
+	// Al recargar sigue lo escrito
 	await expect(page).toHaveURL(/c%3A1%3AM=13/);
-	await expect(page.getByText(/^2 prendas · \d+ etiquetas · 2 hojas$/)).toBeVisible();
+	await page.reload();
 	await expect(vestido.getByLabel('M', { exact: true })).toHaveValue('13');
+	await expect(page.locator('.etq')).toHaveCount(17);
 
 	// Al imprimir solo salen las hojas, y cada etiqueta mide 4 × 6 cm
 	await page.emulateMedia({ media: 'print' });
@@ -59,9 +71,22 @@ test('marcar con un filtro, cambiar una talla y la hoja mide 4 × 6 cm al imprim
 
 	await page.emulateMedia({ media: 'screen' });
 	await page.getByText('Nada', { exact: true }).click();
-	await page.getByRole('button', { name: 'Actualizar' }).click();
-	await expect(page).toHaveURL(/reverso=no/);
 	await expect(page.locator('.hoja.atras')).toHaveCount(0);
+	await expect(page).toHaveURL(/reverso=no/);
+});
+
+test.describe('sin JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	test('cambiar una talla funciona con "Actualizar"', async ({ page }) => {
+		await page.goto(`${PANEL}/productos/etiquetas?n=1`);
+		await expect(page.getByText('1 prenda · 3 etiquetas · 1 hoja')).toBeVisible();
+		await page.getByLabel('M', { exact: true }).fill('13');
+		await page.getByRole('button', { name: 'Actualizar' }).click();
+		await expect(page).toHaveURL(/c%3A1%3AM=13/);
+		await expect(page.getByText('1 prenda · 15 etiquetas · 2 hojas')).toBeVisible();
+		await expect(page.locator('.etq')).toHaveCount(15);
+	});
 });
 
 test('sin prendas o con números que no existen: lista vacía con un enlace para volver', async ({
