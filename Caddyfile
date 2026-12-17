@@ -32,11 +32,16 @@ www.{$DOMINIO} {
 		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		Cross-Origin-Opener-Policy "same-origin"
 		X-Frame-Options "DENY"
+		# Lo de ortiiz.com solo lo usa ortiiz.com; las fotos salen de img.ortiiz.com, que no pasa por aquí (#136)
+		Cross-Origin-Resource-Policy "same-site"
 		-Server
 		-Via
 	}
 	# Las fuentes no cambian de nombre al publicar, pero tampoco de contenido (#26): un año en caché
 	@fuentes path /fonts/*
 	header @fuentes Cache-Control "public, max-age=31536000"
+	# Logo, íconos y og.png no cambian de nombre al cambiar: un día, no un año (#136)
+	@estaticos path /logo*.webp /icono-*.png /favicon.png /og.png
+	header @estaticos Cache-Control "public, max-age=86400"
 	reverse_proxy app:3000
 }
