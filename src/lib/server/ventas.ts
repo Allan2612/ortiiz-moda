@@ -1,6 +1,6 @@
 // Ventas en el panel (RV-01 a RV-05, RP-05, D-052): anotar, anular y el historial. La cuenta vive en
 // lib/ventas.ts; el inventario cambia en la misma transacción, con movimientos (lib/server/movimientos.ts).
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { diaCR } from '../estado.ts';
 import { cambiarExistencia } from '../inventario.ts';
 import { normal } from '../producto.ts';
@@ -321,16 +321,60 @@ export function historialVentas(db: Db, q = '', limite = 100) {
 	return { dias, hayMas: ventas.length > limite };
 }
 
-/** Cuánto se vendió con cada promo, sin las anuladas (RP-05). */
+/**
+ * Lo cobrado por línea (D-073): `pagado` lleva la promo, y el descuento a mano de la venta se reparte al
+ * leer entre sus líneas, en proporción a `pagado` y con el mayor resto, en colones enteros. Así los netos
+ * de una venta suman su `total` exacto, también en las ventas guardadas antes. `donde` filtra ventas
+ * enteras: el reparto necesita todas sus líneas.
+ */
+export function lineasNetas(db: Db, donde: SQL | undefined) {
+	const filas = db
+		.select({
+			ventaId: ventaItem.ventaId,
+			productoId: ventaItem.productoId,
+			referencia: ventaItem.referencia,
+			nombre: ventaItem.nombre,
+			cantidad: ventaItem.cantidad,
+			pagado: ventaItem.pagado,
+			promoId: ventaItem.promoId,
+			descuento: venta.descuento
+		})
+		.from(ventaItem)
+		.innerJoin(venta, eq(venta.id, ventaItem.ventaId))
+		.where(donde)
+		.orderBy(ventaItem.id)
+		.all();
+	return [...Map.groupBy(filas, (f) => f.ventaId).values()].flatMap((suyas) => {
+		const partes = repartir(
+			suyas[0].descuento,
+			suyas.map((f) => f.pagado)
+		);
+		return suyas.map(({ descuento, ...f }, k) => ({ ...f, neto: f.pagado - partes[k] }));
+	});
+}
+
+/**
+ * `monto` en partes enteras proporcionales a `pesos` que suman `monto` exacto: los colones del redondeo
+ * van uno a uno a la de mayor resto y, a igual resto, a la más cara.
+ */
+function repartir(monto: number, pesos: number[]) {
+	const suma = pesos.reduce((s, p) => s + p, 0);
+	if (suma === 0) return pesos.map(() => 0);
+	const partes = pesos.map((p) => Math.floor((monto * p) / suma));
+	const sobra = monto - partes.reduce((s, x) => s + x, 0);
+	pesos
+		.map((p, k) => ({ k, resto: (monto * p) % suma, p }))
+		.sort((a, b) => b.resto - a.resto || b.p - a.p)
+		.slice(0, sobra)
+		.forEach(({ k }) => partes[k]++);
+	return partes;
+}
+
+/** Cuánto se vendió con cada promo, sin las anuladas (RP-05): lo cobrado, con el descuento a mano. */
 export function vendidoPorPromo(db: Db): Map<number, number> {
-	return new Map(
-		db
-			.select({ promoId: ventaItem.promoId, total: sql<number>`sum(${ventaItem.pagado})` })
-			.from(ventaItem)
-			.innerJoin(venta, eq(venta.id, ventaItem.ventaId))
-			.where(and(eq(venta.anulada, false), sql`${ventaItem.promoId} IS NOT NULL`))
-			.groupBy(ventaItem.promoId)
-			.all()
-			.map((r) => [r.promoId!, r.total])
-	);
+	const vendido = new Map<number, number>();
+	for (const l of lineasNetas(db, eq(venta.anulada, false))) {
+		if (l.promoId !== null) vendido.set(l.promoId, (vendido.get(l.promoId) ?? 0) + l.neto);
+	}
+	return vendido;
 }

@@ -11,6 +11,7 @@ import { modoInventario } from './ajustes.ts';
 import type { Db } from './db/conexion.ts';
 import { catalogo, foto, producto, productoCatalogo, venta, ventaItem } from './db/schema.ts';
 import { leerPromos } from './promos.ts';
+import { lineasNetas } from './ventas.ts';
 
 export const PERIODOS = ['semana', 'mes', 'ano'] as const;
 export type Periodo = (typeof PERIODOS)[number];
@@ -126,21 +127,36 @@ export function resumenVentas(db: Db, periodo: Periodo, hoy = diaCR()) {
 		}
 	}
 
+	// Lo cobrado por línea, con el descuento a mano repartido (D-073): de aquí salen las sumas por prenda,
+	// lado y catálogo, que así no pasan de "Vendido"
+	const lineas = lineasNetas(db, valida(r.desde, r.hasta));
+
 	// Lo más vendido, por referencia (sigue aunque se borre la prenda)
-	const top = db
-		.select({
-			referencia: ventaItem.referencia,
-			nombre: sql<string>`max(${ventaItem.nombre})`,
-			productoId: sql<number | null>`max(${ventaItem.productoId})`,
-			unidades: sql<number>`sum(${ventaItem.cantidad})`
-		})
-		.from(ventaItem)
-		.innerJoin(venta, eq(venta.id, ventaItem.ventaId))
-		.where(valida(r.desde, r.hasta))
-		.groupBy(ventaItem.referencia)
-		.orderBy(desc(sql`sum(${ventaItem.cantidad})`), desc(sql`sum(${ventaItem.pagado})`))
-		.limit(5)
-		.all();
+	type Top = {
+		referencia: string;
+		nombre: string;
+		productoId: number | null;
+		unidades: number;
+		neto: number;
+	};
+	const porRef = new Map<string, Top>();
+	for (const l of lineas) {
+		const t = porRef.get(l.referencia) ?? {
+			referencia: l.referencia,
+			nombre: l.nombre,
+			productoId: null,
+			unidades: 0,
+			neto: 0
+		};
+		if (l.nombre > t.nombre) t.nombre = l.nombre;
+		if (l.productoId !== null && l.productoId > (t.productoId ?? 0)) t.productoId = l.productoId;
+		t.unidades += l.cantidad;
+		t.neto += l.neto;
+		porRef.set(l.referencia, t);
+	}
+	const top = [...porRef.values()]
+		.sort((a, b) => b.unidades - a.unidades || b.neto - a.neto)
+		.slice(0, 5);
 	const ids = top.flatMap((t) => t.productoId ?? []);
 	const minis = new Map<number, string>();
 	for (const f of db
@@ -153,35 +169,34 @@ export function resumenVentas(db: Db, periodo: Periodo, hoy = diaCR()) {
 	}
 
 	// Por lado: la primera letra de la referencia (M o H), así cuenta aunque se borre la prenda
-	const lados = db
-		.select({
-			lado: sql<string>`substr(${ventaItem.referencia}, 1, 1)`,
-			total: sql<number>`sum(${ventaItem.pagado})`
-		})
-		.from(ventaItem)
-		.innerJoin(venta, eq(venta.id, ventaItem.ventaId))
-		.where(valida(r.desde, r.hasta))
-		.groupBy(sql`substr(${ventaItem.referencia}, 1, 1)`)
-		.all();
-	const mujer = lados.find((l) => l.lado === 'M')?.total ?? 0;
-	const hombre = lados.find((l) => l.lado === 'H')?.total ?? 0;
+	const lado = (letra: string) =>
+		lineas.filter((l) => l.referencia[0] === letra).reduce((s, l) => s + l.neto, 0);
+	const mujer = lado('M');
+	const hombre = lado('H');
 
 	// Por catálogo: una prenda en dos catálogos suma en los dos
-	const porCatalogo = db
-		.select({
-			id: catalogo.id,
-			nombre: catalogo.nombre,
-			lado: catalogo.lado,
-			total: sql<number>`sum(${ventaItem.pagado})`
-		})
-		.from(ventaItem)
-		.innerJoin(venta, eq(venta.id, ventaItem.ventaId))
-		.innerJoin(productoCatalogo, eq(productoCatalogo.productoId, ventaItem.productoId))
-		.innerJoin(catalogo, eq(catalogo.id, productoCatalogo.catalogoId))
-		.where(valida(r.desde, r.hasta))
-		.groupBy(catalogo.id)
-		.orderBy(desc(sql`sum(${ventaItem.pagado})`))
-		.all();
+	const catalogosDe = Map.groupBy(
+		db
+			.select({
+				id: catalogo.id,
+				nombre: catalogo.nombre,
+				lado: catalogo.lado,
+				productoId: productoCatalogo.productoId
+			})
+			.from(productoCatalogo)
+			.innerJoin(catalogo, eq(catalogo.id, productoCatalogo.catalogoId))
+			.all(),
+		(c) => c.productoId
+	);
+	const porId = new Map<number, { id: number; nombre: string; lado: string; total: number }>();
+	for (const l of lineas) {
+		for (const c of catalogosDe.get(l.productoId ?? 0) ?? []) {
+			const x = porId.get(c.id) ?? { id: c.id, nombre: c.nombre, lado: c.lado, total: 0 };
+			x.total += l.neto;
+			porId.set(c.id, x);
+		}
+	}
+	const porCatalogo = [...porId.values()].sort((a, b) => b.total - a.total);
 	// "Otoño / Invierno" puede estar en Mujer y en Hombre: entonces se dice cuál
 	const catalogos = porCatalogo.map((c) => ({
 		id: c.id,
@@ -341,12 +356,19 @@ export function ventasDePrenda(db: Db, productoId: number) {
 	const r = db
 		.select({
 			unidades: sql<number>`coalesce(sum(${ventaItem.cantidad}), 0)`,
-			ingresos: sql<number>`coalesce(sum(${ventaItem.pagado}), 0)`,
 			ultima: sql<string | null>`max(${venta.fecha})`
 		})
 		.from(ventaItem)
 		.innerJoin(venta, eq(venta.id, ventaItem.ventaId))
 		.where(and(eq(venta.anulada, false), eq(ventaItem.productoId, productoId)))
 		.get()!;
-	return r;
+	// Lo cobrado (D-073): el reparto del descuento necesita todas las líneas de cada venta
+	const ventas = db
+		.select({ id: ventaItem.ventaId })
+		.from(ventaItem)
+		.where(eq(ventaItem.productoId, productoId));
+	const ingresos = lineasNetas(db, and(eq(venta.anulada, false), inArray(venta.id, ventas)))
+		.filter((l) => l.productoId === productoId)
+		.reduce((s, l) => s + l.neto, 0);
+	return { unidades: r.unidades, ingresos, ultima: r.ultima };
 }
