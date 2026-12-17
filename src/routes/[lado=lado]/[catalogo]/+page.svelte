@@ -167,38 +167,34 @@
 			serif;
 		text-wrap: balance;
 	}
-	/* Desde 768 px la foto vertical va al lado del título: estirarla a lo ancho la dejaba borrosa (#151) */
+	/* Desde 768 px, franja compacta: la foto vertical chica (nítida) y el título pegado a ella, para que
+	   no quede un hueco en medio y las prendas se vean sin bajar */
 	@media (min-width: 768px) {
 		.portada.con-foto {
-			display: grid;
-			grid-template-columns: minmax(0, 1fr) min(400px, 42%);
-			align-items: end;
-			gap: 32px;
+			grid-template-columns: 192px minmax(0, 1fr);
+			align-items: center;
+			gap: 40px;
 			aspect-ratio: auto;
 			max-height: none;
-			padding: 24px 16px 0;
+			margin: 24px 16px 0;
+			border-radius: 2px;
+			background: var(--soft);
 			color: var(--ink);
 		}
 		.portada.con-foto img {
 			position: static;
-			grid-column: 2;
-			grid-row: 1;
 			height: auto;
 			aspect-ratio: 4 / 5;
-			border-radius: 2px;
 		}
 		.con-foto::after {
 			display: none;
 		}
 		.con-foto .ov {
 			position: static;
-			grid-column: 1;
-			grid-row: 1;
-			padding-bottom: 8px;
+			padding-right: 24px;
 		}
 		.con-foto .eyebrow,
 		.con-foto .small {
-			color: var(--muted);
 			opacity: 1;
 		}
 		.ttl {
