@@ -37,7 +37,7 @@
 	ruta={data.lado ? `/todo?lado=${data.lado}` : '/todo'}
 />
 
-<main class="tienda {data.lado ? `lado-${data.lado}` : 'lado-base'}">
+<main class="tienda lado-base">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Todo' }]} />
 
 	<div class="cabeza">

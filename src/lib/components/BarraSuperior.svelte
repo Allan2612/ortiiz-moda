@@ -1,6 +1,8 @@
-<!-- Barra de ubicación (RT-06): atrás, migas y bolsa con contador. -->
+<!-- Barra de ubicación (RT-06): atrás, logo (lleva a Inicio), migas, menú en computadora, tema y bolsa con
+     contador (#145: el logo y el tema en todas las páginas de la tienda, no solo en Inicio). -->
 <script lang="ts">
 	import { prendasEnBolsa } from '../bolsa.svelte.ts';
+	import CambiarTema from './CambiarTema.svelte';
 	import Icono from './Icono.svelte';
 	import MenuTienda from './MenuTienda.svelte';
 
@@ -22,6 +24,18 @@
 		<span class="icono" aria-hidden="true"></span>
 	{/if}
 
+	<a class="marca" href="/" aria-label="Ortiiz Moda Studio, inicio">
+		<img
+			src="/logo-128.webp"
+			srcset="/logo-128.webp 128w, /logo-256.webp 256w"
+			sizes="32px"
+			width="32"
+			height="32"
+			alt=""
+		/>
+		<span class="nombre solo-compu" aria-hidden="true">Ortiiz</span>
+	</a>
+
 	<nav aria-label="Estás en">
 		<ol>
 			{#each migas as miga, i (i)}
@@ -42,6 +56,7 @@
 	</nav>
 
 	<MenuTienda />
+	<CambiarTema />
 
 	<a
 		class="icono"
@@ -78,6 +93,21 @@
 	nav {
 		flex: 1;
 		min-width: 0;
+	}
+	.marca {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 8px;
+		min-width: 44px;
+		height: 44px;
+		justify-content: center;
+		margin-right: 4px;
+	}
+	.nombre {
+		font:
+			600 22px/22px 'Cormorant Garamond',
+			serif;
 	}
 	@media (min-width: 1024px) {
 		.barra {

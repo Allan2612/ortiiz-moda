@@ -38,7 +38,7 @@
 		: null}
 />
 
-<main class="tienda lado-{data.lado}">
+<main class="tienda lado-base">
 	<BarraSuperior
 		atras="/{data.lado}"
 		migas={[{ texto: NOMBRE[data.lado], href: `/${data.lado}` }, { texto: c.nombre }]}

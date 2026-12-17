@@ -23,7 +23,7 @@
 	imagen={PUBLIC_IMG_URL && data.foto ? `${PUBLIC_IMG_URL}/${data.foto}` : null}
 />
 
-<main class="tienda lado-{data.lado}">
+<main class="tienda lado-base">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Catálogos' }]} />
 
 	<div class="cabeza">
