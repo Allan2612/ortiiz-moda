@@ -270,10 +270,12 @@ En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz
 - El servidor no arranca si falta `ADMIN_PATH` o si en producción `ADMIN_PASSWORD` sigue con el valor de ejemplo.
 - CSRF: SvelteKit valida `Origin` en formularios; las acciones del panel son form actions.
 - Fotos (#12):
-  - El navegador comprime a WebP (1600 px + miniatura de 600 px) y pide a `ADMIN_PATH/fotos` (solo con sesión) dos URLs firmadas para PUT.
+  - El navegador comprime a WebP (1500 px + miniatura de 600 px; D-067) y pide a `ADMIN_PATH/fotos` (solo con sesión) dos URLs firmadas para PUT.
   - Cada URL vence en 5 min y firma `content-type: image/webp`, el tamaño exacto declarado (máx. 2 MB) y `cache-control` de un año. Cualquier otro tipo o tamaño da 403 en S3.
   - La clave (`fotos/<aleatorio>.webp`) la elige el servidor. `foto.url` y `foto.url_mini` guardan la clave; la dirección pública es `PUBLIC_IMG_URL/<clave>`.
   - Al borrar una foto o una prenda se borra primero la fila y después los archivos: si S3 falla queda un archivo suelto, nunca una foto rota.
+  - Limpieza (#133): la misma revisión de cada hora que mide el espacio lista `fotos/` y borra lo que la base no usa (`clavesEnUso`: fotos, minis, originales encuadrados y portadas) si tiene más de 72 h: subidas que no se guardaron y borrados que fallaron. Si sobraría más de la mitad del bucket (y más de 10), no borra nada y lo deja en el log: así una base vacía o mal restaurada no se lleva las fotos.
+  - Purga (#133): con `CLOUDFLARE_ZONA_ID` y `CLOUDFLARE_TOKEN_CACHE` (token solo con *Zone · Cache Purge* de la zona), `borrarObjeto` pide a Cloudflare sacar de la caché la dirección de cada archivo borrado. Si falla, solo queda en el log.
   - El bucket necesita CORS que permita `PUT` desde `ORIGIN` con los encabezados `content-type` y `cache-control`. En desarrollo lo pone `s3-init`; en R2 se configura en Cloudflare (#30).
 - Validación de entradas en el servidor (precios enteros ≥ 0, textos con largo máximo).
 - Encabezados (Caddy, #30, #127): `Strict-Transport-Security` (1 año, con subdominios), `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-site` (#136), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (sin cámara, micrófono, ubicación ni pagos). Sin el encabezado `Server`.

@@ -60,9 +60,10 @@ Cada requisito tiene un ID. Los issues de GitHub y los PR citan estos IDs. Si un
 
 | ID | Requisito | Criterio de aceptación |
 |---|---|---|
-| RIM-01 | Compresión en el navegador antes de subir: WebP, lado mayor 1600 px + miniatura 600 px | Foto de celular de ~4 MB queda en < 400 KB |
+| RIM-01 | Compresión en el navegador antes de subir: WebP, lado mayor 1500 px (#133; antes 1600) + miniatura 600 px, sin metadatos (el canvas no copia EXIF ni GPS) | Foto de celular de ~4 MB queda en < 400 KB |
 | RIM-02 | Subida directa del navegador a R2 con URL firmada (el archivo no pasa por el servidor) | URL firmada vence en 5 min y solo permite `image/webp` |
 | RIM-03 | Imágenes servidas desde `img.<dominio>` con caché larga | `img.ortiiz.com` con la caché de Cloudflare (#29) |
+| RIM-07 | **Borrar de verdad** (#133): lo que se borra o nunca se guarda no queda en R2 ni en la caché | Al borrar una foto, prenda o portada se borran sus archivos (y el original encuadrado). Cada hora se borra de `fotos/` lo que la base no usa y tiene más de 72 h (subidas sin guardar, borrados que fallaron). Con `CLOUDFLARE_ZONA_ID` y `CLOUDFLARE_TOKEN_CACHE`, cada archivo borrado se purga de la caché de `img.<dominio>` |
 | RIM-04 | **Subir varias fotos a la vez** desde la galería (o una con la cámara), con progreso por foto | Si una falla, se reintenta solo esa. Hecho en #12 y #15 |
 | RIM-05 | **Cambiar la foto principal** con un toque ("Hacer principal") o arrastrándola al primer lugar | La tienda usa la principal en tarjetas, portadas automáticas y vista previa al compartir. Hecho (#39): al tocar una foto, "Hacer principal" (sin arrastrar, como en A17) |
 | RIM-06 | **Encuadre sencillo**: recortar a 4:5 moviendo con el dedo y con zoom, centrar y girar 90°. Se guarda como encuadre (x, y, zoom, giro), sin perder la foto original | Se puede volver a encuadrar las veces que se quiera sin perder calidad; la miniatura se regenera. Hecho (#39): editor A18 (arrastrar, pellizcar o barra de zoom, flechas del teclado, Girar, Centrar, Original) y "Girar" directo en las opciones. La foto 4:5 se hornea en el navegador desde el original, que se conserva (D-051) |
