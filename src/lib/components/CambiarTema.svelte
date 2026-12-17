@@ -1,4 +1,5 @@
-<!-- Luna/sol del Inicio (D-013): cambia el modo a mano y lo recuerda en este navegador. -->
+<!-- Luna/sol de la tienda (D-013, #145): en Inicio y en la barra de todas las páginas. Cambia el modo a mano
+     y lo recuerda en este navegador. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Icono from './Icono.svelte';

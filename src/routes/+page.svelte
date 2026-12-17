@@ -67,7 +67,7 @@
 		{#each ['mujer', 'hombre'] as const as l, i (l)}
 			{@const d = data[l]}
 			{@const foto = d.foto && PUBLIC_IMG_URL && !rotas[l] ? d.foto : null}
-			<a class="lt lado-{l}" class:sin-foto={!foto} href="/{l}">
+			<a class="lt" class:sin-foto={!foto} href="/{l}">
 				{#if foto}
 					<!-- La primera es lo más grande de la primera pantalla: carga ya -->
 					<img
@@ -235,15 +235,12 @@
 			600 36px/38px 'Cormorant Garamond',
 			serif;
 	}
-	.lt.lado-hombre .nm {
-		color: var(--accent);
-	}
 	.lt .ct {
 		font-size: 12px;
 		line-height: 16px;
 		opacity: 0.9;
 	}
-	/* Sin foto: el color de cada lado y el texto en ink, sin degradado */
+	/* Sin foto: soft y el texto en ink, sin degradado (los dos lados iguales, D-070) */
 	.lt.sin-foto {
 		box-shadow: inset 0 0 0 1px var(--line);
 		background: var(--soft);
@@ -254,10 +251,6 @@
 	}
 	.lt.sin-foto .ct {
 		opacity: 1;
-	}
-	.lado-mujer,
-	.lado-hombre {
-		min-height: 0;
 	}
 	.circ {
 		position: absolute;

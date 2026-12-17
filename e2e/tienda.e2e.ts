@@ -198,3 +198,23 @@ test.describe('en computadora', () => {
 		await expect(page.locator('footer a[href^="https://web.whatsapp.com/send"]')).toHaveCount(1);
 	});
 });
+
+test('logo y tema en todas las páginas; Mujer y Hombre con los mismos colores (#145)', async ({
+	page
+}) => {
+	await page.goto('/hombre/camisas');
+	await expect(page.getByRole('link', { name: 'Ortiiz Moda Studio, inicio' })).toHaveAttribute(
+		'href',
+		'/'
+	);
+	const fondo = () => page.locator('main').evaluate((m) => getComputedStyle(m).backgroundColor);
+	const hombreClaro = await fondo();
+	await page.getByRole('button', { name: 'Usar modo oscuro' }).click();
+	const hombreOscuro = await fondo();
+	expect(hombreOscuro).not.toBe(hombreClaro);
+
+	await page.goto('/mujer');
+	await expect(page.getByRole('button', { name: 'Usar modo claro' })).toBeVisible();
+	expect(await fondo()).toBe(hombreOscuro);
+	await page.evaluate(() => localStorage.removeItem('tema'));
+});

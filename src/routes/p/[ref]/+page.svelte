@@ -118,7 +118,7 @@
 	ruta="/p/{p.ref}"
 />
 
-<main class="tienda lado-{p.lado}">
+<main class="tienda lado-base">
 	<BarraSuperior {atras} {migas} />
 
 	<!-- Galería y datos van juntos: así en computadora la foto fija no se sale de aquí al bajar -->
