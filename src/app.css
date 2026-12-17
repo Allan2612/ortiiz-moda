@@ -269,10 +269,63 @@ svg {
 html {
 	scroll-padding: calc(108px + env(safe-area-inset-top)) 0 calc(96px + env(safe-area-inset-bottom));
 }
+/* ---------- Movimiento (#146): corto (≤ 300 ms), solo para decir qué pasó ---------- */
+:root {
+	--rapido: 160ms;
+	--medio: 240ms;
+	--curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.btn,
+.lnk,
+.icono,
+.chip {
+	transition:
+		background-color var(--rapido),
+		color var(--rapido),
+		box-shadow var(--rapido),
+		transform var(--rapido) var(--curva);
+}
+/* Al tocar, el botón se hunde un poco: la acción se sintió */
+.btn:active:not(:disabled, [aria-disabled='true']),
+.icono:active {
+	transform: scale(0.97);
+}
+@keyframes entrar {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+@keyframes salto {
+	40% {
+		transform: scale(1.3);
+	}
+}
+@keyframes latido {
+	40% {
+		transform: scale(1.03);
+	}
+}
+@keyframes destello {
+	from {
+		background-color: var(--soft);
+	}
+}
+.entra {
+	animation: entrar var(--medio) var(--curva);
+}
+/* Cambio de página (View Transitions, ver +layout.svelte): un fundido corto; la barra de arriba no se mueve */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: var(--rapido);
+}
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
-	*::after {
+	*::after,
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
 		animation-duration: 0.01ms !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
@@ -481,6 +534,24 @@ html {
 	padding: 12px 14px;
 	border-left: 3px solid var(--estado-ok);
 	background: var(--surface);
+}
+/* Avisos del panel (#146): entran con movimiento y dicen si salió bien (✓) o no (!) */
+.aviso[role='status']:not(:empty) {
+	display: flex;
+	gap: 10px;
+	animation: entrar var(--medio) var(--curva);
+}
+.aviso[role='status']:not(:empty)::before {
+	content: '✓';
+	color: var(--estado-ok);
+	font-weight: 700;
+}
+.aviso.error[role='status']:not(:empty) {
+	border-left-color: var(--estado-agotado);
+}
+.aviso.error[role='status']:not(:empty)::before {
+	content: '!';
+	color: var(--estado-agotado);
 }
 .tag {
 	margin-right: 6px;

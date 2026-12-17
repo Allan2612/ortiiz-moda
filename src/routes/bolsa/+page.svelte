@@ -20,7 +20,10 @@
 	import { precio as formato } from '#lib/precio.ts';
 	import { aplica, calcular, etiquetaPromo } from '#lib/promos.ts';
 	import { numeroDeReferencia } from '#lib/referencia.ts';
+	import { tick } from 'svelte';
+	import { flip } from 'svelte/animate';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { fade } from 'svelte/transition';
 	import {
 		CONSULTA_COMPUTADORA,
 		enlaceWhatsapp,
@@ -94,6 +97,27 @@
 		data.promos.filter((p) => p.tipo === 'regalo' && prendasPromo.some((x) => aplica(p, x)))
 	);
 	const plural = (n: number) => `${n} ${n === 1 ? 'prenda' : 'prendas'}`;
+
+	// Al quitar, el botón con el foco desaparece: el foco va al título y se dice qué se quitó (#146)
+	let quitada = $state('');
+	// Las marcas de cantidad y total solo después de tocar algo, no al abrir la bolsa
+	let tocada = $state(false);
+	function cambiar(i: number, cantidad: number) {
+		tocada = true;
+		cambiarCantidad(i, cantidad);
+	}
+	let titulo = $state<HTMLElement>();
+	async function quitarLinea(i: number, nombre: string) {
+		tocada = true;
+		quitar(i);
+		quitada = `Se quitó ${nombre} de la bolsa.`;
+		await tick();
+		titulo?.focus();
+	}
+	const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const salir = (n: Element) => fade(n, { duration: quieto() ? 0 : 160 });
+	const mover = (n: Element, r: { from: DOMRect; to: DOMRect }) =>
+		flip(n, r, { duration: quieto() ? 0 : 240 });
 </script>
 
 <svelte:head>
@@ -125,15 +149,16 @@
 		<div class="llena">
 			<div class="izquierda">
 				<div class="cabeza">
-					<h1 class="t1">Tu bolsa</h1>
+					<h1 class="t1" tabindex="-1" bind:this={titulo}>Tu bolsa</h1>
 					<p class="small muted">
 						{plural(prendas)}{fuera
 							? ` · ${fuera} ${fuera === 1 ? 'no disponible' : 'no disponibles'}`
 							: ''}
 					</p>
 				</div>
+				<p class="solo-lectores" role="status">{quitada}</p>
 				{#if sinRevisar}
-					<p class="aviso small" role="status">
+					<p class="aviso small error" role="status">
 						No se pudo revisar si todo sigue disponible. Igual puedes pedir: la tienda te confirma
 						por WhatsApp.
 					</p>
@@ -141,7 +166,7 @@
 
 				<ul class="lineas">
 					{#each revisiones as { linea: l, problema, maximo }, i (`${l.ref}|${l.talla}|${l.color}`)}
-						<li class:problema>
+						<li class:problema out:salir animate:mover>
 							<a class="miniatura" href="/p/{l.ref}" tabindex="-1" aria-hidden="true">
 								{#if l.foto && PUBLIC_IMG_URL}
 									<img src="{PUBLIC_IMG_URL}/{l.foto}" alt="" width="72" height="90" />
@@ -156,7 +181,7 @@
 										type="button"
 										class="quitar"
 										aria-label="Quitar {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
-										onclick={() => quitar(i)}
+										onclick={() => quitarLinea(i, l.nombre)}
 									>
 										<Icono nombre="cerrar" tamano={18} />
 									</button>
@@ -185,18 +210,25 @@
 											type="button"
 											aria-label="Una menos"
 											disabled={l.cantidad <= 1}
-											onclick={() => cambiarCantidad(i, l.cantidad - 1)}
+											onclick={() => cambiar(i, l.cantidad - 1)}
 										>
 											<Icono nombre="menos" tamano={16} />
 										</button>
-										<span class="num" aria-live="polite" aria-label="Cantidad {l.cantidad}">
-											{l.cantidad}
-										</span>
+										{#key l.cantidad}
+											<span
+												class="num"
+												class:salta={tocada}
+												aria-live="polite"
+												aria-label="Cantidad {l.cantidad}"
+											>
+												{l.cantidad}
+											</span>
+										{/key}
 										<button
 											type="button"
 											aria-label="Una más"
 											disabled={l.cantidad >= maximo}
-											onclick={() => cambiarCantidad(i, l.cantidad + 1)}
+											onclick={() => cambiar(i, l.cantidad + 1)}
 										>
 											<Icono nombre="mas" tamano={16} />
 										</button>
@@ -243,7 +275,7 @@
 						{/if}
 						<p class="total" class:con-promo={cuenta.descuentos.length}>
 							<span class="muted">{cuenta.descuentos.length ? 'Total' : 'Subtotal'}</span>
-							<span class="num">{formato(total)}</span>
+							{#key total}<span class="num" class:marca={tocada}>{formato(total)}</span>{/key}
 						</p>
 						{#if cuenta.total}<p class="small">Ahorras {formato(cuenta.total)}.</p>{/if}
 						<p class="small muted">
@@ -291,6 +323,15 @@
 {/snippet}
 
 <style>
+	/* Al cambiar, la cantidad salta y el total se marca un momento (#146) */
+	.salta {
+		display: inline-block;
+		animation: salto 300ms var(--curva);
+	}
+	.marca {
+		border-radius: 2px;
+		animation: destello 600ms ease-out;
+	}
 	.bolsa {
 		--ancho: 720px;
 	}

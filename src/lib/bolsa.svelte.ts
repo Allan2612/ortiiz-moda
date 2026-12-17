@@ -91,7 +91,8 @@ export function revisar(lineas: Linea[], estado: Estado): Revision[] {
 	});
 }
 
-export const bolsa = $state({ lineas: [] as Linea[], lista: false });
+// agregadaEn: cuándo se agregó algo por última vez, para que el contador salte (#146)
+export const bolsa = $state({ lineas: [] as Linea[], lista: false, agregadaEn: 0 });
 
 /** Se llama una vez al abrir la página (en el layout), no al importar: así el HTML del servidor y el primer
  *  dibujo en el navegador coinciden. */
@@ -113,7 +114,10 @@ function guardar(lineas: Linea[]) {
 	}
 }
 
-export const agregar = (nueva: Omit<Linea, 'cantidad'>) => guardar(sumar(bolsa.lineas, nueva));
+export function agregar(nueva: Omit<Linea, 'cantidad'>) {
+	guardar(sumar(bolsa.lineas, nueva));
+	bolsa.agregadaEn = Date.now();
+}
 export const quitar = (i: number) => guardar(bolsa.lineas.filter((_, j) => j !== i));
 export const cambiarCantidad = (i: number, cantidad: number) =>
 	guardar(
