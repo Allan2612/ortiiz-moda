@@ -141,18 +141,20 @@ export function partes(e: EstadoEspacio): Parte[] {
 
 /**
  * Mide al arrancar y cada hora (~3000 listados al mes de 1 millón gratis), y de paso borra las fotos que
- * ya nadie usa (#133): subidas que no se guardaron o borrados que fallaron.
+ * ya nadie usa (#133): subidas que no se guardaron o borrados que fallaron. Al arrancar no borra (#142):
+ * puede ser justo después de restaurar un respaldo.
  */
 export function programarMedicion(
 	db: () => Db,
 	buckets: () => { fotos: ConfigS3; respaldos?: ConfigS3 }
 ) {
-	const medir = async () => {
+	const medir = async (limpiar: boolean) => {
 		try {
 			await medirEspacio(db(), buckets());
 		} catch (e) {
 			console.error('No se pudo medir el espacio de R2; se intenta en una hora.', e);
 		}
+		if (!limpiar) return;
 		try {
 			const { fotos } = buckets();
 			const r = await limpiarSueltas(db(), await listarBucket(fotos, 'fotos/'), (k) =>
@@ -163,6 +165,6 @@ export function programarMedicion(
 			console.error('No se pudieron limpiar las fotos sueltas; se intenta en una hora.', e);
 		}
 	};
-	void medir();
-	setInterval(medir, HORA).unref();
+	void medir(false);
+	setInterval(() => medir(true), HORA).unref();
 }

@@ -167,7 +167,7 @@ describe('fotos sueltas (#133)', () => {
 		expect([...clavesEnUso(base())].sort()).toEqual([...usadas].sort());
 	});
 
-	it('borra solo lo que nadie usa y tiene más de 72 h; nunca lo de afuera de fotos/', async () => {
+	it('borra solo lo que nadie usa y tiene más de 45 días; nunca lo de afuera de fotos/', async () => {
 		const objetos = [
 			...usadas.map((clave) => ({ clave, bytes: 1, fecha: VIEJA })),
 			{ clave: 'fotos/suelta.webp', bytes: 1, fecha: VIEJA },

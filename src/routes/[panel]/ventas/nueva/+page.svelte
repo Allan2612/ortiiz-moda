@@ -324,7 +324,7 @@
 		<section class="grupo ultimo" aria-labelledby="venta-titulo">
 			<h2 id="venta-titulo" class="eyebrow muted">En esta venta</h2>
 			{#if lineas.length === 0}
-				<p class="small muted">Todavía no hay prendas. Busque la primera arriba.</p>
+				<p class="small muted">Todavía no hay prendas. Busque la primera por número o nombre.</p>
 			{:else}
 				<ul class="lineas">
 					{#each lineas as l, i (`${l.prenda.id}-${l.talla}-${l.precio}`)}

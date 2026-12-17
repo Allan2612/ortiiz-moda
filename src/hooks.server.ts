@@ -24,12 +24,17 @@ export const init: ServerInit = () => {
 
 // Guardia del panel (RA-01). Va aquí y no en el layout porque las acciones (POST) no pasan por el layout.
 export const handle: Handle = async ({ event, resolve: resolver }) => {
-	// La CSP de SvelteKit más las fotos y el S3 de este entorno (#129)
+	// La CSP de SvelteKit más las fotos de este entorno (#129). El S3 (sube fotos) solo en el panel de verdad:
+	// su dirección lleva el ID de la cuenta de Cloudflare (#142)
+	const panel = event.route.id?.startsWith('/[panel]') && `/${event.params.panel}` === ADMIN_PATH;
 	const resolve = async (e: typeof event) => {
 		const r = await resolver(e);
 		const csp = r.headers.get('content-security-policy');
 		if (csp)
-			r.headers.set('content-security-policy', conOrigenes(csp, PUBLIC_IMG_URL, S3_ENDPOINT));
+			r.headers.set(
+				'content-security-policy',
+				conOrigenes(csp, PUBLIC_IMG_URL, panel ? S3_ENDPOINT : undefined)
+			);
 		return r;
 	};
 	if (!event.route.id?.startsWith('/[panel]')) return resolve(event);

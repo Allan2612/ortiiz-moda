@@ -30,7 +30,11 @@ export default defineConfig({
 			ADMIN_PASSWORD: CLAVE,
 			E2E_WHATSAPP: WHATSAPP,
 			// Sin fotos: las pruebas no suben archivos
-			PUBLIC_IMG_URL: ''
+			PUBLIC_IMG_URL: '',
+			// Solo para ver en qué páginas entra a la CSP (csp.e2e.ts); sin bucket ni llaves, no sube nada
+			S3_ENDPOINT: 'https://s3.e2e.test',
+			// Sin bucket: dentro de Docker no hereda el de desarrollo, así la limpieza nunca toca sus fotos
+			S3_BUCKET: ''
 		}
 	}
 });

@@ -2,10 +2,10 @@
      por nombre o número, que lleva a Todo. En el celular no se dibuja: ahí se busca desde Todo. -->
 <script lang="ts">
 	import { page } from '$app/state';
+	import BuscarTienda from './BuscarTienda.svelte';
 
-	const buscado = $derived(
-		page.url.pathname === '/todo' ? (page.url.searchParams.get('q') ?? '') : ''
-	);
+	const enTodo = $derived(page.url.pathname === '/todo');
+	const buscado = $derived(enTodo ? (page.url.searchParams.get('q') ?? '') : '');
 	const LINKS = [
 		{ href: '/mujer', texto: 'Mujer' },
 		{ href: '/hombre', texto: 'Hombre' },
@@ -21,19 +21,13 @@
 			</a>
 		{/each}
 	</nav>
-	<form role="search" action="/todo" method="GET">
-		<label class="solo-lectores" for="buscar-tienda">Buscar prendas</label>
-		<input
+	<div class="buscar">
+		<BuscarTienda
 			id="buscar-tienda"
-			class="entrada"
-			type="search"
-			name="q"
-			value={buscado}
-			maxlength="60"
-			placeholder="Buscar por nombre o número"
-			autocomplete="off"
+			valor={buscado}
+			lado={enTodo ? page.url.searchParams.get('lado') : null}
 		/>
-	</form>
+	</div>
 </div>
 
 <style>
@@ -57,9 +51,7 @@
 		text-decoration: underline;
 		text-underline-offset: 6px;
 	}
-	input {
-		width: 260px;
-		height: 40px;
-		font-size: 14px;
+	.buscar {
+		width: 300px;
 	}
 </style>
