@@ -201,7 +201,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogo (crear / editar) | Portada 4:5 encuadrada con el editor de las prendas y vista previa de la tarjeta, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
 | Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), fotos de Inicio (Mujer y Hombre, 2:1), contraseña, cerrar sesión | RA-09, RI-01 |
 | Estados | Vacíos con `EstadoVacio` (tabla de abajo), confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06, RV-06 |
-| Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" | RV-06, RV-08 |
+| Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" (en el celular, un círculo con "+" y el gráfico le deja libre su franja, D-075) | RV-06, RV-08 |
 | Nueva venta (A11) | Búsqueda por número, prenda elegida con tallas y cantidad, precio automático, líneas con la promo aplicada, clienta, pago, fecha; guardar con total | RV-01 a RV-03 |
 | Ficha del artículo (A12, A13) | Pestaña "Ventas y existencias": cifras, existencias por talla con −/+, "Llegó mercadería", historial; hoja de movimiento con motivo y resultado | RV-07, RI-07 |
 | Promos (A14, A15) | Activas, programadas y terminadas con lo vendido; crear con tipo, alcance, fechas y vista previa en tarjeta y bolsa | RP-01 a RP-05 |

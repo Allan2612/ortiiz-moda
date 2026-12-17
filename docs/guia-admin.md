@@ -60,7 +60,7 @@ Al cambiarla, el panel se cierra en los otros aparatos donde estuviera abierto. 
 
 ![Pantalla Nueva venta: el buscador, dos prendas en la venta (una con el precio cambiado a mano), el descuento, la clienta, el pago, la fecha y el botón Guardar venta con el total.](guia-admin/ventas-nueva.png)
 
-1. En **Ventas**, toque **+ Venta** (abajo a la derecha).
+1. En **Ventas**, toque el botón redondo **+** (abajo a la derecha; en la computadora dice **+ Venta**, arriba).
 2. Escriba el número de la etiqueta (por ejemplo 21), o parte del nombre o de la referencia (**MV-021**). Con el número, toque **Enter** en el teclado y la prenda queda elegida; si no, toque la prenda en la lista.
 3. Elija la **Talla** y la **Cantidad** con **−** y **+**.
 4. El **Precio** sale solo, con la promo vigente. Si cobró otro precio, cámbielo.
@@ -237,7 +237,7 @@ Salen 12 por hoja carta, de 4 × 6 cm, con la referencia grande, el nombre, la t
 1. En **Productos**, toque **Etiquetas** (arriba). La lista pasa a modo de marcar.
 2. Marque las prendas. Puede buscar o filtrar antes para encontrarlas.
 3. Toque **Imprimir etiquetas**.
-4. Por cada prenda, el panel propone una etiqueta por talla. Cambie el número de las tallas que quiera (con **0** no sale esa talla) y toque **Actualizar**.
+4. Por cada prenda, el panel propone una etiqueta por talla. Cambie el número de las tallas que quiera (con **0** no sale esa talla): la vista previa y el botón cambian al momento.
 5. Revise la **Vista previa** y toque el botón negro de abajo, que dice **Imprimir** y cuántas etiquetas son.
 
 ![Productos en modo de marcar: tres prendas marcadas y los botones Cancelar e Imprimir etiquetas.](guia-admin/etiquetas-marcar.png)
