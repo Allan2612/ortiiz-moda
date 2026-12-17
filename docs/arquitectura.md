@@ -69,6 +69,13 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 - 2 GB de swap (`vm.swappiness=10`) para compilar. Zona horaria `America/Costa_Rica`.
 - Docker Engine y el plugin Compose desde el repositorio oficial de Docker (huella de la llave verificada). Los logs de los contenedores tienen tope de 10 MB × 3 (`/etc/docker/daemon.json`).
 - `unattended-upgrades` instala las actualizaciones de seguridad cada día y, si piden reinicio, reinicia a las 04:00.
+- **Endurecido** (#127, D-064, 2026-12-17). Todo en archivos propios, fáciles de ver y de quitar:
+  - SSH (`/etc/ssh/sshd_config.d/10-ortiiz-endurecer.conf`): sin reenvíos (X11, agente, TCP), 30 s para autenticar, hasta 4 sesiones por conexión, las sesiones muertas se cortan a los ~10 min y solo algoritmos modernos (KEX `sntrup761x25519` y `curve25519`, cifrados `chacha20-poly1305` y AES-GCM, MAC `-etm`). Se prueba con `sudo sshd -t` y se recarga con `sudo systemctl reload ssh`, sin cortar la sesión abierta; antes de cerrarla, comprobar que entra una nueva.
+  - fail2ban (`/etc/fail2ban/jail.local`, paquete de Ubuntu): 5 fallos de SSH en 10 min bloquean la IP 1 hora, y el doble cada vez que vuelve, hasta una semana. Ver y desbloquear: `sudo fail2ban-client status sshd`, `sudo fail2ban-client set sshd unbanip <ip>`.
+  - Kernel (`/etc/sysctl.d/90-ortiiz-endurecer.conf`): sin redirecciones ICMP, `kptr_restrict=2`, `bpf_jit_harden=2`, `tcp_rfc1337`, `protected_fifos=2`. No toca `ip_forward` ni `rp_filter`: Docker los necesita.
+  - Apagados ModemManager, udisks2, multipathd y fwupd (enmascarado): un droplet no tiene módem, discos externos ni firmware que actualizar. Liberan ~87 MB de RAM.
+  - Docker con `"live-restore": true` en `/etc/docker/daemon.json` (copia del anterior en `daemon.json.antes-2026-12-17`): si el daemon se reinicia o se actualiza, los contenedores siguen.
+  - Contenedores (`compose.prod.yaml`): sistema de archivos de solo lectura (la app escribe solo en `/data` y en un `/tmp` en memoria de 64 MB para la copia del respaldo; Caddy, en sus volúmenes), `cap_drop: [ALL]` (Caddy recupera solo `NET_BIND_SERVICE` para el 80 y el 443), `no-new-privileges`, tope de 384 MB y 256 procesos para la app (usa ~70 MB) y de 192 MB para Caddy.
 - En reposo, sin la app: ~330 MB de RAM y 4,7 GB de disco ocupados.
 
 ## Dominio y Cloudflare (#29, D-035)
@@ -269,9 +276,10 @@ En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz
   - Al borrar una foto o una prenda se borra primero la fila y después los archivos: si S3 falla queda un archivo suelto, nunca una foto rota.
   - El bucket necesita CORS que permita `PUT` desde `ORIGIN` con los encabezados `content-type` y `cache-control`. En desarrollo lo pone `s3-init`; en R2 se configura en Cloudflare (#30).
 - Validación de entradas en el servidor (precios enteros ≥ 0, textos con largo máximo).
-- Encabezados (Caddy, #30): `Strict-Transport-Security` (1 año), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (sin cámara, micrófono, ubicación ni pagos) y una CSP mínima (`frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`). Sin el encabezado `Server`. Una CSP completa para scripts necesita los nonces de SvelteKit (`kit.csp`) y probar cada pantalla: queda pendiente.
+- Encabezados (Caddy, #30, #127): `Strict-Transport-Security` (1 año, con subdominios), `Cross-Origin-Opener-Policy: same-origin`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (sin cámara, micrófono, ubicación ni pagos) y una CSP mínima (`frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`). Sin el encabezado `Server`. Una CSP completa para scripts necesita los nonces de SvelteKit (`kit.csp`) y probar cada pantalla: queda pendiente.
 - `.env` fuera del repo. El repo es público.
-- Servidor: solo SSH con llave, sin root, dos firewalls y actualizaciones automáticas (ver Servidor).
+- Caddy corta las conexiones lentas a propósito (10 s para los encabezados, 30 s para el cuerpo, 60 s para responder, 2 min de espera) y rechaza peticiones de más de 1 MB con 413: los formularios pesan unos KB y las fotos suben directo a R2 (#127). Tampoco manda `Server` ni `Via`.
+- Servidor: solo SSH con llave, sin root, dos firewalls, fail2ban, actualizaciones automáticas y contenedores sin privilegios (ver Servidor).
 
 ## Respaldo
 

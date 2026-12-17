@@ -14,6 +14,14 @@ services:
     # Sin "ports": solo Caddy llega a la app, por la red interna de Docker
     volumes: [datos:/data]
     restart: unless-stopped
+    # Endurecido (#127): solo escribe en /data (la base) y /tmp (la copia del respaldo diario), sin
+    # capacidades de Linux ni forma de ganar privilegios; con tope de memoria y procesos (usa ~30 MB)
+    read_only: true
+    tmpfs: ['/tmp:size=64m,mode=1777']
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 384m
+    pids_limit: 256
 
   caddy:
     image: caddy:2.11.9-alpine
@@ -27,6 +35,14 @@ services:
       - caddy_config:/config
     depends_on: [app]
     restart: unless-stopped
+    # Endurecido (#127): escribe solo en sus volúmenes; de las capacidades, solo la de abrir 80 y 443
+    read_only: true
+    tmpfs: ['/tmp:size=16m']
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 192m
+    pids_limit: 256
 
 volumes:
   datos: # la base SQLite
