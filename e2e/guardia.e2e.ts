@@ -25,6 +25,8 @@ const MISMO_SITIO = { headers: { origin: `http://localhost:${PUERTO}` } };
 const METODOS = ['get', 'head', 'post', 'put', 'delete'] as const;
 // Cabeceras que cambian con cada respuesta y no dicen nada de la ruta
 const variables = new Set(['date', 'content-length', 'keep-alive', 'connection']);
+// El nonce de la CSP es nuevo en cada respuesta (#129): se compara todo lo demás
+const sinNonce = (t: string) => t.replace(/nonce-[\w+/=-]+|nonce="[\w+/=-]+"/g, 'nonce');
 
 const rutas = ['', '/ventas', '/fotos/original?clave=fotos/0123456789abcdef.webp', ...endpoints];
 for (const ruta of rutas) {
@@ -38,9 +40,13 @@ for (const ruta of rutas) {
 			expect(inexistente.status(), donde).toBe(404);
 			expect(r.status(), donde).toBe(404);
 			const cabeceras = (h: Record<string, string>) =>
-				Object.fromEntries(Object.entries(h).filter(([k]) => !variables.has(k)));
+				Object.fromEntries(
+					Object.entries(h)
+						.filter(([k]) => !variables.has(k))
+						.map(([k, v]) => [k, sinNonce(v)])
+				);
 			expect(cabeceras(r.headers()), donde).toEqual(cabeceras(inexistente.headers()));
-			expect(await r.text(), donde).toBe(await inexistente.text());
+			expect(sinNonce(await r.text()), donde).toBe(sinNonce(await inexistente.text()));
 		}
 	});
 }

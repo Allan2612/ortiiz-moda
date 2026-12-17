@@ -1,4 +1,5 @@
 # HTTPS automático (Let's Encrypt), www → raíz, compresión y encabezados de seguridad (#30).
+# La CSP no va aquí: la arma la app, con un nonce nuevo en cada página (#129).
 # DOMINIO viene de compose.prod.yaml (ortiiz.com); para probar en local: DOMINIO=localhost
 
 # Tiempos máximos (#127): una conexión que manda los encabezados o el cuerpo a cuentagotas no queda
@@ -29,7 +30,6 @@ www.{$DOMINIO} {
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
 		Cross-Origin-Opener-Policy "same-origin"
 		X-Frame-Options "DENY"
 		# Lo de ortiiz.com solo lo usa ortiiz.com; las fotos salen de img.ortiiz.com, que no pasa por aquí (#136)
