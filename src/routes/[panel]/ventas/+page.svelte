@@ -325,7 +325,9 @@
 			</ul>
 		</section>
 
-		<a class="fab" href="{panel}/ventas/nueva"><Icono nombre="mas" tamano={18} />Venta</a>
+		<a class="fab" href="{panel}/ventas/nueva" aria-label="Nueva venta">
+			<Icono nombre="mas" tamano={18} /><span>Venta</span>
+		</a>
 	{/if}
 </main>
 
@@ -558,6 +560,22 @@
 	.lista {
 		list-style: none;
 		border-top: 1px solid var(--line);
+	}
+
+	/* Hasta 1023 px "+ Venta" flota: es un círculo de 52 px y el gráfico le deja libre su franja a la
+	   derecha, así la barra de hoy nunca queda debajo, ni en un celular bajo ni con el aviso (#153) */
+	@media (max-width: 1023px) {
+		main > .fab {
+			width: 52px;
+			padding: 0;
+			justify-content: center;
+		}
+		main > .fab span {
+			display: none;
+		}
+		section.dias {
+			padding-right: calc(16px + 52px + 8px);
+		}
 	}
 
 	/* EP1 (≥ 1024 px): el resumen sin deslizar. Solo cambia la cuadrícula; el orden del DOM (y de lectura en el
