@@ -2,6 +2,7 @@
      los bloques de lado se achican con la altura visible (svh). Sin enlaces al panel. -->
 <script lang="ts">
 	import Compartir from '#lib/components/Compartir.svelte';
+	import { posicion } from '#lib/foco.ts';
 	import { prendasEnBolsa } from '#lib/bolsa.svelte.ts';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
@@ -72,6 +73,7 @@
 						alt=""
 						loading={i === 0 ? 'eager' : 'lazy'}
 						fetchpriority={i === 0 ? 'high' : 'auto'}
+						style:object-position={posicion(d.foco)}
 						onerror={() => (rotas[l] = true)}
 					/>
 				{/if}

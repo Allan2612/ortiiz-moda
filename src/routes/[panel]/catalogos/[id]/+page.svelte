@@ -13,6 +13,7 @@
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
+	import { leerFoco, moverFoco, posicion, textoFoco, type Foco } from '#lib/foco.ts';
 	import { subirFoto } from '#lib/imagen.ts';
 	import { arrastrar, moverEn } from '#lib/ordenar.ts';
 	import { precio } from '#lib/precio.ts';
@@ -31,6 +32,9 @@
 	let descripcion = $state(inicial.descripcion);
 	let visible = $state(inicial.visible);
 	let portada = $state(inicial.portada);
+	// Qué parte de la portada se ve en cada forma (#134); null es el centro
+	let foco = $state<Foco | null>(leerFoco(inicial.foco));
+	let ajustando = $state(false);
 	let vista = $state(''); // mientras sube, la foto local
 	let progreso = $state<number | null>(null);
 	let falloPortada = $state('');
@@ -107,6 +111,7 @@
 		if (!archivo) return;
 		if (vista) URL.revokeObjectURL(vista);
 		vista = URL.createObjectURL(archivo);
+		foco = null; // otra foto, otro punto
 		falloPortada = '';
 		progreso = 0;
 		try {
@@ -119,6 +124,31 @@
 			progreso = null;
 		}
 	}
+
+	// Tocar o arrastrar sobre la foto entera marca el punto
+	function marcar(ev: PointerEvent) {
+		if (ev.type === 'pointermove' && !ev.buttons) return;
+		const r = (ev.currentTarget as HTMLElement).getBoundingClientRect();
+		foco = moverFoco(
+			{ x: 0, y: 0 },
+			(ev.clientX - r.left) / r.width,
+			(ev.clientY - r.top) / r.height
+		);
+	}
+	const PASO = 0.05;
+	const FLECHAS: Record<string, [number, number]> = {
+		ArrowLeft: [-PASO, 0],
+		ArrowRight: [PASO, 0],
+		ArrowUp: [0, -PASO],
+		ArrowDown: [0, PASO]
+	};
+	function conFlechas(ev: KeyboardEvent) {
+		const d = FLECHAS[ev.key];
+		if (!d) return;
+		ev.preventDefault();
+		foco = moverFoco(foco ?? { x: 0.5, y: 0.5 }, ...d);
+	}
+	const pct = (n: number) => Math.round(n * 100);
 
 	const ayuda = (campo: keyof typeof e & string) => (e[campo] ? `${campo}-error` : undefined);
 </script>
@@ -167,7 +197,20 @@
 				<h2 id="portada-titulo" class="t3">Portada</h2>
 				<span class="acciones-portada">
 					{#if portada && progreso === null}
-						<button type="button" class="lnk" onclick={() => ((portada = ''), (vista = ''))}>
+						<button
+							type="button"
+							class="lnk"
+							aria-expanded={ajustando}
+							aria-controls="ajustar"
+							onclick={() => (ajustando = !ajustando)}
+						>
+							Ajustar
+						</button>
+						<button
+							type="button"
+							class="lnk"
+							onclick={() => ((portada = ''), (vista = ''), (foco = null), (ajustando = false))}
+						>
 							Quitar
 						</button>
 					{/if}
@@ -182,17 +225,67 @@
 				arma un collage con las prendas.
 			</p>
 			<input type="hidden" name="portada" value={portada} />
+			<input type="hidden" name="foco" value={portada ? textoFoco(foco) : ''} />
+
+			{#if ajustando && fondo}
+				<div id="ajustar" class="ajustar">
+					<p class="small muted">
+						Toque o arrastre sobre lo que siempre tiene que verse. Las vistas de abajo cambian al
+						instante.
+					</p>
+					<div
+						class="lienzo"
+						role="slider"
+						tabindex="0"
+						aria-label="Punto de interés de la portada. Muévalo con las flechas."
+						aria-valuemin={0}
+						aria-valuemax={100}
+						aria-valuenow={pct(foco?.x ?? 0.5)}
+						aria-valuetext="{pct(foco?.x ?? 0.5)} % desde la izquierda y {pct(
+							foco?.y ?? 0.5
+						)} % desde arriba"
+						onpointerdown={(ev) => {
+							(ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId);
+							marcar(ev);
+						}}
+						onpointermove={marcar}
+						onkeydown={conFlechas}
+					>
+						<img src={fondo} alt="" draggable="false" />
+						<span
+							class="punto"
+							style:left="{(foco?.x ?? 0.5) * 100}%"
+							style:top="{(foco?.y ?? 0.5) * 100}%"
+							aria-hidden="true"
+						></span>
+					</div>
+					<div class="acciones-ajuste">
+						<button type="button" class="lnk" onclick={() => (foco = null)} disabled={!foco}>
+							Centrar
+						</button>
+						<button type="button" class="lnk" onclick={() => (ajustando = false)}>Listo</button>
+					</div>
+				</div>
+			{/if}
 
 			<p class="eyebrow muted">Así se verá</p>
 			<div class="prev" aria-hidden="true">
 				<div class="cov" class:vacia={!fondo}>
-					{#if fondo}<img src={fondo} alt="" />{/if}
+					{#if fondo}<img src={fondo} alt="" style:object-position={posicion(foco)} />{/if}
 					<div class="ov"><div class="nm">{nombre || 'Nombre'}</div></div>
 				</div>
 				<div class="cov ancha" class:vacia={!fondo}>
-					{#if fondo}<img src={fondo} alt="" />{/if}
+					{#if fondo}<img src={fondo} alt="" style:object-position={posicion(foco)} />{/if}
 					<div class="ov">
 						<div class="eyebrow">{lado === 'mujer' ? 'Mujer' : 'Hombre'}</div>
+						<div class="nm">{nombre || 'Nombre'}</div>
+					</div>
+				</div>
+				<!-- La cabeza del catálogo en computadora: ancha y baja (#134) -->
+				<div class="cov cabeza" class:vacia={!fondo}>
+					{#if fondo}<img src={fondo} alt="" style:object-position={posicion(foco)} />{/if}
+					<div class="ov">
+						<div class="eyebrow">Catálogo · {lado === 'mujer' ? 'Mujer' : 'Hombre'}</div>
 						<div class="nm">{nombre || 'Nombre'}</div>
 					</div>
 				</div>
@@ -494,8 +587,61 @@
 	/* Vista previa: tarjeta 4:5 y destacado 4:3, como en la tienda */
 	.prev {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 12px;
 		align-items: flex-end;
+	}
+	.cov.cabeza {
+		flex: 1 1 100%;
+		max-width: 322px;
+		aspect-ratio: 12 / 5;
+	}
+	/* En la cabeza real el texto ocupa poco de una foto de 1200 px */
+	.cabeza .nm {
+		font-size: 16px;
+		line-height: 18px;
+	}
+	.cabeza .eyebrow {
+		font-size: 9px;
+	}
+	/* Punto de interés (#134): la foto entera, sin recortar, y el punto encima */
+	.ajustar {
+		display: grid;
+		gap: 8px;
+		margin: 12px 0 16px;
+	}
+	.lienzo {
+		position: relative;
+		width: fit-content;
+		max-width: 100%;
+		cursor: crosshair;
+		touch-action: none;
+		user-select: none;
+	}
+	.lienzo:focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.lienzo img {
+		display: block;
+		max-width: 100%;
+		max-height: 360px;
+	}
+	.punto {
+		position: absolute;
+		width: 28px;
+		height: 28px;
+		margin: -14px 0 0 -14px;
+		border: 2px solid var(--foto-texto);
+		border-radius: 50%;
+		box-shadow:
+			0 0 0 2px var(--scrim),
+			inset 0 0 0 2px var(--scrim);
+		pointer-events: none;
+	}
+	.acciones-ajuste {
+		display: flex;
+		gap: 16px;
 	}
 	/* Se encogen juntas si no caben (320 px), sin perder la proporción */
 	.cov {

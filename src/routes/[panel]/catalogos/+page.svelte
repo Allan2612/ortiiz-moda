@@ -1,6 +1,7 @@
 <!-- A4 · Catálogos (RA-07). Por lado; "Todo" fijo arriba. Se ordena arrastrando el ⠿, con las
      flechas del teclado sobre el ⠿, o con Subir/Bajar del menú (este último funciona sin JavaScript). -->
 <script lang="ts">
+	import { posicion } from '#lib/foco.ts';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
@@ -126,7 +127,13 @@
 				</button>
 				<a class="datos" href="{panel}/catalogos/{c.id}">
 					{#if c.portada && PUBLIC_IMG_URL}
-						<img class="mini" src="{PUBLIC_IMG_URL}/{c.portada}" alt="" loading="lazy" />
+						<img
+							class="mini"
+							src="{PUBLIC_IMG_URL}/{c.portada}"
+							alt=""
+							loading="lazy"
+							style:object-position={posicion(c.foco)}
+						/>
 					{:else if c.collage.length && PUBLIC_IMG_URL}
 						<span class="mini collage">
 							{#each c.collage as m (m)}<img

@@ -1,5 +1,6 @@
 // Catálogos en el panel (RA-07): lista por lado, crear y editar con portada, visible y orden.
 import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { leerFoco, textoFoco, type Foco } from '../foco.ts';
 import { moverEn } from '../ordenar.ts';
 import type { Lado } from '../referencia.ts';
 import { miniDe } from '../producto.ts';
@@ -15,6 +16,7 @@ export type FilaCatalogo = {
 	prendas: number;
 	/** Miniatura de la portada, si tiene */
 	portada: string | null;
+	foco: Foco | null;
 	/** Sin portada: miniaturas de las 3 primeras prendas con foto (D-014) */
 	collage: string[];
 };
@@ -51,6 +53,7 @@ export function listarCatalogos(db: Db, lado: Lado): FilaCatalogo[] {
 			visible: c.visible,
 			prendas,
 			portada: c.portadaUrl ? miniDe(c.portadaUrl) : null,
+			foco: c.portadaFoco,
 			collage
 		};
 	});
@@ -102,6 +105,8 @@ export type ValoresCatalogo = {
 	visible: boolean;
 	/** Clave de la foto de portada, o vacío */
 	portada: string;
+	/** Qué parte de la portada se ve (#134): "x,y" de 0 a 1, o vacío para el centro */
+	foco: string;
 };
 export type ErroresCatalogo = Partial<Record<keyof ValoresCatalogo | 'general', string>>;
 
@@ -114,7 +119,8 @@ export function valoresDeFormulario(fd: FormData): ValoresCatalogo {
 		lado: texto('lado') === 'hombre' ? 'hombre' : 'mujer',
 		descripcion: texto('descripcion'),
 		visible: fd.get('visible') === 'on',
-		portada: texto('portada')
+		portada: texto('portada'),
+		foco: texto('foco')
 	};
 }
 
@@ -126,7 +132,8 @@ export function valoresDeCatalogo(db: Db, id: number): ValoresCatalogo | null {
 		lado: c.lado,
 		descripcion: c.descripcion ?? '',
 		visible: c.visible,
-		portada: c.portadaUrl ?? ''
+		portada: c.portadaUrl ?? '',
+		foco: textoFoco(c.portadaFoco)
 	};
 }
 
@@ -182,7 +189,9 @@ export function guardarCatalogo(db: Db, v: ValoresCatalogo, id: number | null): 
 			lado: v.lado,
 			descripcion: v.descripcion || null,
 			visible: v.visible,
-			portadaUrl: v.portada || null
+			portadaUrl: v.portada || null,
+			// Sin portada no hay punto; uno roto también vuelve al centro
+			portadaFoco: v.portada ? leerFoco(v.foco) : null
 		};
 		if (previo) {
 			tx.update(catalogo).set(campos).where(eq(catalogo.id, previo.id)).run();

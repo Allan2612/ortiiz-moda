@@ -40,7 +40,8 @@ export function load({ params, url }) {
 						url.searchParams.get('lado') === 'hombre' ? ('hombre' as const) : ('mujer' as const),
 					descripcion: '',
 					visible: true,
-					portada: ''
+					portada: '',
+					foco: ''
 				}
 			: valoresDeCatalogo(base(), id);
 	if (!valores) error(404, 'Not Found');

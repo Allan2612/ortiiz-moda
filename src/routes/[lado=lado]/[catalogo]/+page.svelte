@@ -3,6 +3,7 @@
      catálogos (nunca un callejón). -->
 <script lang="ts">
 	import Compartir from '#lib/components/Compartir.svelte';
+	import { posicion } from '#lib/foco.ts';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
@@ -49,6 +50,7 @@
 				src="{PUBLIC_IMG_URL}/{c.portada}"
 				alt=""
 				fetchpriority="high"
+				style:object-position={posicion(c.foco)}
 				onerror={() => (portadaRota = true)}
 			/>
 		{/if}
