@@ -455,6 +455,14 @@
 		padding-left: 0;
 		padding-right: 0;
 	}
+	/* Con "Guardar cambios" fijo abajo (hasta 1023 px), el menú abierto de las últimas prendas cae debajo:
+	   mientras hay uno abierto, la lista deja abajo el alto del menú (6 opciones de 44 px) y con todo el
+	   scroll queda entero encima de la barra (#153) */
+	@media (max-width: 1023px) {
+		.prendas:has(.mas[open]) {
+			padding-bottom: 280px;
+		}
+	}
 	.prendas .titulo,
 	.prendas > p {
 		padding: 0 16px;
@@ -522,6 +530,7 @@
 	.peligro {
 		color: var(--estado-agotado);
 		border-top: 1px solid var(--line);
+		white-space: nowrap; /* en dos renglones de 44 px el menú crecía */
 	}
 	.agregar {
 		display: flex;

@@ -63,6 +63,12 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 	await expect(page.getByRole('region', { name: 'Lo más vendido' })).toContainText(
 		'MB-002 Blusa a rayas'
 	);
+	// "+ Venta" no tapa la barra de hoy, ni en un celular bajo con el aviso arriba (#153)
+	await page.setViewportSize({ width: 375, height: 568 });
+	const hoy = (await page.locator('.barras li').last().boundingBox())!;
+	const mas = (await page.getByRole('link', { name: 'Nueva venta' }).boundingBox())!;
+	expect(hoy.x + hoy.width <= mas.x || hoy.y + hoy.height <= mas.y).toBe(true);
+	await page.setViewportSize({ width: 375, height: 812 });
 
 	// Bajó la talla M
 	await page.goto(`${PANEL}/productos/2/existencias`);
