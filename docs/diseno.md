@@ -12,7 +12,7 @@ Elegida el 2026-12-14 (D-012). Se inspira en los catálogos actuales sin copiarl
 | Títulos | Cormorant Garamond | Cormorant Garamond |
 | Sensación | Boutique cálida | Urbano, nocturno |
 
-El inicio y la bolsa usan una base neutra (crema en claro y carbón cálido en oscuro) que convive con los dos lados. El logo de neón es el punto de color más fuerte y la interfaz no compite con él: el neón solo se usa en detalles mínimos.
+**Desde #145 (D-070) toda la tienda usa la base neutra** (crema en claro y carbón cálido en oscuro): Mujer, Hombre, catálogos, prenda, Todo y bolsa se ven igual y solo cambian con el modo que elija la persona. La tabla de arriba queda como historia de la dirección A; los tokens de Mujer y Hombre siguen en `app.css` solo para la página de componentes. El logo de neón es el punto de color más fuerte y la interfaz no compite con él: el neón solo se usa en detalles mínimos.
 
 ### Patrones de la dirección A
 
@@ -25,8 +25,8 @@ El inicio y la bolsa usan una base neutra (crema en claro y carbón cálido en o
 
 - **Claro** es el diseño tal como fue aprobado.
 - **Oscuro**: el inicio pasa a carbón cálido y Mujer a espresso con acento caramelo. Hombre no cambia, porque ya es oscuro.
-- Comportamiento: sigue la configuración del celular (`prefers-color-scheme`) y el ícono de luna/sol del Inicio lo cambia a mano; la elección se guarda en el navegador. Se aplica antes de pintar para que no parpadee (RNF-10).
-- En código: variables CSS con los nombres de los tokens; `:root` tiene los valores claros y `[data-tema="oscuro"]` los oscuros. Cada pantalla toma su juego con `.lado-base`, `.lado-mujer` o `.lado-hombre` (así está hecho en `design/maquetas.html`).
+- Comportamiento: sigue la configuración del celular (`prefers-color-scheme`) y el ícono de luna/sol lo cambia a mano (en Inicio y, desde #145, en la barra de todas las páginas, junto al logo que lleva a Inicio); la elección se guarda en el navegador. Se aplica antes de pintar para que no parpadee (RNF-10).
+- En código: variables CSS con los nombres de los tokens; `:root` tiene los valores claros y `[data-tema="oscuro"]` los oscuros. Las pantallas usan `.lado-base` (D-070); `.lado-mujer` y `.lado-hombre` quedan solo en la página de componentes y en `design/maquetas.html`.
 - Bordes de campos de formulario: `muted`, no `line`, para llegar a 3:1 contra el fondo.
 
 ## Paleta
@@ -243,7 +243,7 @@ Hecho en el panel (2026-12-15, D-061, D-062 y D-063; #113 completo): desde 1024 
 
 Panel en pantallas grandes (#135, D-068): desde 1440 px las listas y el resumen llegan a 1320 px; Ajustes, Catálogos, editar catálogo, nueva venta y editar promo, a 1040 px y en dos columnas (Ajustes: datos a la izquierda, espacio y cuenta a la derecha; catálogo: portada y datos; venta: buscar y la venta, que no se mueve al bajar; promo: datos y vista previa, que no se mueve). Los formularios cortos siguen en 640. Solo CSS: el orden del DOM y el celular no cambian.
 
-Reglas que no cambian: un solo acento por lado, Hombre igual en claro y oscuro, botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
+Reglas que no cambian: los mismos colores en toda la tienda (D-070), botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
 
 | Pantalla | Qué tiene | Req. |
 |---|---|---|
