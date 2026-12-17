@@ -171,7 +171,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 ### Portadas de catálogo (D-014)
 
 - Una **foto de ambiente** que cuente el catálogo (playa → Verano, hojas y café → Otoño, luces → Fiesta), no una prenda sola.
-- Vertical, **4:5** en todos lados (D-072): se encuadra con el editor de las prendas y se hornea a 1200 × 1500. En el celular la cabecera del catálogo es la foto a lo ancho con el título encima; desde 768 px, la foto vertical al lado del título. No hay recortes horizontales: estiraban la foto y se veía borrosa.
+- Vertical, **4:5** en todos lados (D-072): se encuadra con el editor de las prendas y se hornea a 1200 × 1500. En el celular la cabecera del catálogo es la foto a lo ancho con el título encima; desde 768 px, una franja `soft` de 240 px con la foto vertical a la izquierda (192 px) y el título pegado a ella, para que la primera fila de prendas se vea sin bajar (#159). No hay recortes horizontales: estiraban la foto y se veía borrosa.
 - **Mujer y Hombre en Inicio**: foto propia de cada lado, **2:1** (1600 × 800), elegida en Ajustes; sin ella, la portada del primer catálogo del lado.
 - El nombre lo pone la tienda sobre un degradado oscuro (`--scrim`) en el tercio de abajo, con texto `foto/texto`. Sin texto ni logos en la foto.
 - **Sin portada**: collage con las 3 primeras prendas del catálogo. **Sin fotos**: portada tipográfica (fondo `accent-soft`, nombre en serif).
