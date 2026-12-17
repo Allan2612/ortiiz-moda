@@ -54,4 +54,14 @@
 		width: 150px;
 		scroll-snap-align: start;
 	}
+	/* En computadora caben 6 a 8 a lo ancho, del tamaño de una tarjeta de prenda (#135) */
+	@media (min-width: 1024px) {
+		.fila {
+			gap: 16px;
+		}
+		li {
+			width: calc((100% - 5 * 16px) / 6);
+			min-width: 180px;
+		}
+	}
 </style>

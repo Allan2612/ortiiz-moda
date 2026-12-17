@@ -7,6 +7,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import MenuTienda from '#lib/components/MenuTienda.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
 	import type { Lado } from '#lib/referencia.ts';
@@ -44,6 +45,7 @@
 			<span class="logo">Ortiiz</span>
 			<span class="logo-sub">Moda Studio</span>
 		</h1>
+		<MenuTienda />
 		<CambiarTema />
 		<a
 			class="icono"
@@ -130,6 +132,11 @@
 		align-items: center;
 		padding: 6px 6px 6px 16px;
 		padding-top: calc(6px + env(safe-area-inset-top));
+	}
+	@media (min-width: 1024px) {
+		.hd {
+			gap: 16px;
+		}
 	}
 	/* El logo de neón a la izquierda; el nombre en serif a su lado, legible a cualquier tamaño */
 	.marca {

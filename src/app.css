@@ -198,6 +198,30 @@
 		padding-inline: max(16px, calc((100% - var(--ancho)) / 2));
 	}
 }
+/* Pantallas grandes (#135): el contenido crece con la pantalla en vez de dejar media pantalla vacía. Las
+   prendas pasan de 4 a 6 columnas desde 1800 px (24 por página: filas completas con 4 y con 6). */
+@media (min-width: 1440px) {
+	.tienda {
+		--ancho: 1360px;
+	}
+}
+@media (min-width: 1800px) {
+	.tienda {
+		--ancho: 1680px;
+	}
+}
+/* Lo que en el celular va en la barra de abajo y en computadora junto al contenido (#135): se dibuja en los
+   dos lugares y se ve uno solo (display: none lo saca también de los lectores de pantalla) */
+@media (min-width: 1024px) {
+	.solo-celular {
+		display: none !important;
+	}
+}
+@media (max-width: 1023.98px) {
+	.solo-compu {
+		display: none !important;
+	}
+}
 
 /* ---------- Base ---------- */
 *,

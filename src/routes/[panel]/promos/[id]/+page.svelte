@@ -777,4 +777,26 @@
 	.btn {
 		width: 100%;
 	}
+	/* Desde 1440 px (#135): los datos a la izquierda y la vista previa a la derecha, a la vista al bajar */
+	@media (min-width: 1440px) {
+		form {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			column-gap: 32px;
+			align-items: start;
+			align-content: start;
+		}
+		form > * {
+			grid-column: 1;
+		}
+		form > .general {
+			grid-column: 1 / -1;
+		}
+		form > .ultimo {
+			grid-column: 2;
+			grid-row: 2 / span 3;
+			position: sticky;
+			top: 0;
+		}
+	}
 </style>

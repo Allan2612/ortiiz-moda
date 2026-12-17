@@ -17,6 +17,8 @@
 	// Listas, resumen y la ficha de la prenda (fotos y datos lado a lado) llegan a 1040 px; lo demás
 	// (formularios y listas que se ordenan arrastrando), a 640
 	const LISTAS = ['/ventas', '/ventas/historial', '/productos', '/promos', '/productos/[numero]'];
+	// Formularios largos que desde 1440 px van en dos columnas (#135); los cortos siguen en 640
+	const MEDIANAS = ['/ajustes', '/catalogos', '/catalogos/[id]', '/ventas/nueva', '/promos/[id]'];
 
 	const ruta = $derived(page.route.id?.slice('/[panel]'.length) ?? '');
 	// Sin menú: la entrada y la hoja de etiquetas, que se imprime
@@ -41,7 +43,11 @@
 </svelte:head>
 
 <!-- Desde 1024 px el contenido va a la derecha del menú, con el aviso del espacio en su columna -->
-<div class:columna={menu} class:angosta={menu && !LISTAS.includes(ruta)}>
+<div
+	class:columna={menu}
+	class:angosta={menu && !LISTAS.includes(ruta)}
+	class:mediana={menu && MEDIANAS.includes(ruta)}
+>
 	{#if espacio}
 		<p class="espacio small" role="status">
 			{#if espacio.estado === 'lleno'}
@@ -86,6 +92,21 @@
 		/* Sin barra abajo ni botón flotante: fuera el relleno que cada página les reservaba */
 		.columna > :global(main) {
 			padding-bottom: 32px;
+		}
+	}
+	/* Pantallas grandes (#135): listas hasta 1320 px y formularios largos hasta 1040, en dos columnas */
+	@media (min-width: 1440px) {
+		.columna {
+			padding: 0 32px;
+		}
+		.columna > :global(*) {
+			max-width: 1320px;
+		}
+		.angosta > :global(*) {
+			max-width: 640px;
+		}
+		.mediana > :global(*) {
+			max-width: 1040px;
 		}
 	}
 </style>

@@ -101,7 +101,7 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<main class="tienda lado-base" style:--ancho="720px">
+<main class="tienda lado-base bolsa">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Bolsa' }]} />
 
 	<noscript>
@@ -121,167 +121,198 @@
 			<a class="btn" href="/">Ver los catálogos</a>
 		</div>
 	{:else}
-		<div class="cabeza">
-			<h1 class="t1">Tu bolsa</h1>
-			<p class="small muted">
-				{plural(prendas)}{fuera
-					? ` · ${fuera} ${fuera === 1 ? 'no disponible' : 'no disponibles'}`
-					: ''}
-			</p>
-		</div>
-		{#if sinRevisar}
-			<p class="aviso small" role="status">
-				No se pudo revisar si todo sigue disponible. Igual puedes pedir: la tienda te confirma por
-				WhatsApp.
-			</p>
-		{/if}
+		<!-- En computadora (#135): prendas a la izquierda; resumen y botón a la derecha, fijos al bajar -->
+		<div class="llena">
+			<div class="izquierda">
+				<div class="cabeza">
+					<h1 class="t1">Tu bolsa</h1>
+					<p class="small muted">
+						{plural(prendas)}{fuera
+							? ` · ${fuera} ${fuera === 1 ? 'no disponible' : 'no disponibles'}`
+							: ''}
+					</p>
+				</div>
+				{#if sinRevisar}
+					<p class="aviso small" role="status">
+						No se pudo revisar si todo sigue disponible. Igual puedes pedir: la tienda te confirma
+						por WhatsApp.
+					</p>
+				{/if}
 
-		<ul class="lineas">
-			{#each revisiones as { linea: l, problema, maximo }, i (`${l.ref}|${l.talla}|${l.color}`)}
-				<li class:problema>
-					<a class="miniatura" href="/p/{l.ref}" tabindex="-1" aria-hidden="true">
-						{#if l.foto && PUBLIC_IMG_URL}
-							<img src="{PUBLIC_IMG_URL}/{l.foto}" alt="" width="72" height="90" />
-						{:else}
-							<span class="monograma">O</span>
-						{/if}
-					</a>
-					<div class="texto">
-						<div class="fila1">
-							<a href="/p/{l.ref}">{l.nombre}</a>
-							<button
-								type="button"
-								class="quitar"
-								aria-label="Quitar {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
-								onclick={() => quitar(i)}
-							>
-								<Icono nombre="cerrar" tamano={18} />
-							</button>
-						</div>
-						<span class="small muted">
-							{[l.talla && `Talla ${l.talla}`, l.color, l.ref].filter(Boolean).join(' · ')}
-						</span>
-						{#if l.encargo && !problema}
-							<span class="small">Por encargo · se entrega en {dias(l.encargo)}</span>
-						{/if}
-						{#if problema}
-							<p class="nota small" role="status">
-								{problema === 'no-esta'
-									? 'Ya no está disponible. No va en el pedido.'
-									: problema === 'apartada'
-										? 'Apartada. No va en el pedido.'
-										: `Talla ${l.talla} agotada. No va en el pedido.`}
-							</p>
-						{:else}
-							<span class="precio num">
-								{l.precio != null ? formato(l.precio * l.cantidad) : 'Precio por confirmar'}
-								{#if promoDe.get(l)}<span class="chip">{promoDe.get(l)}</span>{/if}
-							</span>
-							<div class="cantidad">
-								<button
-									type="button"
-									aria-label="Una menos"
-									disabled={l.cantidad <= 1}
-									onclick={() => cambiarCantidad(i, l.cantidad - 1)}
-								>
-									<Icono nombre="menos" tamano={16} />
-								</button>
-								<span class="num" aria-live="polite" aria-label="Cantidad {l.cantidad}">
-									{l.cantidad}
+				<ul class="lineas">
+					{#each revisiones as { linea: l, problema, maximo }, i (`${l.ref}|${l.talla}|${l.color}`)}
+						<li class:problema>
+							<a class="miniatura" href="/p/{l.ref}" tabindex="-1" aria-hidden="true">
+								{#if l.foto && PUBLIC_IMG_URL}
+									<img src="{PUBLIC_IMG_URL}/{l.foto}" alt="" width="72" height="90" />
+								{:else}
+									<span class="monograma">O</span>
+								{/if}
+							</a>
+							<div class="texto">
+								<div class="fila1">
+									<a href="/p/{l.ref}">{l.nombre}</a>
+									<button
+										type="button"
+										class="quitar"
+										aria-label="Quitar {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
+										onclick={() => quitar(i)}
+									>
+										<Icono nombre="cerrar" tamano={18} />
+									</button>
+								</div>
+								<span class="small muted">
+									{[l.talla && `Talla ${l.talla}`, l.color, l.ref].filter(Boolean).join(' · ')}
 								</span>
-								<button
-									type="button"
-									aria-label="Una más"
-									disabled={l.cantidad >= maximo}
-									onclick={() => cambiarCantidad(i, l.cantidad + 1)}
-								>
-									<Icono nombre="mas" tamano={16} />
-								</button>
-								{#if maximo < MAXIMO && l.cantidad >= maximo}
-									<span class="small muted">
-										{maximo === 1 ? 'Queda 1' : `Quedan ${maximo}`}
+								{#if l.encargo && !problema}
+									<span class="small">Por encargo · se entrega en {dias(l.encargo)}</span>
+								{/if}
+								{#if problema}
+									<p class="nota small" role="status">
+										{problema === 'no-esta'
+											? 'Ya no está disponible. No va en el pedido.'
+											: problema === 'apartada'
+												? 'Apartada. No va en el pedido.'
+												: `Talla ${l.talla} agotada. No va en el pedido.`}
+									</p>
+								{:else}
+									<span class="precio num">
+										{l.precio != null ? formato(l.precio * l.cantidad) : 'Precio por confirmar'}
+										{#if promoDe.get(l)}<span class="chip">{promoDe.get(l)}</span>{/if}
 									</span>
+									<div class="cantidad">
+										<button
+											type="button"
+											aria-label="Una menos"
+											disabled={l.cantidad <= 1}
+											onclick={() => cambiarCantidad(i, l.cantidad - 1)}
+										>
+											<Icono nombre="menos" tamano={16} />
+										</button>
+										<span class="num" aria-live="polite" aria-label="Cantidad {l.cantidad}">
+											{l.cantidad}
+										</span>
+										<button
+											type="button"
+											aria-label="Una más"
+											disabled={l.cantidad >= maximo}
+											onclick={() => cambiarCantidad(i, l.cantidad + 1)}
+										>
+											<Icono nombre="mas" tamano={16} />
+										</button>
+										{#if maximo < MAXIMO && l.cantidad >= maximo}
+											<span class="small muted">
+												{maximo === 1 ? 'Queda 1' : `Quedan ${maximo}`}
+											</span>
+										{/if}
+									</div>
 								{/if}
 							</div>
-						{/if}
-					</div>
-				</li>
-			{/each}
-		</ul>
-
-		{#each regalos as r (r.id)}
-			<p class="caja-promo small">
-				<Icono nombre="regalo" tamano={18} />
-				<span>Llevando {r.cantidad} prendas en el mes te regalamos {r.regalo}.</span>
-			</p>
-		{/each}
-
-		{#if data.contacto.promo}
-			<p class="caja-promo small">
-				<Icono nombre="regalo" tamano={18} />
-				<span><b>Promo:</b> {data.contacto.promo}</span>
-			</p>
-		{/if}
-
-		{#if pedido.length}
-			<div class="resumen">
-				{#if cuenta.descuentos.length}
-					<p class="fila">
-						<span class="muted">Precio de lista</span>
-						<span class="num">{formato(subtotal(pedido))}</span>
-					</p>
-					{#each cuenta.descuentos as d (d.promo.id)}
-						<p class="fila descuento">
-							<span>{d.texto}</span>
-							<span class="num">−{formato(d.monto)}</span>
-						</p>
+						</li>
 					{/each}
-				{/if}
-				<p class="total" class:con-promo={cuenta.descuentos.length}>
-					<span class="muted">{cuenta.descuentos.length ? 'Total' : 'Subtotal'}</span>
-					<span class="num">{formato(total)}</span>
-				</p>
-				{#if cuenta.total}<p class="small">Ahorras {formato(cuenta.total)}.</p>{/if}
-				<p class="small muted">
-					El envío y el pago (SINPE Móvil{data.contacto.sinpe
-						? ` ${data.contacto.sinpe.slice(0, 4)} ${data.contacto.sinpe.slice(4)}`
-						: ''}) se coordinan por WhatsApp.
-				</p>
-				<h2 class="eyebrow muted">Así se enviará tu pedido</h2>
-				<pre class="mensaje">{mensaje}</pre>
-			</div>
-		{/if}
+				</ul>
 
-		<BarraInferior>
-			<div class="accion">
-				{#if enviado}
-					<p class="small" role="status">
-						¿Ya enviaste el mensaje?
-						<button type="button" class="lnk" onclick={vaciar}>Vaciar la bolsa</button>
+				{#each regalos as r (r.id)}
+					<p class="caja-promo small">
+						<Icono nombre="regalo" tamano={18} />
+						<span>Llevando {r.cantidad} prendas en el mes te regalamos {r.regalo}.</span>
+					</p>
+				{/each}
+
+				{#if data.contacto.promo}
+					<p class="caja-promo small">
+						<Icono nombre="regalo" tamano={18} />
+						<span><b>Promo:</b> {data.contacto.promo}</span>
 					</p>
 				{/if}
-				{#if !data.contacto.whatsapp}
-					<p class="small muted">Los pedidos por WhatsApp todavía no están activos.</p>
-				{:else if pedido.length}
-					<a
-						class="btn"
-						href={enlaceWhatsapp(data.contacto.whatsapp, mensaje, computadora.current)}
-						target="_blank"
-						rel="noopener"
-						onclick={() => (enviado = true)}
-					>
-						<Icono nombre="whatsapp" tamano={18} />
-						<span>Pedir por WhatsApp<span class="total-boton">&nbsp;· {formato(total)}</span></span>
-					</a>
-				{:else}
-					<p class="small muted">Nada de la bolsa se puede pedir ahora.</p>
-				{/if}
 			</div>
-		</BarraInferior>
+			<aside class="derecha" aria-label="Resumen del pedido">
+				{#if pedido.length}
+					<div class="resumen">
+						{#if cuenta.descuentos.length}
+							<p class="fila">
+								<span class="muted">Precio de lista</span>
+								<span class="num">{formato(subtotal(pedido))}</span>
+							</p>
+							{#each cuenta.descuentos as d (d.promo.id)}
+								<p class="fila descuento">
+									<span>{d.texto}</span>
+									<span class="num">−{formato(d.monto)}</span>
+								</p>
+							{/each}
+						{/if}
+						<p class="total" class:con-promo={cuenta.descuentos.length}>
+							<span class="muted">{cuenta.descuentos.length ? 'Total' : 'Subtotal'}</span>
+							<span class="num">{formato(total)}</span>
+						</p>
+						{#if cuenta.total}<p class="small">Ahorras {formato(cuenta.total)}.</p>{/if}
+						<p class="small muted">
+							El envío y el pago (SINPE Móvil{data.contacto.sinpe
+								? ` ${data.contacto.sinpe.slice(0, 4)} ${data.contacto.sinpe.slice(4)}`
+								: ''}) se coordinan por WhatsApp.
+						</p>
+						<h2 class="eyebrow muted">Así se enviará tu pedido</h2>
+						<pre class="mensaje">{mensaje}</pre>
+					</div>
+				{/if}
+				<div class="en-resumen solo-compu">{@render accion()}</div>
+			</aside>
+		</div>
+
+		<BarraInferior soloCelular>{@render accion()}</BarraInferior>
 	{/if}
 </main>
 
+{#snippet accion()}
+	<div class="accion">
+		{#if enviado}
+			<p class="small" role="status">
+				¿Ya enviaste el mensaje?
+				<button type="button" class="lnk" onclick={vaciar}>Vaciar la bolsa</button>
+			</p>
+		{/if}
+		{#if !data.contacto.whatsapp}
+			<p class="small muted">Los pedidos por WhatsApp todavía no están activos.</p>
+		{:else if pedido.length}
+			<a
+				class="btn"
+				href={enlaceWhatsapp(data.contacto.whatsapp, mensaje, computadora.current)}
+				target="_blank"
+				rel="noopener"
+				onclick={() => (enviado = true)}
+			>
+				<Icono nombre="whatsapp" tamano={18} />
+				<span>Pedir por WhatsApp<span class="total-boton">&nbsp;· {formato(total)}</span></span>
+			</a>
+		{:else}
+			<p class="small muted">Nada de la bolsa se puede pedir ahora.</p>
+		{/if}
+	</div>
+{/snippet}
+
 <style>
+	.bolsa {
+		--ancho: 720px;
+	}
+	@media (min-width: 1024px) {
+		.bolsa:has(.llena) {
+			--ancho: 1120px;
+		}
+		.llena {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 380px;
+			column-gap: 48px;
+			align-items: start;
+		}
+		.derecha {
+			position: sticky;
+			top: 68px;
+			padding-bottom: 32px;
+		}
+		.en-resumen {
+			padding: 16px 16px 0;
+		}
+	}
 	.cargando {
 		min-height: 60svh;
 	}

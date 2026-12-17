@@ -449,4 +449,30 @@
 		align-items: center;
 		gap: 10px;
 	}
+	/* Desde 1440 px (#135): contacto, promo e inventario a la izquierda; espacio y cuenta a la derecha */
+	@media (min-width: 1440px) {
+		main {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-rows: auto auto auto 1fr;
+			column-gap: 32px;
+			align-items: start;
+			align-content: start;
+		}
+		main > * {
+			grid-column: 1 / -1;
+		}
+		main > form {
+			grid-column: 1;
+			grid-row: 3 / span 2;
+		}
+		main > #espacio {
+			grid-column: 2;
+			grid-row: 3;
+		}
+		main > .cuenta {
+			grid-column: 2;
+			grid-row: 4;
+		}
+	}
 </style>

@@ -2,12 +2,17 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	// panel: desde 1024 px deja de ser fija y va al final del formulario, a su ancho (D-061). La tienda no la pasa.
-	let { children, panel = false }: { children: Snippet; panel?: boolean } = $props();
+	// panel: desde 1024 px deja de ser fija y va al final del formulario, a su ancho (D-061).
+	// soloCelular: desde 1024 px no se dibuja; la página pone la acción junto al contenido (#135).
+	let {
+		children,
+		panel = false,
+		soloCelular = false
+	}: { children: Snippet; panel?: boolean; soloCelular?: boolean } = $props();
 </script>
 
-<div class="espacio" class:panel aria-hidden="true"></div>
-<div class="barra" class:panel>{@render children()}</div>
+<div class="espacio" class:panel class:solo-celular={soloCelular} aria-hidden="true"></div>
+<div class="barra" class:panel class:solo-celular={soloCelular}>{@render children()}</div>
 
 <style>
 	/* Reserva el alto de la barra para que no tape el final de la página */

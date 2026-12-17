@@ -169,4 +169,9 @@
 			grid-template-columns: repeat(4, minmax(0, 1fr));
 		}
 	}
+	@media (min-width: 1800px) {
+		.cgrid {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+	}
 </style>
