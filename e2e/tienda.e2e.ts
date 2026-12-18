@@ -228,7 +228,11 @@ test('al quitar la última prenda, el foco va a "Tu bolsa está vacía" y se anu
 	await page.getByRole('button', { name: /Agregar a la bolsa/ }).click();
 	await expect(page.getByRole('button', { name: 'Agregada' })).toBeVisible();
 	await page.goto('/bolsa');
-	await page.getByRole('button', { name: /Quitar Vestido color café/ }).click();
+	// Quitar pide un segundo toque (#184)
+	await page.getByRole('button', { name: /^Quitar Vestido color café/ }).click();
+	const otraVez = page.getByRole('button', { name: /^Toca otra vez para quitar Vestido/ });
+	await expect(otraVez).toHaveText('¿Quitar?');
+	await otraVez.click();
 	await expect(page.getByRole('heading', { name: 'Tu bolsa está vacía' })).toBeFocused();
 	await expect(
 		page.getByRole('status').filter({ hasText: 'Se quitó Vestido color café' })
