@@ -278,7 +278,6 @@
 						<TarjetaProducto
 							href="/p/{l.ref}{p.desde ? `?de=${p.desde.slug}` : ''}"
 							nombre={l.nombre}
-							referencia={l.ref}
 							precio={l.precio}
 							rebaja={l.rebaja}
 							promo={l.promo}

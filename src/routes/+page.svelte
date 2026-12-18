@@ -89,10 +89,10 @@
 			</a>
 		{/each}
 
-		<!-- Un enlace sencillo y no otra tarjeta (#180) -->
-		<a class="tt" href="/todo">
-			<span class="nm">Ver todo</span>
-			<span class="small muted">{cuenta(data.todo.prendas)}</span>
+		<!-- Un botón de la casa y no otra tarjeta (#180) -->
+		<a class="btn tt" href="/todo">
+			Ver todo{data.todo.prendas ? ` · ${plural(data.todo.prendas, 'prenda', 'prendas')}` : ''}
+			<Icono nombre="flecha" tamano={18} />
 		</a>
 	</nav>
 
@@ -109,7 +109,6 @@
 						<TarjetaProducto
 							href="/p/{p.ref}"
 							nombre={p.nombre}
-							referencia={p.ref}
 							precio={p.precio}
 							rebaja={p.rebaja}
 							promo={p.promo}
@@ -211,14 +210,16 @@
 		object-position: center 30%;
 		transition: transform var(--foto) var(--curva);
 	}
-	/* Con mouse la foto se acerca (#164) y "Ver todo" se subraya */
+	.tt :global(svg) {
+		transition: transform var(--rapido) var(--curva);
+	}
+	/* Con mouse la foto se acerca y la flecha de "Ver todo" se corre 3 px (#164) */
 	@media (hover: hover) and (pointer: fine) {
 		.lt:hover img {
 			transform: scale(1.03);
 		}
-		.tt:hover .nm {
-			text-decoration: underline;
-			text-underline-offset: 4px;
+		.tt:hover :global(svg) {
+			transform: translateX(3px);
 		}
 	}
 	.lt::after {
@@ -256,19 +257,6 @@
 	}
 	.lt.sin-foto .ct {
 		opacity: 1;
-	}
-	.tt {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 12px;
-		padding: 12px 0;
-		border-bottom: 1px solid var(--line);
-	}
-	.tt .nm {
-		font:
-			600 24px/28px 'Cormorant Garamond',
-			serif;
 	}
 	.sh {
 		display: flex;
