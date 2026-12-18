@@ -96,7 +96,6 @@
 					<TarjetaProducto
 						href="/p/{p.ref}?de=todo"
 						nombre={p.nombre}
-						referencia={data.lado ? p.ref : `${NOMBRE[p.lado]} · ${p.ref}`}
 						precio={p.precio}
 						rebaja={p.rebaja}
 						promo={p.promo}

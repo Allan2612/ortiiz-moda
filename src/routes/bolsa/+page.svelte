@@ -294,7 +294,7 @@
 								? ` ${data.contacto.sinpe.slice(0, 4)} ${data.contacto.sinpe.slice(4)}`
 								: ''}) se coordinan por WhatsApp.
 						</p>
-						<h2 class="eyebrow muted">Así se enviará tu pedido</h2>
+						<h2 class="t3">Así se enviará tu pedido</h2>
 						<pre class="mensaje">{mensaje}</pre>
 					</div>
 				{/if}
@@ -431,7 +431,7 @@
 	}
 	.monograma {
 		font:
-			italic 500 32px/1 'Cormorant Garamond',
+			600 32px/1 'Cormorant Garamond',
 			serif;
 		color: var(--accent);
 	}

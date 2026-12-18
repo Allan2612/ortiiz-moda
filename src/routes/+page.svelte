@@ -19,10 +19,7 @@
 
 	const NOMBRE: Record<Lado, string> = { mujer: 'Mujer', hombre: 'Hombre' };
 	const plural = (n: number, una: string, varias: string) => `${n} ${n === 1 ? una : varias}`;
-	const cuenta = (l: { catalogos: number; prendas: number }) =>
-		l.prendas
-			? `${l.catalogos ? `${plural(l.catalogos, 'catálogo', 'catálogos')} · ` : ''}${plural(l.prendas, 'prenda', 'prendas')}`
-			: 'Muy pronto';
+	const cuenta = (n: number) => (n ? plural(n, 'prenda', 'prendas') : 'Muy pronto');
 	const img = (clave: string) => `${PUBLIC_IMG_URL}/${clave}`;
 	let rotas: Record<string, boolean> = $state({});
 </script>
@@ -62,9 +59,12 @@
 	</header>
 
 	<div class="intro asoma">
-		<p class="eyebrow muted">Catálogo {data.anio}</p>
 		<h2 class="display">Nueva colección</h2>
-		<p class="muted">Elige por dónde empezar.</p>
+		<p class="muted">
+			{data.todo.prendas
+				? `${plural(data.todo.prendas, 'prenda', 'prendas')} de Mujer y Hombre. Pedidos por WhatsApp.`
+				: 'Muy pronto'}
+		</p>
 	</div>
 
 	<nav class="lados asoma" aria-label="Elegir colección">
@@ -84,35 +84,15 @@
 				{/if}
 				<span class="ov">
 					<span class="nm">{NOMBRE[l]}</span>
-					<span class="ct">{cuenta(d)}</span>
+					<span class="ct">{cuenta(d.prendas)}</span>
 				</span>
-				<span class="circ" aria-hidden="true"><Icono nombre="flecha" tamano={18} /></span>
 			</a>
 		{/each}
 
-		<a class="tt" href="/todo">
-			<span class="mos" aria-hidden="true">
-				{#each data.todo.mosaico as m (m)}
-					{#if !rotas[m]}<img
-							src={img(m)}
-							alt=""
-							loading="lazy"
-							onerror={() => (rotas[m] = true)}
-						/>{/if}
-				{:else}
-					<span class="mos-vacio"><Icono nombre="percha" tamano={28} /></span>
-				{/each}
-			</span>
-			<span class="tx">
-				<span class="eyebrow muted">Todo junto</span>
-				<span class="nm">Ver todo</span>
-				<span class="small muted">
-					{data.todo.prendas
-						? `Mujer y Hombre · ${plural(data.todo.prendas, 'prenda', 'prendas')}`
-						: 'Muy pronto'}
-				</span>
-			</span>
-			<Icono nombre="flecha" />
+		<!-- Un botón de la casa y no otra tarjeta (#180) -->
+		<a class="btn tt" href="/todo">
+			Ver todo{data.todo.prendas ? ` · ${plural(data.todo.prendas, 'prenda', 'prendas')}` : ''}
+			<Icono nombre="flecha" tamano={18} />
 		</a>
 	</nav>
 
@@ -129,7 +109,6 @@
 						<TarjetaProducto
 							href="/p/{p.ref}"
 							nombre={p.nombre}
-							referencia={p.ref}
 							precio={p.precio}
 							rebaja={p.rebaja}
 							promo={p.promo}
@@ -231,22 +210,16 @@
 		object-position: center 30%;
 		transition: transform var(--foto) var(--curva);
 	}
-	.circ :global(svg),
-	.tt > :global(svg) {
+	.tt :global(svg) {
 		transition: transform var(--rapido) var(--curva);
 	}
-	/* Con mouse la foto se acerca y la flecha se corre 3 px (#164) */
+	/* Con mouse la foto se acerca y la flecha de "Ver todo" se corre 3 px (#164) */
 	@media (hover: hover) and (pointer: fine) {
-		.lt:hover img,
-		.tt:hover .mos img {
+		.lt:hover img {
 			transform: scale(1.03);
 		}
-		.lt:hover .circ :global(svg),
-		.tt:hover > :global(svg) {
+		.tt:hover :global(svg) {
 			transform: translateX(3px);
-		}
-		.tt:hover {
-			border-color: var(--muted);
 		}
 	}
 	.lt::after {
@@ -284,66 +257,6 @@
 	}
 	.lt.sin-foto .ct {
 		opacity: 1;
-	}
-	.circ {
-		position: absolute;
-		right: 14px;
-		bottom: 14px;
-		z-index: 1;
-		display: grid;
-		place-items: center;
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		background: color-mix(in srgb, var(--foto-texto) 22%, transparent);
-		backdrop-filter: blur(6px);
-	}
-	.sin-foto .circ {
-		background: none;
-		box-shadow: inset 0 0 0 1px var(--line);
-		backdrop-filter: none;
-	}
-	.tt {
-		display: flex;
-		align-items: center;
-		gap: 14px;
-		padding: 8px 12px 8px 8px;
-		border: 1px solid var(--line);
-		border-radius: 2px;
-		background: var(--surface);
-		transition: border-color var(--rapido);
-	}
-	.tt .tx {
-		flex: 1;
-		display: grid;
-	}
-	.tt .nm {
-		font:
-			600 26px/28px 'Cormorant Garamond',
-			serif;
-	}
-	.mos {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 2px;
-		flex: none;
-		width: 84px;
-		height: 84px;
-		overflow: hidden;
-		background: var(--soft);
-	}
-	.mos img {
-		width: 100%;
-		height: 100%;
-		min-height: 0;
-		object-fit: cover;
-		transition: transform var(--foto) var(--curva);
-	}
-	.mos-vacio {
-		grid-column: span 2;
-		display: grid;
-		place-items: center;
-		color: var(--ink);
 	}
 	.sh {
 		display: flex;
@@ -406,12 +319,6 @@
 		.lt .ct {
 			font-size: 14px;
 			line-height: 20px;
-		}
-		.circ {
-			right: 20px;
-			bottom: 20px;
-			width: 44px;
-			height: 44px;
 		}
 	}
 </style>

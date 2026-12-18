@@ -47,7 +47,7 @@
 		</div>
 	{/if}
 	<div class="ov">
-		{#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
+		{#if eyebrow}<p class="sobre">{eyebrow}</p>{/if}
 		{#if !conFoto}<span class="regla" aria-hidden="true"></span>{/if}
 		<p class="nm">{nombre}</p>
 		<p class="ct">{prendas} {prendas === 1 ? 'prenda' : 'prendas'}</p>
@@ -125,9 +125,13 @@
 		bottom: 12px;
 		z-index: 1;
 	}
-	.eyebrow,
+	.sobre,
 	.ct {
 		opacity: 0.9;
+	}
+	.sobre {
+		font-size: 12px;
+		line-height: 16px;
 	}
 	.nm {
 		margin-top: 2px;
@@ -155,7 +159,7 @@
 		position: static;
 		padding: 12px;
 	}
-	.tipo .eyebrow,
+	.tipo .sobre,
 	.tipo .ct {
 		opacity: 1;
 	}
