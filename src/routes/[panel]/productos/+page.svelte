@@ -11,6 +11,7 @@
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
+	import BorrarBusqueda from '../BorrarBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
 	import { fechaCorta, vencido } from '#lib/estado.ts';
@@ -173,6 +174,7 @@
 				espera = setTimeout(() => buscar(form), 250);
 			}}
 		/>
+		<BorrarBusqueda />
 		{#if data.filtro !== 'todos'}<input type="hidden" name="filtro" value={data.filtro} />{/if}
 		{#if marcar}<input type="hidden" name="marcar" value="1" />{/if}
 	</form>
@@ -295,9 +297,11 @@
 									{p.referencia} · {p.precio == null ? 'Sin precio' : precio(p.precio)}
 								</span>
 								{#if !visible || p.catalogos.length || p.estado !== 'disponible'}
+									<!-- Las etiquetas van pegadas: sin los separadores para lectores, el nombre del enlace se
+									     leía "Por encargoPor encargo" (estado y un catálogo con ese nombre, #154) -->
 									<span class="meta">
 										{#if !visible}<span class="tag oculta">
-												Oculto
+												Oculto<span class="solo-lectores">,</span>
 											</span>{/if}{#if p.estado === 'apartado'}<span
 												class="tag estado"
 												class:vencida={vencido(p.apartadoHasta)}
@@ -306,10 +310,18 @@
 													? 'Apartada'
 													: vencido(p.apartadoHasta)
 														? `Apartada · venció ${fechaCorta(p.apartadoHasta)}`
-														: `Apartada hasta ${fechaCorta(p.apartadoHasta)}`}
+														: `Apartada hasta ${fechaCorta(p.apartadoHasta)}`}<span
+													class="solo-lectores"
+												>
+													,
+												</span>
 											</span>{:else if p.estado === 'encargo'}<span class="tag estado">
-												Por encargo
-											</span>{/if}<span class="cats">{p.catalogos.join(', ')}</span>
+												Por encargo<span class="solo-lectores">,</span>
+											</span>{/if}<span class="cats">
+											{#if p.catalogos.length}<span class="solo-lectores">
+													{p.catalogos.length === 1 ? 'Catálogo:' : 'Catálogos:'}
+												</span>{/if}{p.catalogos.join(', ')}
+										</span>
 									</span>
 								{/if}
 								<!-- Solo en la tabla (desde 1024 px); ahí "ref-precio" no se ve, así se lee una vez -->
@@ -733,6 +745,20 @@
 		color: var(--muted);
 		font-size: 12px;
 		line-height: 16px;
+	}
+	/* Debajo de 360 px (#154) el nombre usa hasta dos renglones y el catálogo baja en vez de cortarse;
+	   desde 360 se ve igual que antes */
+	@media (max-width: 359px) {
+		.nombre {
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			line-clamp: 2;
+			white-space: normal;
+		}
+		.meta {
+			white-space: normal;
+		}
 	}
 	.tag.vencida {
 		box-shadow: inset 0 0 0 1px var(--estado-agotado);

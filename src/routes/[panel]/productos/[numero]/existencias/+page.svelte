@@ -52,8 +52,10 @@
 		const n = Number(fd.get('cantidad'));
 		if (!(talla in data.tallas) || !Number.isInteger(n) || n < 1) return (vista = '');
 		const quita = fd.get('motivo') === 'ajuste' && fd.get('sentido') !== 'sumar';
-		const antes = data.tallas[talla] ?? 0;
-		vista = `${talla} pasa de ${antes} a ${antes + (quita ? -n : n)}`;
+		const antes = data.tallas[talla];
+		const despues = (antes ?? 0) + (quita ? -n : n);
+		vista =
+			antes === null ? `${talla} queda en ${despues}` : `${talla} pasa de ${antes} a ${despues}`;
 	}
 	function paso(d: 1 | -1) {
 		if (!cantidad) return;

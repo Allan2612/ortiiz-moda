@@ -14,7 +14,8 @@ export const actions = {
 		const r = entrar(base(), contrasena, getClientAddress());
 		if (!r.ok) {
 			const minutos = r.motivo === 'bloqueado' ? Math.ceil(r.espera / 60) : 0;
-			return fail(r.motivo === 'bloqueado' ? 429 : 400, { motivo: r.motivo, minutos });
+			const quedan = r.motivo === 'incorrecta' ? r.quedan : 0;
+			return fail(r.motivo === 'bloqueado' ? 429 : 400, { motivo: r.motivo, minutos, quedan });
 		}
 		cookies.set('sesion', r.token, {
 			path: panel,

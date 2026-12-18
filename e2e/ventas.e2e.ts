@@ -45,9 +45,14 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 	await buscar.fill('2');
 	await buscar.press('Enter');
 	await expect(page.getByText('MB-002', { exact: true })).toBeVisible();
+	// Con dos tallas y ninguna elegida, el botón dice por qué no se puede (#154)
+	const agregar = page.getByRole('button', { name: 'Agregar a la venta' });
+	await expect(agregar).toBeDisabled();
+	await expect(agregar).toHaveAccessibleDescription('Elija la talla');
 	await page.getByText('M', { exact: true }).click();
+	await expect(page.getByText('Elija la talla')).toBeHidden();
 	await page.getByRole('button', { name: 'Una más' }).click();
-	await page.getByRole('button', { name: 'Agregar a la venta' }).click();
+	await agregar.click();
 
 	const venta = page.getByRole('region', { name: 'En esta venta' });
 	await expect(venta).toContainText('Blusa a rayas · M × 2');

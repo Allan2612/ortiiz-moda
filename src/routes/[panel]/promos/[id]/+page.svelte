@@ -7,6 +7,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
 	import { precio as formato } from '#lib/precio.ts';
@@ -362,6 +363,7 @@
 							autocomplete="off"
 							onkeydown={(ev) => ev.key === 'Enter' && ev.preventDefault()}
 						/>
+						<BorrarBusqueda />
 					</div>
 				{/if}
 				<fieldset aria-describedby={ayuda('prendas')}>

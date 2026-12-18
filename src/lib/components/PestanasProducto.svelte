@@ -23,6 +23,8 @@
 	a {
 		display: flex;
 		align-items: center;
+		justify-content: center;
+		min-width: 44px; /* "Datos" medía 39 px de ancho (#154) */
 		min-height: 44px;
 		border-bottom: 2px solid transparent;
 		color: var(--muted);

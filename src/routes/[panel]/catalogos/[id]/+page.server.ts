@@ -77,7 +77,10 @@ export const actions = {
 		if (!PASOS.includes(paso) || !moverPrenda(base(), id, Number(datos.get('producto')), paso)) {
 			return fail(400, { error: NO_ESTA });
 		}
-		return { ok: true };
+		// El menú mueve sobre todo el catálogo: dónde quedó se sabe aquí
+		const prendas = prendasDelCatalogo(base(), id);
+		const i = prendas.findIndex((p) => p.id === Number(datos.get('producto')));
+		return { aviso: `${prendas[i].referencia} quedó en el lugar ${i + 1} de ${prendas.length}.` };
 	},
 	// Al soltar después de arrastrar, o con las flechas del teclado: las que se ven (D-058)
 	ordenar: async ({ request, params }) => {

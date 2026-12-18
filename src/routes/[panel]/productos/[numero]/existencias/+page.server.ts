@@ -88,7 +88,10 @@ export const actions = {
 			})
 		);
 		if ('error' in r) return fail(400, { valores, errores: { cantidad: r.error } });
-		const aviso = `Talla ${talla}: pasó de ${r.antes ?? 0} a ${r.despues}.`;
+		const aviso =
+			r.antes === null
+				? `Talla ${talla}: ahora hay ${r.despues} (antes sin contar).`
+				: `Talla ${talla}: pasó de ${r.antes} a ${r.despues}.`;
 		redirect(303, `${url.pathname}?aviso=${encodeURIComponent(aviso)}`);
 	}
 };

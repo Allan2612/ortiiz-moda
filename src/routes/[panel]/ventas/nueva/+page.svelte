@@ -7,6 +7,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import { precio as formato } from '#lib/precio.ts';
 	import { coincide } from '#lib/producto.ts';
@@ -65,6 +66,7 @@
 			.reduce((s, l) => s + l.cantidad, 0);
 		return Math.max(n - yaEnVenta, 0);
 	});
+	const falta = $derived(conTallas && !talla);
 	const listo = $derived(
 		!!elegida && (!conTallas || !!talla) && precioElegido !== null && cantidad <= tope
 	);
@@ -239,9 +241,16 @@
 				{#if talla && tope === 0}
 					<p class="small muted">No quedan más en talla {talla}.</p>
 				{/if}
-				<button type="button" class="btn sec" disabled={!listo} onclick={agregar}>
+				<button
+					type="button"
+					class="btn sec"
+					disabled={!listo}
+					aria-describedby={falta ? 'falta-talla' : undefined}
+					onclick={agregar}
+				>
 					<Icono nombre="mas" tamano={16} />Agregar a la venta
 				</button>
+				{#if falta}<p id="falta-talla" class="small muted">Elija la talla</p>{/if}
 			</div>
 		{:else}
 			<div class="busca">
@@ -264,6 +273,7 @@
 						}
 					}}
 				/>
+				<BorrarBusqueda />
 			</div>
 			{#if q.trim()}
 				{#if resultados.length}
