@@ -63,15 +63,21 @@
 	let selectorTalla = $state<HTMLElement>();
 	let selectorColor = $state<HTMLElement>();
 
+	// Con el aviso la barra de abajo crece y taparía las tallas: se centran en vez de quedar al borde (#184)
+	function enfocar(selector: HTMLElement | undefined, cual: string) {
+		selector?.querySelector<HTMLInputElement>(cual)?.focus({ preventScroll: true });
+		selector?.scrollIntoView({ block: 'center' });
+	}
+
 	function alAgregar() {
 		if (p.tallas.length && !talla) {
 			falta = 'Elige una talla';
-			selectorTalla?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus();
+			enfocar(selectorTalla, 'input:not(:disabled)');
 			return;
 		}
 		if (p.colores.length > 1 && !color) {
 			falta = 'Elige un color';
-			selectorColor?.querySelector<HTMLInputElement>('input')?.focus();
+			enfocar(selectorColor, 'input');
 			return;
 		}
 		falta = '';
@@ -173,7 +179,6 @@
 					{/each}
 				</div>
 				{#if fotos.length > 1}
-					<span class="contador small" aria-hidden="true">{actual + 1} / {fotos.length}</span>
 					<div class="puntos">
 						{#each fotos as f, i (f.url)}
 							<button
@@ -209,18 +214,17 @@
 
 		<div class="info asoma">
 			<p class="small muted num">Ref. {p.ref}</p>
-			<div class="titulo">
-				<h1 class="t2">{p.nombre}</h1>
-				{#if p.precio != null}
-					<span class="precio num">
-						{formato(p.rebaja ?? p.precio)}
-						{#if p.rebaja != null}<s class="antes">
-								<span class="solo-lectores">Antes</span>
-								{formato(p.precio)}
-							</s>{/if}
-					</span>
-				{/if}
-			</div>
+			<!-- El precio debajo del nombre y no al otro lado de la columna (#184) -->
+			<h1 class="t2 nombre">{p.nombre}</h1>
+			{#if p.precio != null}
+				<p class="precio num">
+					{formato(p.rebaja ?? p.precio)}
+					{#if p.rebaja != null}<s class="antes">
+							<span class="solo-lectores">Antes</span>
+							{formato(p.precio)}
+						</s>{/if}
+				</p>
+			{/if}
 			{#if p.etiqueta && !p.apartada}<p><span class="promo">Promo {p.etiqueta}</span></p>{/if}
 			{#if detalles}<p class="small muted">{detalles}</p>{/if}
 			{#if p.encargo}<p class="encargo small">{p.encargo}</p>{/if}
@@ -257,6 +261,18 @@
 
 			<!-- En computadora la acción va aquí, junto a las tallas; en el celular, en la barra de abajo (#135) -->
 			<div class="en-ficha solo-compu">{@render accion()}</div>
+
+			{#if !p.apartada && !p.agotado}
+				<!-- Lo que pasa después de agregar, para quien compra por primera vez (#184) -->
+				<section class="pedir" aria-labelledby="pedir">
+					<h2 id="pedir" class="t3">Cómo pedir</h2>
+					<ol>
+						<li>Elige la talla y agrégala a la bolsa.</li>
+						<li>Desde la bolsa, envía el pedido por WhatsApp.</li>
+						<li>La tienda te confirma y pagas por SINPE Móvil.</li>
+					</ol>
+				</section>
+			{/if}
 
 			{#if p.catalogos.length > 1}
 				<p class="t3 tambien">También está en</p>
@@ -369,16 +385,6 @@
 		height: 100%;
 		object-fit: cover;
 	}
-	.contador {
-		position: absolute;
-		right: 12px;
-		top: 12px;
-		padding: 2px 10px;
-		border-radius: 999px;
-		background: var(--surface);
-		color: var(--ink);
-		font-variant-numeric: tabular-nums;
-	}
 	.puntos {
 		display: flex;
 		justify-content: center;
@@ -428,16 +434,9 @@
 		gap: 4px;
 		padding: 12px 16px 0;
 	}
-	.titulo {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 12px;
-	}
 	.precio {
-		flex: none;
 		font:
-			600 18px/24px 'DM Sans',
+			700 20px/28px 'DM Sans',
 			sans-serif;
 	}
 	.antes {
@@ -486,11 +485,40 @@
 	.chips a {
 		padding: 9px 14px;
 		border: 1px solid var(--line);
-		border-radius: 999px;
+		border-radius: 2px;
 		background: var(--surface);
 		font:
 			500 13px/18px 'DM Sans',
 			sans-serif;
+	}
+	.pedir {
+		margin-top: 28px;
+		padding-top: 20px;
+		border-top: 1px solid var(--line);
+	}
+	.pedir ol {
+		display: grid;
+		gap: 10px;
+		margin-top: 12px;
+		list-style: none;
+		counter-reset: paso;
+	}
+	.pedir li {
+		display: flex;
+		gap: 12px;
+		align-items: baseline;
+		font-size: 14px;
+		line-height: 20px;
+		counter-increment: paso;
+	}
+	.pedir li::before {
+		content: counter(paso);
+		flex: none;
+		width: 16px;
+		font:
+			600 22px/20px 'Cormorant Garamond',
+			serif;
+		color: var(--muted);
 	}
 	.sh {
 		padding: 32px 16px 12px;
@@ -605,9 +633,12 @@
 		.galeria {
 			overflow-x: hidden;
 		}
-		.galeria-caja .contador,
 		.puntos {
 			display: none;
+		}
+		.nombre {
+			font-size: 36px;
+			line-height: 40px;
 		}
 		.miniaturas {
 			display: grid;

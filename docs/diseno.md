@@ -18,7 +18,7 @@ Elegida el 2026-12-14 (D-012). Se inspira en los catálogos actuales sin copiarl
 
 - **Inicio**: marca arriba, título "Nueva colección" en itálica, dos bloques grandes con foto (Mujer y Hombre), "Ver todo" y una franja con la promo vigente.
 - **Catálogo**: migas arriba; título en serif; pestañas con los otros catálogos del mismo lado; cuadrícula de 2 columnas con fotos en 4:5; barra flotante de la bolsa ("2 prendas · ₡7.000 · Ver bolsa").
-- **Producto**: foto a lo ancho con contador `1 / 3`, referencia, nombre en serif y precio; tela y color en una línea; tallas como botones cuadrados; botón fijo "Agregar a la bolsa".
+- **Producto**: foto a lo ancho con puntos, referencia, nombre en serif y el precio debajo; tela y color en una línea; tallas como botones cuadrados; botón fijo "Agregar a la bolsa".
 - Esquinas casi rectas (radio 2 px); las únicas piezas redondeadas son la barra flotante, los contadores y los círculos sobre fotos.
 
 ## Modo claro y oscuro (D-013)
@@ -166,8 +166,8 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas; ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con foto, nombre y precio, sin la referencia (D-082); "Ver más" de a 8 | RT-04, RT-13 |
 | Ordenar y filtrar | Hoja inferior: orden, talla, "solo disponibles" (si hay inventario), "Ver N prendas" | RT-13 |
-| Producto | Galería con contador, ref, nombre, precio, promo, tela/color, tallas, "También está en", "Completa el look", botón fijo con la talla | RT-05, RT-10 |
-| Bolsa | Lista, cantidades, quitar, aviso de promo, subtotal, vista previa del mensaje, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
+| Producto | Galería con puntos (sin contador, #184), ref, nombre y el precio debajo a 20 px, promo, tela/color, tallas, "Cómo pedir" en tres pasos (bolsa → WhatsApp → SINPE Móvil; no sale si está apartada o agotada), "También está en" con esquinas de 2 px, "Completa el look", botón fijo con la talla. Si falta la talla, el aviso centra las tallas en la pantalla para que la barra de abajo no las tape | RT-05, RT-10 |
+| Bolsa | Lista, cantidades, quitar con segundo toque (la × pasa a "¿Quitar?" en `estado-agotado`, sin fondo ni ventana, y vuelve sola a los 3 s o al salir del botón; #184), aviso de promo, subtotal, vista previa del mensaje, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
 
 ### Portadas de catálogo (D-014)
 
