@@ -129,8 +129,9 @@
 			update: (o?: object) => Promise<void>;
 		}) => {
 			if (result.type === 'success') {
-				if (typeof result.data?.aviso === 'string') anuncio = result.data.aviso;
+				// El aviso va después de recargar: si no, se oye con la lista todavía vieja (#170)
 				await refreshAll();
+				if (typeof result.data?.aviso === 'string') anuncio = result.data.aviso;
 				// Al quitar, la fila desaparece con el foco: se pasa al título de la sección
 				if (document.activeElement === document.body)
 					document.getElementById('prendas-titulo')?.focus();
