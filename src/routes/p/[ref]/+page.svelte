@@ -132,7 +132,7 @@
 
 	<!-- Galería y datos van juntos: así en computadora la foto fija no se sale de aquí al bajar -->
 	<div class="ficha">
-		<div class="galeria-caja">
+		<div class="galeria-caja vuela-destino">
 			{#if fotos.length}
 				<div
 					class="galeria"
@@ -188,7 +188,7 @@
 			{/if}
 		</div>
 
-		<div class="info">
+		<div class="info asoma">
 			<p class="eyebrow muted">Ref. {p.ref}</p>
 			<div class="titulo">
 				<h1 class="t2">{p.nombre}</h1>
@@ -380,9 +380,13 @@
 		height: 6px;
 		border-radius: 50%;
 		background: var(--line);
+		transition:
+			transform var(--rapido) var(--curva),
+			background-color var(--rapido);
 	}
 	.puntos button.on::before {
 		background: var(--ink);
+		transform: scale(1.5);
 	}
 	.sin-foto {
 		display: grid;
@@ -539,6 +543,10 @@
 	}
 	.ampliada::backdrop {
 		background: var(--scrim);
+	}
+	/* Se abre con un zoom corto desde un poco más chica (#166) */
+	.ampliada[open] {
+		animation: amplia var(--medio) var(--curva-entrada);
 	}
 	.ampliada img {
 		width: 100%;

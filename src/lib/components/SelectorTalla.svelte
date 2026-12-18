@@ -67,7 +67,14 @@
 		opacity: 0;
 		pointer-events: none;
 	}
+	label {
+		transition:
+			background-color var(--rapido),
+			border-color var(--rapido);
+	}
+	/* La elegida late una vez (#166) */
 	label:has(input:checked) {
+		animation: pulso 300ms var(--curva);
 		background: var(--accent);
 		border-color: var(--accent);
 		color: var(--on-accent);

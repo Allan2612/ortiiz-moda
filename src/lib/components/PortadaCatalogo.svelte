@@ -31,6 +31,7 @@
 	{#if conFoto && portada}
 		<!-- alt vacío: el nombre del catálogo ya está en el enlace -->
 		<img
+			data-vuela
 			src={url(miniDe(portada))}
 			srcset={juego(url(portada))}
 			sizes={ANCHO_TARJETA}
@@ -39,7 +40,7 @@
 			onerror={() => (rota = true)}
 		/>
 	{:else if conFoto}
-		<div class="collage" data-n={collage.length}>
+		<div class="collage" data-n={collage.length} data-vuela>
 			{#each collage as c (c)}
 				<img src={url(c)} alt="" loading={cargar} onerror={() => (rota = true)} />
 			{/each}
@@ -62,6 +63,12 @@
 		border-radius: 2px;
 		background: var(--soft);
 		color: var(--foto-texto);
+		transition:
+			transform var(--rapido) var(--curva),
+			box-shadow var(--rapido);
+	}
+	.cov:active {
+		transform: scale(0.98);
 	}
 	.cov::after {
 		content: '';
@@ -82,6 +89,10 @@
 	}
 	/* Con mouse la foto se acerca dentro de su marco (#164) */
 	@media (hover: hover) and (pointer: fine) {
+		.cov:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 12px 24px -12px var(--scrim);
+		}
 		.cov:hover img {
 			transform: scale(1.03);
 		}

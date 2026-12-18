@@ -46,6 +46,7 @@
 	<header class="portada" class:con-foto={conPortada}>
 		{#if conPortada}
 			<img
+				class="vuela-destino"
 				src="{PUBLIC_IMG_URL}/{c.portada}"
 				alt=""
 				fetchpriority="high"
@@ -239,7 +240,9 @@
 		border-bottom-color: var(--line);
 		color: var(--ink);
 	}
+	/* La pestaña elegida se desliza a la nueva al cambiar de catálogo (#166) */
 	.pestanas a.on {
+		view-transition-name: pestana;
 		border-bottom-color: var(--accent);
 		color: var(--ink);
 		font-weight: 600;
