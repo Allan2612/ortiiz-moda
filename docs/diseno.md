@@ -135,7 +135,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 2. **Siempre se sabe dónde está**: barra superior con atrás, migas (`Mujer › Otoño / Invierno`) y bolsa con contador.
 3. **Zona del pulgar**: las acciones principales (Agregar a la bolsa, Pedir por WhatsApp, Guardar en el panel) van abajo, fijas y de ancho completo.
 4. **Áreas táctiles ≥ 44 px**, contraste AA, foco visible con el token `focus`.
-5. **Fotos protagonistas**: formato 4:5 en tarjetas, galería a lo ancho con swipe.
+5. **Fotos protagonistas**: formato 4:5 en tarjetas, galería a lo ancho con swipe en celular; en computadora, la foto grande y las demás en miniatura a la vista (D-080).
 6. **Un precio se ve siempre igual**: `₡3.500`. La promo va como etiqueta aparte con borde (`2 × ₡11.000`).
 7. **Movimiento discreto**: transiciones cortas entre niveles; respetar `prefers-reduced-motion`. Con mouse todo lo que se toca responde: botones que suben 1 px y se hunden al tocar, fotos de portada que se acercan (1,03), flechas que se corren 3 px, subrayado que se dibuja en el menú; la cabecera de cada página entra una vez al cargar. Nada aparece al bajar la página (D-077). Al tocar una portada o una prenda su foto vuela hasta la cabecera de la página siguiente, y la marca de los selectores (Mujer/Hombre, Todos, chips, pestañas) se desliza a la nueva (D-078). Al agregar a la bolsa, el ícono echa una onda y baja de él una burbuja con la miniatura y "✓ Agregada" que se va sola; el ícono abre la bolsa como panel lateral (D-079).
 8. **Panel**: el mismo lenguaje visual pero con la base neutra; formularios de una columna, switches grandes y fotos que se ordenan arrastrando.
