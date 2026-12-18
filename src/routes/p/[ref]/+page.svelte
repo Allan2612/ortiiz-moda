@@ -208,7 +208,7 @@
 		</div>
 
 		<div class="info asoma">
-			<p class="eyebrow muted">Ref. {p.ref}</p>
+			<p class="small muted num">Ref. {p.ref}</p>
 			<div class="titulo">
 				<h1 class="t2">{p.nombre}</h1>
 				{#if p.precio != null}
@@ -259,7 +259,7 @@
 			<div class="en-ficha solo-compu">{@render accion()}</div>
 
 			{#if p.catalogos.length > 1}
-				<p class="eyebrow muted tambien">También está en</p>
+				<p class="t3 tambien">También está en</p>
 				<nav class="chips" aria-label="Catálogos de esta prenda">
 					{#each p.catalogos as c (c.slug)}
 						<a href="/{p.lado}/{c.slug}">{c.nombre}</a>
@@ -278,7 +278,6 @@
 						<TarjetaProducto
 							href="/p/{l.ref}{p.desde ? `?de=${p.desde.slug}` : ''}"
 							nombre={l.nombre}
-							referencia={l.ref}
 							precio={l.precio}
 							rebaja={l.rebaja}
 							promo={l.promo}
@@ -420,7 +419,7 @@
 	}
 	.monograma {
 		font:
-			italic 500 64px/1 'Cormorant Garamond',
+			600 64px/1 'Cormorant Garamond',
 			serif;
 		color: var(--accent);
 	}

@@ -113,6 +113,8 @@
 	--foto-texto: var(--p-blanco);
 	--neon-rosa: var(--p-neon-rosa);
 	--neon-cian: var(--p-neon-cian);
+	/* Texto sobre el rosa del logo (#180): oscuro, 5,9:1; el blanco no llega a 4,5:1 */
+	--on-neon: var(--p-carbon-950);
 	--sombra: color-mix(in srgb, var(--p-carbon-950) 18%, transparent);
 	--scrim: color-mix(in srgb, var(--p-carbon-950) 72%, transparent);
 }
@@ -418,7 +420,7 @@ html {
 /* ---------- Tipografía (docs/diseno.md, Tipografía) ---------- */
 .display {
 	font:
-		italic 500 44px/46px 'Cormorant Garamond',
+		600 44px/46px 'Cormorant Garamond',
 		serif;
 	letter-spacing: -0.01em;
 }

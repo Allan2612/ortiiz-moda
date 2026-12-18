@@ -27,7 +27,6 @@ export type CatalogoTienda = {
 };
 
 export type LadoInicio = {
-	catalogos: number;
 	prendas: number;
 	foto: string | null;
 };
@@ -121,12 +120,11 @@ export function rutasPublicas(db: Db): string[] {
 	];
 }
 
-/** Inicio: Mujer y Hombre con su foto y cantidades, "Todo" con mosaico y el carrusel de catálogos. */
+/** Inicio: Mujer y Hombre con su foto y cantidades, cuántas hay en Todo, lo nuevo y el carrusel de catálogos. */
 export function inicio(db: Db) {
 	const catalogos = catalogosVisibles(db);
 	const lado = (l: Lado): LadoInicio => {
 		return {
-			catalogos: catalogos.filter((c) => c.lado === l).length,
 			prendas: prendasVisibles(db, l),
 			foto: fotoDeLado(db, catalogos, l)
 		};
@@ -134,9 +132,24 @@ export function inicio(db: Db) {
 	return {
 		mujer: lado('mujer'),
 		hombre: lado('hombre'),
-		todo: { prendas: prendasVisibles(db), mosaico: fotosNuevas(db, 4).map((f) => f.mini) },
+		todo: { prendas: prendasVisibles(db) },
+		nuevas: nuevasConFoto(db, 8),
 		catalogos
 	};
+}
+
+/** Lo nuevo del Inicio (#176): las `n` prendas visibles más nuevas que tienen foto (#180: sin foto no lucen). */
+function nuevasConFoto(db: Db, n: number): PrendaTienda[] {
+	const modo = leerAjustes(db).inventario;
+	const promos = promosVigentes(db);
+	return db
+		.select(columnasPrenda)
+		.from(producto)
+		.where(and(visible, sql`exists (select 1 from foto f where f.producto_id = "producto"."id")`))
+		.orderBy(desc(producto.numero))
+		.limit(n)
+		.all()
+		.map((f) => aTarjeta(f, modo, promos));
 }
 
 export type Contacto = {

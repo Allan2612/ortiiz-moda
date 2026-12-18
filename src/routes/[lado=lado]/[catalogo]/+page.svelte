@@ -54,7 +54,6 @@
 			/>
 		{/if}
 		<div class="ov asoma">
-			<p class="eyebrow">Catálogo · {NOMBRE[data.lado]}</p>
 			<h1 class="ttl">{c.nombre}</h1>
 			<p class="small">{cuenta}</p>
 		</div>
@@ -82,7 +81,6 @@
 				<TarjetaProducto
 					href="/p/{p.ref}?de={c.slug}"
 					nombre={p.nombre}
-					referencia={p.ref}
 					precio={p.precio}
 					rebaja={p.rebaja}
 					promo={p.promo}
@@ -150,7 +148,6 @@
 		bottom: 20px;
 		z-index: 1;
 	}
-	.con-foto .eyebrow,
 	.con-foto .small {
 		opacity: 0.9;
 	}
@@ -158,7 +155,6 @@
 		display: grid;
 		gap: 4px;
 	}
-	.portada:not(.con-foto) .eyebrow,
 	.portada:not(.con-foto) .small {
 		color: var(--muted);
 	}
@@ -194,7 +190,6 @@
 			position: static;
 			padding-right: 24px;
 		}
-		.con-foto .eyebrow,
 		.con-foto .small {
 			opacity: 1;
 		}

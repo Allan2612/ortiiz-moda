@@ -1,5 +1,5 @@
-<!-- Tarjeta de producto (RT-03): foto 4:5, referencia, nombre y precio. Promo (RP-03): la etiqueta sobre la
-     foto y, con rebaja, el precio de lista tachado. Apartada: atenuada como agotada; por encargo: los días
+<!-- Tarjeta de producto (RT-03): foto 4:5, nombre y precio; sin la referencia, que es para el panel (#180).
+     Promo (RP-03): la etiqueta sobre la foto y, con rebaja, el precio de lista tachado. Apartada: atenuada como agotada; por encargo: los días
      de entrega (RT-15). -->
 <script lang="ts">
 	import { precio as formato } from '#lib/precio.ts';
@@ -8,7 +8,6 @@
 	let {
 		href,
 		nombre,
-		referencia,
 		precio,
 		rebaja = null,
 		promo = '',
@@ -20,7 +19,6 @@
 	}: {
 		href: string;
 		nombre: string;
-		referencia?: string;
 		precio?: number | null;
 		/** Precio con rebaja: se muestra este y el de lista tachado */
 		rebaja?: number | null;
@@ -77,7 +75,6 @@
 				Agotado
 			</span>{:else if promo}<span class="promo">{promo}</span>{/if}
 	</div>
-	{#if referencia}<p class="ref">{referencia}</p>{/if}
 	{#if encargo}<p class="encargo">{encargo}</p>{/if}
 	<p class="nombre">{nombre}</p>
 	{#if precio != null}
@@ -145,7 +142,7 @@
 	}
 	.monograma {
 		font:
-			italic 500 44px/1 'Cormorant Garamond',
+			600 44px/1 'Cormorant Garamond',
 			serif;
 		color: var(--accent);
 	}
@@ -181,17 +178,8 @@
 		color: var(--muted);
 		font-weight: 400;
 	}
-	.ref {
-		margin-top: 8px;
-		color: var(--muted);
-		font:
-			500 11px/14px 'DM Sans',
-			sans-serif;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-	}
 	.encargo {
-		margin-top: 2px;
+		margin-top: 8px;
 		color: var(--ink);
 		font:
 			500 12px/16px 'DM Sans',
@@ -202,7 +190,7 @@
 		font-size: 14px;
 		line-height: 19px;
 	}
-	.ref + .nombre {
+	.encargo + .nombre {
 		margin-top: 2px;
 	}
 	.precio {

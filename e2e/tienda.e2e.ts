@@ -210,8 +210,9 @@ test('logo y tema en todas las páginas; Mujer y Hombre con los mismos colores (
 	const fondo = () => page.locator('main').evaluate((m) => getComputedStyle(m).backgroundColor);
 	const hombreClaro = await fondo();
 	await page.getByRole('button', { name: 'Usar modo oscuro' }).click();
+	// El cambio de tema va con transición (#146): esperar a que termine antes de leer el color
+	await expect.poll(fondo).not.toBe(hombreClaro);
 	const hombreOscuro = await fondo();
-	expect(hombreOscuro).not.toBe(hombreClaro);
 
 	await page.goto('/mujer');
 	await expect(page.getByRole('button', { name: 'Usar modo claro' })).toBeVisible();

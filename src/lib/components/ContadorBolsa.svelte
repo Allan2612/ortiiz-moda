@@ -37,8 +37,8 @@
 		height: 17px;
 		padding: 0 4px;
 		border-radius: 9px;
-		background: var(--accent);
-		color: var(--on-accent);
+		background: var(--neon-rosa); /* el rosa del logo, en los mismos dos lados y modos (#180) */
+		color: var(--on-neon);
 		font:
 			700 10px/17px 'DM Sans',
 			sans-serif;
@@ -57,7 +57,7 @@
 	/* Un anillo que se abre desde el ícono dos veces, como al llegar algo */
 	.onda {
 		inset: 4px;
-		border: 2px solid var(--accent);
+		border: 2px solid var(--neon-rosa);
 		border-radius: 50%;
 		animation: onda 700ms ease-out 2;
 	}
@@ -89,6 +89,9 @@
 		height: 8px;
 		background: inherit;
 		transform: rotate(45deg);
+	}
+	.burbuja :global(svg) {
+		color: var(--neon-rosa);
 	}
 	.burbuja img {
 		width: 32px;
