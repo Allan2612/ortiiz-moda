@@ -393,7 +393,8 @@ html {
 .vuela-destino {
 	view-transition-name: vuela;
 }
-:root[data-vt='vuela'] .vuela-destino {
+:root[data-vt='vuela'] .vuela-destino,
+:root[data-vt='misma'] .vuela-destino {
 	view-transition-name: none;
 }
 ::view-transition-group(vuela) {
