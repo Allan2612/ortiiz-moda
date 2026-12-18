@@ -52,7 +52,7 @@
 				onerror={() => (portadaRota = true)}
 			/>
 		{/if}
-		<div class="ov">
+		<div class="ov asoma">
 			<p class="eyebrow">Catálogo · {NOMBRE[data.lado]}</p>
 			<h1 class="ttl">{c.nombre}</h1>
 			<p class="small">{cuenta}</p>
@@ -208,7 +208,7 @@
 	/* Fijas bajo la barra de ubicación (52 px + zona segura) */
 	.pestanas {
 		position: sticky;
-		top: calc(52px + env(safe-area-inset-top));
+		top: calc(var(--alto-barra) + env(safe-area-inset-top));
 		z-index: 4;
 		display: flex;
 		gap: 4px;
@@ -231,6 +231,13 @@
 			500 14px/20px 'DM Sans',
 			sans-serif;
 		white-space: nowrap;
+		transition:
+			color var(--rapido),
+			border-color var(--rapido);
+	}
+	.pestanas a:hover {
+		border-bottom-color: var(--line);
+		color: var(--ink);
 	}
 	.pestanas a.on {
 		border-bottom-color: var(--accent);

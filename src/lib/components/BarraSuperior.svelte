@@ -77,11 +77,27 @@
 		display: flex;
 		align-items: center;
 		gap: 2px;
-		height: 52px;
+		height: var(--alto-barra);
 		padding: 0 6px;
 		padding-top: env(safe-area-inset-top);
 		box-sizing: content-box;
 		background: var(--bg);
+	}
+	/* Al bajar la página aparece una línea fina bajo la barra (#164): se ve dónde termina sobre el contenido */
+	@supports (animation-timeline: scroll()) {
+		.barra {
+			animation: linea linear both;
+			animation-timeline: scroll();
+			animation-range: 0 48px;
+		}
+	}
+	@keyframes linea {
+		from {
+			box-shadow: 0 1px 0 transparent;
+		}
+		to {
+			box-shadow: 0 1px 0 var(--line);
+		}
 	}
 	.icono {
 		position: relative;
@@ -153,6 +169,10 @@
 		text-align: center;
 		overflow: hidden;
 		text-overflow: ellipsis;
+		transition: color var(--rapido);
+	}
+	li a:hover {
+		color: var(--ink);
 	}
 	b {
 		min-width: 0;

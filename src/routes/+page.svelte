@@ -57,13 +57,13 @@
 		</a>
 	</header>
 
-	<div class="intro">
+	<div class="intro asoma">
 		<p class="eyebrow muted">Catálogo {data.anio}</p>
 		<h2 class="display">Nueva colección</h2>
 		<p class="muted">Elige por dónde empezar.</p>
 	</div>
 
-	<nav class="lados" aria-label="Elegir colección">
+	<nav class="lados asoma" aria-label="Elegir colección">
 		{#each ['mujer', 'hombre'] as const as l, i (l)}
 			{@const d = data[l]}
 			{@const foto = d.foto && PUBLIC_IMG_URL && !rotas[l] ? d.foto : null}
@@ -197,6 +197,25 @@
 		height: 100%;
 		object-fit: cover;
 		object-position: center 30%;
+		transition: transform var(--foto) var(--curva);
+	}
+	.circ :global(svg),
+	.tt > :global(svg) {
+		transition: transform var(--rapido) var(--curva);
+	}
+	/* Con mouse la foto se acerca y la flecha se corre 3 px (#164) */
+	@media (hover: hover) and (pointer: fine) {
+		.lt:hover img,
+		.tt:hover .mos img {
+			transform: scale(1.03);
+		}
+		.lt:hover .circ :global(svg),
+		.tt:hover > :global(svg) {
+			transform: translateX(3px);
+		}
+		.tt:hover {
+			border-color: var(--muted);
+		}
 	}
 	.lt::after {
 		content: '';
@@ -260,6 +279,7 @@
 		border: 1px solid var(--line);
 		border-radius: 2px;
 		background: var(--surface);
+		transition: border-color var(--rapido);
 	}
 	.tt .tx {
 		flex: 1;
@@ -277,6 +297,7 @@
 		flex: none;
 		width: 84px;
 		height: 84px;
+		overflow: hidden;
 		background: var(--soft);
 	}
 	.mos img {
@@ -284,6 +305,7 @@
 		height: 100%;
 		min-height: 0;
 		object-fit: cover;
+		transition: transform var(--foto) var(--curva);
 	}
 	.mos-vacio {
 		grid-column: span 2;

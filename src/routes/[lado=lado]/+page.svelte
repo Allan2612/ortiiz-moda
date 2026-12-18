@@ -26,7 +26,7 @@
 <main class="tienda lado-base">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Catálogos' }]} />
 
-	<div class="cabeza">
+	<div class="cabeza asoma">
 		<h1 class="t1">Catálogos</h1>
 		<p class="small muted">
 			{data.catalogos.length
