@@ -353,6 +353,17 @@ html {
 		transform: scale(1.03);
 	}
 }
+@keyframes pulso {
+	40% {
+		transform: scale(1.08);
+	}
+}
+@keyframes amplia {
+	from {
+		opacity: 0;
+		transform: scale(0.96);
+	}
+}
 @keyframes destello {
 	from {
 		background-color: var(--soft);
@@ -365,6 +376,31 @@ html {
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation-duration: var(--rapido);
+}
+/* En la misma página solo se mueve la marca del selector (#166): la lista cambia de una */
+:root[data-vt='misma']::view-transition-old(root),
+:root[data-vt='misma']::view-transition-new(root) {
+	animation: none;
+}
+/* Lo que tiene nombre (la foto que vuela, la marca que se desliza) viaja con la curva de entrada */
+::view-transition-group(*) {
+	animation-duration: 360ms;
+	animation-timing-function: var(--curva-entrada);
+}
+/* Foto que vuela (#166): la foto tocada viaja y crece hasta la cabecera de la página nueva */
+.vuela-destino {
+	view-transition-name: vuela;
+}
+:root[data-vt='vuela'] .vuela-destino {
+	view-transition-name: none;
+}
+::view-transition-group(vuela) {
+	animation-duration: 460ms;
+}
+::view-transition-old(vuela),
+::view-transition-new(vuela) {
+	height: 100%;
+	object-fit: cover;
 }
 @media (prefers-reduced-motion: reduce) {
 	*,

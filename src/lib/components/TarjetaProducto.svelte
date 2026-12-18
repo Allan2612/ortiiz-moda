@@ -50,7 +50,7 @@
 </script>
 
 <a class="tarjeta" class:agotado={agotado || apartada} {href}>
-	<div class="foto">
+	<div class="foto" data-vuela>
 		{#if foto && !rota}
 			<!-- alt vacío: el nombre ya está en el texto del enlace -->
 			<img
@@ -115,14 +115,21 @@
 	}
 	/* Al tocar, la tarjeta se hunde; con mouse, la foto se acerca un poco (#146) */
 	.foto {
-		transition: transform var(--rapido) var(--curva);
+		transition:
+			transform var(--rapido) var(--curva),
+			box-shadow var(--rapido);
 	}
 	.tarjeta:active .foto {
 		transform: scale(0.98);
 	}
-	@media (hover: hover) {
+	/* Con mouse la foto sube 2 px con una sombra suave y se acerca dentro de su marco (#166) */
+	@media (hover: hover) and (pointer: fine) {
+		.tarjeta:hover .foto {
+			transform: translateY(-2px);
+			box-shadow: 0 12px 24px -12px var(--scrim);
+		}
 		.tarjeta:hover img {
-			transform: scale(1.04);
+			transform: scale(1.03);
 		}
 	}
 	.agotado img {

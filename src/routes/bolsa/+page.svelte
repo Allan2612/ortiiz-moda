@@ -165,7 +165,7 @@
 					</p>
 				{/if}
 
-				<ul class="lineas">
+				<ul class="lineas asoma">
 					{#each revisiones as { linea: l, problema, maximo }, i (`${l.ref}|${l.talla}|${l.color}`)}
 						<li class:problema out:salir animate:mover>
 							<a class="miniatura" href="/p/{l.ref}" tabindex="-1" aria-hidden="true">

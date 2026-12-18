@@ -113,7 +113,9 @@
 			sans-serif;
 		text-align: center;
 	}
+	/* La opción elegida se desliza a la nueva (#166) */
 	.seg a.on {
+		view-transition-name: seg;
 		background: var(--accent);
 		color: var(--on-accent);
 	}
