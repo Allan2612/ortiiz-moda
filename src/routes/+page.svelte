@@ -11,6 +11,7 @@
 	import MenuTienda from '#lib/components/MenuTienda.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
+	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
 	import type { Lado } from '#lib/referencia.ts';
 
 	const enBolsa = $derived(prendasEnBolsa());
@@ -114,6 +115,34 @@
 			<Icono nombre="flecha" />
 		</a>
 	</nav>
+
+	{#if data.nuevas.length}
+		<!-- Ropa a la vista desde el Inicio (#176): en celular se desliza, en computadora 4 por fila -->
+		<section aria-labelledby="nuevo">
+			<div class="sh">
+				<h2 id="nuevo" class="t2">Lo nuevo</h2>
+				<a class="lnk" href="/todo">Ver más</a>
+			</div>
+			<ul class="nuevas">
+				{#each data.nuevas as p (p.ref)}
+					<li>
+						<TarjetaProducto
+							href="/p/{p.ref}"
+							nombre={p.nombre}
+							referencia={p.ref}
+							precio={p.precio}
+							rebaja={p.rebaja}
+							promo={p.promo}
+							foto={p.foto && PUBLIC_IMG_URL ? img(p.foto) : undefined}
+							agotado={p.agotado}
+							apartada={p.apartada}
+							encargo={p.encargo}
+						/>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	{#if data.catalogos.length}
 		<section aria-labelledby="catalogos">
@@ -322,6 +351,24 @@
 		justify-content: space-between;
 		padding: 32px 16px 12px;
 	}
+	.nuevas {
+		display: flex;
+		gap: 12px;
+		padding: 0 16px;
+		overflow-x: auto;
+		list-style: none;
+		scroll-snap-type: x mandatory;
+		scroll-padding: 0 16px;
+		scrollbar-width: none;
+	}
+	.nuevas::-webkit-scrollbar {
+		display: none;
+	}
+	.nuevas li {
+		flex: none;
+		width: 150px;
+		scroll-snap-align: start;
+	}
 	/* Mujer y Hombre lado a lado, "Todo" debajo a lo ancho */
 	@media (min-width: 768px) {
 		.lados {
@@ -332,6 +379,39 @@
 		}
 		.tt {
 			grid-column: span 2;
+		}
+		.nuevas {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 24px 16px;
+			overflow: visible;
+		}
+		.nuevas li {
+			width: auto;
+		}
+	}
+	/* Computadora: Mujer y Hombre altos, como fotos y no como franjas (#176); "Todo" sigue en la primera pantalla */
+	@media (min-width: 1024px) {
+		.lt {
+			height: clamp(300px, calc(100svh - 340px), 560px);
+		}
+		.lt .nm {
+			font-size: 48px;
+			line-height: 50px;
+		}
+		.lt .ov {
+			left: 24px;
+			bottom: 20px;
+		}
+		.lt .ct {
+			font-size: 14px;
+			line-height: 20px;
+		}
+		.circ {
+			right: 20px;
+			bottom: 20px;
+			width: 44px;
+			height: 44px;
 		}
 	}
 </style>
