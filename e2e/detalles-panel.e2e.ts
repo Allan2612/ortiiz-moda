@@ -48,6 +48,18 @@ test('la × del buscador borra lo escrito y deja el foco en el campo', async ({ 
 	await expect(page).not.toHaveURL(/q=vestido/);
 });
 
+test.describe('sin JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+
+	// La × propia no haría nada: queda la del navegador, que borra sola (#170)
+	test('el buscador no muestra la × propia', async ({ page }) => {
+		await entrar(page);
+		await page.goto(`${PANEL}/productos?q=vestido`);
+		await expect(page.getByLabel('Buscar por nombre o número')).toHaveValue('vestido');
+		await expect(page.getByRole('button', { name: 'Borrar la búsqueda' })).toHaveCount(0);
+	});
+});
+
 test('Editar catálogo: mover anuncia el lugar y quita "Se agregaron"', async ({ page }) => {
 	await entrar(page);
 	await page.goto(`${PANEL}/catalogos/1?aviso=agregadas&n=2`);
