@@ -99,7 +99,8 @@ Cada lado (`base`, `mujer`, `hombre`) tiene el mismo juego de tokens:
 | `estado/agotado` | rojo/600 `#B3261E` | rojo/200 `#F2B8B5` |
 | `estado/ok` | verde/700 `#2E7D4F` | verde/300 `#7FD1A0` |
 | `foto/texto` | blanco | blanco (texto encima de fotos, no cambia) |
-| `neon/rosa`, `neon/cian` | detalles del logo, uso mínimo | igual |
+| `neon/rosa`, `neon/cian` | detalles del logo, uso mínimo. El rosa va en el contador de la bolsa, su onda y el ✓ del aviso (D-082) | igual |
+| `on-neon` | carbon/950 `#0E0E0F` (texto sobre el rosa, 5,9:1) | igual |
 
 ### Contraste (WCAG 2.2)
 
@@ -115,7 +116,7 @@ Se midieron 20 pares de texto en los dos modos (`ink`, `muted`, `accent` y `on-a
 
 | Estilo | Fuente | Tamaño / interlineado |
 |---|---|---|
-| A/Display | Cormorant Garamond Medium Italic | 44 / 46 |
+| A/Display | Cormorant Garamond SemiBold (sin cursiva desde D-082) | 44 / 46 |
 | A/Título 1 | Cormorant Garamond SemiBold | 36 / 40 |
 | A/Título 2 | Cormorant Garamond SemiBold | 30 / 32 |
 | A/Título 3 | DM Sans SemiBold | 16 / 22 |
@@ -123,9 +124,9 @@ Se midieron 20 pares de texto en los dos modos (`ink`, `muted`, `accent` y `on-a
 | A/Cuerpo fuerte | DM Sans SemiBold | 15 / 22 |
 | A/Pequeño | DM Sans Regular | 13 / 18 |
 | A/Precio | DM Sans Bold | 20 / 24 |
-| A/Etiqueta | DM Sans Medium, mayúsculas, +18 % | 11 / 14 |
+| A/Etiqueta | DM Sans Medium, mayúsculas, +18 % (solo en el panel; la tienda no la usa, D-082) | 11 / 14 |
 
-En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans variable (400-700), Cormorant Garamond 600 e itálica 500, solo el subconjunto latino (141 KB → 110 KB). DM Sans y Cormorant 600 se precargan. Las dos tienen licencia SIL Open Font License 1.1, que va dentro de cada archivo.
+En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans variable (400-700), Cormorant Garamond 600 e itálica 500 (la itálica ya solo la usa el panel), solo el subconjunto latino (141 KB → 110 KB). DM Sans y Cormorant 600 se precargan. Las dos tienen licencia SIL Open Font License 1.1, que va dentro de cada archivo.
 
 **`₡`**: DM Sans no trae ese signo (verificado en #13 midiendo su ancho), así que sale de la fuente del sistema. Se ve bien y del mismo tamaño; no hace falta cargar otro archivo.
 
@@ -160,7 +161,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
-| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto (altas en computadora), tarjeta "Todo junto" con mosaico, "Lo nuevo" (8 prendas: fila en celular, 4 por fila desde 768 px), carrusel de portadas, promo, pie | RT-01, RT-09 |
+| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto y cuántas prendas (altas en computadora), enlace "Ver todo", "Lo nuevo" (las 8 más nuevas con foto: fila en celular, 4 por fila desde 768 px; sin ninguna, no sale), carrusel de portadas, promo, pie | RT-01, RT-09 |
 | Catálogos (lado) | Selector Mujer / Hombre, cuadrícula de portadas 4:5 (todas iguales, #151), "Ver todo Mujer" | RT-02 |
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas; ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con lado · catálogo; "Ver más" de a 8 | RT-04, RT-13 |
