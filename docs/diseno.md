@@ -160,7 +160,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
-| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto, tarjeta "Todo junto" con mosaico, carrusel de portadas, promo, pie | RT-01, RT-09 |
+| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto (altas en computadora), tarjeta "Todo junto" con mosaico, "Lo nuevo" (8 prendas: fila en celular, 4 por fila desde 768 px), carrusel de portadas, promo, pie | RT-01, RT-09 |
 | Catálogos (lado) | Selector Mujer / Hombre, cuadrícula de portadas 4:5 (todas iguales, #151), "Ver todo Mujer" | RT-02 |
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas; ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con lado · catálogo; "Ver más" de a 8 | RT-04, RT-13 |
