@@ -2,6 +2,8 @@
 	import '../app.css';
 	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import PanelBolsa from './PanelBolsa.svelte';
 	import { cargarBolsa } from '#lib/bolsa.svelte.ts';
 
 	let { children } = $props();
@@ -48,3 +50,4 @@
 </script>
 
 {@render children()}
+{#if page.state.bolsa}<PanelBolsa data={page.state.bolsa} />{/if}

@@ -6,6 +6,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import { abrirBolsa } from '#lib/panelBolsa.ts';
 	import ContadorBolsa from '#lib/components/ContadorBolsa.svelte';
 	import MenuTienda from '#lib/components/MenuTienda.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
@@ -50,6 +51,8 @@
 		<a
 			class="icono"
 			href="/bolsa"
+			data-bolsa
+			onclick={abrirBolsa}
 			aria-label={enBolsa ? `Bolsa, ${enBolsa} ${enBolsa === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
 		>
 			<Icono nombre="bolsa" />
