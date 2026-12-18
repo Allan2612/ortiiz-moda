@@ -129,7 +129,7 @@
 			update: (o?: object) => Promise<void>;
 		}) => {
 			if (result.type === 'success') {
-				// El aviso va después de recargar: si no, se oye con la lista todavía vieja (#170)
+				// El aviso va después de recargar: antes anunciaba un lugar que la lista aún no mostraba
 				await refreshAll();
 				if (typeof result.data?.aviso === 'string') anuncio = result.data.aviso;
 				// Al quitar, la fila desaparece con el foco: se pasa al título de la sección

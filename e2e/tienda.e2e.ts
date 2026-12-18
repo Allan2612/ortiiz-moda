@@ -210,8 +210,9 @@ test('logo y tema en todas las páginas; Mujer y Hombre con los mismos colores (
 	const fondo = () => page.locator('main').evaluate((m) => getComputedStyle(m).backgroundColor);
 	const hombreClaro = await fondo();
 	await page.getByRole('button', { name: 'Usar modo oscuro' }).click();
+	// El cambio de tema va con transición (#146): esperar a que termine antes de leer el color
+	await expect.poll(fondo).not.toBe(hombreClaro);
 	const hombreOscuro = await fondo();
-	expect(hombreOscuro).not.toBe(hombreClaro);
 
 	await page.goto('/mujer');
 	await expect(page.getByRole('button', { name: 'Usar modo claro' })).toBeVisible();
@@ -227,9 +228,31 @@ test('al quitar la última prenda, el foco va a "Tu bolsa está vacía" y se anu
 	await page.getByRole('button', { name: /Agregar a la bolsa/ }).click();
 	await expect(page.getByRole('button', { name: 'Agregada' })).toBeVisible();
 	await page.goto('/bolsa');
-	await page.getByRole('button', { name: /Quitar Vestido color café/ }).click();
+	// Quitar pide un segundo toque (#184)
+	await page.getByRole('button', { name: /^Quitar Vestido color café/ }).click();
+	const otraVez = page.getByRole('button', { name: /^Toca otra vez para quitar Vestido/ });
+	await expect(otraVez).toHaveText('¿Quitar?');
+	await otraVez.click();
 	await expect(page.getByRole('heading', { name: 'Tu bolsa está vacía' })).toBeFocused();
 	await expect(
 		page.getByRole('status').filter({ hasText: 'Se quitó Vestido color café' })
 	).toHaveCount(1);
+});
+
+test('al cambiar de pestaña con la página bajada, la fila queda pegada y la lista empieza debajo (#189)', async ({
+	page
+}) => {
+	await page.goto('/mujer/otono-invierno');
+	const pestanas = page.getByRole('navigation', { name: 'Catálogos de Mujer' });
+	await page.evaluate(() => scrollTo(0, 900));
+	const antes = (await pestanas.boundingBox())!;
+	await pestanas.getByRole('link').filter({ hasNotText: 'Otoño' }).first().click();
+	await expect(page).not.toHaveURL(/otono-invierno/);
+	await expect
+		.poll(async () => {
+			const cuenta = (await page.locator('.barra-cuenta').boundingBox())!;
+			const fila = (await pestanas.boundingBox())!;
+			return [Math.round(fila.y), Math.round(cuenta.y - fila.y - fila.height)];
+		})
+		.toEqual([Math.round(antes.y), 0]);
 });

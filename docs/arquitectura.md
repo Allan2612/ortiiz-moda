@@ -153,7 +153,6 @@ src/
     tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
     bolsa.svelte.ts  la bolsa en localStorage: sumar y revisar líneas (puro, con tests), cantidad, quitar, vaciar y contador
     panelBolsa.ts    abre /bolsa como panel lateral con shallow routing (goto con state) en vez de cambiar de página (#168)
-    absorber.ts      al agregar, una copia de la foto viaja hasta el ícono de la bolsa (Web Animations, #168)
     colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes

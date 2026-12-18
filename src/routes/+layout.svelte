@@ -27,10 +27,9 @@
 		if (!document.startViewTransition) return;
 		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const raiz = document.documentElement;
-		if (nav.from?.url.pathname === nav.to?.url.pathname) {
-			if (!link?.closest('[data-desliza]')) return;
-			raiz.dataset.vt = 'misma';
-		}
+		// Un selector con data-desliza no funde la página aunque cambie de dirección (pestañas de catálogos, #189)
+		if (link?.closest('[data-desliza]')) raiz.dataset.vt = 'misma';
+		else if (nav.from?.url.pathname === nav.to?.url.pathname) return;
 		const foto = link?.querySelector<HTMLElement>('[data-vuela]');
 		if (foto) {
 			raiz.dataset.vt = 'vuela'; // la .vuela-destino de esta página se calla para que no haya dos

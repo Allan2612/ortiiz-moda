@@ -18,7 +18,7 @@ Elegida el 2026-12-14 (D-012). Se inspira en los catálogos actuales sin copiarl
 
 - **Inicio**: marca arriba, título "Nueva colección" en itálica, dos bloques grandes con foto (Mujer y Hombre), "Ver todo" y una franja con la promo vigente.
 - **Catálogo**: migas arriba; título en serif; pestañas con los otros catálogos del mismo lado; cuadrícula de 2 columnas con fotos en 4:5; barra flotante de la bolsa ("2 prendas · ₡7.000 · Ver bolsa").
-- **Producto**: foto a lo ancho con contador `1 / 3`, referencia, nombre en serif y precio; tela y color en una línea; tallas como botones cuadrados; botón fijo "Agregar a la bolsa".
+- **Producto**: foto a lo ancho con puntos, referencia, nombre en serif y el precio debajo; tela y color en una línea; tallas como botones cuadrados; botón fijo "Agregar a la bolsa".
 - Esquinas casi rectas (radio 2 px); las únicas piezas redondeadas son la barra flotante, los contadores y los círculos sobre fotos.
 
 ## Modo claro y oscuro (D-013)
@@ -99,7 +99,8 @@ Cada lado (`base`, `mujer`, `hombre`) tiene el mismo juego de tokens:
 | `estado/agotado` | rojo/600 `#B3261E` | rojo/200 `#F2B8B5` |
 | `estado/ok` | verde/700 `#2E7D4F` | verde/300 `#7FD1A0` |
 | `foto/texto` | blanco | blanco (texto encima de fotos, no cambia) |
-| `neon/rosa`, `neon/cian` | detalles del logo, uso mínimo | igual |
+| `neon/rosa`, `neon/cian` | detalles del logo, uso mínimo. El rosa va en el contador de la bolsa, su onda y el ✓ del aviso (D-082) | igual |
+| `on-neon` | carbon/950 `#0E0E0F` (texto sobre el rosa, 5,9:1) | igual |
 
 ### Contraste (WCAG 2.2)
 
@@ -115,7 +116,7 @@ Se midieron 20 pares de texto en los dos modos (`ink`, `muted`, `accent` y `on-a
 
 | Estilo | Fuente | Tamaño / interlineado |
 |---|---|---|
-| A/Display | Cormorant Garamond Medium Italic | 44 / 46 |
+| A/Display | Cormorant Garamond SemiBold (sin cursiva desde D-082) | 44 / 46 |
 | A/Título 1 | Cormorant Garamond SemiBold | 36 / 40 |
 | A/Título 2 | Cormorant Garamond SemiBold | 30 / 32 |
 | A/Título 3 | DM Sans SemiBold | 16 / 22 |
@@ -123,9 +124,9 @@ Se midieron 20 pares de texto en los dos modos (`ink`, `muted`, `accent` y `on-a
 | A/Cuerpo fuerte | DM Sans SemiBold | 15 / 22 |
 | A/Pequeño | DM Sans Regular | 13 / 18 |
 | A/Precio | DM Sans Bold | 20 / 24 |
-| A/Etiqueta | DM Sans Medium, mayúsculas, +18 % | 11 / 14 |
+| A/Etiqueta | DM Sans Medium, mayúsculas, +18 % (solo en el panel; la tienda no la usa, D-082) | 11 / 14 |
 
-En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans variable (400-700), Cormorant Garamond 600 e itálica 500, solo el subconjunto latino (141 KB → 110 KB). DM Sans y Cormorant 600 se precargan. Las dos tienen licencia SIL Open Font License 1.1, que va dentro de cada archivo.
+En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans variable (400-700), Cormorant Garamond 600 e itálica 500 (la itálica ya solo la usa el panel), solo el subconjunto latino (141 KB → 110 KB). DM Sans y Cormorant 600 se precargan. Las dos tienen licencia SIL Open Font License 1.1, que va dentro de cada archivo.
 
 **`₡`**: DM Sans no trae ese signo (verificado en #13 midiendo su ancho), así que sale de la fuente del sistema. Se ve bien y del mismo tamaño; no hace falta cargar otro archivo.
 
@@ -135,9 +136,9 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 2. **Siempre se sabe dónde está**: barra superior con atrás, migas (`Mujer › Otoño / Invierno`) y bolsa con contador.
 3. **Zona del pulgar**: las acciones principales (Agregar a la bolsa, Pedir por WhatsApp, Guardar en el panel) van abajo, fijas y de ancho completo.
 4. **Áreas táctiles ≥ 44 px**, contraste AA, foco visible con el token `focus`.
-5. **Fotos protagonistas**: formato 4:5 en tarjetas, galería a lo ancho con swipe.
+5. **Fotos protagonistas**: formato 4:5 en tarjetas, galería a lo ancho con swipe en celular; en computadora, la foto grande y las demás en miniatura a la vista (D-080).
 6. **Un precio se ve siempre igual**: `₡3.500`. La promo va como etiqueta aparte con borde (`2 × ₡11.000`).
-7. **Movimiento discreto**: transiciones cortas entre niveles; respetar `prefers-reduced-motion`. Con mouse todo lo que se toca responde: botones que suben 1 px y se hunden al tocar, fotos de portada que se acercan (1,03), flechas que se corren 3 px, subrayado que se dibuja en el menú; la cabecera de cada página entra una vez al cargar. Nada aparece al bajar la página (D-077). Al tocar una portada o una prenda su foto vuela hasta la cabecera de la página siguiente, y la marca de los selectores (Mujer/Hombre, Todos, chips, pestañas) se desliza a la nueva (D-078). Al agregar a la bolsa, la foto viaja en curva hasta el ícono, se encoge y se desvanece como absorbida, y la bolsa traga con un salto; el ícono abre la bolsa como panel lateral (D-079).
+7. **Movimiento discreto**: transiciones cortas entre niveles; respetar `prefers-reduced-motion`. Con mouse todo lo que se toca responde: botones que suben 1 px y se hunden al tocar, fotos de portada que se acercan (1,03), flechas que se corren 3 px, subrayado que se dibuja en el menú; la cabecera de cada página entra una vez al cargar. Nada aparece al bajar la página (D-077). Al tocar una portada o una prenda su foto vuela hasta la cabecera de la página siguiente, y la marca de los selectores (Mujer/Hombre, Todos, chips, pestañas) se desliza a la nueva (D-078). Al agregar a la bolsa, el ícono echa una onda y baja de él una burbuja con la miniatura y "✓ Agregada" que se va sola; el ícono abre la bolsa como panel lateral (D-079).
 8. **Panel**: el mismo lenguaje visual pero con la base neutra; formularios de una columna, switches grandes y fotos que se ordenan arrastrando.
 9. **Lo que se elige va a la vista**: en el producto, galería de 392 px de alto para que la talla y "Agregar a la bolsa" se vean sin deslizar.
 10. **Letra mínima 11 px** (salvo el logo y el contador de la bolsa). Precios, cantidades y tablas con números de ancho fijo (`tabular-nums`).
@@ -160,13 +161,13 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
-| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto, tarjeta "Todo junto" con mosaico, carrusel de portadas, promo, pie | RT-01, RT-09 |
+| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto y cuántas prendas (altas en computadora), botón "Ver todo · 152 prendas" (el `.btn` de la casa, con flecha), "Lo nuevo" (las 8 más nuevas con foto: fila en celular, 4 por fila desde 768 px; sin ninguna, no sale), carrusel de portadas, promo, pie | RT-01, RT-09 |
 | Catálogos (lado) | Selector Mujer / Hombre, cuadrícula de portadas 4:5 (todas iguales, #151), "Ver todo Mujer" | RT-02 |
-| Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas; ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
-| Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con lado · catálogo; "Ver más" de a 8 | RT-04, RT-13 |
+| Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas (al cambiar de pestaña la fila no se mueve: si iba pegada arriba, la lista nueva empieza debajo; solo la raya se desliza y la lista cambia sin fundido, #189); ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
+| Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con foto, nombre y precio, sin la referencia (D-082); "Ver más" de a 8 | RT-04, RT-13 |
 | Ordenar y filtrar | Hoja inferior: orden, talla, "solo disponibles" (si hay inventario), "Ver N prendas" | RT-13 |
-| Producto | Galería con contador, ref, nombre, precio, promo, tela/color, tallas, "También está en", "Completa el look", botón fijo con la talla | RT-05, RT-10 |
-| Bolsa | Lista, cantidades, quitar, aviso de promo, subtotal, vista previa del mensaje, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
+| Producto | Galería con puntos (sin contador, #184), ref, nombre y el precio debajo a 20 px, promo, tela/color, tallas, "Cómo pedir" en tres pasos (bolsa → WhatsApp → SINPE Móvil; no sale si está apartada o agotada), "También está en" con esquinas de 2 px, "Completa el look", botón fijo con la talla. Si falta la talla, el aviso centra las tallas en la pantalla para que la barra de abajo no las tape | RT-05, RT-10 |
+| Bolsa | Lista, cantidades, quitar con segundo toque (la × pasa a "¿Quitar?" en `estado-agotado`, sin fondo ni ventana, y vuelve sola a los 3 s o al salir del botón; #184), aviso de promo, subtotal, vista previa del mensaje, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
 
 ### Portadas de catálogo (D-014)
 

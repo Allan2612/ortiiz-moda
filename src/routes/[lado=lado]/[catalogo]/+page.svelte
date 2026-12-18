@@ -4,6 +4,7 @@
 <script lang="ts">
 	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import { afterNavigate } from '$app/navigation';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
@@ -22,10 +23,24 @@
 	let portadaRota = $state(false);
 	const conPortada = $derived(!!c.portada && !!PUBLIC_IMG_URL && !portadaRota);
 
-	// La pestaña del catálogo abierto, a la vista aunque esté al final de la fila
+	// La pestaña del catálogo abierto, a la vista aunque esté al final de la fila. Solo se mueve la fila:
+	// con scrollIntoView también se movía la página (#189)
 	function aLaVista(nodo: HTMLElement) {
-		nodo.scrollIntoView({ block: 'nearest', inline: 'center' });
+		const fila = nodo.parentElement!;
+		fila.scrollLeft = nodo.offsetLeft - (fila.clientWidth - nodo.offsetWidth) / 2;
 	}
+
+	// Al cambiar de pestaña la fila se queda donde estaba; si iba pegada arriba, la lista nueva empieza
+	// justo debajo. Así solo se desliza la raya de la pestaña y no la fila entera (#189)
+	let pestanas = $state<HTMLElement>();
+	let barraCuenta = $state<HTMLElement>();
+	let antes: number | null = null;
+	afterNavigate(() => {
+		if (antes === null || !pestanas || !barraCuenta) return;
+		const alto = pestanas.getBoundingClientRect().height;
+		scrollBy(0, barraCuenta.getBoundingClientRect().top - alto - antes);
+		antes = null;
+	});
 </script>
 
 <Compartir
@@ -54,7 +69,6 @@
 			/>
 		{/if}
 		<div class="ov asoma">
-			<p class="eyebrow">Catálogo · {NOMBRE[data.lado]}</p>
 			<h1 class="ttl">{c.nombre}</h1>
 			<p class="small">{cuenta}</p>
 		</div>
@@ -63,55 +77,75 @@
 	{#if c.descripcion}<p class="descripcion muted">{c.descripcion}</p>{/if}
 
 	{#if data.otros.length > 1}
-		<nav class="pestanas" aria-label="Catálogos de {NOMBRE[data.lado]}">
+		<!-- data-desliza: sin fundido, solo la raya viaja (+layout.svelte) -->
+		<nav
+			class="pestanas"
+			aria-label="Catálogos de {NOMBRE[data.lado]}"
+			data-desliza
+			data-sveltekit-noscroll
+			bind:this={pestanas}
+		>
 			{#each data.otros as o (o.slug)}
 				{#if o.slug === c.slug}
-					<a href="/{o.lado}/{o.slug}" class="on" aria-current="page" use:aLaVista>{o.nombre}</a>
+					<a href="/{o.lado}/{o.slug}" class="on" aria-current="page" use:aLaVista>
+						{o.nombre}<span class="raya" aria-hidden="true"></span>
+					</a>
 				{:else}
-					<a href="/{o.lado}/{o.slug}">{o.nombre}</a>
+					<a
+						href="/{o.lado}/{o.slug}"
+						onclick={() => (antes = pestanas!.getBoundingClientRect().top)}
+					>
+						{o.nombre}
+					</a>
 				{/if}
 			{/each}
 		</nav>
 	{/if}
 
-	<p class="barra-cuenta small muted">{n} {n === 1 ? 'prenda' : 'prendas'}</p>
+	<!-- Con pestañas, al menos una pantalla de alto: así la fila puede quedar pegada arriba también en un
+	     catálogo corto, y al cambiar de pestaña no baja (#189) -->
+	<div class:bajo-pestanas={data.otros.length > 1}>
+		<p class="barra-cuenta small muted" bind:this={barraCuenta}>
+			{n}
+			{n === 1 ? 'prenda' : 'prendas'}
+		</p>
 
-	<ul class="grilla">
-		{#each c.prendas as p, i (p.ref)}
-			<li>
-				<TarjetaProducto
-					href="/p/{p.ref}?de={c.slug}"
-					nombre={p.nombre}
-					referencia={p.ref}
-					precio={p.precio}
-					rebaja={p.rebaja}
-					promo={p.promo}
-					foto={p.foto && PUBLIC_IMG_URL ? `${PUBLIC_IMG_URL}/${p.foto}` : undefined}
-					agotado={p.agotado}
-					apartada={p.apartada}
-					encargo={p.encargo}
-					cargar={i < 4 ? 'eager' : 'lazy'}
-				/>
-			</li>
-		{/each}
-	</ul>
+		<ul class="grilla">
+			{#each c.prendas as p, i (p.ref)}
+				<li>
+					<TarjetaProducto
+						href="/p/{p.ref}?de={c.slug}"
+						nombre={p.nombre}
+						precio={p.precio}
+						rebaja={p.rebaja}
+						promo={p.promo}
+						foto={p.foto && PUBLIC_IMG_URL ? `${PUBLIC_IMG_URL}/${p.foto}` : undefined}
+						agotado={p.agotado}
+						apartada={p.apartada}
+						encargo={p.encargo}
+						cargar={i < 4 ? 'eager' : 'lazy'}
+					/>
+				</li>
+			{/each}
+		</ul>
 
-	<VerMas
-		mostradas={c.prendas.length}
-		total={n}
-		enlace={(ver) => `/${data.lado}/${c.slug}?ver=${ver}`}
-		fin="{n === 1 ? 'Viste la única prenda' : `Viste las ${n} prendas`} de {c.nombre}"
-	/>
+		<VerMas
+			mostradas={c.prendas.length}
+			total={n}
+			enlace={(ver) => `/${data.lado}/${c.slug}?ver=${ver}`}
+			fin="{n === 1 ? 'Viste la única prenda' : `Viste las ${n} prendas`} de {c.nombre}"
+		/>
 
-	<section aria-labelledby="explorar">
-		<div class="sh">
-			<h2 id="explorar" class="t2">Sigue explorando</h2>
-			<a class="lnk" href="/todo?lado={data.lado}">Todo {NOMBRE[data.lado]}</a>
-		</div>
-		{#if otros.length}
-			<FilaCatalogos catalogos={otros} />
-		{/if}
-	</section>
+		<section aria-labelledby="explorar">
+			<div class="sh">
+				<h2 id="explorar" class="t2">Sigue explorando</h2>
+				<a class="lnk" href="/todo?lado={data.lado}">Todo {NOMBRE[data.lado]}</a>
+			</div>
+			{#if otros.length}
+				<FilaCatalogos catalogos={otros} />
+			{/if}
+		</section>
+	</div>
 
 	<PieTienda contacto={data.contacto} />
 </main>
@@ -150,7 +184,6 @@
 		bottom: 20px;
 		z-index: 1;
 	}
-	.con-foto .eyebrow,
 	.con-foto .small {
 		opacity: 0.9;
 	}
@@ -158,7 +191,6 @@
 		display: grid;
 		gap: 4px;
 	}
-	.portada:not(.con-foto) .eyebrow,
 	.portada:not(.con-foto) .small {
 		color: var(--muted);
 	}
@@ -194,7 +226,6 @@
 			position: static;
 			padding-right: 24px;
 		}
-		.con-foto .eyebrow,
 		.con-foto .small {
 			opacity: 1;
 		}
@@ -224,6 +255,7 @@
 		display: none;
 	}
 	.pestanas a {
+		position: relative;
 		flex: none;
 		padding: 12px 8px;
 		border-bottom: 2px solid transparent;
@@ -240,12 +272,23 @@
 		border-bottom-color: var(--line);
 		color: var(--ink);
 	}
-	/* La pestaña elegida se desliza a la nueva al cambiar de catálogo (#166) */
 	.pestanas a.on {
-		view-transition-name: pestana;
-		border-bottom-color: var(--accent);
 		color: var(--ink);
 		font-weight: 600;
+	}
+	/* Solo la raya se desliza a la pestaña nueva (#166); el texto no viaja con ella (#189) */
+	.raya {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -2px;
+		height: 2px;
+		background: var(--accent);
+		view-transition-name: pestana;
+	}
+	/* Lo que queda bajo la barra de ubicación y las pestañas (47 px) */
+	.bajo-pestanas {
+		min-height: calc(100svh - var(--alto-barra) - env(safe-area-inset-top) - 47px);
 	}
 	.barra-cuenta {
 		padding: 14px 16px 12px;

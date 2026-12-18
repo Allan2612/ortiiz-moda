@@ -108,6 +108,19 @@
 		tocada = true;
 		cambiarCantidad(i, cantidad);
 	}
+	// Quitar pide un segundo toque (#184): la × pasa a "¿Quitar?" en rojo, sin ventanas, y vuelve sola a los 3 s
+	let porQuitar = $state('');
+	let esperaQuitar: ReturnType<typeof setTimeout>;
+	function tocarQuitar(i: number, clave: string, nombre: string) {
+		clearTimeout(esperaQuitar);
+		if (porQuitar !== clave) {
+			porQuitar = clave;
+			esperaQuitar = setTimeout(() => (porQuitar = ''), 3000);
+			return;
+		}
+		porQuitar = '';
+		quitarLinea(i, nombre);
+	}
 	async function quitarLinea(i: number, nombre: string) {
 		tocada = true;
 		quitar(i);
@@ -177,6 +190,8 @@
 
 				<ul class="lineas asoma">
 					{#each revisiones as { linea: l, problema, maximo }, i (`${l.ref}|${l.talla}|${l.color}`)}
+						{@const clave = `${l.ref}|${l.talla}|${l.color}`}
+						{@const seguro = porQuitar === clave}
 						<li class:problema out:salir animate:mover>
 							<a class="miniatura" href="/p/{l.ref}" tabindex="-1" aria-hidden="true">
 								{#if l.foto && PUBLIC_IMG_URL}
@@ -191,10 +206,17 @@
 									<button
 										type="button"
 										class="quitar"
-										aria-label="Quitar {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
-										onclick={() => quitarLinea(i, l.nombre)}
+										class:seguro
+										aria-label="{seguro ? 'Toca otra vez para quitar' : 'Quitar'} {l.nombre}{l.talla
+											? ` talla ${l.talla}`
+											: ''}"
+										onclick={() => tocarQuitar(i, clave, l.nombre)}
+										onblur={() => seguro && (porQuitar = '')}
 									>
-										<Icono nombre="cerrar" tamano={18} />
+										{#if seguro}<span class="entra">¿Quitar?</span>{:else}<Icono
+												nombre="cerrar"
+												tamano={18}
+											/>{/if}
 									</button>
 								</div>
 								<span class="small muted">
@@ -294,7 +316,7 @@
 								? ` ${data.contacto.sinpe.slice(0, 4)} ${data.contacto.sinpe.slice(4)}`
 								: ''}) se coordinan por WhatsApp.
 						</p>
-						<h2 class="eyebrow muted">Así se enviará tu pedido</h2>
+						<h2 class="t3">Así se enviará tu pedido</h2>
 						<pre class="mensaje">{mensaje}</pre>
 					</div>
 				{/if}
@@ -431,7 +453,7 @@
 	}
 	.monograma {
 		font:
-			italic 500 32px/1 'Cormorant Garamond',
+			600 32px/1 'Cormorant Garamond',
 			serif;
 		color: var(--accent);
 	}
@@ -458,6 +480,16 @@
 		position: relative; /* encima de la línea de abajo, que si no le tapa 8 px del área táctil */
 		z-index: 1;
 		color: var(--muted);
+	}
+	/* Segundo toque: solo el texto en rojo, sin fondo ni ventana (#184) */
+	.quitar.seguro {
+		width: auto;
+		padding: 0 12px;
+		color: var(--estado-agotado);
+		font:
+			600 13px/1 'DM Sans',
+			sans-serif;
+		white-space: nowrap;
 	}
 	.precio {
 		margin-top: 2px;

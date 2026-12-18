@@ -3,7 +3,6 @@
 <script lang="ts">
 	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
-	import { absorber } from '#lib/absorber.ts';
 	import { agregar } from '#lib/bolsa.svelte.ts';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
@@ -35,6 +34,11 @@
 		const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		galeria?.scrollTo({ left: i * galeria.clientWidth, behavior: quieto ? 'auto' : 'smooth' });
 	}
+	// Computadora: la miniatura cambia la foto grande de una vez, sin deslizar (#174)
+	function verFoto(i: number) {
+		actual = i;
+		galeria?.scrollTo({ left: i * galeria.clientWidth });
+	}
 
 	// Con una sola talla (o color) disponible ya va elegida
 	const disponibles = $derived(p.tallas.filter((t) => !t.agotada));
@@ -59,15 +63,21 @@
 	let selectorTalla = $state<HTMLElement>();
 	let selectorColor = $state<HTMLElement>();
 
+	// Con el aviso la barra de abajo crece y taparía las tallas: se centran en vez de quedar al borde (#184)
+	function enfocar(selector: HTMLElement | undefined, cual: string) {
+		selector?.querySelector<HTMLInputElement>(cual)?.focus({ preventScroll: true });
+		selector?.scrollIntoView({ block: 'center' });
+	}
+
 	function alAgregar() {
 		if (p.tallas.length && !talla) {
 			falta = 'Elige una talla';
-			selectorTalla?.querySelector<HTMLInputElement>('input:not(:disabled)')?.focus();
+			enfocar(selectorTalla, 'input:not(:disabled)');
 			return;
 		}
 		if (p.colores.length > 1 && !color) {
 			falta = 'Elige un color';
-			selectorColor?.querySelector<HTMLInputElement>('input')?.focus();
+			enfocar(selectorColor, 'input');
 			return;
 		}
 		falta = '';
@@ -83,7 +93,6 @@
 		agregada = true;
 		veces++;
 		// La foto que se está viendo viaja a la bolsa (#168)
-		absorber(galeria?.children[actual] ?? document.querySelector('.galeria-caja .sin-foto'));
 		confirmando = true;
 		clearTimeout(espera);
 		espera = setTimeout(() => (confirmando = false), 1600);
@@ -170,7 +179,6 @@
 					{/each}
 				</div>
 				{#if fotos.length > 1}
-					<span class="contador small" aria-hidden="true">{actual + 1} / {fotos.length}</span>
 					<div class="puntos">
 						{#each fotos as f, i (f.url)}
 							<button
@@ -180,6 +188,19 @@
 								aria-current={i === actual ? 'true' : undefined}
 								onclick={() => irA(i)}
 							></button>
+						{/each}
+					</div>
+					<div class="miniaturas solo-compu">
+						{#each fotos as f, i (f.url)}
+							<button
+								type="button"
+								class:on={i === actual}
+								aria-label="Ver foto {i + 1} de {fotos.length}"
+								aria-current={i === actual ? 'true' : undefined}
+								onclick={() => verFoto(i)}
+							>
+								<img src={img(f.mini)} alt="" width="240" height="300" loading="lazy" />
+							</button>
 						{/each}
 					</div>
 				{/if}
@@ -192,19 +213,18 @@
 		</div>
 
 		<div class="info asoma">
-			<p class="eyebrow muted">Ref. {p.ref}</p>
-			<div class="titulo">
-				<h1 class="t2">{p.nombre}</h1>
-				{#if p.precio != null}
-					<span class="precio num">
-						{formato(p.rebaja ?? p.precio)}
-						{#if p.rebaja != null}<s class="antes">
-								<span class="solo-lectores">Antes</span>
-								{formato(p.precio)}
-							</s>{/if}
-					</span>
-				{/if}
-			</div>
+			<p class="small muted num">Ref. {p.ref}</p>
+			<!-- El precio debajo del nombre y no al otro lado de la columna (#184) -->
+			<h1 class="t2 nombre">{p.nombre}</h1>
+			{#if p.precio != null}
+				<p class="precio num">
+					{formato(p.rebaja ?? p.precio)}
+					{#if p.rebaja != null}<s class="antes">
+							<span class="solo-lectores">Antes</span>
+							{formato(p.precio)}
+						</s>{/if}
+				</p>
+			{/if}
 			{#if p.etiqueta && !p.apartada}<p><span class="promo">Promo {p.etiqueta}</span></p>{/if}
 			{#if detalles}<p class="small muted">{detalles}</p>{/if}
 			{#if p.encargo}<p class="encargo small">{p.encargo}</p>{/if}
@@ -242,8 +262,20 @@
 			<!-- En computadora la acción va aquí, junto a las tallas; en el celular, en la barra de abajo (#135) -->
 			<div class="en-ficha solo-compu">{@render accion()}</div>
 
+			{#if !p.apartada && !p.agotado}
+				<!-- Lo que pasa después de agregar, para quien compra por primera vez (#184) -->
+				<section class="pedir" aria-labelledby="pedir">
+					<h2 id="pedir" class="t3">Cómo pedir</h2>
+					<ol>
+						<li>Elige la talla y agrégala a la bolsa.</li>
+						<li>Desde la bolsa, envía el pedido por WhatsApp.</li>
+						<li>La tienda te confirma y pagas por SINPE Móvil.</li>
+					</ol>
+				</section>
+			{/if}
+
 			{#if p.catalogos.length > 1}
-				<p class="eyebrow muted tambien">También está en</p>
+				<p class="t3 tambien">También está en</p>
 				<nav class="chips" aria-label="Catálogos de esta prenda">
 					{#each p.catalogos as c (c.slug)}
 						<a href="/{p.lado}/{c.slug}">{c.nombre}</a>
@@ -262,7 +294,6 @@
 						<TarjetaProducto
 							href="/p/{l.ref}{p.desde ? `?de=${p.desde.slug}` : ''}"
 							nombre={l.nombre}
-							referencia={l.ref}
 							precio={l.precio}
 							rebaja={l.rebaja}
 							promo={l.promo}
@@ -354,16 +385,6 @@
 		height: 100%;
 		object-fit: cover;
 	}
-	.contador {
-		position: absolute;
-		right: 12px;
-		top: 12px;
-		padding: 2px 10px;
-		border-radius: 999px;
-		background: var(--surface);
-		color: var(--ink);
-		font-variant-numeric: tabular-nums;
-	}
 	.puntos {
 		display: flex;
 		justify-content: center;
@@ -404,7 +425,7 @@
 	}
 	.monograma {
 		font:
-			italic 500 64px/1 'Cormorant Garamond',
+			600 64px/1 'Cormorant Garamond',
 			serif;
 		color: var(--accent);
 	}
@@ -413,16 +434,9 @@
 		gap: 4px;
 		padding: 12px 16px 0;
 	}
-	.titulo {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 12px;
-	}
 	.precio {
-		flex: none;
 		font:
-			600 18px/24px 'DM Sans',
+			700 20px/28px 'DM Sans',
 			sans-serif;
 	}
 	.antes {
@@ -471,11 +485,40 @@
 	.chips a {
 		padding: 9px 14px;
 		border: 1px solid var(--line);
-		border-radius: 999px;
+		border-radius: 2px;
 		background: var(--surface);
 		font:
 			500 13px/18px 'DM Sans',
 			sans-serif;
+	}
+	.pedir {
+		margin-top: 28px;
+		padding-top: 20px;
+		border-top: 1px solid var(--line);
+	}
+	.pedir ol {
+		display: grid;
+		gap: 10px;
+		margin-top: 12px;
+		list-style: none;
+		counter-reset: paso;
+	}
+	.pedir li {
+		display: flex;
+		gap: 12px;
+		align-items: baseline;
+		font-size: 14px;
+		line-height: 20px;
+		counter-increment: paso;
+	}
+	.pedir li::before {
+		content: counter(paso);
+		flex: none;
+		width: 16px;
+		font:
+			600 22px/20px 'Cormorant Garamond',
+			serif;
+		color: var(--muted);
 	}
 	.sh {
 		padding: 32px 16px 12px;
@@ -585,6 +628,48 @@
 		.info {
 			grid-column: 2;
 			max-width: 600px;
+		}
+		/* Sin carrusel (#174): la foto grande no se desliza y las demás quedan a la vista abajo */
+		.galeria {
+			overflow-x: hidden;
+		}
+		.puntos {
+			display: none;
+		}
+		.nombre {
+			font-size: 36px;
+			line-height: 40px;
+		}
+		.miniaturas {
+			display: grid;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 8px;
+			margin-top: 8px;
+		}
+		.miniaturas button {
+			aspect-ratio: 4 / 5;
+			overflow: hidden;
+			border-radius: 2px;
+			outline: 2px solid transparent;
+			outline-offset: 2px;
+			background: var(--soft);
+			transition:
+				outline-color var(--rapido),
+				opacity var(--rapido);
+		}
+		.miniaturas button:not(.on) {
+			opacity: 0.7;
+		}
+		.miniaturas button:hover {
+			opacity: 1;
+		}
+		.miniaturas button.on {
+			outline-color: var(--ink);
+		}
+		.miniaturas img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
 		}
 	}
 </style>

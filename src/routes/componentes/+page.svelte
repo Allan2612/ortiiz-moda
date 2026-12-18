@@ -50,14 +50,12 @@
 			<div class="cuadricula">
 				<TarjetaProducto
 					href="/"
-					referencia="MV-001"
 					nombre="Vestido color café"
 					precio={3500}
 					foto={foto('blusa_marron')}
 				/>
 				<TarjetaProducto
 					href="/"
-					referencia="MB-014"
 					nombre="Blusa de rayas"
 					precio={5500}
 					promo="2 × ₡11.000"
@@ -65,18 +63,12 @@
 				/>
 				<TarjetaProducto
 					href="/"
-					referencia="MA-020"
 					nombre="Abrigo rojo"
 					precio={18000}
 					agotado
 					foto={foto('abrigo_rojo')}
 				/>
-				<TarjetaProducto
-					href="/"
-					referencia="MV-130"
-					nombre="Prenda sin foto todavía"
-					precio={4000}
-				/>
+				<TarjetaProducto href="/" nombre="Prenda sin foto todavía" precio={4000} />
 				<TarjetaProducto href="/" nombre="Foto que no carga" precio={4000} foto="/no-existe.webp" />
 			</div>
 
