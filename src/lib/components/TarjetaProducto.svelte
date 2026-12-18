@@ -145,7 +145,7 @@
 	}
 	.monograma {
 		font:
-			italic 500 44px/1 'Cormorant Garamond',
+			600 44px/1 'Cormorant Garamond',
 			serif;
 		color: var(--accent);
 	}
@@ -185,10 +185,8 @@
 		margin-top: 8px;
 		color: var(--muted);
 		font:
-			500 11px/14px 'DM Sans',
+			500 12px/16px 'DM Sans',
 			sans-serif;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
 	}
 	.encargo {
 		margin-top: 2px;

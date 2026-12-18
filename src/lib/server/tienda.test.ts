@@ -104,11 +104,11 @@ describe('inicio', () => {
 		const i = inicio(db);
 		expect(i.mujer.prendas + i.hombre.prendas).toBe(i.todo.prendas);
 		expect(i.todo.prendas).toBe(prendasVisibles(db));
-		expect(i.mujer.catalogos).toBe(catalogosVisibles(db, 'mujer').length);
-		expect(i.catalogos).toHaveLength(i.mujer.catalogos + i.hombre.catalogos);
+		expect(i.catalogos).toEqual(catalogosVisibles(db));
 		// Sin fotos todavía: los bloques quedan sin foto, nunca con una rota
 		expect(i.mujer.foto).toBeNull();
-		expect(i.todo.mosaico).toEqual([]);
+		// Lo nuevo solo muestra prendas con foto (#180)
+		expect(i.nuevas).toEqual([]);
 	});
 
 	it('la foto del lado es la portada del primer catálogo que tenga; si no, la prenda más nueva', () => {
@@ -129,7 +129,10 @@ describe('inicio', () => {
 				.run();
 		}
 		expect(inicio(db).mujer.foto).toBe(`fotos/${mujeres[0].numero}.webp`);
-		expect(inicio(db).todo.mosaico).toHaveLength(4);
+		// Lo nuevo: las que tienen foto, de la más nueva a la más vieja (#180)
+		expect(inicio(db).nuevas.map((p) => p.foto)).toEqual(
+			mujeres.slice(0, 5).map((p) => `fotos/${p.numero}-mini.webp`)
+		);
 
 		const segundo = catalogosVisibles(db, 'mujer')[1];
 		db.update(catalogo)
