@@ -34,6 +34,11 @@
 		const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		galeria?.scrollTo({ left: i * galeria.clientWidth, behavior: quieto ? 'auto' : 'smooth' });
 	}
+	// Computadora: la miniatura cambia la foto grande de una vez, sin deslizar (#174)
+	function verFoto(i: number) {
+		actual = i;
+		galeria?.scrollTo({ left: i * galeria.clientWidth });
+	}
 
 	// Con una sola talla (o color) disponible ya va elegida
 	const disponibles = $derived(p.tallas.filter((t) => !t.agotada));
@@ -178,6 +183,19 @@
 								aria-current={i === actual ? 'true' : undefined}
 								onclick={() => irA(i)}
 							></button>
+						{/each}
+					</div>
+					<div class="miniaturas solo-compu">
+						{#each fotos as f, i (f.url)}
+							<button
+								type="button"
+								class:on={i === actual}
+								aria-label="Ver foto {i + 1} de {fotos.length}"
+								aria-current={i === actual ? 'true' : undefined}
+								onclick={() => verFoto(i)}
+							>
+								<img src={img(f.mini)} alt="" width="240" height="300" loading="lazy" />
+							</button>
 						{/each}
 					</div>
 				{/if}
@@ -583,6 +601,45 @@
 		.info {
 			grid-column: 2;
 			max-width: 600px;
+		}
+		/* Sin carrusel (#174): la foto grande no se desliza y las demás quedan a la vista abajo */
+		.galeria {
+			overflow-x: hidden;
+		}
+		.galeria-caja .contador,
+		.puntos {
+			display: none;
+		}
+		.miniaturas {
+			display: grid;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 8px;
+			margin-top: 8px;
+		}
+		.miniaturas button {
+			aspect-ratio: 4 / 5;
+			overflow: hidden;
+			border-radius: 2px;
+			outline: 2px solid transparent;
+			outline-offset: 2px;
+			background: var(--soft);
+			transition:
+				outline-color var(--rapido),
+				opacity var(--rapido);
+		}
+		.miniaturas button:not(.on) {
+			opacity: 0.7;
+		}
+		.miniaturas button:hover {
+			opacity: 1;
+		}
+		.miniaturas button.on {
+			outline-color: var(--ink);
+		}
+		.miniaturas img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
 		}
 	}
 </style>
