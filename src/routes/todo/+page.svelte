@@ -40,7 +40,7 @@
 <main class="tienda lado-base">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Todo' }]} />
 
-	<div class="cabeza">
+	<div class="cabeza asoma">
 		<h1 class="t1">{data.q ? 'Buscar' : 'Todo'}</h1>
 		<p class="small muted">
 			{data.q ? `«${data.q}» · ` : ''}{de} · {plural(data.total)}
@@ -145,7 +145,7 @@
 	/* Fijos bajo la barra de ubicación al bajar */
 	.filtros {
 		position: sticky;
-		top: calc(52px + env(safe-area-inset-top));
+		top: calc(var(--alto-barra) + env(safe-area-inset-top));
 		z-index: 4;
 		padding-top: 14px;
 		border-bottom: 1px solid var(--line);

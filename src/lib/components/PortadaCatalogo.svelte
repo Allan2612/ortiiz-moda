@@ -78,6 +78,13 @@
 	img {
 		display: block;
 		object-fit: cover;
+		transition: transform var(--foto) var(--curva);
+	}
+	/* Con mouse la foto se acerca dentro de su marco (#164) */
+	@media (hover: hover) and (pointer: fine) {
+		.cov:hover img {
+			transform: scale(1.03);
+		}
 	}
 	.collage {
 		display: grid;

@@ -267,13 +267,26 @@ svg {
 }
 /* Al moverse con Tab, lo enfocado no queda bajo las barras fijas (arriba: ubicación y pestañas; abajo: acción) */
 html {
-	scroll-padding: calc(108px + env(safe-area-inset-top)) 0 calc(96px + env(safe-area-inset-bottom));
+	scroll-padding: calc(var(--alto-barra) + 56px + env(safe-area-inset-top)) 0
+		calc(96px + env(safe-area-inset-bottom));
 }
-/* ---------- Movimiento (#146): corto (≤ 300 ms), solo para decir qué pasó ---------- */
+/* Alto de la barra de ubicación de la tienda: en computadora con aire para el buscador (#164). Lo usan las
+   barras fijas que van debajo (pestañas de un catálogo, filtros de Todo). */
+:root {
+	--alto-barra: 52px;
+}
+@media (min-width: 1024px) {
+	:root {
+		--alto-barra: 64px;
+	}
+}
+/* ---------- Movimiento (#146, #164): corto, para decir qué pasó y responder al puntero ---------- */
 :root {
 	--rapido: 160ms;
 	--medio: 240ms;
+	--foto: 600ms;
 	--curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--curva-entrada: cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn,
 .lnk,
@@ -285,10 +298,44 @@ html {
 		box-shadow var(--rapido),
 		transform var(--rapido) var(--curva);
 }
-/* Al tocar, el botón se hunde un poco: la acción se sintió */
-.btn:active:not(:disabled, [aria-disabled='true']),
+/* Con mouse el botón sube 1 px y su color da un paso hacia el fondo (#164); al tocar se hunde: la acción se
+   sintió */
+@media (hover: hover) and (pointer: fine) {
+	.btn:hover:not(:disabled, [aria-disabled='true']) {
+		transform: translateY(-1px);
+		background-color: color-mix(in oklab, var(--accent) 86%, var(--bg));
+	}
+	.btn.sec:hover:not(:disabled, [aria-disabled='true']) {
+		background-color: color-mix(in oklab, var(--ink) 6%, transparent);
+	}
+}
+.btn:active:not(:disabled, [aria-disabled='true']) {
+	transform: translateY(1px) scale(0.985);
+}
 .icono:active {
 	transform: scale(0.97);
+}
+/* La cabecera de una página entra una vez al cargar, línea por línea (#164). Solo si el sistema permite
+   movimiento: con movimiento reducido ni siquiera los retrasos la esconden un instante. */
+@keyframes asoma {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.asoma > * {
+		animation: asoma 700ms var(--curva-entrada) both;
+	}
+	.asoma > :nth-child(2) {
+		animation-delay: 80ms;
+	}
+	.asoma > :nth-child(3) {
+		animation-delay: 160ms;
+	}
+	.asoma > :nth-child(n + 4) {
+		animation-delay: 240ms;
+	}
 }
 @keyframes entrar {
 	from {

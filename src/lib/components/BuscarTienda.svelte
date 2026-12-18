@@ -33,8 +33,19 @@
 		border: 1px solid var(--muted);
 		border-radius: 2px;
 		background: var(--surface);
+		transition: border-color var(--rapido);
+	}
+	/* Responde al mouse (#164): el borde pasa a tinta y la lupa da un paso */
+	@media (hover: hover) and (pointer: fine) {
+		.busca:hover {
+			border-color: var(--ink);
+		}
+		.busca:hover .icono {
+			transform: scale(1.1);
+		}
 	}
 	.busca:focus-within {
+		border-color: var(--ink);
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
@@ -58,5 +69,15 @@
 		width: 46px;
 		height: 46px;
 		color: var(--ink);
+	}
+	/* En la barra de computadora (64 px) mide 44 y le queda aire arriba y abajo para el contorno de foco */
+	@media (min-width: 1024px) {
+		input,
+		.icono {
+			height: 42px;
+		}
+		.icono {
+			width: 42px;
+		}
 	}
 </style>
