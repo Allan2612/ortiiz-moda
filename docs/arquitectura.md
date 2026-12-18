@@ -65,6 +65,7 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 - Dos firewalls con las mismas reglas de entrada (22 y 80 TCP, 443 TCP y UDP para HTTP/3):
   - el **Cloud Firewall** de DigitalOcean (`ortiiz-moda`), que filtra antes de llegar al droplet y además deja pasar ICMP;
   - `ufw` dentro del servidor, con límite de intentos en el 22.
+  Al limitar el 22 a IPs conocidas (#130): la Droplet Console entra por SSH, así que el firewall también la corta. Si cambia la IP, se corrige la regla en el panel de DigitalOcean, que no depende del droplet.
   Docker se salta `ufw` en los puertos que publica: `compose.prod.yaml` solo debe publicar 80 y 443 de Caddy, y el Cloud Firewall cubre cualquier error.
 - 2 GB de swap (`vm.swappiness=10`) para compilar. Zona horaria `America/Costa_Rica`.
 - Docker Engine y el plugin Compose desde el repositorio oficial de Docker (huella de la llave verificada). Los logs de los contenedores tienen tope de 10 MB × 3 (`/etc/docker/daemon.json`).
@@ -89,8 +90,10 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 | `img.ortiiz.com` | bucket R2 `ortiiz-img` (dominio propio del bucket, lo crea R2) | Proxied (naranja) |
 | `TXT` de `ortiiz.com` | `v=spf1 -all` | — |
 | `TXT` de `_dmarc` | `v=DMARC1; p=reject;` | — |
+| `CAA` de `ortiiz.com` (falta crearlo, #130) | `0 issue "letsencrypt.org"` | — |
 
 - La tienda va en gris: Caddy saca el certificado directo con Let's Encrypt y la app ve la IP real de cada visita (límite de intentos del panel). Las fotos sí pasan por la caché de Cloudflare.
+- CAA: `ortiiz.com` y `www` usan Let's Encrypt (Caddy), pero el certificado de `img` lo saca Cloudflare con Google Trust Services, y el CAA de la raíz también vale para los subdominios. Según su documentación, Cloudflare agrega solo los registros de sus autoridades cuando la zona tiene Universal SSL y algún CAA; no salen en el panel, así que al crearlo se comprueba con `nslookup -type=CAA` o `dig` que aparezca `pki.goog`. Si no aparece, se agrega a mano.
 - SPF y DMARC estrictos porque el dominio no manda correo: nadie puede mandar correos falsos como `@ortiiz.com`. Si un día se usa correo con el dominio, hay que cambiarlos.
 - Bucket `ortiiz-img`, clase Standard. CORS: solo `PUT` desde `https://ortiiz.com` con los encabezados `content-type` y `cache-control` (igual que `s3-init` en desarrollo). Para ver las fotos no hace falta CORS. La caché larga sale del `cache-control` de un año con que se sube cada foto.
 - Token de R2 con permiso Object Read & Write solo sobre `ortiiz-img`. Lo guarda la dueña y va al `.env` del droplet en #30; nunca al repo.

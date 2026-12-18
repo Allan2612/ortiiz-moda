@@ -166,7 +166,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas (al cambiar de pestaña la fila no se mueve: si iba pegada arriba, la lista nueva empieza debajo; solo la raya se desliza y la lista cambia sin fundido, #189); ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con foto, nombre y precio, sin la referencia (D-082); "Ver más" de a 8 | RT-04, RT-13 |
 | Ordenar y filtrar | Hoja inferior: orden, talla, "solo disponibles" (si hay inventario), "Ver N prendas" | RT-13 |
-| Producto | Galería con puntos (sin contador, #184), ref, nombre y el precio debajo a 20 px, promo, tela/color, tallas, "Cómo pedir" en tres pasos (bolsa → WhatsApp → SINPE Móvil; no sale si está apartada o agotada), "También está en" con esquinas de 2 px, "Completa el look", botón fijo con la talla. Si falta la talla, el aviso centra las tallas en la pantalla para que la barra de abajo no las tape | RT-05, RT-10 |
+| Producto | Galería con puntos (sin contador, #184), ref, nombre y el precio debajo a 20 px, promo, tela/color, tallas, "Cómo pedir" en tres pasos (bolsa → WhatsApp → SINPE Móvil; no sale si está apartada o agotada), "También está en" con esquinas de 2 px, "Completa el look", botón fijo con la talla. Si falta elegir, un solo aviso dice todo lo que falta ("Elige un color y una talla", #155) y centra el primero en la pantalla para que la barra de abajo no lo tape. En celulares bajitos (700 px de alto o menos) la foto se acorta y los puntos van encima, para que el nombre y el precio se vean al entrar | RT-05, RT-10 |
 | Bolsa | Lista, cantidades, quitar con segundo toque (la × pasa a "¿Quitar?" en `estado-agotado`, sin fondo ni ventana, y vuelve sola a los 3 s o al salir del botón; #184), aviso de promo, subtotal, vista previa del mensaje, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
 
 ### Portadas de catálogo (D-014)
@@ -188,8 +188,9 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogo oculto o vacío (enlace viejo) | Mensaje + botón a los catálogos del lado |
 | Prenda no disponible | Mensaje + prendas parecidas del mismo catálogo |
 | Bolsa vacía | Mensaje + "Ver catálogos" |
-| Sin conexión / error | Mensaje + "Reintentar"; la bolsa no se pierde |
-| Agregado a la bolsa | Aviso de 3 s con la foto y "Ver bolsa" |
+| Sin conexión | "Sin conexión" + "Intentar de nuevo"; carga sola al volver el internet y la bolsa no se pierde (#155) |
+| Error | "Algo falló" + "Ver los catálogos" |
+| Agregado a la bolsa | Aviso de 3 s: burbuja con la foto que sale de la bolsa y, sobre el botón, "Agregada a la bolsa" con "Ver bolsa" (espera si el mouse o el foco está ahí). Con movimiento reducido no hay burbuja y la foto va en ese renglón (#155) |
 
 ### Panel
 
