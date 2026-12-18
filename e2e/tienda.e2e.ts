@@ -238,3 +238,21 @@ test('al quitar la última prenda, el foco va a "Tu bolsa está vacía" y se anu
 		page.getByRole('status').filter({ hasText: 'Se quitó Vestido color café' })
 	).toHaveCount(1);
 });
+
+test('al cambiar de pestaña con la página bajada, la fila queda pegada y la lista empieza debajo (#189)', async ({
+	page
+}) => {
+	await page.goto('/mujer/otono-invierno');
+	const pestanas = page.getByRole('navigation', { name: 'Catálogos de Mujer' });
+	await page.evaluate(() => scrollTo(0, 900));
+	const antes = (await pestanas.boundingBox())!;
+	await pestanas.getByRole('link').filter({ hasNotText: 'Otoño' }).first().click();
+	await expect(page).not.toHaveURL(/otono-invierno/);
+	await expect
+		.poll(async () => {
+			const cuenta = (await page.locator('.barra-cuenta').boundingBox())!;
+			const fila = (await pestanas.boundingBox())!;
+			return [Math.round(fila.y), Math.round(cuenta.y - fila.y - fila.height)];
+		})
+		.toEqual([Math.round(antes.y), 0]);
+});
