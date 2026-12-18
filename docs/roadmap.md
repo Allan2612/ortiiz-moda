@@ -193,4 +193,4 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 | 2026-12-17 | #174 (D-080): en computadora, la prenda muestra la foto grande y las demás en miniatura en vez del carrusel |
 | 2026-12-17 | #176 (D-081): el Inicio muestra "Lo nuevo" con las 8 prendas más nuevas; en computadora, Mujer y Hombre altos |
 | 2026-12-17 | Publicado en ortiiz.com (PR #178): #153, #154, #164, #166, #168, #174 y #176 |
-| 2026-12-17 | #180 (D-082): la tienda sin etiquetas en mayúsculas, sin cursiva, sin círculos con flecha y con textos con datos; "Ver todo" como enlace; el rosa del logo en el contador de la bolsa; "Lo nuevo" solo con prendas con foto |
+| 2026-12-17 | #180 (D-082): la tienda sin etiquetas en mayúsculas, sin cursiva, sin círculos con flecha, sin la referencia en las tarjetas y con textos con datos; "Ver todo" como botón; el rosa del logo en el contador de la bolsa; "Lo nuevo" solo con prendas con foto |
