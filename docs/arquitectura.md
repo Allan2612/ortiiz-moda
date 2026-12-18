@@ -152,6 +152,8 @@ src/
     tallas.ts      rango de tallas de un catálogo ("Tallas S a XL")
     tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
     bolsa.svelte.ts  la bolsa en localStorage: sumar y revisar líneas (puro, con tests), cantidad, quitar, vaciar y contador
+    panelBolsa.ts    abre /bolsa como panel lateral con shallow routing (goto con state) en vez de cambiar de página (#168)
+    absorber.ts      al agregar, una copia de la foto viaja hasta el ícono de la bolsa (Web Animations, #168)
     colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3
     ordenar.ts     arrastrar filas con el dedo o el mouse (Pointer Events, sin dependencias); desplaza la página en los bordes
@@ -165,6 +167,7 @@ src/
     [lado=lado]/[catalogo]/     catálogo: portada, pestañas fijas y cuadrícula; oculto o vacío da 404
     todo/                       catálogo general: ?lado=&catalogo=&ver= (sin JavaScript también)
     p/[ref]/                    detalle de producto (`?de=` es el catálogo de donde vino, para la miga)
+    PanelBolsa.svelte           la misma página de la bolsa dentro de un <dialog> que se desliza desde la derecha (#168)
     bolsa/                      líneas, mensaje exacto y botón a wa.me; se arma en el navegador
     bolsa/estado/               GET ?refs=: cómo están hoy esas prendas (nombre, precio, foto y cuántas hay por talla)
     sitemap.xml/, robots.txt/   GET: lados, catálogos y prendas visibles; robots no nombra el panel (#25)

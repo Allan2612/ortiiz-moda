@@ -6,6 +6,7 @@
 	import Icono from './Icono.svelte';
 	import ContadorBolsa from './ContadorBolsa.svelte';
 	import MenuTienda from './MenuTienda.svelte';
+	import { abrirBolsa } from '../panelBolsa.ts';
 
 	type Miga = { texto: string; href?: string };
 	let {
@@ -62,6 +63,8 @@
 	<a
 		class="icono"
 		href={hrefBolsa}
+		data-bolsa
+		onclick={abrirBolsa}
 		aria-label={n ? `Bolsa, ${n} ${n === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
 	>
 		<Icono nombre="bolsa" />

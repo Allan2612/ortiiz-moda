@@ -21,6 +21,7 @@
 	import { aplica, calcular, etiquetaPromo } from '#lib/promos.ts';
 	import { numeroDeReferencia } from '#lib/referencia.ts';
 	import { tick } from 'svelte';
+	import type { PageData } from './$types';
 	import { flip } from 'svelte/animate';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { fade } from 'svelte/transition';
@@ -32,7 +33,8 @@
 		totalPedido
 	} from '#lib/whatsapp.ts';
 
-	let { data } = $props();
+	// enPanel (#168): la misma bolsa dentro del panel lateral, sin barras de la página y en una columna
+	let { data, enPanel = false }: { data: PageData; enPanel?: boolean } = $props();
 	const computadora = new MediaQuery(CONSULTA_COMPUTADORA, false);
 
 	let estado = $state<Estado | null>(null);
@@ -112,7 +114,7 @@
 		quitada = `Se quitó ${nombre} de la bolsa.`;
 		await tick();
 		// El de la bolsa, o el de "Tu bolsa está vacía" si era la última
-		document.querySelector<HTMLElement>('main h1')?.focus();
+		document.querySelector<HTMLElement>('.bolsa h1')?.focus();
 	}
 	const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 	const salir = (n: Element) => fade(n, { duration: quieto() ? 0 : 160 });
@@ -121,12 +123,20 @@
 </script>
 
 <svelte:head>
-	<title>Tu bolsa · Ortiiz Moda Studio</title>
-	<meta name="robots" content="noindex" />
+	{#if !enPanel}
+		<title>Tu bolsa · Ortiiz Moda Studio</title>
+		<meta name="robots" content="noindex" />
+	{/if}
 </svelte:head>
 
-<main class="tienda lado-base bolsa">
-	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Bolsa' }]} />
+<svelte:element
+	this={enPanel ? 'div' : 'main'}
+	class="tienda lado-base bolsa"
+	class:en-panel={enPanel}
+>
+	{#if !enPanel}
+		<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Bolsa' }]} />
+	{/if}
 	<!-- Fuera de la lista: se anuncia también al quitar la última -->
 	<p class="solo-lectores" role="status">{quitada}</p>
 
@@ -288,13 +298,17 @@
 						<pre class="mensaje">{mensaje}</pre>
 					</div>
 				{/if}
-				<div class="en-resumen solo-compu">{@render accion()}</div>
+				{#if !enPanel}<div class="en-resumen solo-compu">{@render accion()}</div>{/if}
 			</aside>
 		</div>
 
-		<BarraInferior soloCelular>{@render accion()}</BarraInferior>
+		{#if enPanel}
+			<div class="accion-panel">{@render accion()}</div>
+		{:else}
+			<BarraInferior soloCelular>{@render accion()}</BarraInferior>
+		{/if}
 	{/if}
-</main>
+</svelte:element>
 
 {#snippet accion()}
 	<div class="accion">
@@ -354,6 +368,26 @@
 		.en-resumen {
 			padding: 16px 16px 0;
 		}
+	}
+	/* En el panel (#168): una columna y el botón de WhatsApp fijo abajo del panel */
+	.en-panel {
+		padding: calc(12px + env(safe-area-inset-top)) 0 0;
+	}
+	@media (min-width: 1024px) {
+		.en-panel .llena {
+			display: block;
+		}
+		.en-panel .derecha {
+			position: static;
+		}
+	}
+	.accion-panel {
+		position: sticky;
+		bottom: 0;
+		margin-top: 16px;
+		padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--line);
+		background: var(--bg);
 	}
 	.cargando {
 		min-height: 60svh;

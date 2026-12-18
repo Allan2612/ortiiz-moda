@@ -3,6 +3,7 @@
 <script lang="ts">
 	import Compartir from '#lib/components/Compartir.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import { absorber } from '#lib/absorber.ts';
 	import { agregar } from '#lib/bolsa.svelte.ts';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
@@ -81,6 +82,8 @@
 		});
 		agregada = true;
 		veces++;
+		// La foto que se está viendo viaja a la bolsa (#168)
+		absorber(galeria?.children[actual] ?? document.querySelector('.galeria-caja .sin-foto'));
 		confirmando = true;
 		clearTimeout(espera);
 		espera = setTimeout(() => (confirmando = false), 1600);
