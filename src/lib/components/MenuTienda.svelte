@@ -42,14 +42,32 @@
 		gap: 4px;
 	}
 	.links a {
+		position: relative;
 		padding: 0 10px;
 		line-height: 44px;
 		font-weight: 500;
 		font-size: 14px;
 	}
-	.links a[aria-current='page'] {
-		text-decoration: underline;
-		text-underline-offset: 6px;
+	/* Con el mouse la línea se dibuja de izquierda a derecha (#164); la página actual la tiene de 2 px */
+	.links a::after {
+		content: '';
+		position: absolute;
+		left: 10px;
+		right: 10px;
+		bottom: 8px;
+		height: 1px;
+		background: currentColor;
+		transform: scaleX(0);
+		transform-origin: right;
+		transition: transform var(--rapido) var(--curva);
+	}
+	.links a:hover::after {
+		transform: scaleX(1);
+		transform-origin: left;
+	}
+	.links a[aria-current='page']::after {
+		height: 2px;
+		transform: none;
 	}
 	.buscar {
 		width: 300px;

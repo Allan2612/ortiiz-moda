@@ -274,6 +274,8 @@
 	}
 	.zoom input {
 		flex: 1;
+		height: 44px; /* el área para tocar; la línea que se ve sigue delgada (#154) */
+		margin: 0;
 		accent-color: var(--accent);
 	}
 	.herramientas {

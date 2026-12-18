@@ -7,6 +7,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import BorrarBusqueda from '../../../BorrarBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
 	import { precio } from '#lib/precio.ts';
@@ -60,6 +61,7 @@
 					espera = setTimeout(buscar, 250);
 				}}
 			/>
+			<BorrarBusqueda />
 			<!-- El primer botón del formulario: Enter en la búsqueda busca, no agrega -->
 			<button
 				class="lnk"
@@ -155,6 +157,16 @@
 		font-size: 16px;
 		white-space: nowrap;
 		text-overflow: ellipsis;
+	}
+	/* Debajo de 360 px el nombre del catálogo baja de renglón en vez de cortarse (#154) */
+	@media (max-width: 359px) {
+		.cabeza {
+			height: auto;
+			min-height: 52px;
+		}
+		.cabeza h1 {
+			white-space: normal;
+		}
 	}
 	.icono {
 		display: grid;

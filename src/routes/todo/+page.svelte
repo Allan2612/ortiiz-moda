@@ -40,7 +40,7 @@
 <main class="tienda lado-base">
 	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Todo' }]} />
 
-	<div class="cabeza">
+	<div class="cabeza asoma">
 		<h1 class="t1">{data.q ? 'Buscar' : 'Todo'}</h1>
 		<p class="small muted">
 			{data.q ? `«${data.q}» · ` : ''}{de} · {plural(data.total)}
@@ -52,7 +52,7 @@
 	</div>
 
 	<div class="filtros">
-		<nav class="seg" aria-label="Colección">
+		<nav class="seg" aria-label="Colección" data-desliza>
 			{#each [null, 'mujer', 'hombre'] as const as l (l)}
 				<a
 					href={enlace({ lado: l, catalogo: null })}
@@ -65,7 +65,7 @@
 			{/each}
 		</nav>
 		{#if data.catalogos.length > 1}
-			<nav class="chips" aria-label="Catálogos de {de}">
+			<nav class="chips" aria-label="Catálogos de {de}" data-desliza>
 				<a
 					href={enlace({ catalogo: null })}
 					class:on={!data.catalogo}
@@ -145,7 +145,7 @@
 	/* Fijos bajo la barra de ubicación al bajar */
 	.filtros {
 		position: sticky;
-		top: calc(52px + env(safe-area-inset-top));
+		top: calc(var(--alto-barra) + env(safe-area-inset-top));
 		z-index: 4;
 		padding-top: 14px;
 		border-bottom: 1px solid var(--line);
@@ -172,7 +172,9 @@
 			sans-serif;
 		text-align: center;
 	}
+	/* La opción elegida se desliza a la nueva, sin fundir la lista (#166, data-desliza) */
 	.seg a.on {
+		view-transition-name: seg;
 		background: var(--accent);
 		color: var(--on-accent);
 	}
@@ -199,6 +201,7 @@
 		white-space: nowrap;
 	}
 	.chips a.on {
+		view-transition-name: chip;
 		border-color: var(--ink);
 		background: var(--ink);
 		color: var(--bg);

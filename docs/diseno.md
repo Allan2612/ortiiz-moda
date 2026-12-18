@@ -135,9 +135,9 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 2. **Siempre se sabe dónde está**: barra superior con atrás, migas (`Mujer › Otoño / Invierno`) y bolsa con contador.
 3. **Zona del pulgar**: las acciones principales (Agregar a la bolsa, Pedir por WhatsApp, Guardar en el panel) van abajo, fijas y de ancho completo.
 4. **Áreas táctiles ≥ 44 px**, contraste AA, foco visible con el token `focus`.
-5. **Fotos protagonistas**: formato 4:5 en tarjetas, galería a lo ancho con swipe.
+5. **Fotos protagonistas**: formato 4:5 en tarjetas, galería a lo ancho con swipe en celular; en computadora, la foto grande y las demás en miniatura a la vista (D-080).
 6. **Un precio se ve siempre igual**: `₡3.500`. La promo va como etiqueta aparte con borde (`2 × ₡11.000`).
-7. **Movimiento discreto**: transiciones cortas entre niveles; respetar `prefers-reduced-motion`.
+7. **Movimiento discreto**: transiciones cortas entre niveles; respetar `prefers-reduced-motion`. Con mouse todo lo que se toca responde: botones que suben 1 px y se hunden al tocar, fotos de portada que se acercan (1,03), flechas que se corren 3 px, subrayado que se dibuja en el menú; la cabecera de cada página entra una vez al cargar. Nada aparece al bajar la página (D-077). Al tocar una portada o una prenda su foto vuela hasta la cabecera de la página siguiente, y la marca de los selectores (Mujer/Hombre, Todos, chips, pestañas) se desliza a la nueva (D-078). Al agregar a la bolsa, el ícono echa una onda y baja de él una burbuja con la miniatura y "✓ Agregada" que se va sola; el ícono abre la bolsa como panel lateral (D-079).
 8. **Panel**: el mismo lenguaje visual pero con la base neutra; formularios de una columna, switches grandes y fotos que se ordenan arrastrando.
 9. **Lo que se elige va a la vista**: en el producto, galería de 392 px de alto para que la talla y "Agregar a la bolsa" se vean sin deslizar.
 10. **Letra mínima 11 px** (salvo el logo y el contador de la bolsa). Precios, cantidades y tablas con números de ancho fijo (`tabular-nums`).
@@ -160,7 +160,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
-| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto, tarjeta "Todo junto" con mosaico, carrusel de portadas, promo, pie | RT-01, RT-09 |
+| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto (altas en computadora), tarjeta "Todo junto" con mosaico, "Lo nuevo" (8 prendas: fila en celular, 4 por fila desde 768 px), carrusel de portadas, promo, pie | RT-01, RT-09 |
 | Catálogos (lado) | Selector Mujer / Hombre, cuadrícula de portadas 4:5 (todas iguales, #151), "Ver todo Mujer" | RT-02 |
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas; ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con lado · catálogo; "Ver más" de a 8 | RT-04, RT-13 |
@@ -201,7 +201,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogo (crear / editar) | Portada 4:5 encuadrada con el editor de las prendas y vista previa de la tarjeta, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
 | Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), fotos de Inicio (Mujer y Hombre, 2:1), contraseña, cerrar sesión | RA-09, RI-01 |
 | Estados | Vacíos con `EstadoVacio` (tabla de abajo), confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06, RV-06 |
-| Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" | RV-06, RV-08 |
+| Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" (en el celular, un círculo con "+" y el gráfico le deja libre su franja, D-075) | RV-06, RV-08 |
 | Nueva venta (A11) | Búsqueda por número, prenda elegida con tallas y cantidad, precio automático, líneas con la promo aplicada, clienta, pago, fecha; guardar con total | RV-01 a RV-03 |
 | Ficha del artículo (A12, A13) | Pestaña "Ventas y existencias": cifras, existencias por talla con −/+, "Llegó mercadería", historial; hoja de movimiento con motivo y resultado | RV-07, RI-07 |
 | Promos (A14, A15) | Activas, programadas y terminadas con lo vendido; crear con tipo, alcance, fechas y vista previa en tarjeta y bolsa | RP-01 a RP-05 |

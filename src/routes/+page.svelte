@@ -6,10 +6,12 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import { abrirBolsa } from '#lib/panelBolsa.ts';
 	import ContadorBolsa from '#lib/components/ContadorBolsa.svelte';
 	import MenuTienda from '#lib/components/MenuTienda.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
+	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
 	import type { Lado } from '#lib/referencia.ts';
 
 	const enBolsa = $derived(prendasEnBolsa());
@@ -50,6 +52,8 @@
 		<a
 			class="icono"
 			href="/bolsa"
+			data-bolsa
+			onclick={abrirBolsa}
 			aria-label={enBolsa ? `Bolsa, ${enBolsa} ${enBolsa === 1 ? 'prenda' : 'prendas'}` : 'Bolsa'}
 		>
 			<Icono nombre="bolsa" />
@@ -57,13 +61,13 @@
 		</a>
 	</header>
 
-	<div class="intro">
+	<div class="intro asoma">
 		<p class="eyebrow muted">Catálogo {data.anio}</p>
 		<h2 class="display">Nueva colección</h2>
 		<p class="muted">Elige por dónde empezar.</p>
 	</div>
 
-	<nav class="lados" aria-label="Elegir colección">
+	<nav class="lados asoma" aria-label="Elegir colección">
 		{#each ['mujer', 'hombre'] as const as l, i (l)}
 			{@const d = data[l]}
 			{@const foto = d.foto && PUBLIC_IMG_URL && !rotas[l] ? d.foto : null}
@@ -111,6 +115,34 @@
 			<Icono nombre="flecha" />
 		</a>
 	</nav>
+
+	{#if data.nuevas.length}
+		<!-- Ropa a la vista desde el Inicio (#176): en celular se desliza, en computadora 4 por fila -->
+		<section aria-labelledby="nuevo">
+			<div class="sh">
+				<h2 id="nuevo" class="t2">Lo nuevo</h2>
+				<a class="lnk" href="/todo">Ver más</a>
+			</div>
+			<ul class="nuevas">
+				{#each data.nuevas as p (p.ref)}
+					<li>
+						<TarjetaProducto
+							href="/p/{p.ref}"
+							nombre={p.nombre}
+							referencia={p.ref}
+							precio={p.precio}
+							rebaja={p.rebaja}
+							promo={p.promo}
+							foto={p.foto && PUBLIC_IMG_URL ? img(p.foto) : undefined}
+							agotado={p.agotado}
+							apartada={p.apartada}
+							encargo={p.encargo}
+						/>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 
 	{#if data.catalogos.length}
 		<section aria-labelledby="catalogos">
@@ -197,6 +229,25 @@
 		height: 100%;
 		object-fit: cover;
 		object-position: center 30%;
+		transition: transform var(--foto) var(--curva);
+	}
+	.circ :global(svg),
+	.tt > :global(svg) {
+		transition: transform var(--rapido) var(--curva);
+	}
+	/* Con mouse la foto se acerca y la flecha se corre 3 px (#164) */
+	@media (hover: hover) and (pointer: fine) {
+		.lt:hover img,
+		.tt:hover .mos img {
+			transform: scale(1.03);
+		}
+		.lt:hover .circ :global(svg),
+		.tt:hover > :global(svg) {
+			transform: translateX(3px);
+		}
+		.tt:hover {
+			border-color: var(--muted);
+		}
 	}
 	.lt::after {
 		content: '';
@@ -260,6 +311,7 @@
 		border: 1px solid var(--line);
 		border-radius: 2px;
 		background: var(--surface);
+		transition: border-color var(--rapido);
 	}
 	.tt .tx {
 		flex: 1;
@@ -277,6 +329,7 @@
 		flex: none;
 		width: 84px;
 		height: 84px;
+		overflow: hidden;
 		background: var(--soft);
 	}
 	.mos img {
@@ -284,6 +337,7 @@
 		height: 100%;
 		min-height: 0;
 		object-fit: cover;
+		transition: transform var(--foto) var(--curva);
 	}
 	.mos-vacio {
 		grid-column: span 2;
@@ -297,6 +351,24 @@
 		justify-content: space-between;
 		padding: 32px 16px 12px;
 	}
+	.nuevas {
+		display: flex;
+		gap: 12px;
+		padding: 0 16px;
+		overflow-x: auto;
+		list-style: none;
+		scroll-snap-type: x mandatory;
+		scroll-padding: 0 16px;
+		scrollbar-width: none;
+	}
+	.nuevas::-webkit-scrollbar {
+		display: none;
+	}
+	.nuevas li {
+		flex: none;
+		width: 150px;
+		scroll-snap-align: start;
+	}
 	/* Mujer y Hombre lado a lado, "Todo" debajo a lo ancho */
 	@media (min-width: 768px) {
 		.lados {
@@ -307,6 +379,39 @@
 		}
 		.tt {
 			grid-column: span 2;
+		}
+		.nuevas {
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			gap: 24px 16px;
+			overflow: visible;
+		}
+		.nuevas li {
+			width: auto;
+		}
+	}
+	/* Computadora: Mujer y Hombre altos, como fotos y no como franjas (#176); "Todo" sigue en la primera pantalla */
+	@media (min-width: 1024px) {
+		.lt {
+			height: clamp(300px, calc(100svh - 340px), 560px);
+		}
+		.lt .nm {
+			font-size: 48px;
+			line-height: 50px;
+		}
+		.lt .ov {
+			left: 24px;
+			bottom: 20px;
+		}
+		.lt .ct {
+			font-size: 14px;
+			line-height: 20px;
+		}
+		.circ {
+			right: 20px;
+			bottom: 20px;
+			width: 44px;
+			height: 44px;
 		}
 	}
 </style>

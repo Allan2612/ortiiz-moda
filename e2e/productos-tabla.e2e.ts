@@ -86,7 +86,9 @@ test('tabla con encabezados; marcar, ocultar y agregar a un catálogo', async ({
 		await expect(page.getByRole('checkbox')).toHaveCount(1);
 		await page.getByRole('checkbox', { name: /MV-001/ }).check();
 		await expect(page.getByText('3 seleccionadas')).toBeVisible();
-		await page.getByLabel('Catálogo').selectOption({ label: catalogo.nombre });
+		await page
+			.getByRole('combobox', { name: /^Catálogo/ })
+			.selectOption({ label: catalogo.nombre });
 		await page.getByRole('button', { name: 'Agregar a catálogo' }).click();
 		await expect(page.getByRole('status').first()).toHaveText(
 			`Se agregaron 2 prendas a "${catalogo.nombre}". 1 de Mujer no se agregó a un catálogo de Hombre.`

@@ -5,6 +5,10 @@ declare global {
 			/** Solo en rutas del panel: hay una sesión válida */
 			conSesion?: boolean;
 		}
+		interface PageState {
+			/** La bolsa abierta como panel lateral (#168): los datos de /bolsa */
+			bolsa?: import('./routes/bolsa/$types').PageData;
+		}
 	}
 }
 

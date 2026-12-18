@@ -37,7 +37,7 @@ Al abrir el ícono entra directo a **Ventas**. Si la sesión venció, le pide la
 1. Abra el panel (desde el ícono o con la dirección que le pasamos).
 2. Escriba su contraseña y toque **Entrar**.
 
-- Si se equivoca 5 veces seguidas, el panel la hace esperar 15 minutos antes de probar otra vez. Dice cuántos minutos faltan.
+- Si se equivoca, el panel dice cuántos intentos le quedan. Después de 5 seguidos la hace esperar 15 minutos antes de probar otra vez, y dice cuántos minutos faltan.
 - La sesión dura 30 días. Después, el panel le pide la contraseña de nuevo.
 
 Abajo están las secciones del panel: **Ventas**, **Productos**, **Catálogos**, **Promos** y **Ajustes**.
@@ -60,9 +60,9 @@ Al cambiarla, el panel se cierra en los otros aparatos donde estuviera abierto. 
 
 ![Pantalla Nueva venta: el buscador, dos prendas en la venta (una con el precio cambiado a mano), el descuento, la clienta, el pago, la fecha y el botón Guardar venta con el total.](guia-admin/ventas-nueva.png)
 
-1. En **Ventas**, toque **+ Venta** (abajo a la derecha).
+1. En **Ventas**, toque el botón redondo **+** (abajo a la derecha; en la computadora dice **+ Venta**, arriba).
 2. Escriba el número de la etiqueta (por ejemplo 21), o parte del nombre o de la referencia (**MV-021**). Con el número, toque **Enter** en el teclado y la prenda queda elegida; si no, toque la prenda en la lista.
-3. Elija la **Talla** y la **Cantidad** con **−** y **+**.
+3. Elija la **Talla** y la **Cantidad** con **−** y **+**. Mientras falte la talla, **Agregar a la venta** no se puede tocar y al lado dice **Elija la talla**.
 4. El **Precio** sale solo, con la promo vigente. Si cobró otro precio, cámbielo.
 5. Toque **Agregar a la venta**. Para otra prenda en la misma venta, repita desde el paso 2.
 6. Si hizo un **Descuento**, escriba solo el monto en colones. No puede ser más que el total.
@@ -211,7 +211,7 @@ Al abrir una prenda salen dos pestañas: **Datos** y **Ventas y existencias**. A
 ![Pestaña Ventas y existencias de una prenda: lo vendido arriba, cantidad por talla con menos y más, los botones Llegó mercadería y Ajuste, y la lista de movimientos.](guia-admin/existencias.png)
 
 - Cada talla muestra cuántas hay. Toque **−** o **+** para cambiarla de a una. El **—** significa "sin contar": en la tienda se ve disponible. En 0 dice **Agotada**.
-- **Llegó mercadería**: elija la talla, la cantidad y, si quiere, una nota (por ejemplo "pedido de diciembre"). Toque **Guardar**: el botón le dice cómo queda la talla, por ejemplo "M pasa de 2 a 7".
+- **Llegó mercadería**: elija la talla, la cantidad y, si quiere, una nota (por ejemplo "pedido de diciembre"). Toque **Guardar**: el botón le dice cómo queda la talla, por ejemplo "M pasa de 2 a 7". Si la talla estaba sin contar (**—**), dice "M queda en 5".
 - **Ajuste**: para corregir la cuenta. Elija **Quitar** o **Sumar**, **Por qué** (**Dañada**, **Regalo** o **Conteo**), la talla y la cantidad, y toque **Guardar**.
 - **Devolución**: la hoja de movimiento tiene tres opciones arriba: **Llegó**, **Ajuste** y **Devolución**. Elija **Devolución** cuando una clienta devuelve una prenda: la suma a la talla.
 - **Movimientos**: abajo queda el historial, con el día, qué fue y cuánto cambió cada talla. Todo cambio de existencias deja su movimiento, también los de **−** y **+** y los que hace al editar las cantidades en **Datos**.
@@ -237,7 +237,7 @@ Salen 12 por hoja carta, de 4 × 6 cm, con la referencia grande, el nombre, la t
 1. En **Productos**, toque **Etiquetas** (arriba). La lista pasa a modo de marcar.
 2. Marque las prendas. Puede buscar o filtrar antes para encontrarlas.
 3. Toque **Imprimir etiquetas**.
-4. Por cada prenda, el panel propone una etiqueta por talla. Cambie el número de las tallas que quiera (con **0** no sale esa talla) y toque **Actualizar**.
+4. Por cada prenda, el panel propone una etiqueta por talla. Cambie el número de las tallas que quiera (con **0** no sale esa talla): la vista previa y el botón cambian al momento.
 5. Revise la **Vista previa** y toque el botón negro de abajo, que dice **Imprimir** y cuántas etiquetas son.
 
 ![Productos en modo de marcar: tres prendas marcadas y los botones Cancelar e Imprimir etiquetas.](guia-admin/etiquetas-marcar.png)
@@ -288,7 +288,7 @@ Cada catálogo es una colección que se ve en la tienda, como "Navidad". Están 
 - O toque la flecha ⌄ y elija **Subir**, **Bajar**, **Al principio** o **Al final**.
 - En computadora también sirven las flechas ↑ ↓ del teclado sobre el ⠿.
 
-El orden se guarda solo. Los catálogos se ordenan entre sí en la lista, y las prendas dentro de cada catálogo.
+El orden se guarda solo, y arriba de la lista dice dónde quedó la prenda, por ejemplo "MV-130 quedó en el lugar 3 de 12". Los catálogos se ordenan entre sí en la lista, y las prendas dentro de cada catálogo.
 
 ![Prendas de un catálogo con el menú de una fila abierto: Subir, Bajar, Al principio, Al final, Editar prenda y Quitar del catálogo.](guia-admin/catalogo-prendas.png)
 
@@ -344,15 +344,15 @@ Cambie lo que necesite y toque **Guardar ajustes**.
 
 **Inventario**
 
-![Modos de inventario; espacio de fotos al 85 %: barra con fotos 7,9 GB, respaldos 600 MB y libre 1,5 GB, y el aviso "Ya pasó del 80 %"; y las opciones Tipos de prenda, Cambiar contraseña y Cerrar sesión.](guia-admin/ajustes-inventario.png)
+![Modos de inventario; las fotos de Inicio de Mujer y Hombre, sin foto propia; espacio de fotos al 85 %: barra con fotos 7,9 GB, respaldos 600 MB y libre 1,5 GB, y el aviso "Ya pasó del 80 %"; y las opciones Tipos de prenda, Cambiar contraseña y Cerrar sesión.](guia-admin/ajustes-inventario.png)
 
 Viene **Apagado**, que es lo recomendado si no lleva la cuenta de lo que tiene. Cambiar de modo no borra lo que ya anotó.
 
 | Modo | Qué cambia |
 |---|---|
 | **Apagado** | No se piden cantidades. Todo se ve disponible. Las etiquetas salen una por talla. |
-| **Solo agotados** | Marca qué tallas se agotaron: en **Datos** de la prenda, o en la lista de **Productos** tocando la línea de existencias bajo la prenda. En la tienda esas tallas se ven tachadas y no se pueden pedir. Las etiquetas salen una por talla, menos las agotadas. |
-| **Cantidades** | Anota cuántas hay por talla. Se cambian con **−** y **+** en la lista de **Productos** o en la pestaña **Ventas y existencias** de la prenda, donde además anota **Llegó mercadería**, **Ajuste** y **Devolución**, y queda el historial (vea [Existencias de una prenda](#existencias-de-una-prenda)). Talla vacía es disponible, sin contar. En 0 se ve agotada. En la tienda dice "Quedan 2" cuando son 3 o menos. Las etiquetas salen una por unidad. |
+| **Solo agotados** | Marque qué tallas se agotaron: en **Datos** de la prenda, o en la lista de **Productos** tocando la línea de existencias bajo la prenda. En la tienda esas tallas se ven tachadas y no se pueden pedir. Las etiquetas salen una por talla, menos las agotadas. |
+| **Cantidades** | Anote cuántas hay por talla. Se cambian con **−** y **+** en la lista de **Productos** o en la pestaña **Ventas y existencias** de la prenda, donde además anota **Llegó mercadería**, **Ajuste** y **Devolución**, y queda el historial (vea [Existencias de una prenda](#existencias-de-una-prenda)). Talla vacía es disponible, sin contar. En 0 se ve agotada. En la tienda dice "Quedan 2" cuando son 3 o menos. Las etiquetas salen una por unidad. |
 
 **Espacio de fotos**: una barra muestra cuánto lleva usado de los 10 GB gratis, partida en **Fotos**, **Respaldos** (las copias diarias de la base) y **Libre**. Debajo dice cuánto ocupa cada parte, cuántas fotos hay y cuánto queda; arriba, el porcentaje usado. Se mide cada hora y dice cuándo fue la última vez. Si todavía no se ha medido, dice "se mide cada hora".
 

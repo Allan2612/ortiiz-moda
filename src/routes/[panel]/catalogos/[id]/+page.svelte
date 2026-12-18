@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
-	import { refreshAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
@@ -61,9 +61,20 @@
 	// Sin JavaScript, las acciones vuelven con las mismas prendas a la vista
 	const ver = $derived(page.url.searchParams.get('ver'));
 	const accion = (nombre: string) => `?${ver ? `ver=${encodeURIComponent(ver)}&` : ''}/${nombre}`;
+	// "Se agregaron N" vale hasta el primer cambio en la página: ahí sale de la URL y deja de verse
+	let cambio = $state(false);
+	function olvidarAviso() {
+		if (cambio) return;
+		cambio = true;
+		if (!page.url.searchParams.has('aviso')) return;
+		const url = new URL(page.url.href);
+		url.searchParams.delete('aviso');
+		url.searchParams.delete('n');
+		void goto(url, { replace: true, shallow: true });
+	}
 	const aviso = $derived.by(() => {
 		const n = Number(page.url.searchParams.get('n'));
-		return page.url.searchParams.get('aviso') === 'agregadas'
+		return !cambio && page.url.searchParams.get('aviso') === 'agregadas'
 			? `Se ${n === 1 ? 'agregó 1 prenda' : `agregaron ${n} prendas`} al final.`
 			: '';
 	});
@@ -79,13 +90,34 @@
 		if (j < 0 || j >= lista.length) return;
 		ev.preventDefault();
 		moverEn(lista, i, j);
-		anuncio = `${lista[j].nombre}: lugar ${j + 1} de ${data.total}`;
+		lugar(j);
 		guardarOrden();
+	}
+	const lugar = (j: number) =>
+		(anuncio = `${lista[j].referencia} quedó en el lugar ${j + 1} de ${data.total}.`);
+	// Al soltar se anuncia dónde quedó, una vez
+	function conDedo(ev: PointerEvent, i: number) {
+		if (!ul) return;
+		let j = i;
+		arrastrar(
+			ev,
+			ul,
+			i,
+			(de, a) => {
+				moverEn(lista, de, a);
+				j = a;
+			},
+			() => {
+				lugar(j);
+				guardarOrden();
+			}
+		);
 	}
 
 	// Si sale bien solo se recargan los datos: update() movería el foco al inicio.
 	// El menú de la fila se cierra: la fila puede moverse a otro lugar de la lista.
 	const sinMoverFoco = ({ formElement }: { formElement: HTMLFormElement }) => {
+		olvidarAviso();
 		const menu = formElement.closest('details');
 		menu?.removeAttribute('open');
 		menu?.querySelector('summary')?.focus();
@@ -375,8 +407,7 @@
 							class="asa"
 							aria-label="Mover {p.nombre}, lugar {i +
 								1} de {data.total}. Use las flechas arriba y abajo."
-							onpointerdown={(ev) =>
-								ul && arrastrar(ev, ul, i, (de, a) => moverEn(lista, de, a), guardarOrden)}
+							onpointerdown={(ev) => conDedo(ev, i)}
 							onkeydown={(ev) => conTeclado(ev, i)}
 						>
 							<Icono nombre="arrastrar" tamano={18} />
@@ -455,6 +486,14 @@
 		padding-left: 0;
 		padding-right: 0;
 	}
+	/* Con "Guardar cambios" fijo abajo (hasta 1023 px), el menú abierto de las últimas prendas cae debajo:
+	   mientras hay uno abierto, la lista deja abajo el alto del menú (6 opciones de 44 px) y con todo el
+	   scroll queda entero encima de la barra (#153) */
+	@media (max-width: 1023px) {
+		.prendas:has(.mas[open]) {
+			padding-bottom: 280px;
+		}
+	}
 	.prendas .titulo,
 	.prendas > p {
 		padding: 0 16px;
@@ -522,6 +561,7 @@
 	.peligro {
 		color: var(--estado-agotado);
 		border-top: 1px solid var(--line);
+		white-space: nowrap; /* en dos renglones de 44 px el menú crecía */
 	}
 	.agregar {
 		display: flex;
@@ -556,6 +596,11 @@
 	.acciones-portada {
 		display: flex;
 		gap: 16px;
+	}
+	/* "Quitar" mide menos de 44 px de ancho: el área táctil se completa (#154) */
+	.acciones-portada > * {
+		min-width: 44px;
+		text-align: center;
 	}
 	label.lnk {
 		cursor: pointer;

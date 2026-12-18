@@ -2,11 +2,17 @@ import { readFileSync } from 'node:fs';
 import { eq } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { abrir } from './db/conexion';
-import { ajuste, producto, promo } from './db/schema';
+import { ajuste, producto, promo, venta } from './db/schema';
 import { sembrar, type DatosCatalogo } from './db/seed';
 import { buscarPorNumero } from './productos';
 import { cercaDelRegalo, haciaUltima, rango, resumenVentas, ventasDePrenda } from './resumen';
-import { anularVenta, registrarVenta, type ValoresVenta } from './ventas';
+import {
+	anularVenta,
+	lineasNetas,
+	registrarVenta,
+	vendidoPorPromo,
+	type ValoresVenta
+} from './ventas';
 
 const datos: DatosCatalogo = JSON.parse(readFileSync('datos/catalogo-actual.json', 'utf8'));
 const HOY = '2026-12-15'; // martes
@@ -174,6 +180,53 @@ describe('resumen de ventas (RV-06)', () => {
 			ingresos: 0,
 			ultima: null
 		});
+	});
+});
+
+describe('descuento a mano en el resumen (RV-02, D-073)', () => {
+	it('se reparte entre las líneas: lo de cada parte no pasa de Vendido y cada venta cuadra al colón', () => {
+		const db = base();
+		const { id: tresPorDos } = db
+			.insert(promo)
+			.values({ nombre: 'Navidad', tipo: 'nxm', alcance: 'todo', cantidad: 3, paga: 2 })
+			.returning({ id: promo.id })
+			.get();
+		// MV-001 ₡3.500, MC-003 ₡4.000 y HT-127 ₡7.500: el 3×2 regala ₡3.500 y quedan ₡11.500; con ₡1.000 a
+		// mano se cobran ₡10.500, que no se reparten exactos (11.500 no divide a 1.000 × lo de cada línea)
+		const lineas = [1, 3, 127].map((n) => {
+			const p = buscarPorNumero(db, n)!;
+			const talla = Object.keys(p.tallas)[0] ?? '';
+			return { producto: p.id, talla, cantidad: 1, precio: String(p.precio), agotar: false };
+		});
+		const r = registrarVenta(
+			db,
+			{ lineas, fecha: HOY, pago: 'sinpe', clienta: '', descuento: '1000' },
+			HOY
+		);
+		if ('error' in r) throw new Error(r.error);
+		vender(db, 2, HOY); // MB-002 ₡3.500 sin descuento
+
+		const netos = lineasNetas(db, eq(venta.id, r.id));
+		expect(netos.map((l) => [l.referencia, l.pagado, l.neto])).toEqual([
+			['MV-001', 2684, 2451],
+			['MC-003', 3067, 2800],
+			['HT-127', 5749, 5249] // los 2 colones del redondeo, a los dos mayores restos
+		]);
+		expect(netos.reduce((s, l) => s + l.neto, 0)).toBe(10500);
+
+		const sin = lineasNetas(db, eq(venta.descuento, 0));
+		expect(sin.map((l) => [l.referencia, l.pagado, l.neto])).toEqual([['MB-002', 3500, 3500]]);
+
+		const res = resumenVentas(db, 'mes', HOY);
+		expect(res.ahora.total).toBe(14000);
+		expect(res.lados).toEqual({ mujer: 2451 + 2800 + 3500, hombre: 5249 });
+		expect(res.lados.mujer + res.lados.hombre).toBe(res.ahora.total);
+		for (const c of res.catalogos) expect(c.total).toBeLessThanOrEqual(res.ahora.total);
+		expect(res.catalogos.find((c) => c.nombre === 'Otoño / Invierno')!.total).toBe(
+			2451 + 2800 + 3500
+		);
+		expect(vendidoPorPromo(db).get(tresPorDos)).toBe(10500);
+		expect(ventasDePrenda(db, buscarPorNumero(db, 1)!.id).ingresos).toBe(2451);
 	});
 });
 

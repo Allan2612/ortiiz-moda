@@ -34,12 +34,12 @@
 		{
 			valor: 'agotados',
 			nombre: 'Solo agotados',
-			texto: 'Marca a mano qué tallas se agotaron.'
+			texto: 'Marque a mano qué tallas se agotaron.'
 		},
 		{
 			valor: 'cantidades',
 			nombre: 'Cantidades',
-			texto: 'Anota cuántas hay por talla. Al llegar a 0 se marca agotada.'
+			texto: 'Anote cuántas hay por talla. Al llegar a 0 se marca agotada.'
 		}
 	] as const;
 

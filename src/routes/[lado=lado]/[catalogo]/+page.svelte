@@ -46,13 +46,14 @@
 	<header class="portada" class:con-foto={conPortada}>
 		{#if conPortada}
 			<img
+				class="vuela-destino"
 				src="{PUBLIC_IMG_URL}/{c.portada}"
 				alt=""
 				fetchpriority="high"
 				onerror={() => (portadaRota = true)}
 			/>
 		{/if}
-		<div class="ov">
+		<div class="ov asoma">
 			<p class="eyebrow">Catálogo · {NOMBRE[data.lado]}</p>
 			<h1 class="ttl">{c.nombre}</h1>
 			<p class="small">{cuenta}</p>
@@ -208,7 +209,7 @@
 	/* Fijas bajo la barra de ubicación (52 px + zona segura) */
 	.pestanas {
 		position: sticky;
-		top: calc(52px + env(safe-area-inset-top));
+		top: calc(var(--alto-barra) + env(safe-area-inset-top));
 		z-index: 4;
 		display: flex;
 		gap: 4px;
@@ -231,8 +232,17 @@
 			500 14px/20px 'DM Sans',
 			sans-serif;
 		white-space: nowrap;
+		transition:
+			color var(--rapido),
+			border-color var(--rapido);
 	}
+	.pestanas a:hover {
+		border-bottom-color: var(--line);
+		color: var(--ink);
+	}
+	/* La pestaña elegida se desliza a la nueva al cambiar de catálogo (#166) */
 	.pestanas a.on {
+		view-transition-name: pestana;
 		border-bottom-color: var(--accent);
 		color: var(--ink);
 		font-weight: 600;

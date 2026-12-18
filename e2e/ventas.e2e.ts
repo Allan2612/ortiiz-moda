@@ -45,9 +45,14 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 	await buscar.fill('2');
 	await buscar.press('Enter');
 	await expect(page.getByText('MB-002', { exact: true })).toBeVisible();
+	// Con dos tallas y ninguna elegida, el botón dice por qué no se puede (#154)
+	const agregar = page.getByRole('button', { name: 'Agregar a la venta' });
+	await expect(agregar).toBeDisabled();
+	await expect(agregar).toHaveAccessibleDescription('Elija la talla');
 	await page.getByText('M', { exact: true }).click();
+	await expect(page.getByText('Elija la talla')).toBeHidden();
 	await page.getByRole('button', { name: 'Una más' }).click();
-	await page.getByRole('button', { name: 'Agregar a la venta' }).click();
+	await agregar.click();
 
 	const venta = page.getByRole('region', { name: 'En esta venta' });
 	await expect(venta).toContainText('Blusa a rayas · M × 2');
@@ -63,6 +68,12 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 	await expect(page.getByRole('region', { name: 'Lo más vendido' })).toContainText(
 		'MB-002 Blusa a rayas'
 	);
+	// "+ Venta" no tapa la barra de hoy, ni en un celular bajo con el aviso arriba (#153)
+	await page.setViewportSize({ width: 375, height: 568 });
+	const hoy = (await page.locator('.barras li').last().boundingBox())!;
+	const mas = (await page.getByRole('link', { name: 'Nueva venta' }).boundingBox())!;
+	expect(hoy.x + hoy.width <= mas.x || hoy.y + hoy.height <= mas.y).toBe(true);
+	await page.setViewportSize({ width: 375, height: 812 });
 
 	// Bajó la talla M
 	await page.goto(`${PANEL}/productos/2/existencias`);

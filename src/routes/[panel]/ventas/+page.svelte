@@ -193,7 +193,7 @@
 								class="barra"
 								class:cero={b.total === 0}
 								class:elegida={elegida === i}
-								style="height: {max ? Math.max((b.total / max) * 100, 2) : 2}%"
+								style="--alto: {max ? (b.total / max) * 100 : 0}%"
 								aria-label="{etiqueta(b.clave)}: {precio(b.total)}"
 								onmouseenter={() => (elegida = i)}
 								onfocus={() => (elegida = i)}
@@ -325,7 +325,9 @@
 			</ul>
 		</section>
 
-		<a class="fab" href="{panel}/ventas/nueva"><Icono nombre="mas" tamano={18} />Venta</a>
+		<a class="fab" href="{panel}/ventas/nueva" aria-label="Nueva venta">
+			<Icono nombre="mas" tamano={18} /><span>Venta</span>
+		</a>
 	{/if}
 </main>
 
@@ -436,7 +438,6 @@
 		list-style: none;
 		display: flex;
 		align-items: flex-end;
-		gap: 2px;
 		height: 120px;
 		border-bottom: 1px solid var(--line);
 	}
@@ -452,19 +453,29 @@
 		min-height: 120px;
 		border-bottom: 1px solid var(--line);
 	}
+	/* Se toca toda la columna, también en un día de ₡0 (#154); lo que se ve es la barra de abajo */
 	.barra {
+		position: relative;
 		width: 100%;
-		min-height: 2px;
+		height: 100%;
 		padding: 0;
 		border: 0;
-		border-radius: 4px 4px 0 0;
-		background: var(--accent);
+		background: none;
 		cursor: pointer;
 	}
-	.barra.cero {
+	.barra::before {
+		content: '';
+		position: absolute;
+		inset: auto 1px 0;
+		height: var(--alto);
+		min-height: 2px;
+		border-radius: 4px 4px 0 0;
+		background: var(--accent);
+	}
+	.barra.cero::before {
 		background: var(--line);
 	}
-	.barra.elegida {
+	.barra.elegida::before {
 		opacity: 0.7;
 	}
 	.barra:focus-visible {
@@ -558,6 +569,22 @@
 	.lista {
 		list-style: none;
 		border-top: 1px solid var(--line);
+	}
+
+	/* Hasta 1023 px "+ Venta" flota: es un círculo de 52 px y el gráfico le deja libre su franja a la
+	   derecha, así la barra de hoy nunca queda debajo, ni en un celular bajo ni con el aviso (#153) */
+	@media (max-width: 1023px) {
+		main > .fab {
+			width: 52px;
+			padding: 0;
+			justify-content: center;
+		}
+		main > .fab span {
+			display: none;
+		}
+		section.dias {
+			padding-right: calc(16px + 52px + 8px);
+		}
 	}
 
 	/* EP1 (≥ 1024 px): el resumen sin deslizar. Solo cambia la cuadrícula; el orden del DOM (y de lectura en el

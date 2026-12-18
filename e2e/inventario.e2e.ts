@@ -34,8 +34,9 @@ test('llegó mercadería y un ajuste: existencias, historial y "Quedan" en la ti
 	const hoja = page.getByRole('dialog', { name: 'Movimiento de inventario' });
 	await hoja.getByText('L', { exact: true }).click();
 	await hoja.getByLabel('Cantidad').fill('4');
-	await hoja.getByRole('button', { name: 'Guardar · L pasa de 0 a 4' }).click();
-	await expect(page.getByRole('status')).toHaveText('Talla L: pasó de 0 a 4.');
+	// L estaba sin contar: no "pasó de 0" (#154)
+	await hoja.getByRole('button', { name: 'Guardar · L queda en 4' }).click();
+	await expect(page.getByRole('status')).toHaveText('Talla L: ahora hay 4 (antes sin contar).');
 	await expect(hoja).toBeHidden();
 
 	// Ajuste: quitar una dañada

@@ -38,14 +38,18 @@ export function contrasenaInicial(db: Db, inicial: string | undefined): boolean 
 	return true;
 }
 
-/** Segundos que faltan para poder intentar de nuevo desde esa IP; 0 si puede intentar. */
-export function esperaPorIntentos(db: Db, ip: string, ahora = ahoraS()): number {
-	const fallos = db
+/** Los fallos de esa IP dentro de la ventana, del más viejo al más nuevo. */
+const fallosRecientes = (db: Db, ip: string, ahora: number) =>
+	db
 		.select({ momento: intentoLogin.momento })
 		.from(intentoLogin)
 		.where(and(eq(intentoLogin.ip, ip), gt(intentoLogin.momento, ahora - VENTANA_INTENTOS)))
 		.orderBy(intentoLogin.momento)
 		.all();
+
+/** Segundos que faltan para poder intentar de nuevo desde esa IP; 0 si puede intentar. */
+export function esperaPorIntentos(db: Db, ip: string, ahora = ahoraS()): number {
+	const fallos = fallosRecientes(db, ip, ahora);
 	if (fallos.length < MAX_INTENTOS) return 0;
 	// Se libera cuando el más viejo de los últimos 5 sale de la ventana
 	return fallos[fallos.length - MAX_INTENTOS].momento + VENTANA_INTENTOS - ahora;
@@ -54,7 +58,8 @@ export function esperaPorIntentos(db: Db, ip: string, ahora = ahoraS()): number 
 export type ResultadoEntrada =
 	| { ok: true; token: string }
 	| { ok: false; motivo: 'bloqueado'; espera: number }
-	| { ok: false; motivo: 'incorrecta' | 'sin-contrasena' };
+	| { ok: false; motivo: 'incorrecta'; quedan: number }
+	| { ok: false; motivo: 'sin-contrasena' };
 
 /** Revisa el límite y la contraseña, y abre la sesión. Devuelve el token para la cookie. */
 export function entrar(db: Db, contrasena: string, ip: string, ahora = ahoraS()): ResultadoEntrada {
@@ -66,7 +71,9 @@ export function entrar(db: Db, contrasena: string, ip: string, ahora = ahoraS())
 
 	if (!verificarContrasena(contrasena, guardado.valor)) {
 		db.insert(intentoLogin).values({ ip, momento: ahora }).run();
-		return { ok: false, motivo: 'incorrecta' };
+		// Con la misma cuenta que el bloqueo: al llegar a 0, el próximo intento ya espera
+		const quedan = MAX_INTENTOS - fallosRecientes(db, ip, ahora).length;
+		return { ok: false, motivo: 'incorrecta', quedan: Math.max(quedan, 0) };
 	}
 
 	// Limpia los fallos de esta IP, los vencidos de todas y las sesiones vencidas

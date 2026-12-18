@@ -5,6 +5,7 @@
 	import { page } from '$app/state';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import FilaVenta from '#lib/components/FilaVenta.svelte';
+	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import { nombreDia } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
@@ -56,6 +57,7 @@
 				espera = setTimeout(() => buscar(form), 250);
 			}}
 		/>
+		<BorrarBusqueda />
 	</form>
 
 	{#if data.dias.length === 0 && data.q}
