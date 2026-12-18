@@ -36,4 +36,10 @@
 	.salta {
 		animation: salto 400ms var(--curva);
 	}
+	/* Salta cuando la foto llega a la bolsa (absorber, #168), no al tocar el botón */
+	@media (prefers-reduced-motion: no-preference) {
+		.salta {
+			animation-delay: 630ms;
+		}
+	}
 </style>
