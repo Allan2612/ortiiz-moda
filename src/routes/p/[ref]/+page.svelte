@@ -42,12 +42,14 @@
 
 	// Con una sola talla (o color) disponible ya va elegida
 	const disponibles = $derived(p.tallas.filter((t) => !t.agotada));
-	let falta = $state('');
+	// Todo lo que falta elegir va en un solo aviso, que se acorta al ir eligiendo (#155)
+	let intento = $state(false);
 	let agregada = $state(false);
 	// Cuántas veces se agregó: el aviso vuelve a entrar y el botón confirma un momento (#146)
 	let veces = $state(0);
 	let confirmando = $state(false);
 	let espera: ReturnType<typeof setTimeout>;
+	let esperaAviso: ReturnType<typeof setTimeout>;
 	let talla = $state<string>();
 	let color = $state<string>();
 	$effect.pre(() => {
@@ -56,7 +58,7 @@
 		actual = 0;
 		agregada = false;
 		confirmando = false;
-		falta = '';
+		intento = false;
 	});
 	const quedan = $derived(p.tallas.find((t) => t.talla === talla)?.quedan ?? null);
 
@@ -69,18 +71,20 @@
 		selector?.scrollIntoView({ block: 'center' });
 	}
 
+	const sinColor = $derived(p.colores.length > 1 && !color);
+	const sinTalla = $derived(p.tallas.length > 0 && !talla);
+	const falta = $derived(
+		intento && (sinColor || sinTalla)
+			? `Elige ${[sinColor && 'un color', sinTalla && 'una talla'].filter(Boolean).join(' y ')}`
+			: ''
+	);
+
 	function alAgregar() {
-		if (p.tallas.length && !talla) {
-			falta = 'Elige una talla';
-			enfocar(selectorTalla, 'input:not(:disabled)');
-			return;
-		}
-		if (p.colores.length > 1 && !color) {
-			falta = 'Elige un color';
-			enfocar(selectorColor, 'input');
-			return;
-		}
-		falta = '';
+		intento = true;
+		// En el orden en que se ven: el color va antes que la talla
+		if (sinColor) return enfocar(selectorColor, 'input');
+		if (sinTalla) return enfocar(selectorTalla, 'input:not(:disabled)');
+		intento = false;
 		agregar({
 			ref: p.ref,
 			nombre: p.nombre,
@@ -96,6 +100,16 @@
 		confirmando = true;
 		clearTimeout(espera);
 		espera = setTimeout(() => (confirmando = false), 1600);
+		cerrarAviso();
+	}
+
+	// El aviso se va a los 3 s (#155); si el mouse o el foco están en su link, espera otros 3
+	function cerrarAviso() {
+		clearTimeout(esperaAviso);
+		esperaAviso = setTimeout(() => {
+			if (document.querySelector('.listo:is(:hover, :focus-within)')) cerrarAviso();
+			else agregada = false;
+		}, 3000);
 	}
 
 	// Como en la maqueta: la miga llega hasta el catálogo; el nombre de la prenda ya es el título
@@ -319,6 +333,9 @@
 		{#if agregada}
 			{#key veces}
 				<p class="listo small entra" role="status">
+					{#if p.fotos[0] && PUBLIC_IMG_URL}
+						<img src={img(p.fotos[0].mini)} alt="" width="32" height="40" />
+					{/if}
 					<Icono nombre="check" tamano={16} />
 					<span>Agregada a la bolsa.</span>
 					<a class="lnk ver" href="/bolsa">Ver bolsa <Icono nombre="flecha" tamano={14} /></a>
@@ -391,12 +408,13 @@
 		gap: 2px;
 		padding-top: 4px;
 	}
-	/* Punto chico a la vista, área de toque de 32 px */
+	/* Punto chico a la vista, área de toque de 44 px; con muchas fotos se angosta para caber (#155) */
 	.puntos button {
 		display: grid;
 		place-items: center;
-		width: 24px;
-		height: 32px;
+		flex: 0 1 44px;
+		min-width: 24px;
+		height: 44px;
 	}
 	.puntos button::before {
 		content: '';
@@ -483,7 +501,7 @@
 		margin-top: 4px;
 	}
 	.chips a {
-		padding: 9px 14px;
+		padding: 12px 14px; /* 44 px de alto */
 		border: 1px solid var(--line);
 		border-radius: 2px;
 		background: var(--surface);
@@ -555,6 +573,17 @@
 	.listo > :global(svg) {
 		color: var(--estado-ok);
 	}
+	/* La foto va en la burbuja que sale de la bolsa; aquí solo si con movimiento reducido no hay burbuja (#155) */
+	.listo img {
+		display: none;
+		border-radius: 2px;
+		object-fit: cover;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.listo img {
+			display: block;
+		}
+	}
 	.ver {
 		display: inline-flex;
 		align-items: center;
@@ -610,6 +639,21 @@
 		border-radius: 50%;
 		background: var(--surface);
 		color: var(--ink);
+	}
+	/* Celular bajito: la foto deja lugar al nombre, el precio y la barra en la primera vista, con los puntos encima (#155) */
+	@media (max-width: 767px) and (max-height: 700px) and (orientation: portrait) {
+		.galeria,
+		.sin-foto {
+			width: 100%;
+			max-height: calc(100svh - 240px);
+		}
+		.puntos {
+			position: absolute;
+			inset: auto 0 0;
+		}
+		.puntos button::before {
+			box-shadow: 0 0 0 2px var(--surface);
+		}
 	}
 	/* Computadora: galería a la izquierda (fija al bajar) y datos a la derecha */
 	@media (min-width: 1024px) {

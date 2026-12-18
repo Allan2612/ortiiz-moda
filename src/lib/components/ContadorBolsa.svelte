@@ -78,7 +78,7 @@
 		white-space: nowrap;
 		box-shadow: 0 8px 20px -8px var(--scrim);
 		transform-origin: calc(100% - 22px) 0;
-		animation: burbuja 2600ms var(--curva-entrada) forwards;
+		animation: burbuja 3000ms var(--curva-entrada) forwards;
 	}
 	.burbuja::before {
 		content: '';

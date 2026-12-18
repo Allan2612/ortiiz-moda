@@ -241,7 +241,7 @@
 									<div class="cantidad">
 										<button
 											type="button"
-											aria-label="Una menos"
+											aria-label="Una menos de {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
 											disabled={l.cantidad <= 1}
 											onclick={() => cambiar(i, l.cantidad - 1)}
 										>
@@ -259,7 +259,7 @@
 										{/key}
 										<button
 											type="button"
-											aria-label="Una más"
+											aria-label="Una más de {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
 											disabled={l.cantidad >= maximo}
 											onclick={() => cambiar(i, l.cantidad + 1)}
 										>
@@ -469,6 +469,11 @@
 		align-items: start;
 		justify-content: space-between;
 		gap: 8px;
+	}
+	/* 44 px para tocar sin mover lo de alrededor (#155) */
+	.fila1 > a {
+		margin: -11px 0;
+		padding: 11px 0;
 	}
 	.quitar {
 		display: grid;
