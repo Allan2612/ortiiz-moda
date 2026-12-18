@@ -91,8 +91,14 @@ export function revisar(lineas: Linea[], estado: Estado): Revision[] {
 	});
 }
 
-// agregadaEn: cuándo se agregó algo por última vez, para que el contador salte (#146)
-export const bolsa = $state({ lineas: [] as Linea[], lista: false, agregadaEn: 0 });
+// agregadaEn: cuándo se agregó algo por última vez, para que el contador salte (#146); fotoAgregada: la miniatura
+// de esa prenda, para el aviso que sale de la bolsa (#168)
+export const bolsa = $state({
+	lineas: [] as Linea[],
+	lista: false,
+	agregadaEn: 0,
+	fotoAgregada: null as string | null
+});
 
 /** Se llama una vez al abrir la página (en el layout), no al importar: así el HTML del servidor y el primer
  *  dibujo en el navegador coinciden. */
@@ -116,6 +122,7 @@ function guardar(lineas: Linea[]) {
 
 export function agregar(nueva: Omit<Linea, 'cantidad'>) {
 	guardar(sumar(bolsa.lineas, nueva));
+	bolsa.fotoAgregada = nueva.foto;
 	bolsa.agregadaEn = Date.now();
 }
 export const quitar = (i: number) => guardar(bolsa.lineas.filter((_, j) => j !== i));
