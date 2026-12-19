@@ -17,8 +17,16 @@
 	// Listas, resumen y la ficha de la prenda (fotos y datos lado a lado) llegan a 1040 px; lo demás
 	// (formularios y listas que se ordenan arrastrando), a 640
 	const LISTAS = ['/ventas', '/ventas/historial', '/productos', '/promos', '/productos/[numero]'];
-	// Formularios largos que desde 1440 px van en dos columnas (#135); los cortos siguen en 640
-	const MEDIANAS = ['/ajustes', '/catalogos', '/catalogos/[id]', '/ventas/nueva', '/promos/[id]'];
+	// Angostas hasta 1439 px que desde 1440 se reparten en columnas o tarjetas (D-086): unas a todo el ancho
+	// y los formularios de dos columnas a 1200. Los formularios cortos quedan en 720
+	const ANCHAS = [
+		'/ajustes',
+		'/catalogos',
+		'/catalogos/[id]',
+		'/catalogos/[id]/agregar',
+		'/productos/[numero]/existencias'
+	];
+	const MEDIANAS = ['/ajustes/tipos', '/ventas/nueva', '/promos/[id]'];
 
 	const ruta = $derived(page.route.id?.slice('/[panel]'.length) ?? '');
 	// Sin menú: la entrada y la hoja de etiquetas, que se imprime
@@ -46,6 +54,7 @@
 <div
 	class:columna={menu}
 	class:angosta={menu && !LISTAS.includes(ruta)}
+	class:ancha={menu && ANCHAS.includes(ruta)}
 	class:mediana={menu && MEDIANAS.includes(ruta)}
 >
 	{#if espacio}
@@ -94,19 +103,33 @@
 			padding-bottom: 32px;
 		}
 	}
-	/* Pantallas grandes (#135): listas hasta 1320 px y formularios largos hasta 1040, en dos columnas */
+	/* Pantallas grandes (D-086): el contenido se centra y llega a 1680 px, como la tienda */
 	@media (min-width: 1440px) {
 		.columna {
 			padding: 0 32px;
 		}
 		.columna > :global(*) {
-			max-width: 1320px;
+			max-width: 1680px;
+			margin-inline: auto;
 		}
 		.angosta > :global(*) {
-			max-width: 640px;
+			max-width: 720px;
 		}
 		.mediana > :global(*) {
-			max-width: 1040px;
+			max-width: 1200px;
+		}
+		.ancha > :global(*) {
+			max-width: 1680px;
+		}
+	}
+	/* En un monitor de 2560 px todo crece 25 %, también el menú (NavPanel): la letra de 14 px queda chica a esa
+	   distancia. Solo en pantalla: las etiquetas se imprimen a tamaño real */
+	@media screen and (min-width: 2200px) {
+		div {
+			zoom: 1.25;
+		}
+		div > :global(main) {
+			min-height: calc(100dvh / 1.25);
 		}
 	}
 </style>

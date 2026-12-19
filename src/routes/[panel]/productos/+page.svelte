@@ -1083,4 +1083,27 @@
 			display: none;
 		}
 	}
+	/* D-086: con más ancho, foto y letra más grandes */
+	@media (min-width: 1440px) {
+		.encabezados,
+		.lista {
+			grid-template-columns:
+				var(--marca,) [foto] 52px [ref] 72px [nombre] minmax(0, 3fr) [cats] minmax(0, 2fr)
+				[precio] 96px var(--exist,) [estado] minmax(120px, 1fr)
+				var(--fin, [visible] 64px [menu] 44px) [fin];
+			column-gap: 20px;
+		}
+		.datos img,
+		.sin-foto {
+			width: 52px;
+			height: 65px;
+		}
+		.ref,
+		.precio,
+		.disponible,
+		.meta > * {
+			font-size: 14px;
+			line-height: 20px;
+		}
+	}
 </style>

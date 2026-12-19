@@ -58,6 +58,47 @@ for (const ancho of [1280, 1024]) {
 	});
 }
 
+// D-086. De vuelta a 1280 px se arrastra al revés: prueba la lista y deja el orden como estaba
+test.describe('pantalla grande', () => {
+	test.use({ viewport: { width: 2560, height: 1300 }, hasTouch: false });
+
+	test('el panel llena el ancho, los catálogos son tarjetas y se ordenan arrastrando', async ({
+		page
+	}) => {
+		await entrar(page);
+		await page.goto(`${PANEL}/catalogos?lado=hombre`);
+		expect((await page.getByRole('main').boundingBox())!.width).toBeGreaterThan(2000);
+		// Nada se sale a lo ancho y la página crece con el menú, sin scroll de más
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(2560);
+
+		const nombres = page.locator('.lista .nombre');
+		const asa = page.locator('.lista .asa');
+		const orden = await nombres.allTextContents();
+		const centro = async (i: number) => {
+			const c = (await asa.nth(i).boundingBox())!;
+			return { x: c.x + c.width / 2, y: c.y + c.height / 2 };
+		};
+		expect((await centro(0)).y).toBe((await centro(2)).y);
+
+		const arrastrar = async (de: number, a: number) => {
+			const [desde, hasta] = [await centro(de), await centro(a)];
+			await page.mouse.move(desde.x, desde.y);
+			await page.mouse.down();
+			await page.mouse.move(hasta.x, hasta.y, { steps: 15 });
+			const guardado = page.waitForResponse((r) => r.url().includes('/ordenar'));
+			await page.mouse.up();
+			await guardado;
+			await page.reload();
+		};
+		await arrastrar(0, 2);
+		await expect(nombres).toHaveText([orden[1], orden[2], orden[0], ...orden.slice(3)]);
+
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await arrastrar(2, 0);
+		await expect(nombres).toHaveText(orden);
+	});
+});
+
 test('a 375 px: la barra va abajo en las secciones y no aparece al editar', async ({ page }) => {
 	await entrar(page);
 	const menu = page.getByRole('navigation', { name: 'Secciones del panel' });

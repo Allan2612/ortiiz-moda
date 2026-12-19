@@ -42,7 +42,9 @@
 	};
 
 	function conTeclado(e: KeyboardEvent, i: number) {
-		const j = e.key === 'ArrowUp' ? i - 1 : e.key === 'ArrowDown' ? i + 1 : -1;
+		const antes = e.key === 'ArrowUp' || e.key === 'ArrowLeft';
+		const despues = e.key === 'ArrowDown' || e.key === 'ArrowRight';
+		const j = antes ? i - 1 : despues ? i + 1 : -1;
 		if (j < 0 || j >= lista.length) return;
 		e.preventDefault();
 		moverEn(lista, i, j);
@@ -334,6 +336,67 @@
 	@media (min-width: 1024px) {
 		.icono {
 			display: none;
+		}
+	}
+	/* D-086: tarjetas con la portada, en el mismo orden en que se ven en la tienda */
+	@media (min-width: 1440px) {
+		.seg {
+			width: 420px;
+		}
+
+		.lista {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+			gap: 16px;
+			margin-top: 16px;
+			padding: 0 16px;
+			border-top: 0;
+		}
+		.lista .fila {
+			position: relative;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-content: start;
+			gap: 0;
+			padding: 0;
+			border: 1px solid var(--line);
+			border-radius: 2px;
+			background: var(--surface);
+		}
+		.lista .asa {
+			position: absolute;
+			top: 8px;
+			left: 8px;
+			z-index: 1;
+			border-radius: 2px;
+			background: var(--surface);
+			color: var(--ink);
+		}
+
+		.lista .datos {
+			grid-column: 1 / -1;
+			flex-direction: column;
+			align-items: stretch;
+			padding: 0;
+		}
+		.lista .mini {
+			width: 100%;
+			height: auto;
+			aspect-ratio: 4 / 5;
+			border-radius: 0;
+		}
+		.lista .sin-foto {
+			font-size: 56px;
+		}
+		.lista .texto {
+			padding: 0 12px;
+		}
+		.lista form {
+			padding: 4px 4px 4px 8px;
+		}
+		.lista .mas {
+			align-self: center;
+			margin-right: 4px;
 		}
 	}
 </style>

@@ -78,4 +78,11 @@
 		padding: 32px 16px 0;
 		text-align: center;
 	}
+	@media (min-width: 1024px) {
+		.btn {
+			width: 100%;
+			max-width: 420px;
+			margin-inline: auto;
+		}
+	}
 </style>

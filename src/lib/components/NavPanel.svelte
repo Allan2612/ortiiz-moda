@@ -143,4 +143,10 @@
 			background: var(--soft);
 		}
 	}
+	/* Crece con el contenido (D-086) */
+	@media screen and (min-width: 2200px) {
+		nav {
+			zoom: 1.25;
+		}
+	}
 </style>

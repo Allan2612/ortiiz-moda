@@ -801,4 +801,9 @@
 			top: 0;
 		}
 	}
+	@media (min-width: 1440px) {
+		.muestra {
+			width: 220px;
+		}
+	}
 </style>

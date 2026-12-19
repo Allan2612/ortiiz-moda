@@ -490,6 +490,7 @@
 	.top {
 		list-style: none;
 		display: grid;
+		grid-template-columns: minmax(0, 1fr); /* un nombre largo se corta, no ensancha la columna */
 	}
 	.top li {
 		display: flex;
@@ -640,6 +641,42 @@
 		.bloque,
 		.caja {
 			grid-column: span 3;
+		}
+	}
+	/* D-086: a la izquierda el gráfico y las listas; a la derecha, una columna con catálogo, pago y tallas. La
+	   última fila toma el alto que sobra, para que las cajas no se separen */
+	@media (min-width: 1440px) {
+		main:has(> .fab) {
+			grid-template-rows: repeat(8, auto) 1fr;
+			column-gap: 16px;
+		}
+		.bloque,
+		.caja {
+			grid-column: 10 / -1;
+			align-content: start;
+		}
+		section.dias {
+			grid-column: 1 / 10;
+		}
+		.barras,
+		.marco {
+			height: 260px;
+		}
+		.ultimas {
+			grid-area: 5 / 1 / 10 / 6;
+		}
+		section.mas-vendido {
+			grid-area: 5 / 6 / 10 / 10;
+		}
+		main:not(:has(> .mas-vendido)) > .ultimas {
+			grid-column: 1 / 10;
+		}
+		.valor {
+			font-size: 26px;
+			line-height: 32px;
+		}
+		.cifra {
+			padding: 14px 16px;
 		}
 	}
 </style>
