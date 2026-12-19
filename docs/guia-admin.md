@@ -61,7 +61,7 @@ Al cambiarla, el panel se cierra en los otros aparatos donde estuviera abierto. 
 ![Pantalla Nueva venta: el buscador, dos prendas en la venta (una con el precio cambiado a mano), el descuento, la clienta, el pago, la fecha y el botón Guardar venta con el total.](guia-admin/ventas-nueva.png)
 
 1. En **Ventas**, toque el botón redondo **+** (abajo a la derecha; en la computadora dice **+ Venta**, arriba).
-2. Escriba el número de la etiqueta (por ejemplo 21), o parte del nombre o de la referencia (**MV-021**). Con el número, toque **Enter** en el teclado y la prenda queda elegida; si no, toque la prenda en la lista.
+2. Escriba el número de la etiqueta (por ejemplo 21), la referencia (**MV-021**) o lo que recuerde de la prenda (**vestido rojo**). Con el número, toque **Enter** en el teclado y la prenda queda elegida; si no, toque la prenda en la lista. Si hay más, toque **Ver más prendas**. Si no sabe cómo se llama, toque **Ver todas las prendas**.
 3. Elija la **Talla** y la **Cantidad** con **−** y **+**. Mientras falte la talla, **Agregar a la venta** no se puede tocar y al lado dice **Elija la talla**.
 4. El **Precio** sale solo, con la promo vigente. Si cobró otro precio, cámbielo.
 5. Toque **Agregar a la venta**. Para otra prenda en la misma venta, repita desde el paso 2.
@@ -126,7 +126,7 @@ Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el pa
 
 ### Buscar y filtrar
 
-- Escriba en el cuadro el nombre o el número de la prenda. Con `130` aparece **MV-130**.
+- Escriba en el cuadro el número o lo que recuerde de la prenda: qué es, el color o la tela, en cualquier orden. Con `130` aparece **MV-130**; con `vestido rojo`, los vestidos rojos. Da igual si escribe `vestidos` o `vestido`, con tildes o sin ellas.
 - Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas** u **Ocultos**. Cada uno dice cuántas prendas tiene.
 - La lista se ve de a partes: al final, toque **Ver más prendas** para seguir. La búsqueda y los filtros buscan en todas, no solo en las que se ven.
 
@@ -277,8 +277,10 @@ Cada catálogo es una colección que se ve en la tienda, como "Navidad". Están 
 **Agregar prendas**
 
 1. Abra el catálogo y toque **Agregar prendas**, abajo en la lista.
-2. Marque las que quiera (puede buscar por nombre o referencia).
+2. Marque las que quiera (puede buscarlas igual que en Productos).
 3. Toque el botón de abajo (**Agregar 3 prendas al final**, por ejemplo). Entran al final del catálogo.
+
+**Buscar dentro del catálogo**: si tiene más de 24 prendas, arriba de la lista sale un buscador. Mientras busca, la prenda se mueve con la flecha ⌄, no arrastrando.
 
 **Quitar una prenda**: toque la flecha ⌄ de la fila y **Quitar del catálogo**. La prenda no se borra, solo sale de ese catálogo.
 

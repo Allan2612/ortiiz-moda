@@ -19,7 +19,7 @@
 		name="q"
 		value={valor}
 		maxlength="60"
-		placeholder="Buscar por nombre o número"
+		placeholder="Buscar: vestido rojo, 130…"
 		autocomplete="off"
 	/>
 	<button class="icono" aria-label="Buscar"><Icono nombre="buscar" tamano={18} /></button>

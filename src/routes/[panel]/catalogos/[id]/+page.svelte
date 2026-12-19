@@ -10,6 +10,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
@@ -18,6 +19,7 @@
 	import { hornear, subirFoto, subirPar } from '#lib/imagen.ts';
 	import { arrastrar, moverEn } from '#lib/ordenar.ts';
 	import { precio } from '#lib/precio.ts';
+	import { POR_PAGINA } from '#lib/tienda.ts';
 
 	let { data, form } = $props();
 
@@ -46,7 +48,7 @@
 	const fondo = $derived(
 		vista || (portada && PUBLIC_IMG_URL ? `${PUBLIC_IMG_URL}/${portada}` : '')
 	);
-	const bloqueado = $derived(!data.nuevo && data.prendas.length > 0);
+	const bloqueado = $derived(!data.nuevo && data.total > 0);
 
 	// Prendas: copia local para reordenar al instante; se vuelve a tomar del servidor cuando cambia
 	// svelte-ignore state_referenced_locally
@@ -60,7 +62,17 @@
 	const aqui = $derived(`${panel}/catalogos/${page.params.id}`);
 	// Sin JavaScript, las acciones vuelven con las mismas prendas a la vista
 	const ver = $derived(page.url.searchParams.get('ver'));
-	const accion = (nombre: string) => `?${ver ? `ver=${encodeURIComponent(ver)}&` : ''}/${nombre}`;
+	const accion = (nombre: string) =>
+		`?${ver ? `ver=${encodeURIComponent(ver)}&` : ''}${data.q ? `q=${encodeURIComponent(data.q)}&` : ''}/${nombre}`;
+	// Sin volver arriba ni perder lo escrito en el formulario de arriba
+	let esperaBusca: ReturnType<typeof setTimeout>;
+	function buscar(q: string) {
+		clearTimeout(esperaBusca);
+		goto(`${aqui}${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`, {
+			replace: true,
+			reset: false
+		});
+	}
 	// "Se agregaron N" vale hasta el primer cambio en la página: ahí sale de la URL y deja de verse
 	let cambio = $state(false);
 	function olvidarAviso() {
@@ -386,13 +398,48 @@
 				<h2 id="prendas-titulo" class="t3" tabindex="-1">
 					Prendas · <span class="num">{data.total}</span>
 				</h2>
-				{#if lista.length > 1}<span class="small muted">Arrastre ⠿ para ordenar</span>{/if}
+				{#if lista.length > 1 && !data.q}<span class="small muted">
+						Arrastre ⠿ para ordenar
+					</span>{/if}
 			</div>
 			<p class="aviso small" class:error={!!form?.error} role="status">
 				{form?.error ?? (anuncio || form?.aviso || aviso)}
 			</p>
 
-			{#if lista.length === 0}
+			{#if data.total > POR_PAGINA}
+				<form
+					class="busca"
+					role="search"
+					action="{aqui}#prendas"
+					onsubmit={(ev) => {
+						ev.preventDefault();
+						buscar(new FormData(ev.currentTarget).get('q') as string);
+					}}
+				>
+					<Icono nombre="buscar" tamano={18} />
+					<label class="solo-lectores" for="q">Buscar en este catálogo</label>
+					<input
+						id="q"
+						name="q"
+						type="search"
+						value={data.q}
+						placeholder="Ej.: vestido rojo o MV-130"
+						autocomplete="off"
+						oninput={(ev) => {
+							const q = ev.currentTarget.value;
+							clearTimeout(esperaBusca);
+							esperaBusca = setTimeout(() => buscar(q), 250);
+						}}
+					/>
+					<BorrarBusqueda />
+				</form>
+			{/if}
+			{#if data.q && !lista.length}
+				<p class="small">
+					No hay prendas con "{data.q}" en este catálogo.
+					<a class="lnk" href="{aqui}#prendas">Borrar la búsqueda</a>
+				</p>
+			{:else if lista.length === 0}
 				<EstadoVacio
 					compacto
 					icono="percha"
@@ -407,16 +454,19 @@
 			<ul class="lista" bind:this={ul}>
 				{#each lista as p, i (p.id)}
 					<li class="fila" class:oculta={!p.visible}>
-						<button
-							type="button"
-							class="asa"
-							aria-label="Mover {p.nombre}, lugar {i +
-								1} de {data.total}. Use las flechas arriba y abajo."
-							onpointerdown={(ev) => conDedo(ev, i)}
-							onkeydown={(ev) => conTeclado(ev, i)}
-						>
-							<Icono nombre="arrastrar" tamano={18} />
-						</button>
+						<!-- Buscando, las filas no van seguidas: se mueven con el menú, no arrastrando -->
+						{#if !data.q}
+							<button
+								type="button"
+								class="asa"
+								aria-label="Mover {p.nombre}, lugar {i +
+									1} de {data.total}. Use las flechas arriba y abajo."
+								onpointerdown={(ev) => conDedo(ev, i)}
+								onkeydown={(ev) => conTeclado(ev, i)}
+							>
+								<Icono nombre="arrastrar" tamano={18} />
+							</button>
+						{/if}
 						{#if p.mini && PUBLIC_IMG_URL}
 							<img class="mini" src="{PUBLIC_IMG_URL}/{p.mini}" alt="" loading="lazy" />
 						{:else}
@@ -435,7 +485,7 @@
 								<Icono nombre="abajo" tamano={18} />
 							</summary>
 							<div class="menu">
-								{#each [['arriba', 'Subir', i === 0], ['abajo', 'Bajar', i === data.total - 1], ['inicio', 'Al principio', i === 0], ['fin', 'Al final', i === data.total - 1]] as const as [paso, texto, borde] (paso)}
+								{#each [['arriba', 'Subir', p.lugar === 0], ['abajo', 'Bajar', p.lugar === data.total - 1], ['inicio', 'Al principio', p.lugar === 0], ['fin', 'Al final', p.lugar === data.total - 1]] as const as [paso, texto, borde] (paso)}
 									<form method="POST" action={accion('mover')} use:enhance={sinMoverFoco}>
 										<input type="hidden" name="producto" value={p.id} />
 										<input type="hidden" name="paso" value={paso} />
@@ -454,8 +504,9 @@
 			</ul>
 			<VerMas
 				mostradas={lista.length}
-				total={data.total}
-				enlace={(n) => `${aqui}?ver=${n}#prendas`}
+				total={data.encontradas}
+				enlace={(n) =>
+					`${aqui}?${data.q ? `q=${encodeURIComponent(data.q)}&` : ''}ver=${n}#prendas`}
 			/>
 
 			<form
@@ -499,6 +550,30 @@
 			padding-bottom: 280px;
 		}
 	}
+	.busca {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin: 0 16px;
+		padding: 0 14px;
+		border: 1px solid var(--muted);
+		border-radius: 2px;
+		color: var(--muted);
+	}
+	.busca:focus-within {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+	}
+	.busca input {
+		flex: 1;
+		min-width: 0;
+		height: 46px;
+		border: 0;
+		outline: 0;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+	}
 	.prendas .titulo,
 	.prendas > p {
 		padding: 0 16px;
@@ -517,6 +592,12 @@
 		gap: 8px;
 		padding: 8px 4px 8px 0;
 		border-bottom: 1px solid var(--line);
+	}
+	/* Buscando no hay manija: la foto va al margen de la página. Las tarjetas no lo llevan */
+	@media (max-width: 1439.98px) {
+		.mini:first-child {
+			margin-left: 16px;
+		}
 	}
 	.asa {
 		display: grid;

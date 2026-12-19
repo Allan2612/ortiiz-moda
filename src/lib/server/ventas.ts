@@ -3,7 +3,7 @@
 import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { diaCR } from '../estado.ts';
 import { cambiarExistencia } from '../inventario.ts';
-import { normal } from '../producto.ts';
+import { contiene } from '../producto.ts';
 import { vigente } from '../promos.ts';
 import { referencia } from '../referencia.ts';
 import {
@@ -284,19 +284,17 @@ export function historialVentas(db: Db, q = '', limite = 100) {
 		if (igual) igual.cantidad += f.cantidad;
 		else porVenta.set(f.ventaId, [...suyas, { ...f }]);
 	}
-	const buscado = normal(q.trim());
 	const ventas = db
 		.select()
 		.from(venta)
 		.orderBy(desc(venta.fecha), desc(venta.id))
 		.all()
 		.filter((v) => {
-			if (!buscado) return true;
 			const textos = [
 				v.clienta ?? '',
 				...(porVenta.get(v.id) ?? []).flatMap((f) => [f.nombre, f.referencia])
 			];
-			return textos.some((t) => normal(t).includes(buscado));
+			return contiene(textos.join(' '), q);
 		});
 
 	const dias: { fecha: string; total: number; ventas: FilaHistorial[] }[] = [];
