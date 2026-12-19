@@ -244,7 +244,25 @@ Hecho en la tienda (2026-12-14): contenido hasta 1200 px centrado con el fondo d
 
 Hecho en el panel (2026-12-15, D-061, D-062 y D-063; #113 completo): desde 1024 px, menú lateral de 232 px con la marca arriba y la sección actual en `soft`, en todas las pantallas menos la entrada y la hoja de etiquetas. El contenido va a su derecha, alineado a la izquierda: listas y resumen hasta 1040 px; formularios, Catálogos y las prendas de un catálogo (se ordenan arrastrando) hasta 640 px. El botón de crear (`.fab`) pasa junto al título y las acciones de `BarraInferior` van al final del formulario. De 768 a 1023 px la barra sigue abajo y Productos, Promos e Historial van a dos columnas. A 375 px no cambia nada. Abajo del menú, "Ver la tienda" (pestaña nueva) y "Cerrar sesión"; en el celular siguen en las cabezas y en Ajustes. Sin barra ni botón flotante, desde 1024 px el layout quita el relleno de abajo de las páginas (D-062). EP1 y EP3 (D-062): el resumen de Ventas va en una cuadrícula de 12 columnas, solo con CSS (el orden del DOM no cambia): título, periodo y "+ Venta" en una fila; las 4 cifras en otra; el gráfico a todo el ancho y de 180 px; "Últimas ventas" (filas `FilaVenta`, no la tabla de la maqueta) a la izquierda y "Lo más vendido" a la derecha; regalo, catálogo, pago y tallas por acabarse llenan lo que quede, de 2 en 2 hasta 1279 px y de 4 en 4 desde 1280. Sin ventas en el periodo, el marco del gráfico sigue igual y las cajas ocupan el lugar de "Lo más vendido". Editar y crear producto llegan a 1040 px: fotos a la izquierda (cuadrícula de 3, se quedan a la vista al bajar) y datos a la derecha; la cabeza no se mueve y lleva el nombre de la prenda y "Guardar cambios" o "Crear producto" (el mismo formulario, con el mismo aviso de espera); la barra de abajo se oculta. Se pueden soltar varias fotos sobre la zona: siguen el camino de "Agregar fotos" y la zona dice "Arrastre fotos aquí o elija varias". EP2 (D-063): desde 1024 px Productos es una tabla con foto de 40 × 50, ref., nombre, catálogos, precio, existencias (solo con "Cantidades"; las − / + se abren encima, como el menú de la fila), estado ("Disponible" o la etiqueta de siempre) y visible; a 1024 px el nombre y los catálogos usan hasta dos renglones. En modo Etiquetas, la barra va arriba de la tabla en `surface` con borde `line`: "N seleccionadas", Cancelar, Imprimir etiquetas (la única en `accent`), el catálogo, Agregar a catálogo y Ocultar; en la maqueta la barra es `accent`, pero así el botón principal sigue siendo uno.
 
-Panel en pantallas grandes (#135, D-068): desde 1440 px las listas y el resumen llegan a 1320 px; Ajustes, Catálogos, editar catálogo, nueva venta y editar promo, a 1040 px y en dos columnas (Ajustes: datos a la izquierda, espacio y cuenta a la derecha; catálogo: portada y datos; venta: buscar y la venta, que no se mueve al bajar; promo: datos y vista previa, que no se mueve). Los formularios cortos siguen en 640. Solo CSS: el orden del DOM y el celular no cambian.
+Panel en pantallas grandes (#200, D-086): desde 1440 px el contenido va centrado en el espacio a la derecha del menú. Solo CSS: el orden del DOM, el celular y 1280 px no cambian.
+
+| Pantalla | Desde 1440 px | Desde 1800 px |
+|---|---|---|
+| Ventas | Gráfico de 260 px y listas a la izquierda; a la derecha, catálogo, pago y tallas por acabarse | |
+| Historial | Un día por bloque, en 2 columnas | 3 columnas |
+| Nueva venta | Buscar a la izquierda; la venta en su recuadro, a la vista al bajar (hasta 1200 px) | |
+| Productos | La tabla con fotos de 52 × 65 y letra de 14 px | |
+| Editar producto | Fotos y datos | Fotos, datos, y tallas, estado y catálogos en una tercera columna |
+| Existencias | Existencias y movimientos lado a lado | |
+| Catálogos | Tarjetas con la portada 4:5, el ⠿ sobre la foto y abajo el interruptor y el menú | |
+| Editar catálogo | Portada, datos y "Guardar" a la izquierda (400 px); las prendas en tarjetas a la derecha | |
+| Agregar prendas | Casillas en columnas de 320 px o más, "Agregar" a la vista al bajar | |
+| Promos | Tarjetas de 400 px o más; al editar, la tarjeta de muestra mide 220 px | |
+| Ajustes | Formulario a la izquierda; fotos de Inicio, espacio y cuenta a la derecha | Tres columnas |
+| Tipos de prenda | 3 columnas (hasta 1200 px) | |
+| Detalle de venta y contraseña | 720 px, centrados | |
+
+Desde 2200 px todo el panel crece 25 %. La hoja de etiquetas, desde 1024 px, pone las cantidades a la izquierda y la hoja (hasta 720 px) a la derecha.
 
 Reglas que no cambian: los mismos colores en toda la tienda (D-070), botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
 
