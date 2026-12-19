@@ -257,7 +257,9 @@ describe('Todo', () => {
 		const cafe = todo(db, { q: 'CAFE', ver: 1000 });
 		expect(cafe.q).toBe('CAFE');
 		expect(cafe.total).toBeGreaterThan(0);
-		expect(cafe.prendas.every((p) => /caf[eé]/i.test(p.nombre))).toBe(true);
+		expect(cafe.prendas.some((p) => /caf[eé]/i.test(p.nombre))).toBe(true);
+		// También por palabras sueltas, con el color aunque no esté en el nombre (#212)
+		expect(todo(db, { q: 'camiseta negra' }).prendas.map((p) => p.ref)).toContain('HT-145');
 		expect(todo(db, { q: 'MV-001', lado: 'hombre' }).total).toBe(0);
 		expect(todo(db, { q: 'zzz-no-existe' })).toMatchObject({ total: 0, prendas: [] });
 		expect(todo(db, { q: '   ' }).total).toBe(prendasVisibles(db));

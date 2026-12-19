@@ -49,7 +49,7 @@
 			name="q"
 			type="search"
 			value={data.q}
-			placeholder="Buscar por clienta o prenda"
+			placeholder="Ej.: Ana o vestido rojo"
 			autocomplete="off"
 			oninput={(e) => {
 				const form = e.currentTarget.form!;

@@ -3,7 +3,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { agregarPrendas, prendasParaAgregar, valoresDeCatalogo } from '#lib/server/catalogos.ts';
 import { base } from '#lib/server/db/index.ts';
-import { coincide } from '#lib/producto.ts';
+import { buscar } from '#lib/producto.ts';
 import { hasta } from '#lib/tienda.ts';
 
 function catalogoDe(param: string) {
@@ -20,7 +20,7 @@ export function load({ params, url }) {
 	const { id, valores } = catalogoDe(params.id);
 	const q = url.searchParams.get('q') ?? '';
 	const todas = prendasParaAgregar(base(), id);
-	const lista = todas.filter((p) => coincide(p, q));
+	const lista = buscar(todas, q);
 	return {
 		nombre: valores.nombre,
 		lado: valores.lado,

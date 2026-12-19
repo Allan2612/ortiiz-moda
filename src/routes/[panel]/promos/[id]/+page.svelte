@@ -1,6 +1,8 @@
 <!-- A15 · Promo, crear o editar (RP-01, RP-02, RP-04). Los campos de cada tipo y del alcance se muestran
      con CSS según lo elegido, así que todo funciona sin JavaScript. La vista previa usa el mismo cálculo que
-     la bolsa (lib/promos.ts): con JavaScript cambia al escribir; sin él, al guardar. -->
+     la bolsa (lib/promos.ts): con JavaScript cambia al escribir; sin él, al guardar.
+     Una promo nueva va por pasos en la misma pantalla (#210, D-088): "Siguiente" revisa lo abierto y abre el
+     paso de abajo. Al editar, o sin JavaScript, están todos abiertos. -->
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -10,8 +12,10 @@
 	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 	import { precio as formato } from '#lib/precio.ts';
-	import { coincide } from '#lib/producto.ts';
+	import { buscar } from '#lib/producto.ts';
+	import { POR_PAGINA } from '#lib/tienda.ts';
 	import {
 		calcular,
 		numerosDe,
@@ -24,7 +28,9 @@
 	let { data, form } = $props();
 
 	const panel = $derived(`/${page.params.panel}`);
-	const e: ErroresPromo = $derived(form?.errores ?? {});
+	// Los que encuentra "Siguiente" antes de mandar nada; al final manda el servidor
+	let alAvanzar = $state<ErroresPromo>({});
+	const e: ErroresPromo = $derived({ ...form?.errores, ...alAvanzar });
 	const ayuda = (campo: keyof ErroresPromo) => (e[campo] ? `${campo}-error` : undefined);
 
 	// Los campos viven en estado propio para la vista previa. Sin JavaScript, tras un error vuelven del
@@ -45,16 +51,86 @@
 		(a, b) => Number(inicial.prendas.includes(b.id)) - Number(inicial.prendas.includes(a.id))
 	);
 
+	// De a 24, como las demás listas (#112). Todas siguen en el formulario: las que no tocan se esconden.
+	let mostrar = $state('todas');
+	let ver = $state(POR_PAGINA);
+	const encontradas = $derived(
+		buscar(
+			prendas.filter(
+				(p) =>
+					mostrar === 'todas' ||
+					(mostrar === 'elegidas' ? v.prendas.includes(p.id) : p.lado === mostrar)
+			),
+			q
+		)
+	);
+	const aLaVista = $derived(new Set(encontradas.slice(0, ver).map((p) => p.id)));
+
+	const PASOS: { boton: string; campos: (keyof ErroresPromo)[] }[] = [
+		{ boton: 'tipo', campos: [] },
+		{
+			boton: 'los números',
+			campos: [
+				'rebajaPrecio',
+				'rebajaPorcentaje',
+				'nxmLleva',
+				'nxmPaga',
+				'comboLleva',
+				'comboPrecio',
+				'regaloCantidad',
+				'regaloTexto'
+			]
+		},
+		{ boton: 'a qué aplica', campos: ['prendas', 'catalogos'] },
+		{ boton: 'las fechas', campos: ['desde', 'hasta'] },
+		{ boton: 'nombre y revisar', campos: ['nombre'] }
+	];
+	// svelte-ignore state_referenced_locally
+	let paso = $state(data.nueva && !form ? 1 : PASOS.length);
+	const porPasos = $derived(conJs && paso < PASOS.length);
+	const abierto = (n: number) => !conJs || n <= paso;
+	const hecho = (n: number) => conJs && data.nueva && !form && n < paso;
+
+	const irAlError = () =>
+		document.querySelector<HTMLElement>('[aria-invalid="true"], p.error[tabindex]')?.focus();
+
+	async function avanzar() {
+		// También los pasos de arriba: pudo volver a cambiar el tipo
+		const todos = validarPromo(v);
+		const aqui = PASOS.slice(0, paso)
+			.flatMap((p) => p.campos)
+			.filter((c) => todos[c]);
+		alAvanzar = Object.fromEntries(aqui.map((c) => [c, todos[c]]));
+		if (!aqui.length) paso++;
+		await tick();
+		if (aqui.length) return irAlError();
+		const titulo = document.getElementById(`paso-${paso}`);
+		titulo?.focus({ preventScroll: true });
+		const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		titulo?.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth' });
+	}
+
 	const TIPOS = [
-		{ valor: 'rebaja', nombre: 'Rebaja', ayuda: 'Precio nuevo o %' },
-		{ valor: 'nxm', nombre: 'Lleva y paga', ayuda: '3×2, 2×1…' },
-		{ valor: 'combo', nombre: 'Combo', ayuda: '2 por ₡11.000' },
-		{ valor: 'regalo', nombre: 'Regalo', ayuda: 'Solo un aviso' }
+		{ valor: 'rebaja', nombre: 'Rebaja', ayuda: 'Precio nuevo o %', ejemplo: '20 % en blusas' },
+		{ valor: 'nxm', nombre: 'Lleva y paga', ayuda: '3×2, 2×1…', ejemplo: '3×2 en blusas' },
+		{
+			valor: 'combo',
+			nombre: 'Combo',
+			ayuda: '2 por ₡11.000',
+			ejemplo: '2 camisetas por ₡11.000'
+		},
+		{ valor: 'regalo', nombre: 'Regalo', ayuda: 'Solo un aviso', ejemplo: 'Tatuaje de regalo' }
 	] as const;
 	const ALCANCES = [
 		{ valor: 'prendas', nombre: 'Prendas' },
 		{ valor: 'catalogos', nombre: 'Catálogos' },
 		{ valor: 'todo', nombre: 'Todo' }
+	] as const;
+	const MOSTRAR = [
+		{ valor: 'todas', nombre: 'Todas' },
+		{ valor: 'mujer', nombre: 'Mujer' },
+		{ valor: 'hombre', nombre: 'Hombre' },
+		{ valor: 'elegidas', nombre: 'Elegidas' }
 	] as const;
 	const LADOS = [
 		{ lado: 'mujer', nombre: 'Mujer' },
@@ -128,331 +204,409 @@
 		<h1 class="fuerte">{data.nueva ? 'Nueva promo' : 'Editar promo'}</h1>
 	</header>
 
+	{#snippet titulo(n: number, texto: string)}
+		<h2 id="paso-{n}" class="t3 paso-titulo" tabindex="-1">
+			<span class="num marca" class:hecho={hecho(n)} aria-hidden="true">
+				{#if hecho(n)}<Icono nombre="check" tamano={16} />{:else}{n}{/if}
+			</span>
+			{texto}
+		</h2>
+	{/snippet}
+
 	<form
 		method="POST"
 		novalidate
-		use:enhance={() => {
+		use:enhance={({ cancel }) => {
+			if (porPasos) {
+				cancel();
+				avanzar();
+				return;
+			}
+			alAvanzar = {};
 			enviando = true;
 			return async ({ update }) => {
 				await update({ reset: false });
 				enviando = false;
 				await tick();
-				document.querySelector<HTMLElement>('[aria-invalid="true"], p.error[tabindex]')?.focus();
+				irAlError();
 			};
 		}}
 	>
 		{#if e.general}<p class="error general" role="alert">{e.general}</p>{/if}
 
-		<section class="grupo">
-			<div class="campo">
-				<label for="nombre">Nombre</label>
-				<input
-					id="nombre"
-					name="nombre"
-					class="entrada"
-					bind:value={v.nombre}
-					maxlength="60"
-					autocomplete="off"
-					placeholder="3×2 en blusas"
-					aria-invalid={!!e.nombre}
-					aria-describedby={ayuda('nombre')}
-				/>
-				{#if e.nombre}<p id="nombre-error" class="error">{e.nombre}</p>{/if}
-			</div>
-		</section>
-
-		<section class="grupo">
-			<fieldset>
-				<legend class="t3">Tipo</legend>
-				<div class="tipos">
-					{#each TIPOS as t (t.valor)}
-						<label class="tipo">
-							<input type="radio" name="tipo" value={t.valor} bind:group={v.tipo} />
-							<span>
-								<span class="fuerte">{t.nombre}</span>
-								<span class="small muted">{t.ayuda}</span>
-							</span>
-						</label>
-					{/each}
-				</div>
-			</fieldset>
-
-			<div class="si-rebaja dos">
-				<div class="campo">
-					<label for="rebajaPrecio">Precio nuevo</label>
-					<div class="con-signo">
-						<span aria-hidden="true">₡</span>
-						<input
-							id="rebajaPrecio"
-							name="rebajaPrecio"
-							class="entrada"
-							inputmode="numeric"
-							maxlength="12"
-							autocomplete="off"
-							bind:value={v.rebajaPrecio}
-							aria-invalid={!!e.rebajaPrecio}
-							aria-describedby={e.rebajaPrecio ? 'rebajaPrecio-error' : 'rebaja-ayuda'}
-						/>
-					</div>
-					{#if e.rebajaPrecio}<p id="rebajaPrecio-error" class="error">{e.rebajaPrecio}</p>{/if}
-				</div>
-				<div class="campo">
-					<label for="rebajaPorcentaje">o porcentaje</label>
-					<div class="con-signo despues">
-						<input
-							id="rebajaPorcentaje"
-							name="rebajaPorcentaje"
-							class="entrada"
-							inputmode="numeric"
-							maxlength="4"
-							autocomplete="off"
-							bind:value={v.rebajaPorcentaje}
-							aria-invalid={!!e.rebajaPorcentaje}
-							aria-describedby={e.rebajaPorcentaje ? 'rebajaPorcentaje-error' : 'rebaja-ayuda'}
-						/>
-						<span aria-hidden="true">%</span>
-					</div>
-					{#if e.rebajaPorcentaje}
-						<p id="rebajaPorcentaje-error" class="error">{e.rebajaPorcentaje}</p>
-					{/if}
-				</div>
-				<p id="rebaja-ayuda" class="small muted ancho">Escriba uno de los dos, no ambos.</p>
-			</div>
-
-			<div class="si-nxm dos">
-				<div class="campo">
-					<label for="nxmLleva">Lleva</label>
-					<input
-						id="nxmLleva"
-						name="nxmLleva"
-						class="entrada"
-						inputmode="numeric"
-						maxlength="2"
-						autocomplete="off"
-						bind:value={v.nxmLleva}
-						aria-invalid={!!e.nxmLleva}
-						aria-describedby={e.nxmLleva ? 'nxmLleva-error' : 'nxm-ayuda'}
-					/>
-					{#if e.nxmLleva}<p id="nxmLleva-error" class="error">{e.nxmLleva}</p>{/if}
-				</div>
-				<div class="campo">
-					<label for="nxmPaga">Paga</label>
-					<input
-						id="nxmPaga"
-						name="nxmPaga"
-						class="entrada"
-						inputmode="numeric"
-						maxlength="2"
-						autocomplete="off"
-						bind:value={v.nxmPaga}
-						aria-invalid={!!e.nxmPaga}
-						aria-describedby={e.nxmPaga ? 'nxmPaga-error' : 'nxm-ayuda'}
-					/>
-					{#if e.nxmPaga}<p id="nxmPaga-error" class="error">{e.nxmPaga}</p>{/if}
-				</div>
-				<p id="nxm-ayuda" class="small muted ancho">
-					{#if completa && v.tipo === 'nxm'}
-						Se {regaladas === 1 ? 'regala la más barata' : `regalan las ${regaladas} más baratas`} de
-						cada {promo.cantidad}.
-					{:else}
-						Paga menos de las que lleva: se regalan las más baratas.
-					{/if}
-				</p>
-			</div>
-
-			<div class="si-combo dos">
-				<div class="campo">
-					<label for="comboLleva">Prendas</label>
-					<input
-						id="comboLleva"
-						name="comboLleva"
-						class="entrada"
-						inputmode="numeric"
-						maxlength="2"
-						autocomplete="off"
-						bind:value={v.comboLleva}
-						aria-invalid={!!e.comboLleva}
-						aria-describedby={e.comboLleva ? 'comboLleva-error' : 'combo-ayuda'}
-					/>
-					{#if e.comboLleva}<p id="comboLleva-error" class="error">{e.comboLleva}</p>{/if}
-				</div>
-				<div class="campo">
-					<label for="comboPrecio">Por</label>
-					<div class="con-signo">
-						<span aria-hidden="true">₡</span>
-						<input
-							id="comboPrecio"
-							name="comboPrecio"
-							class="entrada"
-							inputmode="numeric"
-							maxlength="12"
-							autocomplete="off"
-							bind:value={v.comboPrecio}
-							aria-invalid={!!e.comboPrecio}
-							aria-describedby={e.comboPrecio ? 'comboPrecio-error' : 'combo-ayuda'}
-						/>
-					</div>
-					{#if e.comboPrecio}<p id="comboPrecio-error" class="error">{e.comboPrecio}</p>{/if}
-				</div>
-				<p id="combo-ayuda" class="small muted ancho">
-					Cada grupo cuesta eso, si sus prendas suman más.
-				</p>
-			</div>
-
-			<div class="si-regalo dos">
-				<div class="campo">
-					<label for="regaloCantidad">Con cuántas prendas</label>
-					<input
-						id="regaloCantidad"
-						name="regaloCantidad"
-						class="entrada"
-						inputmode="numeric"
-						maxlength="2"
-						autocomplete="off"
-						bind:value={v.regaloCantidad}
-						aria-invalid={!!e.regaloCantidad}
-						aria-describedby={e.regaloCantidad ? 'regaloCantidad-error' : 'regalo-ayuda'}
-					/>
-					{#if e.regaloCantidad}
-						<p id="regaloCantidad-error" class="error">{e.regaloCantidad}</p>
-					{/if}
-				</div>
-				<div class="campo">
-					<label for="regaloTexto">Se regala</label>
-					<input
-						id="regaloTexto"
-						name="regaloTexto"
-						class="entrada"
-						maxlength="60"
-						autocomplete="off"
-						placeholder="un tatuaje"
-						bind:value={v.regaloTexto}
-						aria-invalid={!!e.regaloTexto}
-						aria-describedby={e.regaloTexto ? 'regaloTexto-error' : 'regalo-ayuda'}
-					/>
-					{#if e.regaloTexto}<p id="regaloTexto-error" class="error">{e.regaloTexto}</p>{/if}
-				</div>
-				<p id="regalo-ayuda" class="small muted ancho">
-					Es solo un aviso: no descuenta nada en la bolsa.
-				</p>
-			</div>
-		</section>
-
-		<section class="grupo">
-			<fieldset>
-				<legend class="t3">¿A qué aplica?</legend>
-				<div class="seg">
-					{#each ALCANCES as a (a.valor)}
-						<label>
-							<input type="radio" name="alcance" value={a.valor} bind:group={v.alcance} />{a.nombre}
-						</label>
-					{/each}
-				</div>
-			</fieldset>
-
-			<div class="si-prendas">
-				{#if conJs}
-					<div class="busca">
-						<Icono nombre="buscar" tamano={18} />
-						<label for="q" class="solo-lectores">Buscar prendas por nombre o referencia</label>
-						<input
-							id="q"
-							type="search"
-							bind:value={q}
-							placeholder="Nombre o referencia"
-							autocomplete="off"
-							onkeydown={(ev) => ev.key === 'Enter' && ev.preventDefault()}
-						/>
-						<BorrarBusqueda />
-					</div>
-				{/if}
-				<fieldset aria-describedby={ayuda('prendas')}>
-					<legend class="small muted elegidas">
-						{v.prendas.length === 0
-							? 'Elija una o varias'
-							: v.prendas.length === 1
-								? '1 elegida'
-								: `${v.prendas.length} elegidas`}
-					</legend>
-					<ul class="prendas">
-						{#each prendas as p (p.id)}
-							<!-- Las que no coinciden se esconden, no se quitan: así no se pierde lo ya marcado -->
-							<li hidden={!coincide(p, q)}>
-								<label class="prenda">
-									<input type="checkbox" name="prenda" value={p.id} bind:group={v.prendas} />
-									{#if p.mini && PUBLIC_IMG_URL}
-										<img class="mini" src="{PUBLIC_IMG_URL}/{p.mini}" alt="" loading="lazy" />
-									{:else}
-										<span class="mini sin-foto" aria-hidden="true">O</span>
-									{/if}
-									<span class="texto">
-										<span class="nombre">{p.nombre}</span>
-										<span class="meta num">
-											{p.referencia} · {p.precio === null ? 'sin precio' : formato(p.precio)}
-										</span>
-									</span>
-								</label>
-							</li>
+		<section class="grupo paso" class:espera={!abierto(1)} aria-labelledby="paso-1">
+			{@render titulo(1, '¿Qué promo es?')}
+			{#if abierto(1)}
+				<fieldset aria-labelledby="paso-1">
+					<div class="tipos">
+						{#each TIPOS as t (t.valor)}
+							<label class="tipo">
+								<input type="radio" name="tipo" value={t.valor} bind:group={v.tipo} />
+								<span>
+									<span class="fuerte">{t.nombre}</span>
+									<span class="small muted">{t.ayuda}</span>
+								</span>
+							</label>
 						{/each}
-					</ul>
+					</div>
 				</fieldset>
-				{#if e.prendas}<p id="prendas-error" class="error" tabindex="-1">{e.prendas}</p>{/if}
-			</div>
+			{/if}
+		</section>
 
-			<fieldset class="si-catalogos" aria-describedby={ayuda('catalogos')}>
-				<legend class="solo-lectores">Catálogos</legend>
-				{#each LADOS as l (l.lado)}
-					{@const delLado = data.catalogos.filter((c) => c.lado === l.lado)}
-					{#if delLado.length}
-						<p class="eyebrow muted">{l.nombre}</p>
-						<div class="chips">
-							{#each delLado as c (c.id)}
+		<section class="grupo paso" class:espera={!abierto(2)} aria-labelledby="paso-2">
+			{@render titulo(2, '¿De cuánto?')}
+			{#if abierto(2)}
+				<div class="si-rebaja dos">
+					<div class="campo">
+						<label for="rebajaPrecio">Precio nuevo</label>
+						<div class="con-signo">
+							<span aria-hidden="true">₡</span>
+							<input
+								id="rebajaPrecio"
+								name="rebajaPrecio"
+								placeholder="2.800"
+								class="entrada"
+								inputmode="numeric"
+								maxlength="12"
+								autocomplete="off"
+								bind:value={v.rebajaPrecio}
+								aria-invalid={!!e.rebajaPrecio}
+								aria-describedby={e.rebajaPrecio ? 'rebajaPrecio-error' : 'rebaja-ayuda'}
+							/>
+						</div>
+						{#if e.rebajaPrecio}<p id="rebajaPrecio-error" class="error">{e.rebajaPrecio}</p>{/if}
+					</div>
+					<div class="campo">
+						<label for="rebajaPorcentaje">o porcentaje</label>
+						<div class="con-signo despues">
+							<input
+								id="rebajaPorcentaje"
+								name="rebajaPorcentaje"
+								placeholder="20"
+								class="entrada"
+								inputmode="numeric"
+								maxlength="4"
+								autocomplete="off"
+								bind:value={v.rebajaPorcentaje}
+								aria-invalid={!!e.rebajaPorcentaje}
+								aria-describedby={e.rebajaPorcentaje ? 'rebajaPorcentaje-error' : 'rebaja-ayuda'}
+							/>
+							<span aria-hidden="true">%</span>
+						</div>
+						{#if e.rebajaPorcentaje}
+							<p id="rebajaPorcentaje-error" class="error">{e.rebajaPorcentaje}</p>
+						{/if}
+					</div>
+					<p id="rebaja-ayuda" class="small muted ancho">Escriba uno de los dos, no ambos.</p>
+				</div>
+
+				<div class="si-nxm dos">
+					<div class="campo">
+						<label for="nxmLleva">Lleva</label>
+						<input
+							id="nxmLleva"
+							name="nxmLleva"
+							placeholder="3"
+							class="entrada"
+							inputmode="numeric"
+							maxlength="2"
+							autocomplete="off"
+							bind:value={v.nxmLleva}
+							aria-invalid={!!e.nxmLleva}
+							aria-describedby={e.nxmLleva ? 'nxmLleva-error' : 'nxm-ayuda'}
+						/>
+						{#if e.nxmLleva}<p id="nxmLleva-error" class="error">{e.nxmLleva}</p>{/if}
+					</div>
+					<div class="campo">
+						<label for="nxmPaga">Paga</label>
+						<input
+							id="nxmPaga"
+							name="nxmPaga"
+							placeholder="2"
+							class="entrada"
+							inputmode="numeric"
+							maxlength="2"
+							autocomplete="off"
+							bind:value={v.nxmPaga}
+							aria-invalid={!!e.nxmPaga}
+							aria-describedby={e.nxmPaga ? 'nxmPaga-error' : 'nxm-ayuda'}
+						/>
+						{#if e.nxmPaga}<p id="nxmPaga-error" class="error">{e.nxmPaga}</p>{/if}
+					</div>
+					<p id="nxm-ayuda" class="small muted ancho">
+						{#if completa && v.tipo === 'nxm'}
+							Se {regaladas === 1 ? 'regala la más barata' : `regalan las ${regaladas} más baratas`} de
+							cada {promo.cantidad}.
+						{:else}
+							Paga menos de las que lleva: se regalan las más baratas.
+						{/if}
+					</p>
+				</div>
+
+				<div class="si-combo dos">
+					<div class="campo">
+						<label for="comboLleva">Prendas</label>
+						<input
+							id="comboLleva"
+							name="comboLleva"
+							placeholder="2"
+							class="entrada"
+							inputmode="numeric"
+							maxlength="2"
+							autocomplete="off"
+							bind:value={v.comboLleva}
+							aria-invalid={!!e.comboLleva}
+							aria-describedby={e.comboLleva ? 'comboLleva-error' : 'combo-ayuda'}
+						/>
+						{#if e.comboLleva}<p id="comboLleva-error" class="error">{e.comboLleva}</p>{/if}
+					</div>
+					<div class="campo">
+						<label for="comboPrecio">Por</label>
+						<div class="con-signo">
+							<span aria-hidden="true">₡</span>
+							<input
+								id="comboPrecio"
+								name="comboPrecio"
+								placeholder="11.000"
+								class="entrada"
+								inputmode="numeric"
+								maxlength="12"
+								autocomplete="off"
+								bind:value={v.comboPrecio}
+								aria-invalid={!!e.comboPrecio}
+								aria-describedby={e.comboPrecio ? 'comboPrecio-error' : 'combo-ayuda'}
+							/>
+						</div>
+						{#if e.comboPrecio}<p id="comboPrecio-error" class="error">{e.comboPrecio}</p>{/if}
+					</div>
+					<p id="combo-ayuda" class="small muted ancho">
+						Cada grupo cuesta eso, si sus prendas suman más.
+					</p>
+				</div>
+
+				<div class="si-regalo dos">
+					<div class="campo">
+						<label for="regaloCantidad">Con cuántas prendas</label>
+						<input
+							id="regaloCantidad"
+							name="regaloCantidad"
+							placeholder="4"
+							class="entrada"
+							inputmode="numeric"
+							maxlength="2"
+							autocomplete="off"
+							bind:value={v.regaloCantidad}
+							aria-invalid={!!e.regaloCantidad}
+							aria-describedby={e.regaloCantidad ? 'regaloCantidad-error' : 'regalo-ayuda'}
+						/>
+						{#if e.regaloCantidad}
+							<p id="regaloCantidad-error" class="error">{e.regaloCantidad}</p>
+						{/if}
+					</div>
+					<div class="campo">
+						<label for="regaloTexto">Se regala</label>
+						<input
+							id="regaloTexto"
+							name="regaloTexto"
+							class="entrada"
+							maxlength="60"
+							autocomplete="off"
+							placeholder="Ej.: un tatuaje"
+							bind:value={v.regaloTexto}
+							aria-invalid={!!e.regaloTexto}
+							aria-describedby={e.regaloTexto ? 'regaloTexto-error' : 'regalo-ayuda'}
+						/>
+						{#if e.regaloTexto}<p id="regaloTexto-error" class="error">{e.regaloTexto}</p>{/if}
+					</div>
+					<p id="regalo-ayuda" class="small muted ancho">
+						Es solo un aviso: no descuenta nada en la bolsa.
+					</p>
+				</div>
+			{/if}
+		</section>
+
+		<section class="grupo paso" class:espera={!abierto(3)} aria-labelledby="paso-3">
+			{@render titulo(3, '¿A qué aplica?')}
+			{#if abierto(3)}
+				<fieldset aria-labelledby="paso-3">
+					<div class="seg">
+						{#each ALCANCES as a (a.valor)}
+							<label>
+								<input
+									type="radio"
+									name="alcance"
+									value={a.valor}
+									bind:group={v.alcance}
+								/>{a.nombre}
+							</label>
+						{/each}
+					</div>
+				</fieldset>
+
+				<div class="si-prendas">
+					{#if conJs}
+						<div class="busca">
+							<Icono nombre="buscar" tamano={18} />
+							<label for="q" class="solo-lectores">Buscar prendas por nombre o referencia</label>
+							<input
+								id="q"
+								type="search"
+								bind:value={q}
+								placeholder="Ej.: vestido rojo o MV-130"
+								autocomplete="off"
+								oninput={() => (ver = POR_PAGINA)}
+								onkeydown={(ev) => ev.key === 'Enter' && ev.preventDefault()}
+							/>
+							<BorrarBusqueda />
+						</div>
+						<div class="chips mostrar" role="radiogroup" aria-label="Cuáles prendas se ven">
+							{#each MOSTRAR as m (m.valor)}
 								<label class="chip">
-									<input type="checkbox" name="catalogo" value={c.id} bind:group={v.catalogos} />
-									<Icono nombre="check" tamano={16} />{c.nombre}
+									<input
+										type="radio"
+										name="mostrar"
+										value={m.valor}
+										bind:group={mostrar}
+										onchange={() => (ver = POR_PAGINA)}
+									/>{m.nombre}{#if m.valor === 'elegidas'}
+										<span class="num">· {v.prendas.length}</span>{/if}
 								</label>
 							{/each}
 						</div>
 					{/if}
-				{/each}
-				{#if e.catalogos}<p id="catalogos-error" class="error" tabindex="-1">{e.catalogos}</p>{/if}
-			</fieldset>
+					<fieldset aria-describedby={ayuda('prendas')}>
+						<legend
+							class="small muted elegidas"
+							class:solo-lectores={conJs && v.prendas.length > 0}
+						>
+							{v.prendas.length === 0
+								? 'Elija una o varias'
+								: v.prendas.length === 1
+									? '1 elegida'
+									: `${v.prendas.length} elegidas`}
+						</legend>
+						<ul class="prendas">
+							{#each prendas as p (p.id)}
+								<!-- Las que no coinciden se esconden, no se quitan: así no se pierde lo ya marcado -->
+								<li hidden={conJs && !aLaVista.has(p.id)}>
+									<label class="prenda">
+										<input type="checkbox" name="prenda" value={p.id} bind:group={v.prendas} />
+										{#if p.mini && PUBLIC_IMG_URL}
+											<img class="mini" src="{PUBLIC_IMG_URL}/{p.mini}" alt="" loading="lazy" />
+										{:else}
+											<span class="mini sin-foto" aria-hidden="true">O</span>
+										{/if}
+										<span class="texto">
+											<span class="nombre">{p.nombre}</span>
+											<span class="meta num">
+												{p.referencia} · {p.precio === null ? 'sin precio' : formato(p.precio)}
+											</span>
+										</span>
+									</label>
+								</li>
+							{/each}
+						</ul>
+						{#if conJs && !encontradas.length}
+							<p class="small">
+								{q.trim()
+									? `No hay prendas con "${q.trim()}".`
+									: 'Todavía no ha elegido ninguna prenda.'}
+							</p>
+						{/if}
+					</fieldset>
+					{#if conJs}
+						<VerMas
+							mostradas={aLaVista.size}
+							total={encontradas.length}
+							alVer={() => (ver += POR_PAGINA)}
+						/>
+					{/if}
+					{#if e.prendas}<p id="prendas-error" class="error" tabindex="-1">{e.prendas}</p>{/if}
+				</div>
 
-			<div class="dos">
-				<div class="campo">
-					<label for="desde">Desde</label>
-					<input
-						id="desde"
-						name="desde"
-						type="date"
-						class="entrada"
-						bind:value={v.desde}
-						aria-invalid={!!e.desde}
-						aria-describedby={e.desde ? 'desde-error' : 'fechas-ayuda'}
-					/>
-					{#if e.desde}<p id="desde-error" class="error">{e.desde}</p>{/if}
-				</div>
-				<div class="campo">
-					<label for="hasta">Hasta</label>
-					<input
-						id="hasta"
-						name="hasta"
-						type="date"
-						class="entrada"
-						bind:value={v.hasta}
-						aria-invalid={!!e.hasta}
-						aria-describedby={e.hasta ? 'hasta-error' : 'fechas-ayuda'}
-					/>
-					{#if e.hasta}<p id="hasta-error" class="error">{e.hasta}</p>{/if}
-				</div>
-				<p id="fechas-ayuda" class="small muted ancho">
-					Opcionales. Sin "Desde" empieza ya; sin "Hasta" sigue hasta que la apague. Al pasar la
-					fecha deja de valer sola.
-				</p>
-			</div>
+				<fieldset class="si-catalogos" aria-describedby={ayuda('catalogos')}>
+					<legend class="solo-lectores">Catálogos</legend>
+					{#each LADOS as l (l.lado)}
+						{@const delLado = data.catalogos.filter((c) => c.lado === l.lado)}
+						{#if delLado.length}
+							<p class="eyebrow muted">{l.nombre}</p>
+							<div class="chips">
+								{#each delLado as c (c.id)}
+									<label class="chip">
+										<input type="checkbox" name="catalogo" value={c.id} bind:group={v.catalogos} />
+										<Icono nombre="check" tamano={16} />{c.nombre}
+									</label>
+								{/each}
+							</div>
+						{/if}
+					{/each}
+					{#if e.catalogos}<p id="catalogos-error" class="error" tabindex="-1">
+							{e.catalogos}
+						</p>{/if}
+				</fieldset>
+			{/if}
 		</section>
 
-		<section class="grupo ultimo" aria-labelledby="vista-titulo">
+		<section class="grupo paso" class:espera={!abierto(4)} aria-labelledby="paso-4">
+			{@render titulo(4, '¿Cuándo vale?')}
+			{#if abierto(4)}
+				<div class="dos fechas">
+					<div class="campo">
+						<label for="desde">Desde</label>
+						<input
+							id="desde"
+							name="desde"
+							type="date"
+							class="entrada"
+							bind:value={v.desde}
+							aria-invalid={!!e.desde}
+							aria-describedby={e.desde ? 'desde-error' : 'fechas-ayuda'}
+						/>
+						{#if e.desde}<p id="desde-error" class="error">{e.desde}</p>{/if}
+					</div>
+					<div class="campo">
+						<label for="hasta">Hasta</label>
+						<input
+							id="hasta"
+							name="hasta"
+							type="date"
+							class="entrada"
+							bind:value={v.hasta}
+							aria-invalid={!!e.hasta}
+							aria-describedby={e.hasta ? 'hasta-error' : 'fechas-ayuda'}
+						/>
+						{#if e.hasta}<p id="hasta-error" class="error">{e.hasta}</p>{/if}
+					</div>
+					<p id="fechas-ayuda" class="small muted ancho">
+						Opcionales. Sin "Desde" empieza ya; sin "Hasta" sigue hasta que la apague. Al pasar la
+						fecha deja de valer sola.
+					</p>
+				</div>
+			{/if}
+		</section>
+
+		<section class="grupo paso" class:espera={!abierto(5)} aria-labelledby="paso-5">
+			{@render titulo(5, 'Póngale nombre')}
+			{#if abierto(5)}
+				<div class="campo">
+					<label for="nombre">Nombre</label>
+					<input
+						id="nombre"
+						name="nombre"
+						class="entrada"
+						bind:value={v.nombre}
+						maxlength="60"
+						autocomplete="off"
+						placeholder="Ej.: {TIPOS.find((t) => t.valor === v.tipo)?.ejemplo}"
+						aria-invalid={!!e.nombre}
+						aria-describedby={ayuda('nombre')}
+					/>
+					{#if e.nombre}<p id="nombre-error" class="error">{e.nombre}</p>{/if}
+				</div>
+			{/if}
+		</section>
+
+		<section class="grupo ultimo" class:despues={porPasos} aria-labelledby="vista-titulo">
 			<h2 id="vista-titulo" class="eyebrow muted">Así se verá</h2>
 			{#if completa}
 				<div class="vista">
@@ -488,7 +642,11 @@
 
 		<BarraInferior panel>
 			<button class="btn" disabled={enviando}>
-				{enviando ? 'Guardando…' : data.nueva ? 'Crear promo' : 'Guardar cambios'}
+				{#if porPasos}
+					Siguiente: {PASOS[paso].boton}
+				{:else}
+					{enviando ? 'Guardando…' : data.nueva ? 'Crear promo' : 'Guardar cambios'}
+				{/if}
 			</button>
 		</BarraInferior>
 	</form>
@@ -515,8 +673,42 @@
 	fieldset {
 		border: 0;
 	}
-	legend.t3 {
-		margin-bottom: 12px;
+
+	/* Pasos (D-088): el número, y los que faltan solo con su título para saber qué sigue */
+	.paso-titulo {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		scroll-margin-top: 16px;
+		outline: 0; /* recibe el foco al abrirse, no es un control */
+	}
+	.marca {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 28px;
+		height: 28px;
+		border: 1px solid var(--accent);
+		border-radius: 50%;
+		font-size: 14px;
+	}
+	.marca.hecho {
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+	.espera {
+		padding-block: 14px;
+		border-bottom-width: 1px;
+		color: var(--muted);
+	}
+	.espera .marca {
+		border-color: var(--line);
+	}
+	.paso > :global(:not(h2)) {
+		animation: entrar var(--medio) var(--curva);
+	}
+	.despues {
+		display: none;
 	}
 	.general {
 		margin: 16px 16px 0;
@@ -525,6 +717,12 @@
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		gap: 12px;
+	}
+	/* A 320 px la fecha no cabe en media pantalla */
+	@media (max-width: 359px) {
+		.fechas {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 	.ancho {
 		grid-column: 1 / -1;
@@ -663,8 +861,6 @@
 		margin-bottom: 4px;
 	}
 	.prendas {
-		max-height: 420px;
-		overflow-y: auto;
 		list-style: none;
 		border: 1px solid var(--line);
 		border-radius: 2px;
@@ -743,6 +939,13 @@
 		font-size: 14px;
 		cursor: pointer;
 	}
+	.mostrar {
+		gap: 6px;
+		margin: 0;
+	}
+	.mostrar .chip {
+		padding: 0 12px;
+	}
 	.chip :global(svg) {
 		display: none;
 	}
@@ -779,6 +982,13 @@
 	.btn {
 		width: 100%;
 	}
+	/* La lista de prendas es larga: "Siguiente" sigue a la vista, como en Agregar a un catálogo */
+	@media (min-width: 1024px) {
+		form > :global(.barra.panel) {
+			position: sticky;
+			bottom: 0;
+		}
+	}
 	/* Desde 1440 px (#135): los datos a la izquierda y la vista previa a la derecha, a la vista al bajar */
 	@media (min-width: 1440px) {
 		form {
@@ -791,12 +1001,10 @@
 		form > * {
 			grid-column: 1;
 		}
-		form > .general {
-			grid-column: 1 / -1;
-		}
 		form > .ultimo {
+			display: grid;
 			grid-column: 2;
-			grid-row: 2 / span 3;
+			grid-row: 1 / span 6;
 			position: sticky;
 			top: 0;
 		}

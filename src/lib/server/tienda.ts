@@ -3,7 +3,7 @@ import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import { MAXIMO, type Estado } from '../bolsa.svelte.ts';
 import { coloresDe } from '../colores.ts';
 import { textoEstado, type EstadoPrenda } from '../estado.ts';
-import { coincide } from '../producto.ts';
+import { buscable, buscar } from '../producto.ts';
 import { estadoTallas, productoAgotado, type ModoInventario } from '../inventario.ts';
 import { promoEnTienda, type Promo } from '../promos.ts';
 import { numeroDeReferencia, referencia, type Lado } from '../referencia.ts';
@@ -11,6 +11,7 @@ import { rangoTallas } from '../tallas.ts';
 import { hasta } from '../tienda.ts';
 import { leerAjustes, leerFotoLado } from './ajustes.ts';
 import type { Db } from './db/conexion.ts';
+import { nombresDeTipos } from './productos.ts';
 import { promosVigentes } from './promos.ts';
 import { catalogo, foto, producto, productoCatalogo, type Tallas } from './db/schema.ts';
 
@@ -292,16 +293,19 @@ export function catalogoDeTienda(db: Db, lado: Lado, slugCatalogo: string, ver?:
 
 /** T5 · Todo: prendas visibles de la más nueva a la más vieja, de un lado o de los dos, y de un catálogo. */
 export function todo(db: Db, filtro: { lado?: Lado; catalogo?: string; ver?: number; q?: string }) {
-	// Búsqueda (#135): por nombre sin tildes, número o referencia, como en el panel (RA-11)
+	// Búsqueda (#135, #212): la misma del panel (RA-11)
+	const tipos = nombresDeTipos(db);
 	const q = filtro.q?.trim().slice(0, 60) ?? '';
 	const buscadas = q
-		? db
-				.select({ id: producto.id, numero: producto.numero, nombre: producto.nombre })
-				.from(producto)
-				.where(and(visible, filtro.lado ? eq(producto.lado, filtro.lado) : undefined))
-				.all()
-				.filter((p) => coincide(p, q))
-				.map((p) => p.id)
+		? buscar(
+				db
+					.select()
+					.from(producto)
+					.where(and(visible, filtro.lado ? eq(producto.lado, filtro.lado) : undefined))
+					.all()
+					.map((p) => ({ id: p.id, numero: p.numero, ...buscable(p, tipos) })),
+				q
+			).map((p) => p.id)
 		: null;
 	const catalogos = filtro.lado ? catalogosVisibles(db, filtro.lado) : [];
 	// Un catálogo que no es de ese lado (o no se ve) se ignora: el link viejo sigue mostrando algo

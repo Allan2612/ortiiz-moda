@@ -6,6 +6,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { afterNavigate } from '$app/navigation';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
+	import BuscarTienda from '#lib/components/BuscarTienda.svelte';
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
@@ -75,6 +76,10 @@
 	</header>
 
 	{#if c.descripcion}<p class="descripcion muted">{c.descripcion}</p>{/if}
+
+	<div class="buscar solo-celular">
+		<BuscarTienda id="buscar-lado" lado={data.lado} />
+	</div>
 
 	{#if data.otros.length > 1}
 		<!-- data-desliza: sin fundido, solo la raya viaja (+layout.svelte) -->
@@ -234,6 +239,7 @@
 			line-height: 66px;
 		}
 	}
+	.buscar,
 	.descripcion {
 		padding: 16px 16px 0;
 	}

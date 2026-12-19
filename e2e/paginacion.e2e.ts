@@ -138,3 +138,53 @@ test.describe('con JavaScript', () => {
 		await expect(page.getByText('Se agregaron 2 prendas al final.')).toBeVisible();
 	});
 });
+
+test('Nueva venta dice cuántas hay y las muestra todas (#212)', async ({ page }) => {
+	await entrar(page);
+	await page.goto(`${PANEL}/ventas/nueva`);
+	const filas = page.getByRole('list', { name: 'Prendas que coinciden' }).getByRole('listitem');
+	await expect(filas).toHaveCount(0);
+	await page.getByLabel('Buscar la prenda por número, código o nombre').fill('vestidos');
+	await expect(page.getByText('Mostrando 8 de 27')).toBeVisible();
+	await page.getByRole('button', { name: 'Ver más prendas' }).click();
+	await expect(filas).toHaveCount(27);
+	await page.getByRole('button', { name: 'Borrar la búsqueda' }).click();
+	await page.getByRole('button', { name: 'Ver todas las prendas' }).click();
+	await expect(page.getByText(/^Mostrando \d+ de 16\d$/)).toBeVisible();
+});
+
+test('Editar catálogo: buscar una prenda y moverla en todo el catálogo (#212)', async ({
+	page
+}) => {
+	await entrar(page);
+	await page.goto(`${PANEL}/catalogos/1`);
+	const prendas = page.getByRole('region', { name: /^Prendas/ });
+	const filas = prendas.locator('.fila');
+	await expect(filas).toHaveCount(24);
+	// Lo escrito arriba sin guardar no se pierde al buscar
+	await page.getByLabel(/^Descripción/).fill('Sin guardar');
+	await prendas.getByLabel('Buscar en este catálogo').fill('MV-029');
+	await expect(filas).toHaveCount(1);
+	await expect(page.getByLabel(/^Descripción/)).toHaveValue('Sin guardar');
+	await expect(prendas.getByRole('button', { name: /^Mover / })).toHaveCount(0);
+	await filas.getByLabel(/^Más opciones/).click();
+	await filas.getByRole('button', { name: 'Al principio' }).click();
+	await expect(prendas.getByRole('status')).toContainText('lugar 1 de');
+	await prendas.getByLabel('Buscar en este catálogo').fill('');
+	await expect(filas).toHaveCount(24);
+	await expect(filas.first()).toContainText('MV-029');
+});
+
+test('en el celular se busca desde Inicio, un lado y un catálogo (#212)', async ({ page }) => {
+	for (const [ruta, lado] of [
+		['/', ''],
+		['/mujer', 'lado=mujer&'],
+		['/mujer/otono-invierno', 'lado=mujer&']
+	]) {
+		await page.goto(ruta);
+		await page.getByRole('searchbox', { name: 'Buscar prendas' }).fill('vestidos');
+		await page.keyboard.press('Enter');
+		await expect(page).toHaveURL(new RegExp(`/todo\\?${lado}q=vestidos$`));
+		await expect(page.getByRole('heading', { name: 'Buscar', level: 1 })).toBeVisible();
+	}
+});

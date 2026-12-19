@@ -61,7 +61,7 @@ Al cambiarla, el panel se cierra en los otros aparatos donde estuviera abierto. 
 ![Pantalla Nueva venta: el buscador, dos prendas en la venta (una con el precio cambiado a mano), el descuento, la clienta, el pago, la fecha y el botón Guardar venta con el total.](guia-admin/ventas-nueva.png)
 
 1. En **Ventas**, toque el botón redondo **+** (abajo a la derecha; en la computadora dice **+ Venta**, arriba).
-2. Escriba el número de la etiqueta (por ejemplo 21), o parte del nombre o de la referencia (**MV-021**). Con el número, toque **Enter** en el teclado y la prenda queda elegida; si no, toque la prenda en la lista.
+2. Escriba el número de la etiqueta (por ejemplo 21), la referencia (**MV-021**) o lo que recuerde de la prenda (**vestido rojo**). Con el número, toque **Enter** en el teclado y la prenda queda elegida; si no, toque la prenda en la lista. Si hay más, toque **Ver más prendas**. Si no sabe cómo se llama, toque **Ver todas las prendas**.
 3. Elija la **Talla** y la **Cantidad** con **−** y **+**. Mientras falte la talla, **Agregar a la venta** no se puede tocar y al lado dice **Elija la talla**.
 4. El **Precio** sale solo, con la promo vigente. Si cobró otro precio, cámbielo.
 5. Toque **Agregar a la venta**. Para otra prenda en la misma venta, repita desde el paso 2.
@@ -126,7 +126,7 @@ Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el pa
 
 ### Buscar y filtrar
 
-- Escriba en el cuadro el nombre o el número de la prenda. Con `130` aparece **MV-130**.
+- Escriba en el cuadro el número o lo que recuerde de la prenda: qué es, el color o la tela, en cualquier orden. Con `130` aparece **MV-130**; con `vestido rojo`, los vestidos rojos. Da igual si escribe `vestidos` o `vestido`, con tildes o sin ellas.
 - Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas** u **Ocultos**. Cada uno dice cuántas prendas tiene.
 - La lista se ve de a partes: al final, toque **Ver más prendas** para seguir. La búsqueda y los filtros buscan en todas, no solo en las que se ven.
 
@@ -277,8 +277,10 @@ Cada catálogo es una colección que se ve en la tienda, como "Navidad". Están 
 **Agregar prendas**
 
 1. Abra el catálogo y toque **Agregar prendas**, abajo en la lista.
-2. Marque las que quiera (puede buscar por nombre o referencia).
+2. Marque las que quiera (puede buscarlas igual que en Productos).
 3. Toque el botón de abajo (**Agregar 3 prendas al final**, por ejemplo). Entran al final del catálogo.
+
+**Buscar dentro del catálogo**: si tiene más de 24 prendas, arriba de la lista sale un buscador. Mientras busca, la prenda se mueve con la flecha ⌄, no arrastrando.
 
 **Quitar una prenda**: toque la flecha ⌄ de la fila y **Quitar del catálogo**. La prenda no se borra, solo sale de ese catálogo.
 
@@ -302,14 +304,19 @@ En la tienda, las activas se ven solas: la rebaja con el precio anterior tachado
 
 **Crear una promo**
 
-1. Toque **Promo**.
-2. Escriba un **Nombre** para reconocerla.
-3. Elija el **Tipo** y llene sus números.
-4. En **¿A qué aplica?** elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
-5. Si quiere, ponga **Desde** y **Hasta**.
-6. Mire **Así se verá** y toque **Crear promo**.
+Toque **Promo**. Son cinco pasos en la misma pantalla: con **Siguiente** se abre el de abajo. Si falta algo, se lo dice ahí mismo. Puede subir y cambiar un paso anterior cuando quiera.
 
-![Formulario de promo 3×2: tipo Lleva y paga, lleva 3 paga 2, y a qué prendas aplica.](guia-admin/promo-3x2.png)
+1. **¿Qué promo es?** Elija el tipo.
+2. **¿De cuánto?** Llene los números.
+3. **¿A qué aplica?** Elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
+4. **¿Cuándo vale?** Si quiere, ponga **Desde** y **Hasta**.
+5. **Póngale nombre** para reconocerla, mire **Así se verá** y toque **Crear promo**.
+
+Las prendas salen de 24 en 24: al final de la lista toque **Ver más prendas**, o búsquelas por nombre o referencia. Con **Mujer** y **Hombre** ve solo ese lado, y con **Elegidas** revisa las que ya marcó.
+
+Al tocar una promo ya creada, los cinco pasos salen abiertos: cambie lo que quiera y toque **Guardar cambios**.
+
+![Promo nueva por pasos: ya se eligió Lleva y paga, el paso 2 pide lleva 3 y paga 2, y abajo esperan los otros tres.](guia-admin/promo-3x2.png)
 
 **Los cuatro tipos**
 

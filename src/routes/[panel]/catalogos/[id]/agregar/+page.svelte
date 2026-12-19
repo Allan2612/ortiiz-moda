@@ -54,7 +54,7 @@
 				name="q"
 				type="search"
 				bind:value={q}
-				placeholder="Nombre o referencia"
+				placeholder="Ej.: vestido rojo o MV-130"
 				autocomplete="off"
 				oninput={() => {
 					clearTimeout(espera);

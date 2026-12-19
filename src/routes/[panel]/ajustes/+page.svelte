@@ -103,7 +103,7 @@
 					class="entrada"
 					type="tel"
 					autocomplete="off"
-					placeholder="8888 7777"
+					placeholder="Ej.: 8888 7777"
 					value={v.whatsapp}
 					aria-invalid={!!e.whatsapp}
 					aria-describedby={ayuda('whatsapp', 'whatsapp-ayuda')}
@@ -122,7 +122,7 @@
 					class="entrada"
 					type="tel"
 					autocomplete="off"
-					placeholder="8888 7777"
+					placeholder="Ej.: 8888 7777"
 					value={v.sinpe}
 					aria-invalid={!!e.sinpe}
 					aria-describedby={ayuda('sinpe', 'sinpe-ayuda')}
@@ -131,7 +131,7 @@
 				{#if e.sinpe}<p id="sinpe-error" class="error">{e.sinpe}</p>{/if}
 			</div>
 
-			{#each [['instagram', 'Instagram', '@'], ['tiktok', 'TikTok', '@'], ['facebook', 'Facebook', 'facebook.com/']] as const as [campo, nombre, prefijo] (campo)}
+			{#each [['instagram', 'Instagram', '@', 'su.usuario'], ['tiktok', 'TikTok', '@', 'su.usuario'], ['facebook', 'Facebook', 'facebook.com/', 'su.pagina']] as const as [campo, nombre, prefijo, ejemplo] (campo)}
 				<div class="campo">
 					<label for={campo}>{nombre} <span class="muted">(opcional)</span></label>
 					<div class="prefijo entrada" aria-invalid={!!e[campo]}>
@@ -139,6 +139,7 @@
 						<input
 							id={campo}
 							name={campo}
+							placeholder={ejemplo}
 							autocomplete="off"
 							autocapitalize="none"
 							spellcheck="false"
@@ -174,7 +175,7 @@
 					class="entrada"
 					rows="2"
 					maxlength="120"
-					placeholder="4 prendas en el mes = tatuaje minimalista de regalo"
+					placeholder="Ej.: 4 prendas en el mes = tatuaje minimalista de regalo"
 					aria-invalid={!!e.promoTexto}
 					aria-describedby={ayuda('promoTexto', 'promo-ayuda')}>{v.promoTexto}</textarea
 				>
@@ -336,8 +337,6 @@
 	}
 	textarea.entrada {
 		min-height: 72px;
-		padding-top: 12px;
-		resize: vertical;
 	}
 	.opcion {
 		display: flex;

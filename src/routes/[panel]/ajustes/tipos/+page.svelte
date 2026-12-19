@@ -70,6 +70,7 @@
 							<input
 								id="nombre-{t.letra}"
 								name="nombre-{t.letra}"
+								placeholder="Ej.: Blusa"
 								class="entrada"
 								maxlength="40"
 								value={nombres?.valores?.[t.letra] ?? t.nombre}
@@ -109,6 +110,7 @@
 					<label for="letra">Letra</label>
 					<input
 						id="letra"
+						placeholder="G"
 						name="letra"
 						class="entrada num"
 						maxlength="1"
@@ -126,7 +128,7 @@
 						name="nombre"
 						class="entrada"
 						maxlength="40"
-						placeholder="Ej. Gorra"
+						placeholder="Ej.: Gorra"
 						value={nuevo?.valores?.nombre ?? ''}
 						aria-invalid={!!nuevo?.errores?.nombre}
 						aria-describedby={nuevo?.errores?.nombre ? 'nombre-error' : undefined}
