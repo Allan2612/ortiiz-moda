@@ -200,6 +200,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Productos | Búsqueda, chips Todos / Mujer / Hombre / Ocultos con cantidades, lista con miniatura, ref, precio, catálogos, switch visible, botón flotante "+ Producto", barra inferior | RA-03, RI-03 |
 | Producto (crear / editar) | Fotos arriba (principal, arrastrar, quitar, progreso de subida, reintentar), campos en una columna, lado, referencia automática, promo, tallas, catálogos como chips, visible, eliminar; guardar fijo abajo | RA-04, RA-06 |
 | Catálogos | Selector de lado, "Todo" fijo y bloqueado, lista con portada, cantidad, switch y arrastre | RA-07 |
+| Entrada | Centrada a lo ancho y a lo alto: logo, "Hola de nuevo", contraseña con "Mostrar", Entrar y "Ir a la tienda"; en una caja desde 640 px (#207) | RA-01 |
 | Catálogo (crear / editar) | Portada 4:5 encuadrada con el editor de las prendas y vista previa de la tarjeta, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
 | Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), fotos de Inicio (Mujer y Hombre, 2:1), contraseña, cerrar sesión | RA-09, RI-01 |
 | Estados | Vacíos con `EstadoVacio` (tabla de abajo), confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06, RV-06 |

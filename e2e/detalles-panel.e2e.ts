@@ -21,6 +21,38 @@ test('entrar mal dice cuántos intentos quedan', async ({ page }) => {
 	await entrar(page);
 });
 
+test('la entrada va centrada y deja ver la contraseña (#207)', async ({ page }) => {
+	for (const [width, height] of [
+		[375, 812],
+		[1440, 900],
+		[2560, 1440]
+	]) {
+		await page.setViewportSize({ width, height });
+		await page.goto(`${PANEL}/entrar`);
+		const { x, y } = await page.evaluate(() => {
+			const main = document.querySelector('main')!;
+			const borde = (e: Element) => e.getBoundingClientRect();
+			const caja = borde(main.firstElementChild!);
+			const centro = (a: number, b: number) => (a + b) / 2;
+			return {
+				x: centro(caja.left, caja.right) - document.documentElement.clientWidth / 2,
+				y: centro(caja.top, borde(main.lastElementChild!).bottom) - window.innerHeight / 2
+			};
+		});
+		expect(Math.abs(x)).toBeLessThan(2);
+		// El link lleva 13 px de área de toque que no se ven
+		expect(Math.abs(y)).toBeLessThan(10);
+	}
+
+	const campo = page.getByLabel('Contraseña');
+	await campo.fill('una-frase');
+	await page.getByRole('button', { name: 'Mostrar' }).click();
+	await expect(campo).toHaveAttribute('type', 'text');
+	await expect(campo).toHaveValue('una-frase');
+	await page.getByRole('button', { name: 'Ocultar' }).click();
+	await expect(campo).toHaveAttribute('type', 'password');
+});
+
 test('Productos: el estado y el catálogo se leen separados', async ({ page }) => {
 	await entrar(page);
 	// MJ-102 está "Por encargo" y en el catálogo que se llama "Por encargo": se leía "Por encargoPor encargo"
