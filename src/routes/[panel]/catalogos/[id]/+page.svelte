@@ -320,6 +320,7 @@
 				<input
 					id="nombre"
 					name="nombre"
+					placeholder="Ej.: Otoño / Invierno"
 					class="entrada"
 					bind:value={nombre}
 					maxlength="60"
@@ -353,6 +354,7 @@
 				<textarea
 					id="descripcion"
 					name="descripcion"
+					placeholder="Ej.: Blusas y suéteres para los días fríos"
 					class="entrada"
 					rows="3"
 					maxlength="300"
@@ -690,10 +692,6 @@
 		margin-bottom: 6px;
 		font-weight: 500;
 		font-size: 14px;
-	}
-	textarea.entrada {
-		min-height: 88px;
-		resize: vertical;
 	}
 	.seg {
 		display: grid;

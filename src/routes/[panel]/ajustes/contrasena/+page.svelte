@@ -14,9 +14,24 @@
 	let enviando = $state(false);
 
 	const CAMPOS = [
-		{ id: 'actual', nombre: 'Contraseña actual', autocomplete: 'current-password' },
-		{ id: 'nueva', nombre: 'Contraseña nueva', autocomplete: 'new-password' },
-		{ id: 'repetir', nombre: 'Repita la nueva', autocomplete: 'new-password' }
+		{
+			id: 'actual',
+			nombre: 'Contraseña actual',
+			autocomplete: 'current-password',
+			ejemplo: 'La que usa ahora'
+		},
+		{
+			id: 'nueva',
+			nombre: 'Contraseña nueva',
+			autocomplete: 'new-password',
+			ejemplo: 'Una frase fácil de recordar'
+		},
+		{
+			id: 'repetir',
+			nombre: 'Repita la nueva',
+			autocomplete: 'new-password',
+			ejemplo: 'La misma, otra vez'
+		}
 	] as const;
 </script>
 
@@ -60,6 +75,7 @@
 					<input
 						id={c.id}
 						name={c.id}
+						placeholder={c.ejemplo}
 						type="password"
 						class="entrada"
 						autocomplete={c.autocomplete}

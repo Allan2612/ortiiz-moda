@@ -288,6 +288,7 @@
 							bind:this={cantidad}
 							id="cantidad"
 							name="cantidad"
+							placeholder="1"
 							class="entrada num"
 							type="number"
 							inputmode="numeric"

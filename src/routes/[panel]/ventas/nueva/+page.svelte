@@ -222,6 +222,7 @@
 							<span aria-hidden="true">₡</span>
 							<input
 								id="precio"
+								placeholder="3.500"
 								class="entrada"
 								inputmode="numeric"
 								maxlength="10"
@@ -385,6 +386,7 @@
 					<input
 						id="descuento"
 						name="descuento"
+						placeholder="0"
 						class="entrada"
 						inputmode="numeric"
 						maxlength="10"
@@ -402,6 +404,7 @@
 				<input
 					id="clienta"
 					name="clienta"
+					placeholder="Ej.: Ana"
 					class="entrada"
 					maxlength={CLIENTA_MAX}
 					autocomplete="off"

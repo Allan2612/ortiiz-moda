@@ -39,6 +39,7 @@
 				<input
 					id="contrasena"
 					name="contrasena"
+					placeholder="Su contraseña"
 					class="entrada"
 					type={visible ? 'text' : 'password'}
 					autocomplete="current-password"

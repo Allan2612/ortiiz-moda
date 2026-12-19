@@ -134,6 +134,7 @@
 					<input
 						id="nombre"
 						name="nombre"
+						placeholder="Ej.: Blusa negra de rayas"
 						class="entrada"
 						value={v.nombre}
 						maxlength="120"
@@ -185,6 +186,7 @@
 							<input
 								id="numero"
 								name="numero"
+								placeholder="Ej.: 162"
 								class="entrada num"
 								inputmode="numeric"
 								bind:value={numero}
@@ -207,7 +209,7 @@
 								class="entrada num"
 								inputmode="numeric"
 								value={v.precio}
-								placeholder="3500"
+								placeholder="3.500"
 								aria-invalid={!!e.precio}
 								aria-describedby={ayuda('precio')}
 							/>
@@ -225,6 +227,7 @@
 						<input
 							id="tela"
 							name="tela"
+							placeholder="Ej.: Algodón"
 							class="entrada"
 							value={v.tela}
 							maxlength="60"
@@ -237,6 +240,7 @@
 						<input
 							id="colores"
 							name="colores"
+							placeholder="Ej.: Negro y blanco"
 							class="entrada"
 							value={v.colores}
 							maxlength="60"
@@ -251,6 +255,7 @@
 					<textarea
 						id="descripcion"
 						name="descripcion"
+						placeholder="Ej.: Manga larga, con botones al frente"
 						class="entrada"
 						rows="3"
 						maxlength="1000"
@@ -393,6 +398,7 @@
 						<input
 							id="apartadoPara"
 							name="apartadoPara"
+							placeholder="Ej.: Ana"
 							class="entrada"
 							maxlength="60"
 							autocomplete="off"
@@ -411,6 +417,7 @@
 					<input
 						id="encargoDias"
 						name="encargoDias"
+						placeholder="Ej.: {DIAS_ENCARGO}"
 						class="entrada"
 						maxlength="20"
 						autocomplete="off"
@@ -524,10 +531,6 @@
 		align-items: center;
 		background: var(--soft);
 		border-color: var(--line);
-	}
-	textarea.entrada {
-		min-height: 88px;
-		resize: vertical;
 	}
 	.con-signo {
 		position: relative;
