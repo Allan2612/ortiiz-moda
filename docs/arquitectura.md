@@ -90,10 +90,10 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 | `img.ortiiz.com` | bucket R2 `ortiiz-img` (dominio propio del bucket, lo crea R2) | Proxied (naranja) |
 | `TXT` de `ortiiz.com` | `v=spf1 -all` | — |
 | `TXT` de `_dmarc` | `v=DMARC1; p=reject;` | — |
-| `CAA` de `ortiiz.com` (falta crearlo, #130) | `0 issue "letsencrypt.org"` | — |
+| `CAA` de `ortiiz.com` | `0 issue "letsencrypt.org"` | — |
 
 - La tienda va en gris: Caddy saca el certificado directo con Let's Encrypt y la app ve la IP real de cada visita (límite de intentos del panel). Las fotos sí pasan por la caché de Cloudflare.
-- CAA: `ortiiz.com` y `www` usan Let's Encrypt (Caddy), pero el certificado de `img` lo saca Cloudflare con Google Trust Services, y el CAA de la raíz también vale para los subdominios. Según su documentación, Cloudflare agrega solo los registros de sus autoridades cuando la zona tiene Universal SSL y algún CAA; no salen en el panel, así que al crearlo se comprueba en `https://dns.google/resolve?name=ortiiz.com&type=CAA` que aparezca `pki.goog` (el `nslookup` de Windows no conoce CAA). Si no aparece, se agrega a mano.
+- CAA: `ortiiz.com` y `www` usan Let's Encrypt (Caddy), pero el certificado de `img` lo saca Cloudflare con Google Trust Services, y el CAA de la raíz también vale para los subdominios. Según su documentación, Cloudflare agrega solo los registros de sus autoridades cuando la zona tiene Universal SSL y algún CAA; no salen en el panel, pero se ven en `https://dns.google/resolve?name=ortiiz.com&type=CAA` (el `nslookup` de Windows no conoce CAA). Comprobado el 2026-12-18: están `letsencrypt.org` y `pki.goog`.
 - SPF y DMARC estrictos porque el dominio no manda correo: nadie puede mandar correos falsos como `@ortiiz.com`. Si un día se usa correo con el dominio, hay que cambiarlos.
 - Bucket `ortiiz-img`, clase Standard. CORS: solo `PUT` desde `https://ortiiz.com` con los encabezados `content-type` y `cache-control` (igual que `s3-init` en desarrollo). Para ver las fotos no hace falta CORS. La caché larga sale del `cache-control` de un año con que se sube cada foto.
 - Token de R2 con permiso Object Read & Write solo sobre `ortiiz-img`. Lo guarda la dueña y va al `.env` del droplet en #30; nunca al repo.
