@@ -59,4 +59,4 @@ Sin Docker: `npm ci`, `npm run dev`, `npm test`, `npm run test:e2e`, `npm run ch
 - SvelteKit 3: la configuración va en `vite.config.ts` (ya no existe `svelte.config.js`) y `src/lib` se importa como `#lib/archivo.ts`.
 - `.npmrc` instala con `ignore-scripts`: si un paquete nativo lo necesita, se revisa y se corre `npm rebuild <paquete>` solo para ese (`better-sqlite3` 13 ya trae sus binarios y no lo necesita).
 - Variables de entorno: se declaran en `src/env.ts` (`defineEnvVars`) y se importan de `$app/env/private`.
-- Base de datos: `npm run seed` (o `docker compose exec app npm run seed`) carga las 160 prendas reales si la base está vacía. Las migraciones son SQL en `src/lib/server/db/migraciones.ts` y se aplican al arrancar; una migración ya publicada no se edita, se agrega otra, y se actualiza `schema.ts` (un test compara los dos).
+- Base de datos: `npm run seed` (o `docker compose exec app npm run seed`) carga las 161 prendas reales si la base está vacía. Las migraciones son SQL en `src/lib/server/db/migraciones.ts` y se aplican al arrancar; una migración ya publicada no se edita, se agrega otra, y se actualiza `schema.ts` (un test compara los dos).

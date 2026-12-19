@@ -264,6 +264,6 @@ it('las prendas para elegir traen los ids de sus catálogos', () => {
 	const db = base();
 	const otono = catalogoPorNombre(db, 'Otoño / Invierno');
 	const prendas = prendasParaPromo(db);
-	expect(prendas).toHaveLength(160);
+	expect(prendas).toHaveLength(161);
 	expect(prendas.some((p) => p.catalogos.includes(otono.id))).toBe(true);
 });

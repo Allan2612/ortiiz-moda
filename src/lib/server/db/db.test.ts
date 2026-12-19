@@ -56,9 +56,9 @@ describe('números de referencia', () => {
 		const db = abrir(':memory:');
 		expect(siguienteNumero(db)).toBe(1);
 		sembrar(db, datos);
-		expect(siguienteNumero(db)).toBe(161);
-		db.delete(schema.producto).where(eq(schema.producto.numero, 160)).run();
-		expect(siguienteNumero(db)).toBe(161);
+		expect(siguienteNumero(db)).toBe(162);
+		db.delete(schema.producto).where(eq(schema.producto.numero, 161)).run();
+		expect(siguienteNumero(db)).toBe(162);
 		registrarNumero(db, 170);
 		expect(siguienteNumero(db)).toBe(171);
 	});
@@ -76,12 +76,12 @@ describe('números de referencia', () => {
 });
 
 describe('seed con los datos reales', () => {
-	it('carga las 160 prendas, sus catálogos y referencias', () => {
+	it('carga las 161 prendas, sus catálogos y referencias', () => {
 		const db = abrir(':memory:');
-		expect(sembrar(db, datos)).toEqual({ tipos: 12, catalogos: 11, productos: 160 });
+		expect(sembrar(db, datos)).toEqual({ tipos: 12, catalogos: 11, productos: 161 });
 
 		const productos = db.select().from(schema.producto).all();
-		expect(productos).toHaveLength(160);
+		expect(productos).toHaveLength(161);
 		const refs = productos.map((p) => referencia(p.lado, p.tipo, p.numero));
 		expect(refs).toEqual(datos.productos.map((p) => p.referencia));
 
@@ -92,9 +92,13 @@ describe('seed con los datos reales', () => {
 			tallas: { M: null, L: null, XL: null },
 			visible: true
 		});
+		// Las que tienen el cartel de apartado en el catálogo original (#205)
+		expect(productos.filter((p) => p.estado === 'apartado').map((p) => p.numero)).toEqual([
+			46, 55, 84, 85, 96, 99
+		]);
 		// Las 8 sin precio quedan ocultas hasta completarlas
 		expect(productos.filter((p) => !p.visible)).toHaveLength(8);
-		expect(db.select().from(schema.productoCatalogo).all().length).toBeGreaterThanOrEqual(160);
+		expect(db.select().from(schema.productoCatalogo).all().length).toBeGreaterThanOrEqual(161);
 	});
 
 	it('no carga nada si la base ya tiene prendas', () => {
@@ -106,7 +110,7 @@ describe('seed con los datos reales', () => {
 				.select({ n: sql<number>`count(*)` })
 				.from(schema.producto)
 				.get()?.n
-		).toBe(160);
+		).toBe(161);
 	});
 
 	it('los catálogos con el mismo nombre en cada lado no chocan', () => {

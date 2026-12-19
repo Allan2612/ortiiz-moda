@@ -2,7 +2,7 @@
 
 Tienda-catálogo de ropa pensada para el celular, con un panel donde la dueña administra todo sin diseñar páginas. Reemplaza los catálogos PDF que se rehacían a mano en Canva para **Ortiiz Ink Tatto · Moda Studio**, en Costa Rica.
 
-**Estado:** en producción en **https://ortiiz.com** con el catálogo real (160 prendas). Falta compartir el link con las clientas (#35).
+**Estado:** en producción en **https://ortiiz.com** con el catálogo real (161 prendas). Falta compartir el link con las clientas (#35).
 
 <table>
   <tr>
@@ -99,7 +99,7 @@ docker compose up
 - S3 local (RustFS, hace de R2): consola en http://localhost:9001 con las claves de `.env`. El bucket se crea solo.
 - La primera vez tarda un poco más porque instala las dependencias dentro del contenedor.
 
-Para cargar las 160 prendas del catálogo actual: `docker compose exec app npm run seed`. Las pruebas, dentro del contenedor: `docker compose exec app npm test`.
+Para cargar las 161 prendas del catálogo actual: `docker compose exec app npm run seed`. Las pruebas, dentro del contenedor: `docker compose exec app npm test`.
 
 Sin Docker, con Node 24:
 

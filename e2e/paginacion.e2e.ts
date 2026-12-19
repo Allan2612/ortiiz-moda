@@ -20,7 +20,7 @@ test.describe('sin JavaScript', () => {
 		await page.goto('/mujer/navidad');
 		const tarjetas = page.locator('.grilla > li');
 		await expect(tarjetas).toHaveCount(24);
-		await expect(page.getByText('Mostrando 24 de 52')).toBeVisible();
+		await expect(page.getByText('Mostrando 24 de 53')).toBeVisible();
 		const primeras = await tarjetas.allInnerTexts();
 
 		await page.getByRole('link', { name: 'Ver más prendas' }).click();
@@ -29,8 +29,8 @@ test.describe('sin JavaScript', () => {
 		expect((await tarjetas.allInnerTexts()).slice(0, 24)).toEqual(primeras);
 
 		await page.getByRole('link', { name: 'Ver más prendas' }).click();
-		await expect(tarjetas).toHaveCount(52);
-		await expect(page.getByText('Viste las 52 prendas de Navidad')).toBeVisible();
+		await expect(tarjetas).toHaveCount(53);
+		await expect(page.getByText('Viste las 53 prendas de Navidad')).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Ver más prendas' })).toHaveCount(0);
 	});
 
@@ -41,13 +41,13 @@ test.describe('sin JavaScript', () => {
 		await page.goto(`${PANEL}/productos`);
 		const filas = page.locator('.lista > li');
 		await expect(filas).toHaveCount(24);
-		await expect(page.getByText('Mostrando 24 de 160')).toBeVisible();
+		await expect(page.getByText('Mostrando 24 de 161')).toBeVisible();
 		await page.getByRole('link', { name: 'Ver más prendas' }).click();
 		await expect(page).toHaveURL(/ver=48/);
 		await expect(filas).toHaveCount(48);
-		await expect(page.getByText('Mostrando 48 de 160')).toBeVisible();
+		await expect(page.getByText('Mostrando 48 de 161')).toBeVisible();
 		// Los conteos de los filtros son de todas
-		await expect(page.getByRole('link', { name: 'Todos · 160' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Todos · 161' })).toBeVisible();
 
 		// MV-001 es la más vieja: no se ve, pero la búsqueda la encuentra
 		const buscar = page.getByLabel('Buscar por nombre o número');
@@ -76,7 +76,7 @@ test.describe('sin JavaScript', () => {
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agregar a Conjuntos');
 		const filas = page.locator('.lista > li');
 		await expect(filas).toHaveCount(24);
-		await expect(page.getByText('Mostrando 24 de 122')).toBeVisible();
+		await expect(page.getByText('Mostrando 24 de 123')).toBeVisible();
 
 		// a en la primera tanda, b en la segunda y c lejos, para buscarla
 		const [a, b, c] = ['MP-125', 'MS-096', 'MB-036'];

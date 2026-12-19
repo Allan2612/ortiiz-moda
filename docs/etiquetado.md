@@ -82,4 +82,4 @@ La etiqueta colgante mide 4 × 6 cm y se imprime desde el panel en hojas carta (
 
 ## Datos actuales con su referencia propuesta
 
-[`datos/catalogo-actual.json`](../datos/catalogo-actual.json) tiene los 160 productos de los dos catálogos actuales con su referencia asignada (`MV-001`…`HJ-160`). Cuando el catálogo anterior traía una referencia, aparece en `ref_anterior`.
+[`datos/catalogo-actual.json`](../datos/catalogo-actual.json) tiene los 161 productos de los dos catálogos actuales con su referencia asignada (`MV-001`…`MB-161`). Cuando el catálogo anterior traía una referencia, aparece en `ref_anterior`.
