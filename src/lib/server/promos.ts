@@ -259,6 +259,7 @@ export function prendasParaPromo(db: Db) {
 		numero: p.numero,
 		referencia: p.referencia,
 		nombre: p.nombre,
+		lado: p.lado,
 		precio: p.precio,
 		visible: p.visible,
 		tallas: p.tallas,

@@ -47,14 +47,93 @@ test.describe('sin JavaScript', () => {
 	});
 });
 
-test('la vista previa calcula con promos.ts al escribir', async ({ page }) => {
+test('una promo nueva va por pasos, con las prendas de a 24 (#210)', async ({ page }) => {
 	await entrar(page);
 	await page.goto(`${PANEL}/promos/nueva`);
-	const vista = page.getByRole('region', { name: 'Así se verá' });
-	await expect(vista).toContainText('En la bolsa, con 3 prendas de ₡3.500: Promo 3×2 −₡3.500');
+	const siguiente = page.getByRole('button', { name: /^Siguiente/ });
+	const prendas = page.getByRole('region', { name: '¿A qué aplica?' });
 
+	// Solo el primer paso abierto; los demás, con su título
+	await expect(page.getByLabel('Lleva', { exact: true })).toHaveCount(0);
+	await expect(page.getByRole('heading', { name: 'Póngale nombre' })).toBeVisible();
 	await page.getByRole('radio', { name: /^Combo/ }).check();
-	await expect(vista).toContainText('Complete los números del tipo');
+	await siguiente.click();
+
+	// Sin el precio no deja seguir; Enter en el campo también avanza
+	await siguiente.click();
+	await expect(page.getByLabel('Por', { exact: true })).toBeFocused();
+	await expect(page.getByText('Escriba el precio del combo')).toBeVisible();
 	await page.getByLabel('Por', { exact: true }).fill('6000');
-	await expect(vista).toContainText('Promo 2 × ₡6.000 −₡1.000');
+	await page.getByLabel('Por', { exact: true }).press('Enter');
+	await expect(page.getByRole('heading', { name: '¿A qué aplica?' })).toBeFocused();
+
+	// De a 24, y lo elegido no se pierde al buscar ni al filtrar
+	await prendas.getByText('Prendas', { exact: true }).click();
+	const filas = prendas.getByRole('checkbox');
+	await expect(filas).toHaveCount(24);
+	await prendas.getByRole('button', { name: 'Ver más prendas' }).click();
+	await expect(filas).toHaveCount(48);
+	await filas.nth(30).check();
+	await prendas.getByRole('radiogroup').getByText('Hombre').click();
+	await expect(prendas.getByText('Mostrando 24 de 34')).toBeVisible();
+	await filas.first().check();
+	await prendas.getByRole('searchbox').fill('zzz');
+	await expect(prendas.getByText('No hay prendas con "zzz".')).toBeVisible();
+	await prendas.getByRole('button', { name: 'Borrar la búsqueda' }).click();
+	await prendas.getByText(/^Elegidas/).click();
+	await expect(filas).toHaveCount(2);
+
+	await siguiente.click();
+	await siguiente.click();
+	const vista = page.getByRole('region', { name: 'Así se verá' });
+	await expect(vista).toContainText('Promo 2 × ₡6.000');
+	await page.getByLabel('Nombre', { exact: true }).fill('Combo por pasos');
+	await page.getByRole('button', { name: 'Crear promo' }).click();
+	await expect(page.getByRole('status')).toHaveText('Se creó "Combo por pasos".');
+	await expect(page.getByRole('link', { name: /Combo por pasos/ })).toContainText(
+		'Combo 2 por ₡6.000'
+	);
+
+	// Al editar está todo abierto, con la vista previa al escribir
+	await page.getByRole('link', { name: /Combo por pasos/ }).click();
+	await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeVisible();
+	await page.getByLabel('Por', { exact: true }).fill('');
+	await expect(vista).toContainText('Complete los números del tipo');
+	await page.getByLabel('Por', { exact: true }).fill('5000');
+	await expect(vista).toContainText('Promo 2 × ₡5.000');
+});
+
+test('todos los campos de texto tienen un ejemplo (#210)', async ({ page }) => {
+	const sinEjemplo = () =>
+		page.locator('input, textarea').evaluateAll((campos) =>
+			(campos as HTMLInputElement[])
+				.filter((c) => /^(text|search|tel|password|number|email|url|textarea)$/.test(c.type))
+				.filter((c) => !c.placeholder)
+				.map((c) => c.name || c.id)
+		);
+	await page.goto(`${PANEL}/entrar`);
+	expect(await sinEjemplo()).toEqual([]);
+	await entrar(page);
+	for (const ruta of [
+		'/productos',
+		'/productos/nuevo',
+		'/productos/1',
+		'/productos/1/existencias',
+		'/productos/etiquetas?producto=1',
+		'/catalogos/nuevo',
+		'/catalogos/1',
+		'/catalogos/1/agregar',
+		'/promos/1',
+		'/ventas/nueva',
+		'/ventas/historial',
+		'/ajustes',
+		'/ajustes/contrasena',
+		'/ajustes/tipos'
+	]) {
+		const r = await page.goto(`${PANEL}${ruta}`);
+		expect(r?.status(), ruta).toBe(200);
+		expect(await sinEjemplo(), ruta).toEqual([]);
+	}
+	await page.goto('/todo');
+	expect(await sinEjemplo()).toEqual([]);
 });

@@ -108,6 +108,7 @@
 											<input
 												{id}
 												name={id}
+												placeholder="0"
 												class="entrada num"
 												type="number"
 												inputmode="numeric"

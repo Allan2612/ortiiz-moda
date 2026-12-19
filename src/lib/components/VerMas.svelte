@@ -12,6 +12,7 @@
 		enlace,
 		form,
 		accion,
+		alVer,
 		fin
 	}: {
 		mostradas: number;
@@ -22,6 +23,8 @@
 		/** O el id del formulario que se manda a `accion` */
 		form?: string;
 		accion?: string;
+		/** O, si la lista entera ya está en la página, mostrar más sin pedir nada */
+		alVer?: () => void;
 		/** Lo que se lee cuando ya se ven todas */
 		fin?: string;
 	} = $props();
@@ -60,6 +63,8 @@
 			>
 				Ver más {que}
 			</a>
+		{:else if alVer}
+			<button type="button" class="btn sec" onclick={alVer}>Ver más {que}</button>
 		{/if}
 		<p class="small muted">Mostrando {mostradas} de {total}</p>
 	</div>
