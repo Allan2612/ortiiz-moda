@@ -65,6 +65,10 @@ test('la tarjeta muestra la promo, la bolsa la aplica y el mensaje lleva el mism
 		.filter({ hasText: 'Camisa a cuadros' })
 		.getByRole('button', { name: 'Una más' })
 		.click();
+	// La línea con rebaja muestra lo que se paga, con el precio de lista tachado
+	await expect(
+		page.getByRole('listitem').filter({ hasText: 'Vestido color café' }).locator('.precio')
+	).toHaveText(/−20 %\s*Antes ₡3\.500\s*₡2\.800/);
 	await expect(page.getByText(/Promo 2 × ₡7\.000\s*−₡1\.000/)).toBeVisible();
 	await expect(page.getByText(/Rebaja 20 %\s*−₡700/)).toBeVisible();
 	await expect(page.getByText(/^Total\s*₡9\.800$/)).toBeVisible();

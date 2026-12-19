@@ -205,3 +205,4 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 | 2026-12-18 | #130 cerrado: SSH solo desde el rango de internet de Allan (comprobado: 8 minutos sin una conexión ajena al 22), cinco alertas por correo y revisión de la página cada minuto; al servidor solo entra Allan (D-085) |
 | 2026-12-18 | #198: si falta el color o la talla, el propio selector lo dice en rojo y se mueve; en la bolsa, − y + son un solo control con la cantidad en medio |
 | 2026-12-18 | #200 (D-086): el panel aprovecha las pantallas grandes (centrado hasta 1680 px, columnas y tarjetas; 25 % más grande desde 2200 px). Arrastrar con el mouse avanzaba un lugar y no se guardaba: arreglado, con prueba E2E en tarjetas y en lista |
+| 2026-12-18 | #202: la fila de cada prenda en la bolsa: todas miden igual, con la cantidad y el precio al ras de la foto; con una rebaja se ve lo que se paga y el precio de lista tachado |

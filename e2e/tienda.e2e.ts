@@ -158,7 +158,7 @@ test('por encargo: los días salen en la prenda, la bolsa y el mensaje', async (
 	await expect(page.locator('.info').getByText('Por encargo · 3 a 5 días')).toBeVisible();
 	await page.getByRole('button', { name: /Agregar a la bolsa/ }).click();
 	await page.getByRole('link', { name: 'Ver bolsa' }).click();
-	await expect(page.getByText('Por encargo · se entrega en 3 a 5 días')).toBeVisible();
+	await expect(page.locator('.lineas').getByText('Por encargo · 3 a 5 días')).toBeVisible();
 	await expect(page.locator('pre.mensaje')).toContainText('· Por encargo (3 a 5 días) ·');
 });
 

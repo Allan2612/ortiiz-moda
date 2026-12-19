@@ -5,6 +5,7 @@ import {
 	numerosDe,
 	precioConRebaja,
 	promoEnTienda,
+	rebajaDeLinea,
 	validarPromo,
 	valoresNuevos,
 	vigente,
@@ -413,4 +414,16 @@ describe('validación', () => {
 			expect(errores({ hasta: dia }), dia).toEqual({ hasta: 'Fecha no válida' });
 		}
 	});
+});
+
+it('la línea de la bolsa resta solo su rebaja; el 2×1 se ve en el resumen', () => {
+	const promos = [
+		rebaja({ id: 1, porcentaje: 20 }),
+		promo({ id: 2, cantidad: 2, paga: 1, alcance: 'catalogos', catalogos: [7] })
+	];
+	// Dos blusas en el 2×1 y la tercera con la rebaja; el pantalón, las dos unidades con la rebaja
+	const { descuentos } = calcular([linea(3500, 3, [7]), linea(10000, 2)], promos);
+	expect(rebajaDeLinea(descuentos, 0, 3500)).toBe(700);
+	expect(rebajaDeLinea(descuentos, 1, 10000)).toBe(4000);
+	expect(rebajaDeLinea([], 0, 3500)).toBe(0);
 });

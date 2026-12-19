@@ -172,6 +172,18 @@ export function calcular(lineas: LineaPromo[], promos: Promo[]) {
 	return { descuentos, total: descuentos.reduce((s, d) => s + d.monto, 0) };
 }
 
+/**
+ * Lo que las rebajas le quitan a una línea, para mostrar lo que se paga por ella. Un N×M o un combo se reparte
+ * entre varias prendas: ese descuento se ve en el resumen, no en la línea.
+ */
+export const rebajaDeLinea = (descuentos: Descuento[], linea: number, precio: number) =>
+	descuentos
+		.filter((d) => d.promo.tipo === 'rebaja')
+		.reduce(
+			(s, d) => s + d.unidades.filter((u) => u === linea).length * ahorroRebaja(d.promo, precio),
+			0
+		);
+
 /** El formulario de A15 tal como se escribe. Cada tipo tiene sus campos: van todos y el CSS muestra los del elegido. */
 export type ValoresPromo = {
 	nombre: string;
