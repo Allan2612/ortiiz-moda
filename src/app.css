@@ -546,6 +546,12 @@ html {
 	background: var(--surface);
 	font-size: 16px; /* 16 px evita que iOS haga zoom al escribir */
 }
+/* Lo que llena el navegador: sin su fondo azul. No deja cambiar background, así que se tapa con una sombra */
+.entrada:autofill {
+	box-shadow: inset 0 0 0 100px var(--surface);
+	-webkit-text-fill-color: var(--ink);
+	caret-color: var(--ink);
+}
 .entrada[aria-invalid='true'] {
 	border-color: var(--estado-agotado);
 }

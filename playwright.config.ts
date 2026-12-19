@@ -1,5 +1,5 @@
 // Pruebas E2E (#27): npm run test:e2e. Se corren en local con Edge (el de la compu, no se descarga
-// ningún navegador), a 375 px, contra la app construida y una base temporal con las 160 prendas reales.
+// ningún navegador), a 375 px, contra la app construida y una base temporal con las 161 prendas reales.
 import { defineConfig } from '@playwright/test';
 import { BASE, CLAVE, PANEL, PUERTO, WHATSAPP } from './e2e/datos.ts';
 
