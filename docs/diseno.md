@@ -161,7 +161,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
-| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto y cuántas prendas (altas en computadora), botón "Ver todo · 152 prendas" (el `.btn` de la casa, con flecha), "Lo nuevo" (las 8 más nuevas con foto: fila en celular, 4 por fila desde 768 px; sin ninguna, no sale), carrusel de portadas, promo, pie | RT-01, RT-09 |
+| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto y cuántas prendas (altas en computadora), botón "Ver todo · 153 prendas" (el `.btn` de la casa, con flecha), "Lo nuevo" (las 8 más nuevas con foto: fila en celular, 4 por fila desde 768 px; sin ninguna, no sale), carrusel de portadas, promo, pie | RT-01, RT-09 |
 | Catálogos (lado) | Selector Mujer / Hombre, cuadrícula de portadas 4:5 (todas iguales, #151), "Ver todo Mujer" | RT-02 |
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas (al cambiar de pestaña la fila no se mueve: si iba pegada arriba, la lista nueva empieza debajo; solo la raya se desliza y la lista cambia sin fundido, #189); ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con foto, nombre y precio, sin la referencia (D-082); "Ver más" de a 8 | RT-04, RT-13 |
@@ -200,6 +200,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Productos | Búsqueda, chips Todos / Mujer / Hombre / Ocultos con cantidades, lista con miniatura, ref, precio, catálogos, switch visible, botón flotante "+ Producto", barra inferior | RA-03, RI-03 |
 | Producto (crear / editar) | Fotos arriba (principal, arrastrar, quitar, progreso de subida, reintentar), campos en una columna, lado, referencia automática, promo, tallas, catálogos como chips, visible, eliminar; guardar fijo abajo | RA-04, RA-06 |
 | Catálogos | Selector de lado, "Todo" fijo y bloqueado, lista con portada, cantidad, switch y arrastre | RA-07 |
+| Entrada | Centrada a lo ancho y a lo alto: logo, "Hola de nuevo", contraseña con "Mostrar", Entrar y "Ir a la tienda"; en una caja desde 640 px (#207) | RA-01 |
 | Catálogo (crear / editar) | Portada 4:5 encuadrada con el editor de las prendas y vista previa de la tarjeta, nombre, lado, descripción, visible, prendas ordenables, "Agregar prendas" | RA-07, RA-08 |
 | Ajustes | Contacto, promo vigente, inventario en 3 tarjetas (apagado recomendado), fotos de Inicio (Mujer y Hombre, 2:1), contraseña, cerrar sesión | RA-09, RI-01 |
 | Estados | Vacíos con `EstadoVacio` (tabla de abajo), confirmar eliminación (dice qué se pierde y ofrece ocultar), foto que no subió, "Guardado" | RA-04, RA-06, RV-06 |

@@ -22,7 +22,7 @@
   {
    "lado": "mujer",
    "nombre": "Navidad",
-   "productos": 60
+   "productos": 61
   },
   {
    "lado": "mujer",
@@ -292,10 +292,10 @@
    "fuente": "Catálogo Mujer, pág. 6"
   },
   {
-   "referencia": "MJ-012",
+   "referencia": "MB-012",
    "lado": "mujer",
-   "tipo": "J",
-   "nombre": "Conjunto rosa",
+   "tipo": "B",
+   "nombre": "Blusa rosa de flores",
    "catalogos": [
     "Otoño / Invierno"
    ],
@@ -890,7 +890,7 @@
     "M"
    ],
    "colores": "Blanquecino",
-   "estado": "disponible",
+   "estado": "apartado",
    "fuente": "Catálogo Mujer, pág. 27"
   },
   {
@@ -905,7 +905,7 @@
     "S"
    ],
    "colores": "Rojo",
-   "estado": "apartado",
+   "estado": "disponible",
    "fuente": "Catálogo Mujer, pág. 27"
   },
   {
@@ -1034,7 +1034,7 @@
     "M"
    ],
    "colores": "Blanco",
-   "estado": "disponible",
+   "estado": "apartado",
    "fuente": "Catálogo Mujer, pág. 33"
   },
   {
@@ -1052,7 +1052,7 @@
    ],
    "colores": "Negro",
    "tela": "Texturizada",
-   "estado": "apartado",
+   "estado": "disponible",
    "fuente": "Catálogo Mujer, pág. 33"
   },
   {
@@ -1286,6 +1286,22 @@
    "fuente": "Catálogo Mujer, pág. 40"
   },
   {
+   "referencia": "MB-161",
+   "lado": "mujer",
+   "tipo": "B",
+   "nombre": "Crop top brillante transparente de tirantes",
+   "catalogos": [
+    "Navidad"
+   ],
+   "precio": 7500,
+   "tallas": [
+    "M"
+   ],
+   "colores": "Negro",
+   "estado": "disponible",
+   "fuente": "Catálogo Mujer, pág. 41"
+  },
+  {
    "referencia": "MB-071",
    "lado": "mujer",
    "tipo": "B",
@@ -1419,7 +1435,7 @@
    "referencia": "MB-079",
    "lado": "mujer",
    "tipo": "B",
-   "nombre": "Body café",
+   "nombre": "Body femenino",
    "catalogos": [
     "Navidad"
    ],
@@ -1435,7 +1451,7 @@
    "referencia": "MB-080",
    "lado": "mujer",
    "tipo": "B",
-   "nombre": "Body dorado brillante",
+   "nombre": "Body café",
    "catalogos": [
     "Navidad"
    ],
@@ -1503,7 +1519,7 @@
    ],
    "precio": 6500,
    "colores": "Café",
-   "estado": "disponible",
+   "estado": "apartado",
    "fuente": "Catálogo Mujer, pág. 48"
   },
   {
@@ -1516,7 +1532,7 @@
    ],
    "precio": 6500,
    "colores": "Negro",
-   "estado": "disponible",
+   "estado": "apartado",
    "fuente": "Catálogo Mujer, pág. 49"
   },
   {
@@ -1529,7 +1545,7 @@
    ],
    "precio": 5500,
    "colores": "Blanco",
-   "estado": "apartado",
+   "estado": "disponible",
    "fuente": "Catálogo Mujer, pág. 49"
   },
   {
@@ -1679,7 +1695,7 @@
     "M"
    ],
    "colores": "Blanco",
-   "estado": "disponible",
+   "estado": "apartado",
    "fuente": "Catálogo Mujer, pág. 55"
   },
   {
@@ -1795,6 +1811,9 @@
     "Por encargo"
    ],
    "precio": 9500,
+   "tallas": [
+    "Única"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 63"
@@ -1808,6 +1827,9 @@
     "Por encargo"
    ],
    "precio": 8500,
+   "tallas": [
+    "Única"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 64"
@@ -1821,6 +1843,10 @@
     "Por encargo"
    ],
    "precio": 7500,
+   "tallas": [
+    "S/M",
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 65"
@@ -1834,6 +1860,9 @@
     "Por encargo"
    ],
    "precio": 8500,
+   "tallas": [
+    "Única"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 65"
@@ -1873,6 +1902,10 @@
     "Por encargo"
    ],
    "precio": 10500,
+   "tallas": [
+    "S/M",
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 67"
@@ -1886,6 +1919,10 @@
     "Por encargo"
    ],
    "precio": 10500,
+   "tallas": [
+    "S/M",
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 67"
@@ -1899,6 +1936,10 @@
     "Por encargo"
    ],
    "precio": 8500,
+   "tallas": [
+    "S/M",
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 68"
@@ -1912,6 +1953,10 @@
     "Por encargo"
    ],
    "precio": 9500,
+   "tallas": [
+    "S/M",
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 68"
@@ -1951,6 +1996,9 @@
     "Por encargo"
    ],
    "precio": 8500,
+   "tallas": [
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 70"
@@ -1964,6 +2012,9 @@
     "Por encargo"
    ],
    "precio": 9500,
+   "tallas": [
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 70"
@@ -1977,6 +2028,10 @@
     "Por encargo"
    ],
    "precio": 7500,
+   "tallas": [
+    "S/M",
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 71"
@@ -1990,6 +2045,16 @@
     "Por encargo"
    ],
    "precio": 9500,
+   "tallas": [
+    "3/4",
+    "5/6",
+    "7/8",
+    "9/10",
+    "11/12",
+    "13/14",
+    "15/16",
+    "17/18"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 72"
@@ -2003,6 +2068,16 @@
     "Por encargo"
    ],
    "precio": 10500,
+   "tallas": [
+    "3/4",
+    "5/6",
+    "7/8",
+    "9/10",
+    "11/12",
+    "13/14",
+    "15/16",
+    "17/18"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 73"
@@ -2016,6 +2091,16 @@
     "Por encargo"
    ],
    "precio": 9500,
+   "tallas": [
+    "3/4",
+    "5/6",
+    "7/8",
+    "9/10",
+    "11/12",
+    "13/14",
+    "15/16",
+    "17/18"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 74"
@@ -2029,6 +2114,16 @@
     "Por encargo"
    ],
    "precio": 9500,
+   "tallas": [
+    "3/4",
+    "5/6",
+    "7/8",
+    "9/10",
+    "11/12",
+    "13/14",
+    "15/16",
+    "17/18"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 75"
@@ -2042,6 +2137,16 @@
     "Por encargo"
    ],
    "precio": 10500,
+   "tallas": [
+    "3/4",
+    "5/6",
+    "7/8",
+    "9/10",
+    "11/12",
+    "13/14",
+    "15/16",
+    "17/18"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 76"
@@ -2055,6 +2160,16 @@
     "Por encargo"
    ],
    "precio": 10500,
+   "tallas": [
+    "3/4",
+    "5/6",
+    "7/8",
+    "9/10",
+    "11/12",
+    "13/14",
+    "15/16",
+    "17/18"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 77"
@@ -2068,6 +2183,9 @@
     "Por encargo"
    ],
    "precio": 8500,
+   "tallas": [
+    "Única"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 78"
@@ -2081,6 +2199,10 @@
     "Por encargo"
    ],
    "precio": 8500,
+   "tallas": [
+    "S/M",
+    "L/XL"
+   ],
    "estado": "encargo",
    "encargo_dias": "3 a 5",
    "fuente": "Catálogo Mujer, pág. 79"

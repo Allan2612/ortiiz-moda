@@ -43,7 +43,7 @@ describe('respaldo diario', () => {
 		expect(url.searchParams.get('X-Amz-Expires')).toBe('300');
 		// Lo subido es una base SQLite que se puede abrir y trae todas las prendas
 		const copia = new Database(Buffer.from(pedido!.body));
-		expect(copia.prepare('SELECT count(*) FROM producto').pluck().get()).toBe(160);
+		expect(copia.prepare('SELECT count(*) FROM producto').pluck().get()).toBe(161);
 		expect(ultimoRespaldo(db)).toBe('2026-12-14');
 	});
 

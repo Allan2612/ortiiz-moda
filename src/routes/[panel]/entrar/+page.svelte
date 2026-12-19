@@ -1,5 +1,6 @@
 <script lang="ts">
 	let { form } = $props();
+	let visible = $state(false);
 
 	const mensaje = $derived(
 		form?.motivo === 'bloqueado'
@@ -24,53 +25,107 @@
 			class="sello"
 			src="/logo-256.webp"
 			srcset="/logo-128.webp 128w, /logo-256.webp 256w"
-			sizes="72px"
-			width="72"
-			height="72"
-			alt=""
+			sizes="112px"
+			width="112"
+			height="112"
+			alt="Ortiiz Ink Tatto · Moda Studio"
 		/>
-		<p class="marca">Ortiiz</p>
-		<p class="eyebrow muted">Moda Studio · Panel</p>
 		<h1 class="t1">Hola de nuevo</h1>
-		<form method="POST" class="campo">
+		<p class="muted">Escriba su contraseña para entrar al panel.</p>
+		<!-- Se envía siempre como password: así el navegador no la guarda como texto -->
+		<form method="POST" class="campo" onsubmit={() => (visible = false)}>
 			<label for="contrasena">Contraseña</label>
-			<input
-				id="contrasena"
-				name="contrasena"
-				class="entrada"
-				type="password"
-				autocomplete="current-password"
-				required
-				aria-invalid={mensaje ? 'true' : undefined}
-				aria-describedby={mensaje ? 'error-entrar' : undefined}
-			/>
+			<div class="clave">
+				<input
+					id="contrasena"
+					name="contrasena"
+					class="entrada"
+					type={visible ? 'text' : 'password'}
+					autocomplete="current-password"
+					autocapitalize="none"
+					spellcheck="false"
+					required
+					aria-invalid={mensaje ? 'true' : undefined}
+					aria-describedby={mensaje ? 'error-entrar' : undefined}
+				/>
+				<button
+					type="button"
+					class="ver"
+					aria-controls="contrasena"
+					onclick={() => (visible = !visible)}
+				>
+					{visible ? 'Ocultar' : 'Mostrar'}
+				</button>
+			</div>
 			{#if mensaje}
 				<p id="error-entrar" class="error" role="alert">{mensaje}</p>
 			{/if}
 			<button class="btn">Entrar</button>
 		</form>
 	</div>
+	<a class="lnk muted" href="/">Ir a la tienda</a>
 </main>
 
 <style>
+	main {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 28px;
+		padding: 32px 20px;
+	}
 	.caja {
-		max-width: 22rem;
-		margin: 0 auto;
-		padding: 4rem 1.25rem;
+		width: 100%;
+		max-width: 400px;
+		text-align: center;
 	}
 	.sello {
 		display: block;
-		margin-bottom: 14px;
-	}
-	.marca {
-		font:
-			600 28px/28px 'Cormorant Garamond',
-			serif;
+		margin: 0 auto 24px;
 	}
 	h1 {
-		margin: 2rem 0 1.5rem;
+		margin-bottom: 8px;
+	}
+	form {
+		margin-top: 28px;
+		text-align: left;
+	}
+	.clave {
+		position: relative;
+	}
+	.clave .entrada {
+		min-height: 52px;
+		padding-right: 92px;
+	}
+	.ver {
+		position: absolute;
+		inset: 0 0 0 auto;
+		padding: 0 14px;
+		color: var(--muted);
+		font-size: 13px;
+		font-weight: 500;
+	}
+	.ver:hover {
+		color: var(--ink);
+	}
+	/* Sin JavaScript el botón no haría nada */
+	@media (scripting: none) {
+		.ver {
+			display: none;
+		}
 	}
 	.btn {
-		margin-top: 1rem;
+		margin-top: 10px;
+	}
+	/* Con espacio, la caja se separa del fondo; en el celular sería un marco dentro de otro */
+	@media (min-width: 640px) {
+		.caja {
+			max-width: 440px;
+			padding: 44px 40px 40px;
+			border: 1px solid var(--line);
+			border-radius: 2px;
+			background: var(--surface);
+		}
 	}
 </style>
