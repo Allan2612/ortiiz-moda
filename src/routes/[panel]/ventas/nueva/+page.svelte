@@ -9,10 +9,12 @@
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 	import { precio as formato } from '#lib/precio.ts';
-	import { coincide } from '#lib/producto.ts';
+	import { buscar } from '#lib/producto.ts';
 	import { vigente } from '#lib/promos.ts';
 	import { numeroDeReferencia } from '#lib/referencia.ts';
+	import { POR_PAGINA } from '#lib/tienda.ts';
 	import {
 		CANTIDAD_VENTA_MAX,
 		CLIENTA_MAX,
@@ -46,14 +48,18 @@
 	let buscador = $state<HTMLInputElement>();
 
 	// Primero la del número exacto; después las que coinciden, las más nuevas primero
-	const resultados = $derived.by(() => {
-		if (!q.trim() || elegida) return [];
+	const coinciden = $derived.by(() => {
+		if ((!q.trim() && !todas) || elegida) return [];
 		const n = numeroDeReferencia(q);
-		return data.prendas
-			.filter((p) => coincide(p, q))
-			.sort((a, b) => Number(b.numero === n) - Number(a.numero === n))
-			.slice(0, 8);
+		return [...buscar(data.prendas, q)].sort(
+			(a, b) => Number(b.numero === n) - Number(a.numero === n)
+		);
 	});
+	// Pocas, para que la venta quede cerca; las demás con "Ver más" (#212)
+	const PRIMERAS = 8;
+	let ver = $state(PRIMERAS);
+	let todas = $state(false); // sin escribir nada, para cuando no se sabe el nombre
+	const resultados = $derived(coinciden.slice(0, ver));
 
 	const conTallas = $derived(!!elegida && Object.keys(elegida.tallas).length > 0);
 	const precioElegido = $derived(leerColones(precio));
@@ -265,18 +271,23 @@
 					bind:this={buscador}
 					bind:value={q}
 					autofocus
-					placeholder="Número, código o nombre"
+					placeholder="Ej.: 130, MV-130 o vestido rojo"
 					autocomplete="off"
+					oninput={() => (ver = PRIMERAS)}
 					onkeydown={(e) => {
 						if (e.key === 'Enter') {
 							e.preventDefault();
-							if (resultados[0]) elegir(resultados[0]);
+							if (q.trim() && resultados[0]) elegir(resultados[0]);
 						}
 					}}
 				/>
 				<BorrarBusqueda />
 			</div>
-			{#if q.trim()}
+			{#if !q.trim() && !todas}
+				<button type="button" class="lnk small ver-todas" onclick={() => (todas = true)}>
+					Ver todas las prendas
+				</button>
+			{:else}
 				{#if resultados.length}
 					<ul class="resultados" aria-label="Prendas que coinciden">
 						{#each resultados as p (p.id)}
@@ -297,6 +308,11 @@
 							</li>
 						{/each}
 					</ul>
+					<VerMas
+						mostradas={resultados.length}
+						total={coinciden.length}
+						alVer={() => (ver += POR_PAGINA)}
+					/>
 				{:else}
 					<p class="small">
 						No hay prendas con "{q.trim()}".

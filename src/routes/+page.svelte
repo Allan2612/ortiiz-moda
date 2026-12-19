@@ -4,6 +4,7 @@
 	import Compartir from '#lib/components/Compartir.svelte';
 	import { prendasEnBolsa } from '#lib/bolsa.svelte.ts';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
+	import BuscarTienda from '#lib/components/BuscarTienda.svelte';
 	import CambiarTema from '#lib/components/CambiarTema.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import { abrirBolsa } from '#lib/panelBolsa.ts';
@@ -95,6 +96,10 @@
 			<Icono nombre="flecha" tamano={18} />
 		</a>
 	</nav>
+
+	<div class="buscar solo-celular">
+		<BuscarTienda id="buscar-inicio" />
+	</div>
 
 	{#if data.nuevas.length}
 		<!-- Ropa a la vista desde el Inicio (#176): en celular se desliza, en computadora 4 por fila -->
@@ -192,6 +197,9 @@
 		display: grid;
 		gap: 12px;
 		padding: 16px 16px 0;
+	}
+	.buscar {
+		padding: 12px 16px 0;
 	}
 	/* Lo que no cabe se lo quitan los bloques: así Mujer, Hombre y Todo siempre se ven sin bajar (RT-01) */
 	.lt {

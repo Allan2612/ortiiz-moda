@@ -14,7 +14,7 @@
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
 	import { precio as formato } from '#lib/precio.ts';
-	import { coincide } from '#lib/producto.ts';
+	import { buscar } from '#lib/producto.ts';
 	import { POR_PAGINA } from '#lib/tienda.ts';
 	import {
 		calcular,
@@ -55,11 +55,13 @@
 	let mostrar = $state('todas');
 	let ver = $state(POR_PAGINA);
 	const encontradas = $derived(
-		prendas.filter(
-			(p) =>
-				(mostrar === 'todas' ||
-					(mostrar === 'elegidas' ? v.prendas.includes(p.id) : p.lado === mostrar)) &&
-				coincide(p, q)
+		buscar(
+			prendas.filter(
+				(p) =>
+					mostrar === 'todas' ||
+					(mostrar === 'elegidas' ? v.prendas.includes(p.id) : p.lado === mostrar)
+			),
+			q
 		)
 	);
 	const aLaVista = $derived(new Set(encontradas.slice(0, ver).map((p) => p.id)));
@@ -450,7 +452,7 @@
 								id="q"
 								type="search"
 								bind:value={q}
-								placeholder="Ej.: blusa negra o MV-130"
+								placeholder="Ej.: vestido rojo o MV-130"
 								autocomplete="off"
 								oninput={() => (ver = POR_PAGINA)}
 								onkeydown={(ev) => ev.key === 'Enter' && ev.preventDefault()}

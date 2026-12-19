@@ -264,6 +264,8 @@ export function prendasParaPromo(db: Db) {
 		visible: p.visible,
 		tallas: p.tallas,
 		mini: p.mini,
-		catalogos: enCatalogos.get(p.id) ?? []
+		catalogos: enCatalogos.get(p.id) ?? [],
+		busca: p.busca,
+		clase: p.clase
 	}));
 }

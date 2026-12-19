@@ -166,7 +166,7 @@
 			name="q"
 			type="search"
 			value={data.q}
-			placeholder="Buscar por nombre o número"
+			placeholder="Ej.: vestido rojo o MV-130"
 			autocomplete="off"
 			oninput={(e) => {
 				const form = e.currentTarget.form!;

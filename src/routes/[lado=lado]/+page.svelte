@@ -4,6 +4,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import Compartir from '#lib/components/Compartir.svelte';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
+	import BuscarTienda from '#lib/components/BuscarTienda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import PortadaCatalogo from '#lib/components/PortadaCatalogo.svelte';
@@ -51,6 +52,10 @@
 			</a>
 		{/each}
 	</nav>
+
+	<div class="buscar solo-celular">
+		<BuscarTienda id="buscar-lado" lado={data.lado} />
+	</div>
 
 	{#if data.catalogos.length}
 		<ul class="cgrid">
@@ -122,6 +127,9 @@
 		view-transition-name: seg;
 		background: var(--accent);
 		color: var(--on-accent);
+	}
+	.buscar {
+		padding: 12px 16px 0;
 	}
 	.cgrid {
 		display: grid;

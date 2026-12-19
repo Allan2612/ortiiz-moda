@@ -90,6 +90,32 @@ describe('búsqueda', () => {
 		expect(nums('café')).toEqual(nums('cafe'));
 	});
 
+	it('por palabras, sin importar plural, género ni orden, y también en el color (#212)', () => {
+		for (const [a, b] of [
+			['vestidos', 'vestido'],
+			['shorts', 'short'],
+			['pantalones', 'pantalón'],
+			['grises', 'gris'],
+			['blusas negras', 'negro blusa'],
+			['tops', 'top']
+		]) {
+			expect(nums(a), a).not.toEqual([]);
+			expect(nums(a), a).toEqual(nums(b));
+		}
+		expect(nums('vestido rojo')).toContain(47); // "Vestido romántico…", color Rojo
+		expect(nums('blusa con flores')).toEqual([12]); // "Blusa rosa de flores"
+		// "camisa" no trae las camisetas
+		expect(
+			lista.filter((p) => nums('camisa').includes(p.numero)).map((p) => p.nombre)
+		).not.toContainEqual(expect.stringMatching(/camiseta/i));
+		expect(nums('¿?')).toEqual([]);
+	});
+
+	it('el nombre del tipo solo cuenta si no hay nada más', () => {
+		expect(nums('suéteres')).toEqual([17, 10, 7, 5, 4]); // "Abrigo / suéter"
+		expect(nums('body')).toHaveLength(4); // no todas las de "Blusa / top / body"
+	});
+
 	it('combina búsqueda y filtro', () => {
 		expect(filtrar(lista, '', 'hombre').every((p) => p.lado === 'hombre')).toBe(true);
 		expect(filtrar(lista, '', 'ocultos').every((p) => !p.visible)).toBe(true);

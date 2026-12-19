@@ -15,6 +15,7 @@ import {
 } from '#lib/server/catalogos.ts';
 import { base } from '#lib/server/db/index.ts';
 import { borrarArchivos, borrarObjeto } from '#lib/server/fotos.ts';
+import { buscar } from '#lib/producto.ts';
 import { hasta } from '#lib/tienda.ts';
 
 function idDe(param: string) {
@@ -45,11 +46,19 @@ export function load({ params, url }) {
 				}
 			: valoresDeCatalogo(base(), id);
 	if (!valores) error(404, 'Not Found');
-	const prendas = id === null ? [] : prendasDelCatalogo(base(), id);
+	const todas = id === null ? [] : prendasDelCatalogo(base(), id);
+	// Buscar una entre todas (#212): cada una lleva su lugar en el catálogo, que el menú sigue usando
+	const q = url.searchParams.get('q')?.trim() ?? '';
+	const prendas = buscar(
+		todas.map((p, lugar) => ({ ...p, lugar })),
+		q
+	);
 	return {
 		nuevo: id === null,
 		valores,
-		total: prendas.length,
+		q,
+		total: todas.length,
+		encontradas: prendas.length,
 		prendas: prendas.slice(0, hasta(url.searchParams.get('ver'), prendas.length))
 	};
 }

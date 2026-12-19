@@ -3,16 +3,15 @@ import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { vencido, type EstadoPrenda } from '../estado.ts';
 import { anotarCambios } from './movimientos.ts';
 import { cambiarExistencia, type Cambio, type Existencias } from '../inventario.ts';
-import { coincide } from '../producto.ts';
+import { buscable, buscar, type Buscable } from '../producto.ts';
 import { referencia, type Lado } from '../referencia.ts';
 import { hasta } from '../tienda.ts';
 import type { Db } from './db/conexion.ts';
 import { registrarNumero, siguienteNumero } from './db/numeros.ts';
-import { catalogo, foto, producto, productoCatalogo } from './db/schema.ts';
+import { catalogo, foto, producto, productoCatalogo, tipoPrenda } from './db/schema.ts';
 
-export type FilaProducto = {
+export type FilaProducto = Buscable & {
 	id: number;
-	numero: number;
 	referencia: string;
 	nombre: string;
 	lado: Lado;
@@ -31,12 +30,23 @@ export type FilaProducto = {
 export const FILTROS = ['todos', 'mujer', 'hombre', 'apartadas', 'ocultos'] as const;
 export type Filtro = (typeof FILTROS)[number];
 
+/** Letra → nombre del tipo, para buscar por él. */
+export const nombresDeTipos = (db: Db) =>
+	new Map(
+		db
+			.select()
+			.from(tipoPrenda)
+			.all()
+			.map((t) => [t.letra, t.nombre])
+	);
+
 /** Todas las prendas, las más nuevas primero. */
 export function listarProductos(db: Db): FilaProducto[] {
 	const minis = new Map<number, string>();
 	for (const f of db.select().from(foto).orderBy(desc(foto.orden)).all()) {
 		minis.set(f.productoId, f.urlMini); // queda la de orden más bajo: la principal
 	}
+	const tipos = nombresDeTipos(db);
 	const catalogos = new Map<number, string[]>();
 	const pertenece = db
 		.select({ productoId: productoCatalogo.productoId, nombre: catalogo.nombre })
@@ -64,25 +74,26 @@ export function listarProductos(db: Db): FilaProducto[] {
 			mini: minis.get(p.id) ?? null,
 			catalogos: catalogos.get(p.id) ?? [],
 			estado: p.estado,
-			apartadoHasta: p.apartadoHasta
+			apartadoHasta: p.apartadoHasta,
+			...buscable(p, tipos)
 		}));
 }
 
 /**
- * Busca con `coincide` y filtra por lado u ocultos.
+ * Busca con `buscar` y filtra por lado u ocultos.
  * shortcut: filtra en memoria; sobra para unos miles de prendas, pasar a SQL si crecen mucho más.
  */
 export function filtrar(lista: FilaProducto[], q: string, filtro: Filtro): FilaProducto[] {
-	return lista.filter(
+	const delFiltro = lista.filter(
 		(p) =>
-			(filtro === 'todos' ||
-				(filtro === 'ocultos'
-					? !p.visible
-					: filtro === 'apartadas'
-						? p.estado === 'apartado'
-						: p.lado === filtro)) &&
-			coincide(p, q)
+			filtro === 'todos' ||
+			(filtro === 'ocultos'
+				? !p.visible
+				: filtro === 'apartadas'
+					? p.estado === 'apartado'
+					: p.lado === filtro)
 	);
+	return buscar(delFiltro, q);
 }
 
 /**

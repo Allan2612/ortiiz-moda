@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 	import { precio } from '#lib/precio.ts';
 
 	let { data, form } = $props();
@@ -101,6 +102,14 @@
 					</li>
 				{/each}
 			</ul>
+			{#if g.id === 'terminadas'}
+				<VerMas
+					mostradas={data.terminadas.length}
+					total={data.totalTerminadas}
+					que="promos"
+					enlace={(n) => `${panel}/promos?ver=${n}`}
+				/>
+			{/if}
 		</section>
 	{/each}
 
