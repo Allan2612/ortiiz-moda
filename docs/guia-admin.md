@@ -32,10 +32,10 @@ Al abrir el ícono entra directo a **Ventas**. Si la sesión venció, le pide la
 
 ## Entrar al panel
 
-![Pantalla de entrada del panel: el logo, un campo para la contraseña y el botón Entrar.](guia-admin/entrar.png)
+![Pantalla de entrada del panel: el logo, un campo para la contraseña con Mostrar, el botón Entrar y un enlace a la tienda.](guia-admin/entrar.png)
 
 1. Abra el panel (desde el ícono o con la dirección que le pasamos).
-2. Escriba su contraseña y toque **Entrar**.
+2. Escriba su contraseña y toque **Entrar**. Con **Mostrar** ve lo que escribió.
 
 - Si se equivoca, el panel dice cuántos intentos le quedan. Después de 5 seguidos la hace esperar 15 minutos antes de probar otra vez, y dice cuántos minutos faltan.
 - La sesión dura 30 días. Después, el panel le pide la contraseña de nuevo.
