@@ -302,14 +302,19 @@ En la tienda, las activas se ven solas: la rebaja con el precio anterior tachado
 
 **Crear una promo**
 
-1. Toque **Promo**.
-2. Escriba un **Nombre** para reconocerla.
-3. Elija el **Tipo** y llene sus números.
-4. En **¿A qué aplica?** elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
-5. Si quiere, ponga **Desde** y **Hasta**.
-6. Mire **Así se verá** y toque **Crear promo**.
+Toque **Promo**. Son cinco pasos en la misma pantalla: con **Siguiente** se abre el de abajo. Si falta algo, se lo dice ahí mismo. Puede subir y cambiar un paso anterior cuando quiera.
 
-![Formulario de promo 3×2: tipo Lleva y paga, lleva 3 paga 2, y a qué prendas aplica.](guia-admin/promo-3x2.png)
+1. **¿Qué promo es?** Elija el tipo.
+2. **¿De cuánto?** Llene los números.
+3. **¿A qué aplica?** Elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
+4. **¿Cuándo vale?** Si quiere, ponga **Desde** y **Hasta**.
+5. **Póngale nombre** para reconocerla, mire **Así se verá** y toque **Crear promo**.
+
+Las prendas salen de 24 en 24: al final de la lista toque **Ver más prendas**, o búsquelas por nombre o referencia. Con **Mujer** y **Hombre** ve solo ese lado, y con **Elegidas** revisa las que ya marcó.
+
+Al tocar una promo ya creada, los cinco pasos salen abiertos: cambie lo que quiera y toque **Guardar cambios**.
+
+![Promo nueva por pasos: ya se eligió Lleva y paga, el paso 2 pide lleva 3 y paga 2, y abajo esperan los otros tres.](guia-admin/promo-3x2.png)
 
 **Los cuatro tipos**
 

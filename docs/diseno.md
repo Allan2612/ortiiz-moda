@@ -207,7 +207,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Ventas (A10) | Inicio del panel. Semana / mes / año, 4 cifras con comparación, ventas por día (barras de una serie, tooltip, sin leyenda), lo más vendido, clientas cerca del regalo, pago, últimas ventas, botón "+ Venta" (en el celular, un círculo con "+" y el gráfico le deja libre su franja, D-075) | RV-06, RV-08 |
 | Nueva venta (A11) | Búsqueda por número, prenda elegida con tallas y cantidad, precio automático, líneas con la promo aplicada, clienta, pago, fecha; guardar con total | RV-01 a RV-03 |
 | Ficha del artículo (A12, A13) | Pestaña "Ventas y existencias": cifras, existencias por talla con −/+, "Llegó mercadería", historial; hoja de movimiento con motivo y resultado | RV-07, RI-07 |
-| Promos (A14, A15) | Activas, programadas y terminadas con lo vendido; crear con tipo, alcance, fechas y vista previa en tarjeta y bolsa | RP-01 a RP-05 |
+| Promos (A14, A15) | Activas, programadas y terminadas con lo vendido; crear por pasos en la misma pantalla (tipo, números, alcance, fechas, nombre) con vista previa en tarjeta y bolsa (D-088) | RP-01 a RP-05 |
 | Etiquetas (A16) | Prendas marcadas con cantidad por talla y vista previa de la hoja carta | RA-14 |
 | Fotos y encuadre (A17, A18) | Cuadrícula con la principal marcada, "Subir varias", hoja de opciones; editor oscuro 4:5 con arrastre, zoom, girar, centrar, original | RIM-04 a RIM-06 |
 | Referencia y estado (A19) | Lado y tipo en botones, referencia con el siguiente número, estado disponible / apartada / por encargo | RA-11, RA-13 |
@@ -283,6 +283,8 @@ Reglas que no cambian: los mismos colores en toda la tienda (D-070), botones de 
 - `src/app.css`: fuentes, primitivos, tokens claro/oscuro, juego por lado (`.lado-base`, `.lado-mujer`, `.lado-hombre`), tipografía (`.display`, `.t1`… `.price`), botones (`.btn`, `.btn.sec`, `.btn.peq`), campos (`.campo`, `.entrada`, `.error`) y `.promo`.
 - El tema se pone en `src/app.html` antes de pintar; `CambiarTema.svelte` es la luna/sol.
 - Componentes en `src/lib/components/`: `BarraSuperior` (atrás, migas y bolsa), `BarraInferior` (acción fija abajo, respeta la zona segura del iPhone; con `panel`, desde 1024 px va al final del formulario), `TarjetaProducto` (foto 4:5, monograma si falta o no carga, agotado), `SelectorTalla` (radios reales, las agotadas tachadas y punteadas), `CambiarTema` e `Icono`.
+- Campos de texto: siempre con un ejemplo en `placeholder`, en `muted` para que no parezca algo ya escrito: "Ej.: …", o solo el número si el campo ya lleva ₡ o % (#210, D-088). No reemplaza la etiqueta.
+- Formulario por pasos (promo nueva, D-088): cada paso es un `grupo` con su número en un círculo, ✓ al terminarlo; los que faltan se ven solo con su título en `muted`. Se avanza con el botón fijo de abajo.
 - Botón desactivado: fondo transparente con borde punteado y texto `muted`, como las tallas agotadas. No va `muted` sobre `soft` (regla 11).
 - `/componentes` muestra todo en los tres lados, solo con `npm run dev` (en producción da 404).
 
