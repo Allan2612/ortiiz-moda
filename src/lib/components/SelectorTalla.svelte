@@ -5,17 +5,26 @@
 		tallas,
 		elegida = $bindable(),
 		nombre = 'talla',
-		titulo = 'Talla'
+		titulo = 'Talla',
+		pide,
+		falta = false
 	}: {
 		tallas: { talla: string; agotada?: boolean }[];
 		elegida?: string;
 		nombre?: string;
 		titulo?: string;
+		/** "Elige una talla": se ve junto al título hasta elegir */
+		pide?: string;
+		/** Se intentó agregar sin elegir: el pedido y los bordes pasan a rojo */
+		falta?: boolean;
 	} = $props();
 </script>
 
-<fieldset>
-	<legend class="t3">{titulo}</legend>
+<fieldset class:por-elegir={falta}>
+	<legend class="t3">
+		{titulo}
+		{#if pide && !elegida}<span class="pide small">{pide}</span>{/if}
+	</legend>
 	<div class="tallas">
 		{#each tallas as t (t.talla)}
 			<label class:ancha={t.talla.length > 3} class:agotada={t.agotada}>
@@ -39,6 +48,21 @@
 	}
 	legend {
 		margin-bottom: 10px;
+	}
+	.pide {
+		margin-left: 6px;
+		color: var(--muted);
+		font-weight: 400;
+	}
+	.por-elegir .pide {
+		padding: 4px 10px;
+		border-radius: 2px;
+		background: var(--estado-agotado);
+		color: var(--bg);
+		font-weight: 600;
+	}
+	.por-elegir label:not(.agotada) {
+		border-color: var(--estado-agotado);
 	}
 	.tallas {
 		display: flex;

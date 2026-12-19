@@ -69,8 +69,13 @@
 	function enfocar(selector: HTMLElement | undefined, cual: string) {
 		selector?.querySelector<HTMLInputElement>(cual)?.focus({ preventScroll: true });
 		selector?.scrollIntoView({ block: 'center' });
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		// Se mueve en cada intento, para que el ojo vaya ahí y no al botón
+		const x = [0, -6, 6, -4, 4, 0].map((n) => ({ transform: `translateX(${n}px)` }));
+		selector?.animate(x, { duration: 400, easing: 'ease-out' });
 	}
 
+	const sePide = $derived(!p.agotado && !p.apartada);
 	const sinColor = $derived(p.colores.length > 1 && !color);
 	const sinTalla = $derived(p.tallas.length > 0 && !talla);
 	const falta = $derived(
@@ -258,13 +263,20 @@
 						bind:elegida={color}
 						nombre="color"
 						titulo="Color"
+						pide={sePide ? 'Elige un color' : undefined}
+						falta={intento && sinColor}
 					/>
 				</div>
 			{/if}
 
 			{#if p.tallas.length}
 				<div class="selector" bind:this={selectorTalla}>
-					<SelectorTalla tallas={p.tallas} bind:elegida={talla} />
+					<SelectorTalla
+						tallas={p.tallas}
+						bind:elegida={talla}
+						pide={sePide ? 'Elige una talla' : undefined}
+						falta={intento && sinTalla}
+					/>
 					{#if quedan}
 						<p class="quedan small">
 							{quedan === 1 ? 'Queda 1' : `Quedan ${quedan}`} en talla {talla}
@@ -281,7 +293,9 @@
 				<section class="pedir" aria-labelledby="pedir">
 					<h2 id="pedir" class="t3">Cómo pedir</h2>
 					<ol>
-						<li>Elige la talla y agrégala a la bolsa.</li>
+						<li>
+							Elige {p.colores.length > 1 ? 'el color y la talla' : 'la talla'} y agrégala a la bolsa.
+						</li>
 						<li>Desde la bolsa, envía el pedido por WhatsApp.</li>
 						<li>La tienda te confirma y pagas por SINPE Móvil.</li>
 					</ol>

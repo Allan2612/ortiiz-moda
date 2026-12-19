@@ -283,12 +283,16 @@ test('color y talla se piden en un solo aviso; el de agregada se va a los 3 s; �
 	await agregar.click();
 	const aviso = page.locator('.falta:visible');
 	await expect(aviso).toHaveText('Elige un color y una talla');
+	// Lo que falta también se señala en el propio selector, y se quita al elegir
+	const pide = page.locator('.por-elegir .pide');
+	await expect(pide).toHaveText(['Elige un color', 'Elige una talla']);
 	await page
 		.getByRole('group', { name: 'Color' })
 		.getByRole('radio')
 		.first()
 		.check({ force: true });
 	await expect(aviso).toHaveText('Elige una talla');
+	await expect(pide).toHaveText(['Elige una talla']);
 	await page
 		.getByRole('group', { name: 'Talla' })
 		.locator('input:enabled')

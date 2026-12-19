@@ -239,32 +239,34 @@
 										{#if promoDe.get(l)}<span class="chip">{promoDe.get(l)}</span>{/if}
 									</span>
 									<div class="cantidad">
-										<button
-											type="button"
-											aria-label="Una menos de {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
-											disabled={l.cantidad <= 1}
-											onclick={() => cambiar(i, l.cantidad - 1)}
-										>
-											<Icono nombre="menos" tamano={16} />
-										</button>
-										{#key l.cantidad}
-											<span
-												class="num"
-												class:salta={tocada}
-												aria-live="polite"
-												aria-label="Cantidad {l.cantidad}"
+										<div class="control">
+											<button
+												type="button"
+												aria-label="Una menos de {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
+												disabled={l.cantidad <= 1}
+												onclick={() => cambiar(i, l.cantidad - 1)}
 											>
-												{l.cantidad}
-											</span>
-										{/key}
-										<button
-											type="button"
-											aria-label="Una más de {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
-											disabled={l.cantidad >= maximo}
-											onclick={() => cambiar(i, l.cantidad + 1)}
-										>
-											<Icono nombre="mas" tamano={16} />
-										</button>
+												<Icono nombre="menos" tamano={18} />
+											</button>
+											{#key l.cantidad}
+												<span
+													class="num"
+													class:salta={tocada}
+													aria-live="polite"
+													aria-label="Cantidad {l.cantidad}"
+												>
+													{l.cantidad}
+												</span>
+											{/key}
+											<button
+												type="button"
+												aria-label="Una más de {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
+												disabled={l.cantidad >= maximo}
+												onclick={() => cambiar(i, l.cantidad + 1)}
+											>
+												<Icono nombre="mas" tamano={18} />
+											</button>
+										</div>
 										{#if maximo < MAXIMO && l.cantidad >= maximo}
 											<span class="small muted">
 												{maximo === 1 ? 'Queda 1' : `Quedan ${maximo}`}
@@ -508,24 +510,41 @@
 	.cantidad {
 		display: flex;
 		align-items: center;
-		gap: 4px;
-		margin-top: 6px;
+		gap: 12px;
+		margin-top: 8px;
 	}
-	.cantidad button {
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
+	/* Un solo control: − 1 + dentro del mismo borde, como el selector de Mujer y Hombre */
+	.control {
+		display: flex;
+		align-items: center;
 		border: 1px solid var(--line);
 		border-radius: 2px;
 		background: var(--surface);
 	}
-	.cantidad button:disabled {
+	.control button {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		color: var(--ink);
+		transition: background-color var(--rapido);
+	}
+	.control button:not(:disabled):active {
+		background: var(--soft);
+	}
+	@media (hover: hover) {
+		.control button:not(:disabled):hover {
+			background: var(--soft);
+		}
+	}
+	.control button:disabled {
 		color: var(--muted);
+		opacity: 0.45;
 		cursor: not-allowed;
 	}
-	.cantidad > .num {
-		min-width: 28px;
+	.control .num {
+		min-width: 32px;
+		font-size: 15px;
 		text-align: center;
 		font-weight: 600;
 	}

@@ -203,3 +203,4 @@ Las fases 2 a 4 pueden avanzar en paralelo una vez aprobado el diseño: la base 
 | 2026-12-18 | #155: sin internet la tienda lo dice y carga sola al volver; "Agregada" dura 3 s; color y talla en un solo aviso; Mujer y Hombre con su nombre en el título; − y + nombran la prenda; puntos, chips y nombre en la bolsa con 44 px para tocar; en celulares bajitos el precio se ve al entrar. Fusionado también el PR #172 de Esteban (#170) |
 | 2026-12-18 | En Cloudflare, registro CAA (#130) y token solo con Cache Purge; las dos variables de la purga (#133) ya están en el droplet |
 | 2026-12-18 | #130 cerrado: SSH solo desde el rango de internet de Allan (comprobado: 8 minutos sin una conexión ajena al 22), cinco alertas por correo y revisión de la página cada minuto; al servidor solo entra Allan (D-085) |
+| 2026-12-18 | #198: si falta el color o la talla, el propio selector lo dice en rojo y se mueve; en la bolsa, − y + son un solo control con la cantidad en medio |
