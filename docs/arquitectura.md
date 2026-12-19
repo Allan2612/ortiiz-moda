@@ -62,11 +62,12 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 
 - DigitalOcean Basic Regular de $6 en **NYC3**, Ubuntu 24.04 LTS. Latencia medida desde Costa Rica: 84 ms a NYC3 y 127 ms a San Francisco. Atlanta (ATL1) midió 64 ms; vale la pena si algún día se cambia de droplet.
 - Acceso: solo el usuario `ortiiz` y solo con llave SSH. Root y contraseñas están apagados en `/etc/ssh/sshd_config.d/00-ortiiz.conf` (`AllowUsers ortiiz`, `MaxAuthTries 3`). `sudo` no pide contraseña: el usuario no tiene ninguna que se pueda adivinar por SSH.
-- Dos firewalls con las mismas reglas de entrada (22 y 80 TCP, 443 TCP y UDP para HTTP/3):
-  - el **Cloud Firewall** de DigitalOcean (`ortiiz-moda`), que filtra antes de llegar al droplet y además deja pasar ICMP;
+- Dos firewalls con los mismos puertos de entrada (22 y 80 TCP, 443 TCP y UDP para HTTP/3):
+  - el **Cloud Firewall** de DigitalOcean (`ortiiz-moda`), que filtra antes de llegar al droplet y además deja pasar ICMP. El 22 solo acepta el rango del proveedor de internet de Allan (#130, D-085);
   - `ufw` dentro del servidor, con límite de intentos en el 22.
-  Al limitar el 22 a IPs conocidas (#130): la Droplet Console entra por SSH, así que el firewall también la corta. Si cambia la IP, se corrige la regla en el panel de DigitalOcean, que no depende del droplet.
+  Si SSH o el deploy dejan de entrar, lo primero es revisar la IP: se agrega la nueva en la regla del 22, en el panel de DigitalOcean, que no depende del droplet (la Droplet Console no sirve: también entra por SSH). La IP que muestran páginas como ifconfig.me puede no ser la que ve el servidor, porque el proveedor reparte las salidas entre varias; la buena sale con `echo $SSH_CONNECTION` dentro del servidor. El rango no va en el repo.
   Docker se salta `ufw` en los puertos que publica: `compose.prod.yaml` solo debe publicar 80 y 443 de Caddy, y el Cloud Firewall cubre cualquier error.
+- **Alertas por correo** de DigitalOcean (#130): CPU, memoria y disco a más de 80 % por 10 min; página caída en todas las regiones por 5 min y certificado a menos de 14 días (Uptime revisa `https://ortiiz.com` cada minuto desde 4 regiones).
 - 2 GB de swap (`vm.swappiness=10`) para compilar. Zona horaria `America/Costa_Rica`.
 - Docker Engine y el plugin Compose desde el repositorio oficial de Docker (huella de la llave verificada). Los logs de los contenedores tienen tope de 10 MB × 3 (`/etc/docker/daemon.json`).
 - `unattended-upgrades` instala las actualizaciones de seguridad cada día y, si piden reinicio, reinicia a las 04:00.
