@@ -18,7 +18,7 @@
 	import Icono from '#lib/components/Icono.svelte';
 	import { dias } from '#lib/estado.ts';
 	import { precio as formato } from '#lib/precio.ts';
-	import { aplica, calcular, etiquetaPromo } from '#lib/promos.ts';
+	import { aplica, calcular, etiquetaPromo, rebajaDeLinea } from '#lib/promos.ts';
 	import { numeroDeReferencia } from '#lib/referencia.ts';
 	import { tick } from 'svelte';
 	import type { PageData } from './$types';
@@ -89,12 +89,12 @@
 	const cuenta = $derived(calcular(prendasPromo, data.promos));
 	const total = $derived(totalPedido(pedido, cuenta.descuentos));
 	const mensaje = $derived(mensajePedido(pedido, data.contacto.promo, cuenta.descuentos));
-	// La etiqueta de la promo que usó cada línea
-	const promoDe = $derived(
-		new Map(
-			cuenta.descuentos.flatMap((d) => d.unidades.map((i) => [pedido[i], etiquetaPromo(d.promo)]))
-		)
-	);
+	// La etiqueta de la promo que usó cada línea; si sus unidades usaron dos, van las dos ("2×1 · −20 %")
+	const promosDe = (i: number) =>
+		cuenta.descuentos
+			.filter((d) => d.unidades.includes(i))
+			.map((d) => etiquetaPromo(d.promo))
+			.join(' · ');
 	const regalos = $derived(
 		data.promos.filter((p) => p.tipo === 'regalo' && prendasPromo.some((x) => aplica(p, x)))
 	);
@@ -195,7 +195,7 @@
 						<li class:problema out:salir animate:mover>
 							<a class="miniatura" href="/p/{l.ref}" tabindex="-1" aria-hidden="true">
 								{#if l.foto && PUBLIC_IMG_URL}
-									<img src="{PUBLIC_IMG_URL}/{l.foto}" alt="" width="72" height="90" />
+									<img src="{PUBLIC_IMG_URL}/{l.foto}" alt="" width="80" height="100" />
 								{:else}
 									<span class="monograma">O</span>
 								{/if}
@@ -215,7 +215,7 @@
 									>
 										{#if seguro}<span class="entra">¿Quitar?</span>{:else}<Icono
 												nombre="cerrar"
-												tamano={18}
+												tamano={16}
 											/>{/if}
 									</button>
 								</div>
@@ -223,7 +223,7 @@
 									{[l.talla && `Talla ${l.talla}`, l.color, l.ref].filter(Boolean).join(' · ')}
 								</span>
 								{#if l.encargo && !problema}
-									<span class="small">Por encargo · se entrega en {dias(l.encargo)}</span>
+									<span class="small muted">Por encargo · {dias(l.encargo)}</span>
 								{/if}
 								{#if problema}
 									<p class="nota small" role="status">
@@ -234,42 +234,59 @@
 												: `Talla ${l.talla} agotada. No va en el pedido.`}
 									</p>
 								{:else}
-									<span class="precio num">
-										{l.precio != null ? formato(l.precio * l.cantidad) : 'Precio por confirmar'}
-										{#if promoDe.get(l)}<span class="chip">{promoDe.get(l)}</span>{/if}
-									</span>
-									<div class="cantidad">
-										<button
-											type="button"
-											aria-label="Una menos"
-											disabled={l.cantidad <= 1}
-											onclick={() => cambiar(i, l.cantidad - 1)}
-										>
-											<Icono nombre="menos" tamano={16} />
-										</button>
-										{#key l.cantidad}
-											<span
-												class="num"
-												class:salta={tocada}
-												aria-live="polite"
-												aria-label="Cantidad {l.cantidad}"
+									{@const lista = (l.precio ?? 0) * l.cantidad}
+									{@const enPedido = pedido.indexOf(l)}
+									{@const promo = promosDe(enPedido)}
+									{@const ahorro = rebajaDeLinea(cuenta.descuentos, enPedido, l.precio ?? 0)}
+									{#if maximo < MAXIMO && l.cantidad >= maximo}
+										<span class="small muted">
+											{maximo === 1 ? 'Queda 1' : `Quedan ${maximo}`}
+										</span>
+									{/if}
+									<div class="pie">
+										<div class="control">
+											<button
+												type="button"
+												aria-label="Una menos de {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
+												disabled={l.cantidad <= 1}
+												onclick={() => cambiar(i, l.cantidad - 1)}
 											>
-												{l.cantidad}
-											</span>
-										{/key}
-										<button
-											type="button"
-											aria-label="Una más"
-											disabled={l.cantidad >= maximo}
-											onclick={() => cambiar(i, l.cantidad + 1)}
-										>
-											<Icono nombre="mas" tamano={16} />
-										</button>
-										{#if maximo < MAXIMO && l.cantidad >= maximo}
-											<span class="small muted">
-												{maximo === 1 ? 'Queda 1' : `Quedan ${maximo}`}
-											</span>
-										{/if}
+												<Icono nombre="menos" tamano={14} />
+											</button>
+											{#key l.cantidad}
+												<span
+													class="num"
+													class:salta={tocada}
+													aria-live="polite"
+													aria-label="Cantidad {l.cantidad}"
+												>
+													{l.cantidad}
+												</span>
+											{/key}
+											<button
+												type="button"
+												aria-label="Una más de {l.nombre}{l.talla ? ` talla ${l.talla}` : ''}"
+												disabled={l.cantidad >= maximo}
+												onclick={() => cambiar(i, l.cantidad + 1)}
+											>
+												<Icono nombre="mas" tamano={14} />
+											</button>
+										</div>
+										<p class="precio num">
+											{#if l.precio == null}
+												<span class="small muted">Precio por confirmar</span>
+											{:else}
+												{#if promo}
+													<span class="rebaja">
+														{promo}
+														{#if ahorro}<s>
+																<span class="solo-lectores">Antes{' '}</span>{formato(lista)}
+															</s>{/if}
+													</span>
+												{/if}
+												{formato(lista - ahorro)}
+											{/if}
+										</p>
 									</div>
 								{/if}
 							</div>
@@ -437,8 +454,8 @@
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 72px;
-		height: 90px;
+		width: 80px;
+		height: 100px;
 		overflow: hidden;
 		border-radius: 2px;
 		background: var(--soft);
@@ -458,8 +475,8 @@
 		color: var(--accent);
 	}
 	.texto {
-		display: grid;
-		align-content: start;
+		display: flex;
+		flex-direction: column;
 		gap: 2px;
 		flex: 1;
 		min-width: 0;
@@ -470,13 +487,21 @@
 		justify-content: space-between;
 		gap: 8px;
 	}
+	/* 44 px para tocar sin mover lo de alrededor (#155) */
+	.fila1 > a {
+		font-size: 15px;
+		line-height: 20px;
+		font-weight: 600;
+		margin: -11px 0;
+		padding: 11px 0;
+	}
 	.quitar {
 		display: grid;
 		place-items: center;
 		flex: none;
 		width: 44px;
 		height: 44px;
-		margin: -12px -12px -12px 0;
+		margin: -12px -15px -12px 0;
 		position: relative; /* encima de la línea de abajo, que si no le tapa 8 px del área táctil */
 		z-index: 1;
 		color: var(--muted);
@@ -484,43 +509,85 @@
 	/* Segundo toque: solo el texto en rojo, sin fondo ni ventana (#184) */
 	.quitar.seguro {
 		width: auto;
-		padding: 0 12px;
+		padding: 0 15px;
 		color: var(--estado-agotado);
 		font:
 			600 13px/1 'DM Sans',
 			sans-serif;
 		white-space: nowrap;
 	}
-	.precio {
-		margin-top: 2px;
-		font-weight: 600;
-	}
 	.nota {
 		margin-top: 4px;
 		color: var(--estado-agotado);
 		font-weight: 600;
 	}
-	.cantidad {
+	/* Abajo, al ras de la foto: la cantidad a la izquierda y lo que se paga a la derecha */
+	.pie {
+		display: flex;
+		align-items: end;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: auto;
+		padding-top: 6px;
+	}
+	.precio {
+		font-size: 15px;
+		line-height: 17px;
+		font-weight: 600;
+		text-align: right;
+	}
+	.rebaja {
+		display: block;
+		color: var(--estado-ok);
+		font-size: 12px;
+		line-height: 15px;
+	}
+	.rebaja s {
+		margin-left: 4px;
+		color: var(--muted);
+		font-weight: 400;
+	}
+	/* Un solo control, − 1 +, de 32 px de alto */
+	.control {
 		display: flex;
 		align-items: center;
-		gap: 4px;
-		margin-top: 6px;
-	}
-	.cantidad button {
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
+		flex: none;
 		border: 1px solid var(--line);
 		border-radius: 2px;
 		background: var(--surface);
 	}
-	.cantidad button:disabled {
+	.control button {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 30px;
+		color: var(--ink);
+		transition: background-color var(--rapido);
+	}
+	/* Se ve chico, pero se toca en 44 × 44 */
+	.control button::after {
+		content: '';
+		position: absolute;
+		inset: -7px -5px;
+	}
+	.control button:not(:disabled):active {
+		background: var(--soft);
+	}
+	@media (hover: hover) {
+		.control button:not(:disabled):hover {
+			background: var(--soft);
+		}
+	}
+	.control button:disabled {
 		color: var(--muted);
+		opacity: 0.45;
 		cursor: not-allowed;
 	}
-	.cantidad > .num {
-		min-width: 28px;
+	.control .num {
+		min-width: 24px;
+		font-size: 14px;
+		line-height: 20px;
 		text-align: center;
 		font-weight: 600;
 	}
@@ -555,16 +622,6 @@
 	}
 	.descuento {
 		color: var(--estado-ok);
-	}
-	.chip {
-		margin-left: 6px;
-		padding: 1px 6px;
-		border-radius: 2px;
-		background: var(--accent);
-		color: var(--on-accent);
-		font-size: 11px;
-		font-weight: 700;
-		vertical-align: 1px;
 	}
 	.resumen h2 {
 		margin-top: 18px;

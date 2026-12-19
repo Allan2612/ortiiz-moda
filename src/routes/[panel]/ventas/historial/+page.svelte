@@ -193,4 +193,33 @@
 	.mas {
 		margin: 16px;
 	}
+	/* D-086: un día por columna, para que un día con una sola venta no deje media pantalla vacía */
+	@media (min-width: 1440px) {
+		main:has(> .fab) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 24px;
+		}
+		main:has(> .fab) > section {
+			grid-column: auto;
+		}
+		main:has(> .fab) > .fab {
+			grid-column: -2 / -1;
+			justify-self: end;
+		}
+		.lista {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.lista li:nth-child(odd) {
+			border-right: 0;
+		}
+		.mas {
+			justify-self: center;
+			width: 420px;
+		}
+	}
+	@media (min-width: 1800px) {
+		main:has(> .fab) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
 </style>

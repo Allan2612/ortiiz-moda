@@ -467,12 +467,13 @@
 		align-items: center;
 		gap: 10px;
 	}
-	/* Desde 1440 px (#135): contacto, promo e inventario a la izquierda; espacio y cuenta a la derecha */
+	/* Desde 1440 px (#135): contacto, promo e inventario a la izquierda; fotos de Inicio, espacio y cuenta a la
+	   derecha */
 	@media (min-width: 1440px) {
 		main {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-			grid-template-rows: auto auto auto 1fr;
+			grid-template-rows: repeat(4, auto) 1fr;
 			column-gap: 32px;
 			align-items: start;
 			align-content: start;
@@ -482,15 +483,36 @@
 		}
 		main > form {
 			grid-column: 1;
-			grid-row: 3 / span 2;
+			grid-row: 3 / -1;
 		}
-		main > #espacio {
+		main > form ~ section {
 			grid-column: 2;
-			grid-row: 3;
 		}
-		main > .cuenta {
+	}
+	/* D-086: el formulario en dos columnas, y la tercera para lo demás */
+	@media (min-width: 1800px) {
+		main {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		main > form {
+			display: grid;
+			grid-column: 1 / 3;
+			grid-template-columns: subgrid;
+			grid-template-rows: auto 1fr auto;
+			align-items: start;
+		}
+		main > form > * {
 			grid-column: 2;
-			grid-row: 4;
+		}
+		main > form > :first-child {
+			grid-area: 1 / 1 / -1 / 2;
+			border-bottom: 0;
+		}
+		main > form > .guardar {
+			border-bottom: 0;
+		}
+		main > form ~ section {
+			grid-column: 3;
 		}
 	}
 </style>

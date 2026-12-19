@@ -158,7 +158,7 @@ test('por encargo: los días salen en la prenda, la bolsa y el mensaje', async (
 	await expect(page.locator('.info').getByText('Por encargo · 3 a 5 días')).toBeVisible();
 	await page.getByRole('button', { name: /Agregar a la bolsa/ }).click();
 	await page.getByRole('link', { name: 'Ver bolsa' }).click();
-	await expect(page.getByText('Por encargo · se entrega en 3 a 5 días')).toBeVisible();
+	await expect(page.locator('.lineas').getByText('Por encargo · 3 a 5 días')).toBeVisible();
 	await expect(page.locator('pre.mensaje')).toContainText('· Por encargo (3 a 5 días) ·');
 });
 
@@ -237,4 +237,88 @@ test('al quitar la última prenda, el foco va a "Tu bolsa está vacía" y se anu
 	await expect(
 		page.getByRole('status').filter({ hasText: 'Se quitó Vestido color café' })
 	).toHaveCount(1);
+});
+
+test('al cambiar de pestaña con la página bajada, la fila queda pegada y la lista empieza debajo (#189)', async ({
+	page
+}) => {
+	await page.goto('/mujer/otono-invierno');
+	const pestanas = page.getByRole('navigation', { name: 'Catálogos de Mujer' });
+	await page.evaluate(() => scrollTo(0, 900));
+	const antes = (await pestanas.boundingBox())!;
+	await pestanas.getByRole('link').filter({ hasNotText: 'Otoño' }).first().click();
+	await expect(page).not.toHaveURL(/otono-invierno/);
+	await expect
+		.poll(async () => {
+			const cuenta = (await page.locator('.barra-cuenta').boundingBox())!;
+			const fila = (await pestanas.boundingBox())!;
+			return [Math.round(fila.y), Math.round(cuenta.y - fila.y - fila.height)];
+		})
+		.toEqual([Math.round(antes.y), 0]);
+});
+
+test('sin internet lo dice, y al volver la página carga sola con la bolsa intacta (#155)', async ({
+	page,
+	context
+}) => {
+	await page.goto('/mujer');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mujer');
+	await context.setOffline(true);
+	await page
+		.getByRole('link', { name: /Otoño \/ Invierno/ })
+		.first()
+		.click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sin conexión');
+	await page.getByRole('button', { name: 'Intentar de nuevo' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sin conexión');
+	await context.setOffline(false);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Otoño / Invierno');
+});
+
+test('color y talla se piden en un solo aviso; el de agregada se va a los 3 s; −/+ nombran la prenda (#155)', async ({
+	page
+}) => {
+	await page.goto('/p/MB-008');
+	const agregar = page.getByRole('button', { name: /Agregar a la bolsa/ });
+	await agregar.click();
+	const aviso = page.locator('.falta:visible');
+	await expect(aviso).toHaveText('Elige un color y una talla');
+	// Lo que falta también se señala en el propio selector, y se quita al elegir
+	const pide = page.locator('.por-elegir .pide');
+	await expect(pide).toHaveText(['Elige un color', 'Elige una talla']);
+	await page
+		.getByRole('group', { name: 'Color' })
+		.getByRole('radio')
+		.first()
+		.check({ force: true });
+	await expect(aviso).toHaveText('Elige una talla');
+	await expect(pide).toHaveText(['Elige una talla']);
+	await page
+		.getByRole('group', { name: 'Talla' })
+		.locator('input:enabled')
+		.first()
+		.check({ force: true });
+	await expect(aviso).toHaveCount(0);
+	await agregar.click();
+	const listo = page.locator('.listo:visible');
+	await expect(listo).toBeVisible();
+	await page.mouse.move(0, 0);
+	await expect(listo).toHaveCount(0, { timeout: 5000 });
+	await page.goto('/bolsa');
+	await expect(page.getByRole('button', { name: /^Una más de .+ talla / })).toBeVisible();
+});
+
+test('en un celular bajito el precio se ve al entrar, sin quedar bajo la barra (#155)', async ({
+	page
+}) => {
+	for (const [width, height] of [
+		[320, 568],
+		[375, 667]
+	]) {
+		await page.setViewportSize({ width, height });
+		await page.goto('/p/MB-008');
+		const precio = await page.locator('.precio:visible').first().boundingBox();
+		const boton = await page.getByRole('button', { name: /Agregar a la bolsa/ }).boundingBox();
+		expect(precio!.y + precio!.height).toBeLessThan(boton!.y);
+	}
 });

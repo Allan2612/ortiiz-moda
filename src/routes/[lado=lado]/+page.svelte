@@ -24,15 +24,19 @@
 />
 
 <main class="tienda lado-base">
-	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: 'Catálogos' }]} />
+	<BarraSuperior atras="/" migas={[{ texto: 'Inicio', href: '/' }, { texto: nombre }]} />
 
 	<div class="cabeza asoma">
-		<h1 class="t1">Catálogos</h1>
-		<p class="small muted">
-			{data.catalogos.length
-				? `${plural(data.catalogos.length, 'catálogo', 'catálogos')} de ${nombre} · ${plural(data.prendas, 'prenda', 'prendas')}`
-				: nombre}
-		</p>
+		<h1 class="t1">{nombre}</h1>
+		{#if data.catalogos.length}
+			<p class="small muted">
+				{plural(data.catalogos.length, 'catálogo', 'catálogos')} · {plural(
+					data.prendas,
+					'prenda',
+					'prendas'
+				)}
+			</p>
+		{/if}
 	</div>
 
 	<nav class="seg" aria-label="Colección">

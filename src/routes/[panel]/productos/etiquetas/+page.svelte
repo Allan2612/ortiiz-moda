@@ -442,4 +442,21 @@
 			break-after: auto;
 		}
 	}
+	/* D-086: en computadora, las cantidades a la izquierda y la hoja a la derecha, que no se estira */
+	@media screen and (min-width: 1024px) {
+		main {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 720px);
+			column-gap: 32px;
+			align-items: start;
+			align-content: start;
+			padding-inline: max(24px, (100% - 1440px) / 2);
+		}
+		.vista {
+			padding-top: 24px;
+		}
+		.vista-titulo {
+			display: none;
+		}
+	}
 </style>

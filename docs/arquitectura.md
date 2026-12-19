@@ -62,10 +62,12 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 
 - DigitalOcean Basic Regular de $6 en **NYC3**, Ubuntu 24.04 LTS. Latencia medida desde Costa Rica: 84 ms a NYC3 y 127 ms a San Francisco. Atlanta (ATL1) midió 64 ms; vale la pena si algún día se cambia de droplet.
 - Acceso: solo el usuario `ortiiz` y solo con llave SSH. Root y contraseñas están apagados en `/etc/ssh/sshd_config.d/00-ortiiz.conf` (`AllowUsers ortiiz`, `MaxAuthTries 3`). `sudo` no pide contraseña: el usuario no tiene ninguna que se pueda adivinar por SSH.
-- Dos firewalls con las mismas reglas de entrada (22 y 80 TCP, 443 TCP y UDP para HTTP/3):
-  - el **Cloud Firewall** de DigitalOcean (`ortiiz-moda`), que filtra antes de llegar al droplet y además deja pasar ICMP;
+- Dos firewalls con los mismos puertos de entrada (22 y 80 TCP, 443 TCP y UDP para HTTP/3):
+  - el **Cloud Firewall** de DigitalOcean (`ortiiz-moda`), que filtra antes de llegar al droplet y además deja pasar ICMP. El 22 solo acepta el rango del proveedor de internet de Allan (#130, D-085);
   - `ufw` dentro del servidor, con límite de intentos en el 22.
+  Si SSH o el deploy dejan de entrar, lo primero es revisar la IP: se agrega la nueva en la regla del 22, en el panel de DigitalOcean, que no depende del droplet (la Droplet Console no sirve: también entra por SSH). La IP que muestran páginas como ifconfig.me puede no ser la que ve el servidor, porque el proveedor reparte las salidas entre varias; la buena sale con `echo $SSH_CONNECTION` dentro del servidor. El rango no va en el repo.
   Docker se salta `ufw` en los puertos que publica: `compose.prod.yaml` solo debe publicar 80 y 443 de Caddy, y el Cloud Firewall cubre cualquier error.
+- **Alertas por correo** de DigitalOcean (#130): CPU, memoria y disco a más de 80 % por 10 min; página caída en todas las regiones por 5 min y certificado a menos de 14 días (Uptime revisa `https://ortiiz.com` cada minuto desde 4 regiones).
 - 2 GB de swap (`vm.swappiness=10`) para compilar. Zona horaria `America/Costa_Rica`.
 - Docker Engine y el plugin Compose desde el repositorio oficial de Docker (huella de la llave verificada). Los logs de los contenedores tienen tope de 10 MB × 3 (`/etc/docker/daemon.json`).
 - `unattended-upgrades` instala las actualizaciones de seguridad cada día y, si piden reinicio, reinicia a las 04:00.
@@ -89,8 +91,10 @@ Alternativas descartadas en [decisiones.md](decisiones.md) (D-002).
 | `img.ortiiz.com` | bucket R2 `ortiiz-img` (dominio propio del bucket, lo crea R2) | Proxied (naranja) |
 | `TXT` de `ortiiz.com` | `v=spf1 -all` | — |
 | `TXT` de `_dmarc` | `v=DMARC1; p=reject;` | — |
+| `CAA` de `ortiiz.com` | `0 issue "letsencrypt.org"` | — |
 
 - La tienda va en gris: Caddy saca el certificado directo con Let's Encrypt y la app ve la IP real de cada visita (límite de intentos del panel). Las fotos sí pasan por la caché de Cloudflare.
+- CAA: `ortiiz.com` y `www` usan Let's Encrypt (Caddy), pero el certificado de `img` lo saca Cloudflare con Google Trust Services, y el CAA de la raíz también vale para los subdominios. Según su documentación, Cloudflare agrega solo los registros de sus autoridades cuando la zona tiene Universal SSL y algún CAA; no salen en el panel, pero se ven en `https://dns.google/resolve?name=ortiiz.com&type=CAA` (el `nslookup` de Windows no conoce CAA). Comprobado el 2026-12-18: están `letsencrypt.org` y `pki.goog`.
 - SPF y DMARC estrictos porque el dominio no manda correo: nadie puede mandar correos falsos como `@ortiiz.com`. Si un día se usa correo con el dominio, hay que cambiarlos.
 - Bucket `ortiiz-img`, clase Standard. CORS: solo `PUT` desde `https://ortiiz.com` con los encabezados `content-type` y `cache-control` (igual que `s3-init` en desarrollo). Para ver las fotos no hace falta CORS. La caché larga sale del `cache-control` de un año con que se sube cada foto.
 - Token de R2 con permiso Object Read & Write solo sobre `ortiiz-img`. Lo guarda la dueña y va al `.env` del droplet en #30; nunca al repo.

@@ -194,4 +194,19 @@
 			display: none;
 		}
 	}
+	/* D-086: tarjetas en vez de filas a dos columnas */
+	@media (min-width: 1440px) {
+		.lista {
+			grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+			gap: 16px;
+			padding: 0 16px;
+			border-top: 0;
+		}
+		.fila,
+		.fila:nth-child(odd) {
+			border: 1px solid var(--line);
+			border-radius: 2px;
+			background: var(--surface);
+		}
+	}
 </style>

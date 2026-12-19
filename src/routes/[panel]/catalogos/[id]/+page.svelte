@@ -86,7 +86,9 @@
 	};
 
 	function conTeclado(ev: KeyboardEvent, i: number) {
-		const j = ev.key === 'ArrowUp' ? i - 1 : ev.key === 'ArrowDown' ? i + 1 : -1;
+		const antes = ev.key === 'ArrowUp' || ev.key === 'ArrowLeft';
+		const despues = ev.key === 'ArrowDown' || ev.key === 'ArrowRight';
+		const j = antes ? i - 1 : despues ? i + 1 : -1;
 		if (j < 0 || j >= lista.length) return;
 		ev.preventDefault();
 		moverEn(lista, i, j);
@@ -207,7 +209,7 @@
 	<title>{data.nuevo ? 'Nuevo catálogo' : `Editar ${data.valores.nombre}`} · Panel</title>
 </svelte:head>
 
-<main class="lado-base">
+<main class="lado-base" class:nuevo={data.nuevo}>
 	<header class="cabeza">
 		<a
 			class="icono"
@@ -610,9 +612,15 @@
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
-	/* Desde 1440 px (#135): la portada a la izquierda y los datos a la derecha */
+	/* Crear, desde 1440 px (#135): la portada a la izquierda y los datos a la derecha */
 	@media (min-width: 1440px) {
-		#datos {
+		main.nuevo {
+			max-width: 1200px;
+		}
+		.nuevo .grupo {
+			border-bottom: 0;
+		}
+		.nuevo #datos {
 			display: grid;
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			column-gap: 32px;
@@ -731,5 +739,78 @@
 	}
 	.acciones .btn {
 		width: 100%;
+	}
+	/* Editar, desde 1440 px (D-086): los datos y "Guardar" a la izquierda; a la derecha las prendas en
+	   tarjetas, en el mismo orden en que se ven en la tienda */
+	@media (min-width: 1440px) {
+		main:not(.nuevo) {
+			display: grid;
+			grid-template-columns: 400px minmax(0, 1fr);
+			grid-template-rows: repeat(3, auto) 1fr;
+			column-gap: 32px;
+			align-items: start;
+		}
+		main:not(.nuevo) > .cabeza {
+			grid-column: 1 / -1;
+		}
+		main:not(.nuevo) > #datos {
+			grid-area: 2 / 1;
+		}
+		main:not(.nuevo) > :global(.barra) {
+			grid-area: 3 / 1;
+		}
+		main > .prendas {
+			grid-area: 2 / 2 / -1 / 3;
+		}
+
+		.lista {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+			gap: 16px;
+			margin-top: 16px;
+			padding: 0 16px;
+			border-top: 0;
+		}
+		.lista .fila {
+			position: relative;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-content: start;
+			gap: 0;
+			padding: 0;
+			border: 1px solid var(--line);
+			border-radius: 2px;
+			background: var(--surface);
+		}
+		.lista .asa {
+			position: absolute;
+			top: 8px;
+			left: 8px;
+			z-index: 1;
+			border-radius: 2px;
+			background: var(--surface);
+			color: var(--ink);
+		}
+
+		.lista .mini {
+			grid-column: 1 / -1;
+			width: 100%;
+			height: auto;
+			aspect-ratio: 4 / 5;
+			border-radius: 0;
+		}
+		.lista .sin-foto {
+			font-size: 48px;
+		}
+		.lista .texto {
+			padding: 12px 0 12px 12px;
+		}
+		.lista .mas {
+			align-self: center;
+		}
+		.agregar {
+			max-width: 420px;
+			margin-inline: auto;
+		}
 	}
 </style>

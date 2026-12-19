@@ -166,8 +166,8 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas (al cambiar de pestaña la fila no se mueve: si iba pegada arriba, la lista nueva empieza debajo; solo la raya se desliza y la lista cambia sin fundido, #189); ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con foto, nombre y precio, sin la referencia (D-082); "Ver más" de a 8 | RT-04, RT-13 |
 | Ordenar y filtrar | Hoja inferior: orden, talla, "solo disponibles" (si hay inventario), "Ver N prendas" | RT-13 |
-| Producto | Galería con puntos (sin contador, #184), ref, nombre y el precio debajo a 20 px, promo, tela/color, tallas, "Cómo pedir" en tres pasos (bolsa → WhatsApp → SINPE Móvil; no sale si está apartada o agotada), "También está en" con esquinas de 2 px, "Completa el look", botón fijo con la talla. Si falta la talla, el aviso centra las tallas en la pantalla para que la barra de abajo no las tape | RT-05, RT-10 |
-| Bolsa | Lista, cantidades, quitar con segundo toque (la × pasa a "¿Quitar?" en `estado-agotado`, sin fondo ni ventana, y vuelve sola a los 3 s o al salir del botón; #184), aviso de promo, subtotal, vista previa del mensaje, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
+| Producto | Galería con puntos (sin contador, #184), ref, nombre y el precio debajo a 20 px, promo, tela/color, tallas, "Cómo pedir" en tres pasos (bolsa → WhatsApp → SINPE Móvil; no sale si está apartada o agotada), "También está en" con esquinas de 2 px, "Completa el look", botón fijo con la talla. Si falta elegir, un solo aviso dice todo lo que falta ("Elige un color y una talla", #155) y centra el primero en la pantalla para que la barra de abajo no lo tape. En celulares bajitos (700 px de alto o menos) la foto se acorta y los puntos van encima, para que el nombre y el precio se vean al entrar | RT-05, RT-10 |
+| Bolsa | Lista: foto de 80 × 100 y, al lado, nombre (15 px), talla, color y referencia, y los días si es por encargo (13 px, en `muted`); abajo, al ras de la foto, la cantidad (32 px de alto, se toca en 44) y lo que se paga por la línea (15 px) con la promo en `estado-ok` y, si es una rebaja, el precio de lista tachado (12 px); quitar con segundo toque (la × pasa a "¿Quitar?" en `estado-agotado`, sin fondo ni ventana, y vuelve sola a los 3 s o al salir del botón; #184), aviso de promo, subtotal, vista previa del mensaje, botón fijo "Pedir por WhatsApp" | RT-07, RT-08 |
 
 ### Portadas de catálogo (D-014)
 
@@ -188,8 +188,9 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Catálogo oculto o vacío (enlace viejo) | Mensaje + botón a los catálogos del lado |
 | Prenda no disponible | Mensaje + prendas parecidas del mismo catálogo |
 | Bolsa vacía | Mensaje + "Ver catálogos" |
-| Sin conexión / error | Mensaje + "Reintentar"; la bolsa no se pierde |
-| Agregado a la bolsa | Aviso de 3 s con la foto y "Ver bolsa" |
+| Sin conexión | "Sin conexión" + "Intentar de nuevo"; carga sola al volver el internet y la bolsa no se pierde (#155) |
+| Error | "Algo falló" + "Ver los catálogos" |
+| Agregado a la bolsa | Aviso de 3 s: burbuja con la foto que sale de la bolsa y, sobre el botón, "Agregada a la bolsa" con "Ver bolsa" (espera si el mouse o el foco está ahí). Con movimiento reducido no hay burbuja y la foto va en ese renglón (#155) |
 
 ### Panel
 
@@ -243,7 +244,25 @@ Hecho en la tienda (2026-12-14): contenido hasta 1200 px centrado con el fondo d
 
 Hecho en el panel (2026-12-15, D-061, D-062 y D-063; #113 completo): desde 1024 px, menú lateral de 232 px con la marca arriba y la sección actual en `soft`, en todas las pantallas menos la entrada y la hoja de etiquetas. El contenido va a su derecha, alineado a la izquierda: listas y resumen hasta 1040 px; formularios, Catálogos y las prendas de un catálogo (se ordenan arrastrando) hasta 640 px. El botón de crear (`.fab`) pasa junto al título y las acciones de `BarraInferior` van al final del formulario. De 768 a 1023 px la barra sigue abajo y Productos, Promos e Historial van a dos columnas. A 375 px no cambia nada. Abajo del menú, "Ver la tienda" (pestaña nueva) y "Cerrar sesión"; en el celular siguen en las cabezas y en Ajustes. Sin barra ni botón flotante, desde 1024 px el layout quita el relleno de abajo de las páginas (D-062). EP1 y EP3 (D-062): el resumen de Ventas va en una cuadrícula de 12 columnas, solo con CSS (el orden del DOM no cambia): título, periodo y "+ Venta" en una fila; las 4 cifras en otra; el gráfico a todo el ancho y de 180 px; "Últimas ventas" (filas `FilaVenta`, no la tabla de la maqueta) a la izquierda y "Lo más vendido" a la derecha; regalo, catálogo, pago y tallas por acabarse llenan lo que quede, de 2 en 2 hasta 1279 px y de 4 en 4 desde 1280. Sin ventas en el periodo, el marco del gráfico sigue igual y las cajas ocupan el lugar de "Lo más vendido". Editar y crear producto llegan a 1040 px: fotos a la izquierda (cuadrícula de 3, se quedan a la vista al bajar) y datos a la derecha; la cabeza no se mueve y lleva el nombre de la prenda y "Guardar cambios" o "Crear producto" (el mismo formulario, con el mismo aviso de espera); la barra de abajo se oculta. Se pueden soltar varias fotos sobre la zona: siguen el camino de "Agregar fotos" y la zona dice "Arrastre fotos aquí o elija varias". EP2 (D-063): desde 1024 px Productos es una tabla con foto de 40 × 50, ref., nombre, catálogos, precio, existencias (solo con "Cantidades"; las − / + se abren encima, como el menú de la fila), estado ("Disponible" o la etiqueta de siempre) y visible; a 1024 px el nombre y los catálogos usan hasta dos renglones. En modo Etiquetas, la barra va arriba de la tabla en `surface` con borde `line`: "N seleccionadas", Cancelar, Imprimir etiquetas (la única en `accent`), el catálogo, Agregar a catálogo y Ocultar; en la maqueta la barra es `accent`, pero así el botón principal sigue siendo uno.
 
-Panel en pantallas grandes (#135, D-068): desde 1440 px las listas y el resumen llegan a 1320 px; Ajustes, Catálogos, editar catálogo, nueva venta y editar promo, a 1040 px y en dos columnas (Ajustes: datos a la izquierda, espacio y cuenta a la derecha; catálogo: portada y datos; venta: buscar y la venta, que no se mueve al bajar; promo: datos y vista previa, que no se mueve). Los formularios cortos siguen en 640. Solo CSS: el orden del DOM y el celular no cambian.
+Panel en pantallas grandes (#200, D-086): desde 1440 px el contenido va centrado en el espacio a la derecha del menú. Solo CSS: el orden del DOM, el celular y 1280 px no cambian.
+
+| Pantalla | Desde 1440 px | Desde 1800 px |
+|---|---|---|
+| Ventas | Gráfico de 260 px y listas a la izquierda; a la derecha, catálogo, pago y tallas por acabarse | |
+| Historial | Un día por bloque, en 2 columnas | 3 columnas |
+| Nueva venta | Buscar a la izquierda; la venta en su recuadro, a la vista al bajar (hasta 1200 px) | |
+| Productos | La tabla con fotos de 52 × 65 y letra de 14 px | |
+| Editar producto | Fotos y datos | Fotos, datos, y tallas, estado y catálogos en una tercera columna |
+| Existencias | Existencias y movimientos lado a lado | |
+| Catálogos | Tarjetas con la portada 4:5, el ⠿ sobre la foto y abajo el interruptor y el menú | |
+| Editar catálogo | Portada, datos y "Guardar" a la izquierda (400 px); las prendas en tarjetas a la derecha | |
+| Agregar prendas | Casillas en columnas de 320 px o más, "Agregar" a la vista al bajar | |
+| Promos | Tarjetas de 400 px o más; al editar, la tarjeta de muestra mide 220 px | |
+| Ajustes | Formulario a la izquierda; fotos de Inicio, espacio y cuenta a la derecha | Tres columnas |
+| Tipos de prenda | 3 columnas (hasta 1200 px) | |
+| Detalle de venta y contraseña | 720 px, centrados | |
+
+Desde 2200 px todo el panel crece 25 %. La hoja de etiquetas, desde 1024 px, pone las cantidades a la izquierda y la hoja (hasta 720 px) a la derecha.
 
 Reglas que no cambian: los mismos colores en toda la tienda (D-070), botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
 

@@ -540,4 +540,25 @@
 		margin: 0 8px;
 		text-align: center;
 	}
+	/* D-086: existencias y movimientos lado a lado */
+	@media (min-width: 1440px) {
+		main {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			column-gap: 32px;
+			align-items: start;
+			align-content: start;
+		}
+		main > :global(*) {
+			grid-column: 1 / -1;
+		}
+		main > [aria-labelledby='existencias-titulo'] {
+			grid-column: 1;
+			border-bottom: 0;
+		}
+		main > [aria-labelledby='movimientos-titulo'],
+		main > [aria-labelledby='movimientos-titulo'] ~ :global(*) {
+			grid-column: 2;
+		}
+	}
 </style>
