@@ -214,4 +214,17 @@
 		text-align: center;
 		text-transform: uppercase;
 	}
+	/* D-086 */
+	@media (min-width: 1440px) {
+		.tipos {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			column-gap: 24px;
+		}
+		.btn {
+			max-width: 420px;
+		}
+		.nuevo {
+			max-width: 560px;
+		}
+	}
 </style>

@@ -802,4 +802,32 @@
 			display: none;
 		}
 	}
+	@media (min-width: 1440px) {
+		form > :global(section) {
+			border-bottom: 0;
+		}
+		.cabeza {
+			padding-right: 16px;
+		}
+	}
+	/* D-086: tres columnas: fotos, datos de la prenda, y tallas, estado y catálogos */
+	@media (min-width: 1800px) {
+		form {
+			grid-template-columns: minmax(0, 4fr) minmax(0, 9fr);
+		}
+		.datos {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-rows: repeat(3, auto) 1fr;
+			column-gap: 24px;
+			align-items: start;
+		}
+		.datos > section {
+			grid-column: 2;
+		}
+		.datos > section:first-child {
+			grid-area: 1 / 1 / -1 / 2;
+			border-bottom: 0;
+		}
+	}
 </style>

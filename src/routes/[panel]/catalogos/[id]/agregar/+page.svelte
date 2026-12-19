@@ -260,4 +260,16 @@
 	.btn {
 		width: 100%;
 	}
+	/* D-086: en columnas, con "Agregar" a la vista al bajar */
+	@media (min-width: 1440px) {
+		.lista {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+			column-gap: 16px;
+		}
+		main > :global(.barra) {
+			position: sticky;
+			bottom: 0;
+		}
+	}
 </style>

@@ -719,4 +719,18 @@
 			top: 0;
 		}
 	}
+	/* D-086: la venta en su recuadro, como un recibo */
+	@media (min-width: 1440px) {
+		main > .grupo {
+			border-bottom: 0;
+		}
+		legend {
+			margin-bottom: 8px;
+		}
+		main > form {
+			margin-top: 16px;
+			border: 1px solid var(--line);
+			border-radius: 2px;
+		}
+	}
 </style>
