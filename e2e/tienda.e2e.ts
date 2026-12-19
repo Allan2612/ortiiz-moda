@@ -156,6 +156,7 @@ test('apartada vencida: el panel avisa y la tienda no deja agregarla', async ({ 
 test('por encargo: los días salen en la prenda, la bolsa y el mensaje', async ({ page }) => {
 	await page.goto('/p/ME-126');
 	await expect(page.locator('.info').getByText('Por encargo · 3 a 5 días')).toBeVisible();
+	await page.getByRole('radio', { name: 'S/M' }).check({ force: true });
 	await page.getByRole('button', { name: /Agregar a la bolsa/ }).click();
 	await page.getByRole('link', { name: 'Ver bolsa' }).click();
 	await expect(page.locator('.lineas').getByText('Por encargo · 3 a 5 días')).toBeVisible();

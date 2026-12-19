@@ -28,10 +28,10 @@ function base() {
 }
 
 describe('lista de productos', () => {
-	it('trae las 160 con referencia, catálogos y las más nuevas primero', () => {
+	it('trae las 161 con referencia, catálogos y las más nuevas primero', () => {
 		const lista = listarProductos(base());
-		expect(lista).toHaveLength(160);
-		expect(lista[0].numero).toBe(160);
+		expect(lista).toHaveLength(161);
+		expect(lista[0].numero).toBe(161);
 		const vestido = lista.find((p) => p.numero === 1)!;
 		expect(vestido).toMatchObject({
 			referencia: 'MV-001',
@@ -56,8 +56,8 @@ describe('lista de productos', () => {
 
 	it('cuenta por lado y ocultas', () => {
 		const c = contar(listarProductos(base()));
-		expect(c.todos).toBe(160);
-		expect(c.mujer + c.hombre).toBe(160);
+		expect(c.todos).toBe(161);
+		expect(c.mujer + c.hombre).toBe(161);
 		expect(c.ocultos).toBe(8);
 	});
 });
@@ -108,10 +108,10 @@ describe('lista del panel de a 24 (#112)', () => {
 				.slice(0, POR_PAGINA)
 				.map((p) => p.numero)
 		);
-		expect(r.total).toBe(160);
+		expect(r.total).toBe(161);
 		expect(r.cuentas).toEqual(contar(listarProductos(db)));
 		expect(listaDelPanel(db, '', 'todos', '48').productos).toHaveLength(48);
-		expect(listaDelPanel(db, '', 'todos', '9999').productos).toHaveLength(160);
+		expect(listaDelPanel(db, '', 'todos', '9999').productos).toHaveLength(161);
 		expect(listaDelPanel(db, '', 'todos', 'abc').productos).toHaveLength(POR_PAGINA);
 	});
 
@@ -122,7 +122,7 @@ describe('lista del panel de a 24 (#112)', () => {
 		expect(r.productos.map((p) => p.numero)).toEqual([1]);
 		expect(r.total).toBe(1);
 		// Los conteos de los filtros no cambian con la búsqueda
-		expect(r.cuentas.todos).toBe(160);
+		expect(r.cuentas.todos).toBe(161);
 		const ocultos = listaDelPanel(db, '', 'ocultos');
 		expect(ocultos.total).toBe(8);
 		expect(ocultos.productos.every((p) => !p.visible)).toBe(true);
@@ -145,7 +145,7 @@ describe('acciones', () => {
 			.run();
 
 		const nuevo = duplicarProducto(db, 1)!;
-		expect(nuevo).toBe(161);
+		expect(nuevo).toBe(162);
 		const copia = buscarPorNumero(db, nuevo)!;
 		expect(copia).toMatchObject({
 			nombre: 'Vestido color café (copia)',
@@ -174,7 +174,7 @@ describe('acciones', () => {
 			expect(c.orden).toBe(Math.max(...ordenes));
 		}
 
-		expect(duplicarProducto(db, 1)).toBe(162);
+		expect(duplicarProducto(db, 1)).toBe(163);
 		expect(duplicarProducto(db, 9999)).toBeNull();
 	});
 
@@ -190,7 +190,7 @@ describe('acciones', () => {
 			db.select().from(productoCatalogo).where(eq(productoCatalogo.productoId, p.id)).all().length
 		);
 		expect(resumenParaBorrar(db, 9999)).toBeNull();
-		expect(db.select().from(producto).all()).toHaveLength(160);
+		expect(db.select().from(producto).all()).toHaveLength(161);
 	});
 });
 

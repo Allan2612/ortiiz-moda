@@ -139,16 +139,16 @@ describe('guardar', () => {
 		const [m1, m2] = catalogosDe(db, 'mujer');
 		const [h1] = catalogosDe(db, 'hombre');
 		const v = valoresNuevos(db, 'mujer');
-		expect(v.numero).toBe('161');
+		expect(v.numero).toBe('162');
 
 		const r = guardarProducto(
 			db,
 			datos({ numero: v.numero, catalogos: [m1.id, m2.id, h1.id], fotos: [F2, F1] }),
 			null
 		);
-		expect(r).toEqual({ numero: 161, quitadas: [] });
+		expect(r).toEqual({ numero: 162, quitadas: [] });
 
-		const guardado = valoresDeProducto(db, 161)!;
+		const guardado = valoresDeProducto(db, 162)!;
 		expect(guardado).toMatchObject({
 			nombre: 'Vestido de prueba',
 			precio: '3.500',
@@ -164,13 +164,13 @@ describe('guardar', () => {
 			.all();
 		expect(
 			enM1.find(
-				(c) => c.productoId === db.select().from(producto).where(eq(producto.numero, 161)).get()!.id
+				(c) => c.productoId === db.select().from(producto).where(eq(producto.numero, 162)).get()!.id
 			)!.orden
 		).toBe(Math.max(...enM1.map((c) => c.orden)));
 		expect(db.select().from(foto).where(eq(foto.url, F2)).get()!.urlMini).toBe(
 			'fotos/fedcba9876543210-mini.webp'
 		);
-		expect(valoresNuevos(db, 'mujer').numero).toBe('162');
+		expect(valoresNuevos(db, 'mujer').numero).toBe('163');
 	});
 
 	it('no deja usar un número que ya existe', () => {
