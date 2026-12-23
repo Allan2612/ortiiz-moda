@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
 	import FotoInicio from './FotoInicio.svelte';
+	import { nombreDia } from '#lib/estado.ts';
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, form } = $props();
@@ -282,6 +283,13 @@
 		{:else}
 			<p class="small muted">
 				Todavía sin medir: se mide cada hora. Cloudflare no cobra hasta 10 GB de fotos y respaldos.
+			</p>
+		{/if}
+		<!-- #215: el aviso de atraso sale arriba en todas las pantallas; aquí, cuándo fue el último -->
+		{#if data.respaldo && !data.respaldo.atrasado && data.respaldo.ultimo}
+			<p class="small muted">
+				Último respaldo de la información: {nombreDia(data.respaldo.ultimo).toLowerCase()}. Se hace
+				uno cada día.
 			</p>
 		{/if}
 	</section>

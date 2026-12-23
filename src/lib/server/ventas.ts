@@ -98,7 +98,7 @@ export function registrarVenta(
 		const p = prendas.get(l.producto);
 		if (!p) return { error: 'Una de las prendas ya no existe. Quítela y vuelva a buscarla.' };
 		const conTallas = Object.keys(p.tallas).length > 0;
-		if (conTallas ? !(l.talla in p.tallas) : l.talla !== '')
+		if (conTallas ? !Object.hasOwn(p.tallas, l.talla) : l.talla !== '')
 			return { error: `${p.referencia}: elija la talla.` };
 		if (!Number.isInteger(l.cantidad) || l.cantidad < 1 || l.cantidad > CANTIDAD_VENTA_MAX)
 			return { error: `${p.referencia}: revise la cantidad.` };

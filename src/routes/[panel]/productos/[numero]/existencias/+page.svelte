@@ -50,7 +50,7 @@
 		const fd = new FormData(hoja);
 		const talla = String(fd.get('talla') ?? '');
 		const n = Number(fd.get('cantidad'));
-		if (!(talla in data.tallas) || !Number.isInteger(n) || n < 1) return (vista = '');
+		if (!Object.hasOwn(data.tallas, talla) || !Number.isInteger(n) || n < 1) return (vista = '');
 		const quita = fd.get('motivo') === 'ajuste' && fd.get('sentido') !== 'sumar';
 		const antes = data.tallas[talla];
 		const despues = (antes ?? 0) + (quita ? -n : n);

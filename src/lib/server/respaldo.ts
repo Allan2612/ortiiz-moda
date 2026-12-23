@@ -15,11 +15,20 @@ const HORA = 60 * 60 * 1000;
 
 /** AAAA-MM-DD en hora de Costa Rica. */
 export { diaCR } from '../estado.ts';
-import { diaCR } from '../estado.ts';
+import { diaCR, sumarDias } from '../estado.ts';
 
 export const ultimoRespaldo = (db: Db) =>
 	db.select({ valor: ajuste.valor }).from(ajuste).where(eq(ajuste.clave, CLAVE)).get()?.valor ??
 	null;
+
+/**
+ * El último respaldo y si está atrasado (#215): el de ayer todavía vale (el de hoy sale en la primera revisión
+ * del día), uno más viejo o ninguno no. Así un respaldo que falla se ve en el panel y no solo en el log.
+ */
+export function estadoRespaldo(db: Db, hoy = diaCR()) {
+	const ultimo = ultimoRespaldo(db);
+	return { ultimo, atrasado: !ultimo || ultimo < sumarDias(hoy, -1) };
+}
 
 /** Copia la base sin pararla (API de respaldo de SQLite) y la sube como respaldos/AAAA-MM-DD.db. */
 export async function respaldar(db: Db, cfg: ConfigS3, ahora = new Date()): Promise<string> {

@@ -176,6 +176,7 @@ describe('registrar una venta (RV-01 a RV-03)', () => {
 			venta1(db, { fecha: '2026-02-30' }),
 			venta1(db, { pago: 'tarjeta' }),
 			venta1(db, {}, { talla: 'XXL' }),
+			venta1(db, {}, { talla: 'toString' }),
 			venta1(db, {}, { cantidad: 0 }),
 			venta1(db, {}, { precio: '' }),
 			venta1(db, {}, { producto: 99999 })
@@ -185,6 +186,7 @@ describe('registrar una venta (RV-01 a RV-03)', () => {
 			'La fecha no puede ser después de hoy.',
 			'Revise la fecha.',
 			'Elija cómo pagó.',
+			'MV-001: elija la talla.',
 			'MV-001: elija la talla.',
 			'MV-001: revise la cantidad.',
 			'MV-001: falta el precio.',
