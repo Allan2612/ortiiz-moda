@@ -361,7 +361,7 @@ Viene **Apagado**, que es lo recomendado si no lleva la cuenta de lo que tiene. 
 | **Solo agotados** | Marque qué tallas se agotaron: en **Datos** de la prenda, o en la lista de **Productos** tocando la línea de existencias bajo la prenda. En la tienda esas tallas se ven tachadas y no se pueden pedir. Las etiquetas salen una por talla, menos las agotadas. |
 | **Cantidades** | Anote cuántas hay por talla. Se cambian con **−** y **+** en la lista de **Productos** o en la pestaña **Ventas y existencias** de la prenda, donde además anota **Llegó mercadería**, **Ajuste** y **Devolución**, y queda el historial (vea [Existencias de una prenda](#existencias-de-una-prenda)). Talla vacía es disponible, sin contar. En 0 se ve agotada. En la tienda dice "Quedan 2" cuando son 3 o menos. Las etiquetas salen una por unidad. |
 
-**Espacio de fotos**: una barra muestra cuánto lleva usado de los 10 GB gratis, partida en **Fotos**, **Respaldos** (las copias diarias de la base) y **Libre**. Debajo dice cuánto ocupa cada parte, cuántas fotos hay y cuánto queda; arriba, el porcentaje usado. Se mide cada hora y dice cuándo fue la última vez. Si todavía no se ha medido, dice "se mide cada hora".
+**Espacio de fotos**: una barra muestra cuánto lleva usado de los 10 GB gratis, partida en **Fotos**, **Respaldos** (las copias diarias de la base) y **Libre**. Debajo dice cuánto ocupa cada parte, cuántas fotos hay y cuánto queda; arriba, el porcentaje usado. Se mide cada hora y dice cuándo fue la última vez. Si todavía no se ha medido, dice "se mide cada hora". Debajo dice cuándo fue el **último respaldo de la información**: se hace uno cada día, solo.
 
 - Al pasar el 80 %, la barra se pone roja, aquí dice **Ya pasó del 80 %** y sale un aviso arriba en las pantallas del panel, con el enlace **Ver espacio**. Conviene borrar fotos que ya no use.
 - Desde el 95 % dice **Lleno**: el panel **no deja subir fotos nuevas** hasta que borre algunas.
@@ -379,6 +379,10 @@ Para liberar espacio, quite fotos de prendas que ya no se vendan (en la prenda, 
 **Veo el aviso de espacio**
 
 Quiere decir que las fotos ya usan casi todo el espacio gratis. Siga los pasos de **Espacio de fotos** en [Ajustes](#ajustes). Si ya no deja subir fotos, borre algunas y vuelva a intentar.
+
+**Veo el aviso "No se respalda la información"**
+
+La copia diaria de la información de la tienda (prendas, ventas, ajustes) dejó de hacerse. La tienda y el panel siguen funcionando, pero avísele cuanto antes a quien le instaló la tienda.
 
 **Algo no se guarda**
 
