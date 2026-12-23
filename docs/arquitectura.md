@@ -39,6 +39,8 @@ Toda dependencia nueva se revisa antes de instalar (versión fijada en `package-
 
 Versiones al arrancar (#8): SvelteKit 3.5, Svelte 5.60, Vite 8.4, Vitest 5.1, TypeScript 6.0 (SvelteKit y svelte-check todavía no aceptan TypeScript 7.0), Node 24. La configuración de SvelteKit va en `vite.config.ts` y `src/lib` se importa como `#lib/...` (subpath imports de Node, en `package.json`). `.npmrc` fija versiones exactas y no corre scripts de instalación (D-024).
 
+Versiones al día (#215, D-090): SvelteKit 3.5.3, Svelte 5.61.1, Vite 8.4.4, svelte-check 4.8.1, Prettier 3.10.3 y Playwright 1.66.1. Cada una se revisa antes de instalarla y se deja pasar 72 horas desde que sale.
+
 ## Valoración del droplet de $6
 
 DigitalOcean Basic $6: **1 vCPU, 1 GB RAM, 25 GB SSD, 1 TB de transferencia/mes**.
@@ -295,6 +297,7 @@ En producción: `ORIGIN=https://ortiiz.com` y `PUBLIC_IMG_URL=https://img.ortiiz
 Respaldo diario de la base a R2 (#31, RNF-05, D-037):
 
 - **Quién lo hace**: la app misma (`src/lib/server/respaldo.ts`). Al arrancar y cada hora revisa si ya respaldó hoy (hora de Costa Rica). Si no, copia la base en caliente con la API de respaldo de SQLite y la sube a `respaldos/AAAA-MM-DD.db`. Si falla, lo intenta de nuevo a la hora siguiente y lo deja en el log (`docker compose -f compose.prod.yaml logs app`). En el droplet no hay cron ni más programas.
+- **Si falla varios días** (#215): `estadoRespaldo()` da el último respaldo y si está atrasado (el de ayer todavía vale). El layout del panel lo pasa a todas las pantallas, que muestran un aviso arriba, y Ajustes dice cuándo fue el último. Sin `RESPALDO_BUCKET` no avisa.
 - **Dónde queda**: en el bucket privado `ortiiz-respaldos`, sin dominio ni acceso público (leer sin firma da error). Usa su propio token (*Object Read & Write* solo de ese bucket): el de fotos no puede leer los respaldos, ni el de respaldos las fotos.
 - **Retención**: una regla de ciclo de vida del bucket borra lo que está bajo `respaldos/` a los 30 días. Se configura en Cloudflare, no en el código.
 - **Claves**: `RESPALDO_BUCKET`, `RESPALDO_ACCESS_KEY_ID` y `RESPALDO_SECRET_ACCESS_KEY` en el `.env` (sin `RESPALDO_BUCKET` no se respalda, como en desarrollo). Se ponen o cambian con `ssh -t ortiiz@ortiiz.com 'cd ~/ortiiz-moda && sh scripts/env-claves.sh respaldos'`. Lo mismo con `fotos` para el token de `ortiiz-img`. El script revisa que las claves tengan el formato de R2 antes de guardarlas y reinicia la app.

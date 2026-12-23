@@ -71,7 +71,7 @@ export const actions = {
 
 		const errores: Record<string, string> = {};
 		if (!['ingreso', 'ajuste', 'devolucion'].includes(motivo)) errores.motivo = 'Elija el motivo';
-		if (!(talla in p.tallas)) errores.talla = 'Elija la talla';
+		if (!Object.hasOwn(p.tallas, talla)) errores.talla = 'Elija la talla';
 		if (!Number.isInteger(n) || n < 1 || n > 999) errores.cantidad = 'Escriba de 1 a 999';
 		if (nota.length > NOTA_MAX) errores.nota = `Hasta ${NOTA_MAX} letras`;
 		if (Object.keys(errores).length) return fail(400, { valores, errores });

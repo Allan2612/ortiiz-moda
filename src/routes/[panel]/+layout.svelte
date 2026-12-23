@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import NavPanel from '#lib/components/NavPanel.svelte';
+	import { fechaCorta } from '#lib/estado.ts';
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, children } = $props();
@@ -69,6 +70,18 @@
 				Quedan {tamano(espacio.quedan)}.
 			{/if}
 			<a class="lnk" href="/{page.params.panel}/ajustes#espacio">Ver espacio</a>
+		</p>
+	{/if}
+
+	{#if data.respaldo?.atrasado}
+		<!-- #215: si el respaldo diario falla, se ve en todas las pantallas y no solo en el log -->
+		<p class="espacio small" role="status">
+			<span class="fuerte">
+				{data.respaldo.ultimo
+					? `No se respalda la información desde el ${fechaCorta(data.respaldo.ultimo)}.`
+					: 'Todavía no se respalda la información.'}
+			</span>
+			Avísele a quien le instaló la tienda.
 		</p>
 	{/if}
 

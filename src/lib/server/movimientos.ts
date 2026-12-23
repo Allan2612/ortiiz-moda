@@ -57,7 +57,7 @@ export function mover(db: Consultas, m: Movimiento): Resultado {
 		.where(eq(producto.id, m.productoId))
 		.get();
 	if (!p) return { error: 'Esta prenda ya no existe' };
-	if (!(m.talla in p.tallas)) return { error: `La prenda no tiene talla ${m.talla}` };
+	if (!Object.hasOwn(p.tallas, m.talla)) return { error: `La prenda no tiene talla ${m.talla}` };
 	const antes = p.tallas[m.talla];
 	const despues = (antes ?? 0) + m.cantidad;
 	if (despues < 0) return { error: `Solo hay ${antes ?? 0} en talla ${m.talla}` };
