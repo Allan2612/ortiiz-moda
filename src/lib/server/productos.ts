@@ -159,7 +159,7 @@ export function ajustarExistencia(
 ): Existencias | null {
 	return db.transaction((tx) => {
 		const p = tx.select().from(producto).where(eq(producto.numero, numero)).get();
-		if (!p || !(talla in p.tallas)) return null;
+		if (!p || !Object.hasOwn(p.tallas, talla)) return null;
 		const tallas = { ...p.tallas, [talla]: cambiarExistencia(p.tallas[talla], cambio) };
 		tx.update(producto).set({ tallas }).where(eq(producto.id, p.id)).run();
 		anotarCambios(tx, p.id, p.tallas, tallas);

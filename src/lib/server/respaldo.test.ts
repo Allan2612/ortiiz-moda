@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { abrir } from './db/conexion';
 import { sembrar, type DatosCatalogo } from './db/seed';
 import type { ConfigS3 } from './fotos';
-import { diaCR, respaldar, ultimoRespaldo } from './respaldo';
+import { diaCR, estadoRespaldo, respaldar, ultimoRespaldo } from './respaldo';
 
 const cfg: ConfigS3 = {
 	endpoint: 'https://cuenta.r2.cloudflarestorage.com',
@@ -21,6 +21,16 @@ const ahora = new Date('2026-12-15T03:00:00Z');
 afterEach(() => vi.unstubAllGlobals());
 
 describe('respaldo diario', () => {
+	it('avisa si el último tiene más de un día o si nunca se hizo (#215)', async () => {
+		const db = abrir(':memory:');
+		expect(estadoRespaldo(db, '2026-12-23')).toEqual({ ultimo: null, atrasado: true });
+		vi.stubGlobal('fetch', async () => new Response(null, { status: 200 }));
+		await respaldar(db, cfg, new Date('2026-12-21T18:00:00Z'));
+		expect(estadoRespaldo(db, '2026-12-21').atrasado).toBe(false);
+		expect(estadoRespaldo(db, '2026-12-22').atrasado).toBe(false);
+		expect(estadoRespaldo(db, '2026-12-23')).toEqual({ ultimo: '2026-12-21', atrasado: true });
+	});
+
 	it('el día es el de Costa Rica, no el de UTC', () => {
 		expect(diaCR(ahora)).toBe('2026-12-14');
 		expect(diaCR(new Date('2026-12-15T06:00:00Z'))).toBe('2026-12-15');

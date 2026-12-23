@@ -60,6 +60,10 @@ describe('movimientos de inventario (#41)', () => {
 		});
 		expect(mover(db, { ...m, talla: 'L', cantidad: 1000 })).toHaveProperty('error');
 		expect(mover(db, { ...m, talla: 'S', cantidad: 1 })).toHaveProperty('error');
+		// Ni nombres que todo objeto tiene por dentro (#215)
+		for (const talla of ['toString', 'constructor', '__proto__'])
+			expect(mover(db, { ...m, talla, cantidad: 1 })).toHaveProperty('error');
+		expect(ajustarExistencia(db, 1, 'toString', { paso: 1 })).toBeNull();
 		expect(mover(db, { ...m, talla: 'L', cantidad: 0 })).toHaveProperty('error');
 		expect(mover(db, { ...m, productoId: 99999, talla: 'L', cantidad: 1 })).toHaveProperty('error');
 		expect(historial(db, p.id)).toEqual([]);
