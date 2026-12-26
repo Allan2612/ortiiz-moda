@@ -63,7 +63,7 @@ Si un mismo modelo viene en colores que se venden por separado y se quiere lleva
 
 ## Etiqueta física
 
-La etiqueta colgante mide 4 × 6 cm y se imprime desde el panel en hojas carta (12 por hoja). Se imprime una por unidad, con su talla:
+La etiqueta colgante mide 4 × 6 cm y se imprime desde el panel en hojas carta (16 por hoja, 4 × 4). Se imprime una por unidad, con su talla:
 
 ```
 ┌──────────────────────┐
@@ -72,10 +72,12 @@ La etiqueta colgante mide 4 × 6 cm y se imprime desde el panel en hojas carta (
 │      MV-130          │  ← grande, se lee a un metro
 │                      │
 │ Vestido color café   │
-│ Talla M     ₡3.500   │
+│ TALLA                │
+│ M           ₡3.500   │  ← la talla también grande
 └──────────────────────┘
 ```
 
+- **Talla:** en grande abajo a la izquierda, porque es lo primero que busca la clienta en el colgador. "Única" va un poco más chica para que quepa junto al precio. El nombre siempre reserva dos líneas, así el código queda a la misma altura en todas las etiquetas (#218).
 - **Precio:** el de lista. Las promociones (3×2, rebajas) no se imprimen, porque cambian.
 - **Elegir qué imprimir:** el panel deja marcar productos y cantidad de etiquetas por talla. Si el inventario está activo, propone una etiqueta por unidad en existencia.
 - **Idea para más adelante:** un código QR que abra la prenda en la tienda. No va en v1 porque exige una librería nueva.
