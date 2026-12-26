@@ -232,7 +232,7 @@ Cada prenda tiene una referencia, y es la misma en la tienda, en el panel, en Wh
 
 ### Imprimir etiquetas
 
-Salen 12 por hoja carta, de 4 × 6 cm, con la referencia grande, el nombre, la talla y el precio de lista (sin promos).
+Salen 16 por hoja carta, de 4 × 6 cm, con la referencia y la talla en grande, el nombre y el precio de lista (sin promos).
 
 1. En **Productos**, toque **Etiquetas** (arriba). La lista pasa a modo de marcar.
 2. Marque las prendas. Puede buscar o filtrar antes para encontrarlas.
@@ -246,7 +246,7 @@ Salen 12 por hoja carta, de 4 × 6 cm, con la referencia grande, el nombre, la t
 
 En **Atrás de cada etiqueta**, con **Logo** sale después de cada hoja otra con el logo. Imprima a doble cara, volteando por el borde largo, y el logo queda detrás de cada etiqueta. Pruebe primero con una hoja. Si su impresora no imprime a doble cara, elija **Nada**.
 
-Por vez caben hasta 60 prendas y 240 etiquetas (20 hojas). Con el inventario prendido, el panel propone según lo que usted anotó (vea [Ajustes](#ajustes)).
+Por vez caben hasta 60 prendas y 320 etiquetas (20 hojas). Con el inventario prendido, el panel propone según lo que usted anotó (vea [Ajustes](#ajustes)).
 
 ### Para que salga al 100 %
 
