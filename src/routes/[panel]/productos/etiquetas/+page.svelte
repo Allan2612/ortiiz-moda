@@ -160,7 +160,10 @@
 						<p class="ref num">{e.referencia}</p>
 						<p class="nombre">{e.nombre}</p>
 						<p class="pie">
-							<span>{e.talla ? `Talla ${e.talla}` : ''}</span>
+							<!-- La talla en grande: es lo primero que busca la clienta en el colgador (#218) -->
+							<span class="letra" class:larga={(e.talla ?? '').length > 3}>
+								{#if e.talla}<small>Talla</small>{e.talla}{/if}
+							</span>
 							<b class="num">{e.precio == null ? '' : precio(e.precio)}</b>
 						</p>
 					</div>
@@ -298,7 +301,7 @@
 		text-align: center;
 	}
 
-	/* La hoja carta (21,59 × 27,94 cm) con 12 etiquetas de 4 × 6 cm (4 × 3), centradas. En pantalla
+	/* La hoja carta (21,59 × 27,94 cm) con 16 etiquetas de 4 × 6 cm (4 × 4), centradas. En pantalla
 	   --cm escala la hoja al ancho disponible; al imprimir vale 1cm: tamaño real. Es papel: negro sobre
 	   blanco en claro y en oscuro. */
 	.vista {
@@ -313,7 +316,7 @@
 	.hoja {
 		display: grid;
 		grid-template-columns: repeat(4, calc(var(--cm) * 4));
-		grid-template-rows: repeat(3, calc(var(--cm) * 6));
+		grid-template-rows: repeat(4, calc(var(--cm) * 6));
 		place-content: center;
 		width: calc(var(--cm) * 21.59);
 		height: calc(var(--cm) * 27.94);
@@ -353,6 +356,8 @@
 		-webkit-line-clamp: 2;
 		line-clamp: 2;
 		overflow: hidden;
+		/* Siempre el alto de dos líneas: así el código queda a la misma altura en todas (#218) */
+		min-height: calc(var(--pt) * 8.5 * 1.25 * 2);
 		font:
 			400 calc(var(--pt) * 8.5) / 1.25 'DM Sans',
 			sans-serif;
@@ -360,14 +365,33 @@
 	.pie {
 		display: flex;
 		justify-content: space-between;
+		align-items: flex-end;
 		gap: calc(var(--cm) * 0.2);
-		margin-top: calc(var(--cm) * 0.2);
+		margin-top: calc(var(--cm) * 0.25);
+		/* El alto de "Talla" + la letra, aunque sea "Única" o no haya talla: el código no se mueve */
+		min-height: calc(var(--pt) * (6 * 1.3 + 20));
+	}
+	.letra {
+		display: grid;
 		font:
-			500 calc(var(--pt) * 9.5) / 1.2 'DM Sans',
+			700 calc(var(--pt) * 20) / 1 'DM Sans',
 			sans-serif;
 	}
+	/* "Única" no cabe junto al precio a 20 pt */
+	.letra.larga {
+		font-size: calc(var(--pt) * 13);
+	}
+	.letra small {
+		font:
+			600 calc(var(--pt) * 6) / 1.3 'DM Sans',
+			sans-serif;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
 	.pie b {
-		font-weight: 700;
+		font:
+			700 calc(var(--pt) * 12) / 1 'DM Sans',
+			sans-serif;
 	}
 
 	/* Reverso: el logo al centro de cada etiqueta, sin línea de corte (al imprimir nunca calza al milímetro) */

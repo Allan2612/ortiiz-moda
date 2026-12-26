@@ -3,7 +3,7 @@
 import type { Existencias, ModoInventario } from './inventario.ts';
 
 export const MAX_PRENDAS = 60;
-export const POR_HOJA = 12;
+export const POR_HOJA = 16;
 export const MAX_ETIQUETAS = 20 * POR_HOJA;
 export const CANTIDAD_MAX = 99;
 
@@ -57,7 +57,7 @@ export type Etiqueta = {
 	precio: number | null;
 };
 
-/** Una etiqueta por unidad, prenda por prenda y talla por talla; como mucho 240. */
+/** Una etiqueta por unidad, prenda por prenda y talla por talla; como mucho 20 hojas (320). */
 export function etiquetas(
 	prendas: { referencia: string; nombre: string; precio: number | null; lineas: Linea[] }[]
 ) {
@@ -69,7 +69,7 @@ export function etiquetas(
 	return { lista: todas.slice(0, MAX_ETIQUETAS), sobran: todas.length > MAX_ETIQUETAS };
 }
 
-/** La hoja tiene 4 columnas y 3 filas. */
+/** La hoja tiene 4 columnas y 4 filas (#218). */
 export const COLUMNAS = 4;
 
 /**
@@ -82,7 +82,7 @@ export const reverso = (n: number): boolean[] =>
 		(_, i) => Math.floor(i / COLUMNAS) * COLUMNAS + (COLUMNAS - 1 - (i % COLUMNAS)) < n
 	);
 
-/** De 12 en 12: cada grupo es una hoja carta. */
+/** De 16 en 16: cada grupo es una hoja carta. */
 export const hojas = <T>(lista: T[]): T[][] =>
 	Array.from({ length: Math.ceil(lista.length / POR_HOJA) }, (_, i) =>
 		lista.slice(i * POR_HOJA, (i + 1) * POR_HOJA)

@@ -62,6 +62,8 @@ test('marcar con un filtro, cambiar una talla sin actualizar y la hoja mide 4 ×
 	expect(caja.width / CM).toBeCloseTo(4, 2);
 	expect(caja.height / CM).toBeCloseTo(6, 2);
 	await expect(page.locator('.hoja:not(.atras)')).toHaveCount(2);
+	// 16 por hoja carta (#218)
+	await expect(page.locator('.hoja:not(.atras)').first().locator('.etq')).toHaveCount(16);
 
 	// Reverso (#105): después de cada hoja, otra con un logo detrás de cada etiqueta
 	await expect(page.locator('.hoja.atras')).toHaveCount(2);
@@ -84,7 +86,7 @@ test.describe('sin JavaScript', () => {
 		await page.getByLabel('M', { exact: true }).fill('13');
 		await page.getByRole('button', { name: 'Actualizar' }).click();
 		await expect(page).toHaveURL(/c%3A1%3AM=13/);
-		await expect(page.getByText('1 prenda · 15 etiquetas · 2 hojas')).toBeVisible();
+		await expect(page.getByText('1 prenda · 15 etiquetas · 1 hoja')).toBeVisible();
 		await expect(page.locator('.etq')).toHaveCount(15);
 	});
 });

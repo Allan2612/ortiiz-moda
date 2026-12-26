@@ -93,31 +93,32 @@ describe('armado en hojas', () => {
 		expect(sobran).toBe(false);
 	});
 
-	it('13 etiquetas son 2 hojas: 12 y 1', () => {
-		const { lista } = etiquetas([prenda('MV-001', [['M', 13]])]);
-		expect(hojas(lista).map((h) => h.length)).toEqual([12, 1]);
+	it('17 etiquetas son 2 hojas: 16 y 1 (#218)', () => {
+		const { lista } = etiquetas([prenda('MV-001', [['M', 17]])]);
+		expect(hojas(lista).map((h) => h.length)).toEqual([16, 1]);
 		expect(hojas([])).toEqual([]);
 	});
 
-	it('como mucho 240 etiquetas (20 hojas); avisa que sobran', () => {
+	it('como mucho 320 etiquetas (20 hojas); avisa que sobran', () => {
 		const { lista, sobran } = etiquetas([
 			prenda('MV-001', [
 				['S', 99],
 				['M', 99],
-				['L', 99]
+				['L', 99],
+				['XL', 99]
 			])
 		]);
-		expect(lista).toHaveLength(240);
+		expect(lista).toHaveLength(320);
 		expect(hojas(lista)).toHaveLength(20);
 		expect(sobran).toBe(true);
-		expect(etiquetas([prenda('MV-001', [['M', 240]])]).sobran).toBe(false);
+		expect(etiquetas([prenda('MV-001', [['M', 320]])]).sobran).toBe(false);
 	});
 });
 
 describe('reverso (#105)', () => {
 	const posiciones = (n: number) => reverso(n).flatMap((logo, i) => (logo ? [i] : []));
-	it('hoja llena: logo en las 12', () => {
-		expect(posiciones(12)).toHaveLength(12);
+	it('hoja llena: logo en las 16', () => {
+		expect(posiciones(16)).toHaveLength(16);
 	});
 	it('cada fila espejada: el logo cae detrás de su etiqueta al voltear por el borde largo', () => {
 		expect(posiciones(1)).toEqual([3]);
