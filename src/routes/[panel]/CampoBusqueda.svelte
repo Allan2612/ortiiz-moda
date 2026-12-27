@@ -31,6 +31,9 @@
 		if (campo && document.activeElement !== campo) campo.value = v;
 	});
 
+	// Al salir de la página, la búsqueda pendiente no la trae de vuelta
+	$effect(() => () => clearTimeout(espera));
+
 	// Solo la búsqueda de esta página (cambia la URL de aquí, no se va a otra)
 	const buscando = $derived(navigating.to?.url.pathname === page.url.pathname);
 </script>

@@ -12,7 +12,7 @@ import {
 	valoresDeAjustes
 } from '#lib/server/ajustes.ts';
 import { borrarArchivos, borrarObjeto } from '#lib/server/fotos.ts';
-import { foto } from '#lib/server/db/schema.ts';
+import { foto, tatuaje } from '#lib/server/db/schema.ts';
 import { base } from '#lib/server/db/index.ts';
 import { leerEspacio, partes } from '#lib/server/espacio.ts';
 
@@ -24,12 +24,16 @@ export function load() {
 		fotosLado: { mujer: leerFotoLado(db, 'mujer'), hombre: leerFotoLado(db, 'hombre') },
 		espacio,
 		partes: espacio && partes(espacio),
-		// de la base: cada foto guarda en R2 también su original y su miniatura (D-051)
-		cuantasFotos:
-			db
-				.select({ n: sql<number>`count(*)` })
-				.from(foto)
-				.get()?.n ?? 0
+		// de la base, prendas y tatuajes: cada foto guarda en R2 también su original y su miniatura (D-051)
+		cuantasFotos: [foto, tatuaje].reduce(
+			(n, t) =>
+				n +
+				(db
+					.select({ n: sql<number>`count(*)` })
+					.from(t)
+					.get()?.n ?? 0),
+			0
+		)
 	};
 }
 

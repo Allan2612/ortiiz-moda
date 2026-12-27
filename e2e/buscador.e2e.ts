@@ -26,3 +26,21 @@ test('Productos: una pausa corta al escribir no borra lo que sigue', async ({ pa
 	await expect(campo).toHaveValue('vestido rojo');
 	await expect(page.locator('p[aria-live]').filter({ hasText: /^\d+ prendas?$/ })).toBeAttached();
 });
+
+test('salir apenas se escribe no la devuelve a la búsqueda', async ({ page }) => {
+	await page.goto(`${PANEL}/entrar`);
+	await page.getByLabel('Contraseña').fill(CLAVE);
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
+	await page.goto(`${PANEL}/productos`);
+
+	await page.getByLabel('Buscar por nombre o número').pressSequentially('vestido', { delay: 30 });
+	// Antes de los 250 ms de espera del buscador
+	await page
+		.getByRole('navigation', { name: 'Secciones del panel' })
+		.getByRole('link', { name: 'Promos' })
+		.click();
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/promos$`));
+	await page.waitForTimeout(800);
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/promos$`));
+});
