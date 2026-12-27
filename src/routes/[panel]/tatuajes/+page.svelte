@@ -16,7 +16,15 @@
 	let pendientes = $state(0);
 	let enviando = $state(false);
 	let espera = $state('');
-	const aviso = $derived(form?.guardado ? 'Se guardó la galería.' : espera);
+	// "Se guardó" se va a los 4 s: si después cambia algo, no parece que eso también quedó guardado
+	let guardado = $state(false);
+	$effect(() => {
+		if (!form?.guardado) return;
+		guardado = true;
+		const t = setTimeout(() => (guardado = false), 4000);
+		return () => clearTimeout(t);
+	});
+	const aviso = $derived(guardado ? 'Se guardó la galería.' : espera);
 </script>
 
 <svelte:head>

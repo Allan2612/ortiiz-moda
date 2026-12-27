@@ -59,7 +59,7 @@
 		apartadas: 'Apartadas',
 		encargo: 'Por encargo',
 		visibles: 'Visibles',
-		ocultos: 'Ocultos',
+		ocultos: 'Ocultas',
 		agotadas: 'Agotadas'
 	} as const;
 
@@ -127,7 +127,7 @@
 		dialogo.removeAttribute('open');
 		dialogo.showModal();
 	});
-	// El filtro elegido se ve aunque los chips no quepan (a 320 px Ocultos queda fuera)
+	// El filtro elegido se ve aunque los chips no quepan (a 320 px Ocultas queda fuera)
 	let chips = $state<HTMLElement>();
 	$effect(() => {
 		void data.filtro;
