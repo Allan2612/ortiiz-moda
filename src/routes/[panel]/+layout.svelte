@@ -48,6 +48,7 @@
 		'/productos',
 		'/catalogos',
 		'/promos',
+		'/tatuajes',
 		'/ajustes'
 	];
 	// Listas, resumen y la ficha de la prenda (fotos y datos lado a lado) llegan a 1040 px; lo demás
@@ -57,6 +58,7 @@
 	// y los formularios de dos columnas a 1200. Los formularios cortos quedan en 720
 	const ANCHAS = [
 		'/ajustes',
+		'/tatuajes',
 		'/catalogos',
 		'/catalogos/[id]',
 		'/catalogos/[id]/agregar',

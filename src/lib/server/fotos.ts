@@ -2,7 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { Db } from './db/conexion.ts';
-import { catalogo, foto, producto } from './db/schema.ts';
+import { catalogo, foto, producto, tatuaje } from './db/schema.ts';
 import type { Objeto } from './espacio.ts';
 import { archivosDeFotoLado, leerFotoLado } from './ajustes.ts';
 import { archivosDePortada } from './catalogos.ts';
@@ -116,9 +116,14 @@ export async function borrarArchivos(claves: string[], borrar: Borrar): Promise<
  */
 export const ESPERA_SUELTAS = 45 * 24 * 60 * 60 * 1000;
 
-/** Todos los archivos que la base usa: fotos de prendas y portadas (con sus originales) y fotos de Inicio. */
+/**
+ * Todos los archivos que la base usa: fotos de prendas y de tatuajes y portadas (con sus originales) y fotos
+ * de Inicio. Lo que falte aquí se borra a los 45 días.
+ */
 export function clavesEnUso(db: Db): Set<string> {
-	const claves = db.select().from(foto).all().flatMap(archivosDe);
+	const claves = [db.select().from(foto).all(), db.select().from(tatuaje).all()]
+		.flat()
+		.flatMap(archivosDe);
 	for (const c of db.select().from(catalogo).all()) {
 		claves.push(...archivosDePortada(c.portadaUrl, c.portadaEncuadre));
 	}

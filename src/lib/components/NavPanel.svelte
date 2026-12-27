@@ -14,6 +14,7 @@
 		{ ruta: 'productos', texto: 'Productos', icono: 'percha' },
 		{ ruta: 'catalogos', texto: 'Catálogos', icono: 'cuadros' },
 		{ ruta: 'promos', texto: 'Promos', icono: 'regalo' },
+		{ ruta: 'tatuajes', texto: 'Tatuajes', icono: 'galeria' },
 		{ ruta: 'ajustes', texto: 'Ajustes', icono: 'ajustes' }
 	] as const;
 </script>

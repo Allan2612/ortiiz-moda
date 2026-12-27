@@ -125,19 +125,8 @@ export function validar(v: Valores, tipos: string[]): { datos: Datos } | { error
 		);
 	}
 
-	if (v.fotos.length > MAX_FOTOS) e.fotos = `Puede tener hasta ${MAX_FOTOS} fotos`;
-	else if (v.fotos.some((f) => !CLAVE_FOTO.test(f))) e.fotos = 'Una de las fotos no es válida';
-	else if (new Set(v.fotos).size !== v.fotos.length) e.fotos = 'Hay una foto repetida';
-	// Encuadre (#39): la foto horneada y su original son claves distintas, y ningún original se repite
-	const encuadres: Record<string, Encuadre> = {};
-	for (const url of v.fotos) {
-		if (!(url in v.encuadres)) continue;
-		const enc = leerEncuadre(v.encuadres[url]);
-		if (!enc || enc.original === url) e.fotos ??= 'Una de las fotos no es válida';
-		else encuadres[url] = enc;
-	}
-	const origenes = v.fotos.map((url) => encuadres[url]?.original ?? url);
-	if (!e.fotos && new Set(origenes).size !== origenes.length) e.fotos = 'Hay una foto repetida';
+	const { error: errorFotos, encuadres } = validarFotos(v.fotos, v.encuadres, MAX_FOTOS);
+	if (errorFotos) e.fotos = errorFotos;
 
 	// Estado (#38): cada estado guarda solo sus datos; "3 a 5 días" se guarda "3 a 5"
 	const encargoDias = v.encargoDias.replace(/\s*d[ií]as?\s*$/i, '').trim();
@@ -257,6 +246,28 @@ function fotosDe(db: Db, productoId: number) {
 			filas.flatMap((f) => (f.encuadre ? [[f.url, JSON.stringify(f.encuadre)]] : []))
 		)
 	};
+}
+
+/**
+ * Las fotos de un formulario (las de una prenda o la galería de tatuajes): claves de `fotos/`, sin repetir,
+ * hasta `max`, y sus encuadres (#39): la foto horneada y su original son claves distintas, y ningún
+ * original se repite.
+ */
+export function validarFotos(fotos: string[], textos: Record<string, string>, max: number) {
+	const encuadres: Record<string, Encuadre> = {};
+	let error: string | undefined;
+	if (fotos.length > max) error = `Puede tener hasta ${max} fotos`;
+	else if (fotos.some((f) => !CLAVE_FOTO.test(f))) error = 'Una de las fotos no es válida';
+	else if (new Set(fotos).size !== fotos.length) error = 'Hay una foto repetida';
+	for (const url of fotos) {
+		if (!(url in textos)) continue;
+		const enc = leerEncuadre(textos[url]);
+		if (!enc || enc.original === url) error ??= 'Una de las fotos no es válida';
+		else encuadres[url] = enc;
+	}
+	const origenes = fotos.map((url) => encuadres[url]?.original ?? url);
+	if (!error && new Set(origenes).size !== origenes.length) error = 'Hay una foto repetida';
+	return { error, encuadres };
 }
 
 /** Los archivos de una foto en S3: la que se ve y su mini, y si está encuadrada, el original y su mini. */

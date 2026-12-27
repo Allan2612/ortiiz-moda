@@ -32,7 +32,7 @@ Reemplazar los catálogos en PDF (Canva + Heyzine) de **Ortiiz Ink Tatto · Moda
 
 ## Alcance v1
 
-Tienda pública (Mujer, Hombre, catálogos, catálogo "Todo", producto, bolsa → WhatsApp) y panel admin privado (productos, catálogos, fotos, visibilidad, inventario opcional, ajustes), más referencias y etiquetas, promociones, registro manual de ventas y un resumen de ventas (D-016 a D-018). Detalle en [requisitos.md](requisitos.md).
+Tienda pública (Mujer, Hombre, catálogos, catálogo "Todo", producto, bolsa → WhatsApp) y panel admin privado (productos, catálogos, fotos, visibilidad, inventario opcional, ajustes), más referencias y etiquetas, promociones, registro manual de ventas, un resumen de ventas (D-016 a D-018) y una galería de fotos de los tatuajes del estudio (D-094; solo fotos, sin citas ni precios). Detalle en [requisitos.md](requisitos.md).
 
 ## Fuera de alcance (v1)
 

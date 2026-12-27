@@ -9,8 +9,9 @@ Guía corta para manejar la tienda desde el celular (#34).
 5. [Referencias y etiquetas](#referencias-y-etiquetas)
 6. [Catálogos](#catálogos)
 7. [Promos](#promos)
-8. [Ajustes](#ajustes)
-9. [Si algo falla](#si-algo-falla)
+8. [Tatuajes](#tatuajes)
+9. [Ajustes](#ajustes)
+10. [Si algo falla](#si-algo-falla)
 
 ## Instalar el panel en el celular (#20)
 
@@ -342,6 +343,15 @@ Al tocar una promo ya creada, todo sale abierto: cambie lo que quiera y toque **
 **Fechas**: son opcionales. Sin **Desde** empieza ya; sin **Hasta** sigue hasta que la apague. Al pasar la fecha, la promo deja de valer sola. Si **Desde** es una fecha que todavía no llega, queda en **Programadas**.
 
 **Las promos no se acumulan.** Cada prenda usa una sola promo: la que más le ahorra a la clienta. Si hay 20 % en toda la tienda y 3×2 en blusas, las blusas se quedan con lo que más ahorre, no con las dos.
+
+## Tatuajes
+
+La galería de tatuajes del estudio: solo fotos, hasta 60. Se maneja igual que las fotos de una prenda (vea [Fotos de la prenda](#fotos-de-la-prenda)):
+
+- **Agregar fotos**: elija varias a la vez. En la computadora también puede soltarlas sobre la zona de fotos.
+- Toque una foto para **Ocultar en la tienda** (o **Mostrar en la tienda**), **Mover a la izquierda** o **a la derecha**, **Encuadrar y centrar**, **Girar** o **Quitar foto**. Las ocultas dicen **Oculta**: siguen aquí, pero la tienda no las muestra.
+- Para cambiar el orden también puede arrastrarlas. La tienda las muestra en este orden.
+- Nada cambia hasta que toque **Guardar cambios**. Si sale sin guardar, el panel le pregunta. Una foto quitada se borra al guardar y no se puede recuperar.
 
 ## Ajustes
 

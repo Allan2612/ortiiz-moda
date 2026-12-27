@@ -183,5 +183,18 @@ CREATE INDEX movimiento_venta ON movimiento (venta_id);
 		nombre: '0007_portada_encuadre',
 		sql: `ALTER TABLE catalogo DROP COLUMN portada_foco;
 ALTER TABLE catalogo ADD COLUMN portada_encuadre TEXT;`
+	},
+	{
+		// Galería de tatuajes (#228, D-094): solo fotos, en el orden del panel; las ocultas no salen en la tienda
+		nombre: '0008_tatuajes',
+		sql: `CREATE TABLE tatuaje (
+	id INTEGER PRIMARY KEY,
+	url TEXT NOT NULL,
+	url_mini TEXT NOT NULL,
+	orden INTEGER NOT NULL DEFAULT 0,
+	visible INTEGER NOT NULL DEFAULT 1,
+	encuadre TEXT,
+	creado TEXT NOT NULL DEFAULT (datetime('now'))
+);`
 	}
 ];
