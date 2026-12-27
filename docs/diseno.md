@@ -16,7 +16,7 @@ Elegida el 2026-12-14 (D-012). Se inspira en los catálogos actuales sin copiarl
 
 ### Patrones de la dirección A
 
-- **Inicio**: marca arriba, título "Nueva colección" en itálica, dos bloques grandes con foto (Mujer y Hombre), "Ver todo" y una franja con la promo vigente.
+- **Inicio** (#243, D-096): una landing que reparte. Portada con foto y "Nueva colección" encima, con "Ver todo"; Mujer y Hombre con su foto; y, solo si hay fotos visibles, una entrada baja a Tatuajes. La ropa ocupa casi todo; los tatuajes van siempre en oscuro.
 - **Catálogo**: migas arriba; título en serif; pestañas con los otros catálogos del mismo lado; cuadrícula de 2 columnas con fotos en 4:5; barra flotante de la bolsa ("2 prendas · ₡7.000 · Ver bolsa").
 - **Producto**: foto a lo ancho con puntos, referencia, nombre en serif y el precio debajo; tela y color en una línea; tallas como botones cuadrados; botón fijo "Agregar a la bolsa".
 - Esquinas casi rectas (radio 2 px); las únicas piezas redondeadas son la barra flotante, los contadores y los círculos sobre fotos.
@@ -161,7 +161,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 
 | Pantalla | Contenido clave | Req. |
 |---|---|---|
-| Inicio | Marca, tema, "Nueva colección", Mujer / Hombre con foto y cuántas prendas (altas en computadora), botón "Ver todo · 153 prendas" (el `.btn` de la casa, con flecha), "Lo nuevo" (las 8 más nuevas con foto: fila en celular, 4 por fila desde 768 px; sin ninguna, no sale), carrusel de portadas, promo, pie | RT-01, RT-09 |
+| Inicio | Marca, tema y la **portada** (foto con degradado `scrim`, "Nueva colección", "Ropa de Mujer y Hombre. Pedidos por WhatsApp." y el botón "Ver todo · 153 prendas"). En el celular la foto va a todo lo ancho y debajo Mujer y Hombre lado a lado y Tatuajes en una fila de 64 px; desde 768 px, la portada a la izquierda (1,6 partes) y las entradas apiladas a la derecha (1 parte), todo a la misma altura. La portada se achica con la altura visible para que todo quepa sin bajar. Sigue "Lo nuevo" (las 8 más nuevas con foto: fila en celular, 4 por fila desde 768 px; sin ninguna, no sale), carrusel de portadas, **franja del estudio** (oscura a todo lo ancho en los dos modos, con los tokens `hombre/*`; hasta 4 fotos pegadas con 2 px entre ellas y la flecha en `neon/rosa`; sin fotos visibles no sale), promo y pie | RT-01, RT-09, RT-17 |
 | Catálogos (lado) | Selector Mujer / Hombre, cuadrícula de portadas 4:5 (todas iguales, #151), "Ver todo Mujer" | RT-02 |
 | Catálogo | Portada a pantalla completa con nombre, cantidad y tallas; descripción; pestañas fijas (al cambiar de pestaña la fila no se mueve: si iba pegada arriba, la lista nueva empieza debajo; solo la raya se desliza y la lista cambia sin fundido, #189); ordenar; cuadrícula 2 col; "Sigue explorando" al final; bolsa flotante. Al deslizar queda una barra compacta | RT-03, RT-06 |
 | Todo | Filtros fijos: lado, catálogo (chips con miniatura), ordenar y filtrar; tarjetas con foto, nombre y precio, sin la referencia (D-082); "Ver más" de a 8 | RT-04, RT-13 |
@@ -269,7 +269,7 @@ Reglas que no cambian: los mismos colores en toda la tienda (D-070), botones de 
 
 | Pantalla | Qué tiene | Req. |
 |---|---|---|
-| E1 Inicio | Menú arriba, Mujer y Hombre grandes lado a lado, franja "Todo junto", catálogos en 4, "Lo nuevo" en 5, pie en 3 columnas | RT-01 |
+| E1 Inicio | Menú arriba, portada con foto y, al lado, Mujer, Hombre y Tatuajes apilados (#243); catálogos en 4, "Lo nuevo" en 5, pie en 3 columnas | RT-01 |
 | E2 Catálogo | Portada a media pantalla con el nombre, filtros a la izquierda, 4 columnas, "Sigue explorando" | RT-03, RT-13 |
 | E3 Producto | Galería con miniaturas, datos y botones fijos, "Del mismo catálogo" | RT-05, RT-06 |
 | E4 Bolsa | Panel lateral de 440 px sobre el catálogo, con promos, total y mensaje | RT-08, RP-03 |

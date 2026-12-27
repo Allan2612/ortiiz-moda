@@ -31,7 +31,7 @@ test('a 375 px: de Inicio a la galería, solo las visibles, y una foto grande qu
 	await page.goto('/');
 	const muestra = page.getByRole('region', { name: 'Tatuajes' });
 	await expect(muestra.getByRole('listitem')).toHaveCount(2);
-	await muestra.getByRole('link', { name: 'Ver todos' }).click();
+	await muestra.getByRole('link', { name: 'Ver los tatuajes' }).click();
 	await expect(page).toHaveURL(/\/tatuajes$/);
 	await expect(page.getByRole('heading', { name: 'Tatuajes', level: 1 })).toBeVisible();
 
@@ -45,6 +45,20 @@ test('a 375 px: de Inicio a la galería, solo las visibles, y una foto grande qu
 	await expect(visor.getByText('2 de 2')).toBeVisible();
 	await visor.getByRole('button', { name: 'Cerrar' }).click();
 	await expect(visor).toBeHidden();
+});
+
+test('Inicio: Ver todo, Mujer, Hombre y Tatuajes se ven sin bajar (#243)', async ({ page }) => {
+	for (const [width, height] of [
+		[375, 600],
+		[1280, 720]
+	]) {
+		await page.setViewportSize({ width, height });
+		await page.goto('/');
+		for (const name of [/^Ver todo ·/, /^Mujer \d/, /^Hombre \d/, /^Tatuajes Trabajos/])
+			await expect(page.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+	}
+	await page.getByRole('link', { name: /^Tatuajes Trabajos/ }).click();
+	await expect(page).toHaveURL(/\/tatuajes$/);
 });
 
 test('en computadora, el menú lleva a Tatuajes y el sitemap la incluye', async ({ page }) => {
