@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Icono from './Icono.svelte';
+	import { CERRAR_SESION, preguntarAntes } from '#lib/confirmar.svelte.ts';
 
 	// abajo: si en el celular se ve la barra (solo en las secciones, no en las pantallas de editar)
 	let { abajo }: { abajo: boolean } = $props();
@@ -35,7 +36,7 @@
 	<div class="pie">
 		<a href="/" target="_blank" rel="noopener"><Icono nombre="tienda" />Ver la tienda</a>
 		<form method="POST" action="{panel}?/salir">
-			<button><Icono nombre="salir" />Cerrar sesión</button>
+			<button use:preguntarAntes={CERRAR_SESION}><Icono nombre="salir" />Cerrar sesión</button>
 		</form>
 	</div>
 </nav>

@@ -91,5 +91,15 @@ test('la foto de Mujer en Inicio se encuadra 2:1 y se guarda al instante', async
 	await encuadrarConTeclado(page);
 	await expect.poll(() => fotoMujer()?.valor).toContain(HORNEADA);
 	expect(JSON.parse(fotoMujer()!.valor).encuadre.original).toBe(ORIGINAL);
-	await expect(page.getByRole('button', { name: 'Quitar' }).first()).toBeVisible();
+	// Quitar pregunta antes: Cancelar la deja; Quitar foto la quita
+	const quitar = page.getByRole('button', { name: 'Quitar' }).first();
+	const ventana = page.getByRole('alertdialog', { name: '¿Quitar la foto de Mujer?' });
+	await quitar.click();
+	await expect(ventana.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+	await ventana.getByRole('button', { name: 'Cancelar' }).click();
+	await expect(ventana).toBeHidden();
+	expect(fotoMujer()?.valor).toContain(HORNEADA);
+	await quitar.click();
+	await ventana.getByRole('button', { name: 'Quitar foto' }).click();
+	await expect.poll(() => fotoMujer()).toBeUndefined();
 });

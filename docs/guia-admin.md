@@ -173,7 +173,9 @@ Lo único obligatorio es el nombre y el tipo. Para cambiar algo después, toque 
 Esto vale para todos los formularios del panel (prendas, promos, ventas, catálogos y Ajustes):
 
 - Si falta algo o algo está mal, arriba sale **Revise:** con los campos que faltan, cada uno marcado en rojo con lo que pasa. Toque un nombre para ir a ese campo.
-- Si cambió algo y toca la ×, otra sección o **Atrás** sin guardar, el panel pregunta **Tiene cambios sin guardar. ¿Salir sin guardar?**. **Cancelar** la deja donde estaba, con lo escrito.
+- Si cambió algo y toca la ×, otra sección o **Atrás** sin guardar, el panel pregunta **¿Salir sin guardar?**. **Seguir editando** la deja donde estaba, con lo escrito; **Salir sin guardar** sale y lo escrito se pierde.
+
+Lo que no se puede deshacer (eliminar una prenda, anular una venta, borrar un tipo, quitar una foto de Inicio, cerrar sesión) siempre pregunta antes, con el botón rojo diciendo qué va a pasar. **Cancelar**, la tecla Escape o tocar fuera de la pregunta no hacen nada.
 - Al escribir, el campo se acomoda solo para que el teclado no lo tape.
 
 ### Fotos de la prenda
