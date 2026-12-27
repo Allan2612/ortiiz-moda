@@ -164,6 +164,12 @@ Para hacer lo mismo con varias prendas a la vez:
 
 Lo único obligatorio es el nombre y el tipo. Para cambiar algo después, toque la prenda en la lista y luego **Guardar cambios**. El número no cambia nunca.
 
+Esto vale para todos los formularios del panel (prendas, promos, ventas, catálogos y Ajustes):
+
+- Si falta algo o algo está mal, arriba sale **Revise:** con los campos que faltan, cada uno marcado en rojo con lo que pasa. Toque un nombre para ir a ese campo.
+- Si cambió algo y toca la ×, otra sección o **Atrás** sin guardar, el panel pregunta **Tiene cambios sin guardar. ¿Salir sin guardar?**. **Cancelar** la deja donde estaba, con lo escrito.
+- Al escribir, el campo se acomoda solo para que el teclado no lo tape.
+
 ### Fotos de la prenda
 
 Toque una foto para ver sus opciones:
