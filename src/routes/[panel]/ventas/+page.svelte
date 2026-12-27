@@ -25,6 +25,19 @@
 		{ valor: 'mes', nombre: data.periodo === 'mes' ? r.nombre : 'Mes' },
 		{ valor: 'ano', nombre: data.periodo === 'ano' ? r.nombre : 'Año' }
 	]);
+	const cuentas = $derived(
+		(
+			[
+				['visibles', 'Visibles'],
+				['ocultos', 'Ocultas'],
+				['apartadas', 'Apartadas'],
+				['encargo', 'Por encargo'],
+				['agotadas', 'Agotadas']
+			] as const
+		)
+			.filter(([f]) => f !== 'agotadas' || data.inventario.tallasAgotadas !== null)
+			.map(([filtro, nombre]) => ({ filtro, nombre }))
+	);
 	const porciento = (parte: number, total: number) =>
 		total ? Math.round((parte / total) * 100) : 0;
 
@@ -75,6 +88,41 @@
 	{/if}
 {/snippet}
 
+{#snippet inventarioBloque()}
+	<!-- #226: lo que hay. Cada cuenta lleva a Productos con ese filtro (las mismas cuentas que allá) -->
+	<section class="bloque" aria-labelledby="inventario-titulo">
+		<h2 id="inventario-titulo" class="t3">Inventario</h2>
+		<ul class="cuentas">
+			{#each cuentas as c (c.filtro)}
+				<li>
+					<a class="cifra" href="{panel}/productos?filtro={c.filtro}">
+						<span class="xs muted">{c.nombre}</span>
+						<span class="valor num">{data.inventario.cuentas[c.filtro]}</span>
+						{#if c.filtro === 'agotadas' && data.inventario.tallasAgotadas}
+							<span class="xs muted">
+								{data.inventario.tallasAgotadas}
+								{data.inventario.tallasAgotadas === 1 ? 'talla en 0' : 'tallas en 0'}
+							</span>
+						{/if}
+					</a>
+				</li>
+			{/each}
+			{#if data.inventario.unidades !== null}
+				<li class="cifra">
+					<span class="xs muted">En existencia</span>
+					<span class="valor num">{data.inventario.unidades}</span>
+					<span class="xs muted">unidades</span>
+				</li>
+				<li class="cifra">
+					<span class="xs muted">Valor</span>
+					<span class="valor num">{precio(data.inventario.valor ?? 0)}</span>
+					<span class="xs muted">a precio de lista</span>
+				</li>
+			{/if}
+		</ul>
+	</section>
+{/snippet}
+
 <main class="lado-base">
 	<header class="cabeza">
 		<h1 class="t1">Ventas</h1>
@@ -95,6 +143,8 @@
 		>
 			<a class="btn" href="{panel}/ventas/nueva">Anotar la primera venta</a>
 		</EstadoVacio>
+		<!-- Sin ventas también se ve lo que hay: la dueña puede no anotar ventas -->
+		{#if data.inventario.cuentas.todos}{@render inventarioBloque()}{/if}
 	{:else}
 		<nav class="seg" aria-label="Periodo">
 			{#each periodos as p (p.valor)}
@@ -311,6 +361,8 @@
 			</section>
 		{/if}
 
+		{@render inventarioBloque()}
+
 		<section class="ultimas" aria-labelledby="ultimas-titulo">
 			<div class="titulo">
 				<h2 id="ultimas-titulo" class="t3">Últimas ventas</h2>
@@ -384,6 +436,21 @@
 		border: 1px solid var(--line);
 		border-radius: 2px;
 		background: var(--surface);
+	}
+	.cuentas {
+		list-style: none;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 8px;
+	}
+	a.cifra {
+		color: inherit;
+		text-decoration: none;
+	}
+	@media (hover: hover) {
+		a.cifra:hover {
+			border-color: var(--muted);
+		}
 	}
 	.valor {
 		font-size: 20px;
@@ -621,6 +688,10 @@
 		.caja {
 			align-self: start;
 		}
+		/* Junto a un bloque más alto (Inventario), el contenido queda arriba */
+		.bloque {
+			align-content: start;
+		}
 		section.dias {
 			grid-area: 4 / 1 / 5 / -1;
 		}
@@ -635,6 +706,12 @@
 		section.mas-vendido {
 			grid-area: 5 / 8 / 6 / -1;
 			align-content: start;
+		}
+	}
+	/* Sin ventas el bloque Inventario va solo, a lo ancho: las cuentas en una fila */
+	@media (min-width: 1024px) {
+		main:not(:has(> .fab)) .cuentas {
+			grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 		}
 	}
 	@media (min-width: 1280px) {

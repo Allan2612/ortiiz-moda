@@ -1,6 +1,8 @@
 <!-- Cambiar la contraseña del panel (RA-09). Pide la actual; al cambiarla se cierran las sesiones
      abiertas en otros aparatos y esta sigue abierta. -->
 <script lang="ts">
+	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
+	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
@@ -8,6 +10,10 @@
 	import Icono from '#lib/components/Icono.svelte';
 
 	let { form } = $props();
+
+	// Aviso al salir sin guardar (#222)
+	let formulario = $state<HTMLFormElement>();
+	avisarSinGuardar(() => formulario);
 
 	const volver = $derived(`/${page.params.panel}/ajustes`);
 	const e = $derived(form?.errores ?? {});
@@ -48,6 +54,7 @@
 	</header>
 
 	<form
+		bind:this={formulario}
 		method="POST"
 		novalidate
 		use:enhance={({ formElement }) => {
@@ -62,6 +69,7 @@
 			};
 		}}
 	>
+		<ResumenErrores errores={form?.errores} />
 		<section class="grupo ultimo">
 			{#if form?.minutos}
 				<p class="error" role="alert">

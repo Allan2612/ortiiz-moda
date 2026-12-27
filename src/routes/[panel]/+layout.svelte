@@ -1,10 +1,45 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import NavPanel from '#lib/components/NavPanel.svelte';
 	import { fechaCorta } from '#lib/estado.ts';
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, children } = $props();
+
+	// Que el teclado no tape el campo (#222): al escribir, si el campo queda debajo del teclado o de la barra
+	// fija de abajo, se lleva al centro de lo que se ve. El navegador solo lo deja justo en el borde.
+	onMount(() => {
+		const vista = window.visualViewport;
+		let campo: HTMLElement | null = null;
+		const aLaVista = () => {
+			if (!campo || document.activeElement !== campo) return;
+			const barra = document.querySelector('[data-barra-fija]')?.getBoundingClientRect();
+			const fondo = Math.min(
+				(vista?.offsetTop ?? 0) + (vista?.height ?? innerHeight),
+				barra?.height ? barra.top : Infinity
+			);
+			const r = campo.getBoundingClientRect();
+			if (r.bottom > fondo - 8 || r.top < 64) {
+				const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+				campo.scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+			}
+		};
+		const alEnfocar = (e: FocusEvent) => {
+			const t = e.target as HTMLElement;
+			if (!t.matches?.('input:not([type=radio],[type=checkbox],[type=hidden]), textarea, select'))
+				return;
+			campo = t;
+			// El teclado tarda en abrir; si achica la pantalla, también avisa con resize
+			setTimeout(aLaVista, 300);
+		};
+		document.addEventListener('focusin', alEnfocar);
+		vista?.addEventListener('resize', aLaVista);
+		return () => {
+			document.removeEventListener('focusin', alEnfocar);
+			vista?.removeEventListener('resize', aLaVista);
+		};
+	});
 
 	// Las secciones del celular: las únicas con la barra abajo, como antes (D-061)
 	const SECCIONES = [
@@ -13,6 +48,7 @@
 		'/productos',
 		'/catalogos',
 		'/promos',
+		'/tatuajes',
 		'/ajustes'
 	];
 	// Listas, resumen y la ficha de la prenda (fotos y datos lado a lado) llegan a 1040 px; lo demás
@@ -22,6 +58,7 @@
 	// y los formularios de dos columnas a 1200. Los formularios cortos quedan en 720
 	const ANCHAS = [
 		'/ajustes',
+		'/tatuajes',
 		'/catalogos',
 		'/catalogos/[id]',
 		'/catalogos/[id]/agregar',

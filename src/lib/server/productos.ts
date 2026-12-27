@@ -2,7 +2,13 @@
 import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { vencido, type EstadoPrenda } from '../estado.ts';
 import { anotarCambios } from './movimientos.ts';
-import { cambiarExistencia, type Cambio, type Existencias } from '../inventario.ts';
+import {
+	cambiarExistencia,
+	productoAgotado,
+	type Cambio,
+	type Existencias,
+	type ModoInventario
+} from '../inventario.ts';
 import { buscable, buscar, type Buscable } from '../producto.ts';
 import { referencia, type Lado } from '../referencia.ts';
 import { hasta } from '../tienda.ts';
@@ -27,7 +33,17 @@ export type FilaProducto = Buscable & {
 	apartadoHasta: string | null;
 };
 
-export const FILTROS = ['todos', 'mujer', 'hombre', 'apartadas', 'ocultos'] as const;
+// #225: visibles y, con inventario, agotadas (todas sus tallas en 0, como en la tienda); #226: por encargo
+export const FILTROS = [
+	'todos',
+	'mujer',
+	'hombre',
+	'apartadas',
+	'encargo',
+	'visibles',
+	'ocultos',
+	'agotadas'
+] as const;
 export type Filtro = (typeof FILTROS)[number];
 
 /** Letra → nombre del tipo, para buscar por él. */
@@ -79,45 +95,82 @@ export function listarProductos(db: Db): FilaProducto[] {
 		}));
 }
 
+/** Si la prenda entra en el filtro. Con el inventario apagado no hay agotadas. */
+const enFiltro = (p: FilaProducto, filtro: Filtro, modo: ModoInventario) =>
+	filtro === 'todos'
+		? true
+		: filtro === 'visibles'
+			? p.visible
+			: filtro === 'ocultos'
+				? !p.visible
+				: filtro === 'apartadas' || filtro === 'encargo'
+					? p.estado === (filtro === 'apartadas' ? 'apartado' : 'encargo')
+					: filtro === 'agotadas'
+						? productoAgotado(p.tallas, modo)
+						: p.lado === filtro;
+
 /**
- * Busca con `buscar` y filtra por lado u ocultos.
+ * Busca con `buscar` y filtra por lado, estado, visibilidad o agotadas.
  * shortcut: filtra en memoria; sobra para unos miles de prendas, pasar a SQL si crecen mucho más.
  */
-export function filtrar(lista: FilaProducto[], q: string, filtro: Filtro): FilaProducto[] {
-	const delFiltro = lista.filter(
-		(p) =>
-			filtro === 'todos' ||
-			(filtro === 'ocultos'
-				? !p.visible
-				: filtro === 'apartadas'
-					? p.estado === 'apartado'
-					: p.lado === filtro)
+export function filtrar(
+	lista: FilaProducto[],
+	q: string,
+	filtro: Filtro,
+	modo: ModoInventario = 'apagado'
+): FilaProducto[] {
+	return buscar(
+		lista.filter((p) => enFiltro(p, filtro, modo)),
+		q
 	);
-	return buscar(delFiltro, q);
 }
 
 /**
  * La lista del panel (RA-03): busca y filtra sobre todas las prendas, pero manda solo las primeras `ver`
  * (#112). Los conteos de los filtros y los apartados vencidos son siempre de todas.
  */
-export function listaDelPanel(db: Db, q: string, filtro: Filtro, ver?: string | null) {
+export function listaDelPanel(
+	db: Db,
+	q: string,
+	filtro: Filtro,
+	ver?: string | null,
+	modo: ModoInventario = 'apagado'
+) {
 	const todos = listarProductos(db);
-	const lista = filtrar(todos, q, filtro);
+	const lista = filtrar(todos, q, filtro, modo);
 	return {
-		cuentas: contar(todos),
+		cuentas: contar(todos, modo),
 		vencidos: vencidos(todos),
 		total: lista.length,
 		productos: lista.slice(0, hasta(ver, lista.length))
 	};
 }
 
-export function contar(lista: FilaProducto[]): Record<Filtro, number> {
+export function contar(
+	lista: FilaProducto[],
+	modo: ModoInventario = 'apagado'
+): Record<Filtro, number> {
+	return Object.fromEntries(
+		FILTROS.map((f) => [f, lista.filter((p) => enFiltro(p, f, modo)).length])
+	) as Record<Filtro, number>;
+}
+
+/**
+ * El bloque Inventario del resumen de Ventas (#226): las cuentas de los filtros de Productos (las mismas,
+ * para que cada número lleve a su filtro), y con inventario las tallas en 0; con cantidades, las unidades y
+ * lo que valen a precio de lista (las prendas sin precio no suman valor).
+ */
+export function inventario(lista: FilaProducto[], modo: ModoInventario) {
+	const cuentas = contar(lista, modo);
+	const tallas = lista.flatMap((p) =>
+		Object.values(p.tallas).map((n) => ({ n, precio: p.precio }))
+	);
+	const contadas = tallas.filter((t) => t.n !== null && t.n > 0);
 	return {
-		todos: lista.length,
-		mujer: lista.filter((p) => p.lado === 'mujer').length,
-		hombre: lista.filter((p) => p.lado === 'hombre').length,
-		apartadas: lista.filter((p) => p.estado === 'apartado').length,
-		ocultos: lista.filter((p) => !p.visible).length
+		cuentas,
+		tallasAgotadas: modo === 'apagado' ? null : tallas.filter((t) => t.n === 0).length,
+		unidades: modo === 'cantidades' ? contadas.reduce((s, t) => s + t.n!, 0) : null,
+		valor: modo === 'cantidades' ? contadas.reduce((s, t) => s + t.n! * (t.precio ?? 0), 0) : null
 	};
 }
 

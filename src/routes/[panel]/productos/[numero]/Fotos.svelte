@@ -1,5 +1,8 @@
 <!-- Fotos de la prenda (RA-04, RIM-04 a RIM-06, A17): varias a la vez, progreso y reintento por foto.
-     Al tocar una foto: hacer principal, encuadrar (A18), girar o quitar. Cada foto lista va en un
+     Al tocar una foto: hacer principal, moverla, encuadrar (A18), girar o quitar. También se ordenan
+     arrastrando (#224): con el mouse al moverlo, en el celular dejando el dedo un momento.
+     Con `galeria` (los tatuajes, #228) no hay principal y cada foto se puede ocultar de la tienda: las
+     ocultas van en <input type="hidden" name="oculta">. Cada foto lista va en un
      <input type="hidden" name="foto">, y si está encuadrada su encuadre en "encuadre:<clave>": se
      guardan junto con el formulario. Encuadrar hornea una foto 4:5 nueva desde el original (#39).
      En computadora (EP3) también se pueden soltar varias fotos sobre la zona: siguen el mismo camino. -->
@@ -10,6 +13,7 @@
 	import { FOTO_INVALIDA, hornear, subirFoto, subirPar } from '#lib/imagen.ts';
 	import { MAX_FOTOS, miniDe } from '#lib/producto.ts';
 	import Encuadre from '#lib/components/Encuadre.svelte';
+	import { arrastrar, moverEn } from '#lib/ordenar.ts';
 
 	type Foto = {
 		id: number;
@@ -19,6 +23,8 @@
 		progreso: number;
 		archivo?: File;
 		error?: string;
+		/** Solo en la galería: no sale en la tienda */
+		oculta?: boolean;
 		/** Si está encuadrada: la clave de la foto que se subió y cómo se encuadró */
 		original?: string;
 		ajuste?: Ajuste;
@@ -29,13 +35,19 @@
 		inicial,
 		encuadres = {},
 		error,
-		pendientes = $bindable(0)
+		pendientes = $bindable(0),
+		max = MAX_FOTOS,
+		galeria = false,
+		ocultas = []
 	}: {
 		panel: string;
 		inicial: string[];
 		encuadres?: Record<string, string>;
 		error?: string;
 		pendientes?: number;
+		max?: number;
+		galeria?: boolean;
+		ocultas?: string[];
 	} = $props();
 
 	let siguiente = 0;
@@ -51,6 +63,7 @@
 				vista: vistaDe(clave),
 				estado: 'lista',
 				progreso: 1,
+				oculta: ocultas.includes(clave),
 				...(e && { original: e.original, ajuste: { x: e.x, y: e.y, zoom: e.zoom, giro: e.giro } })
 			};
 		})
@@ -84,13 +97,13 @@
 	}
 
 	function agregar(archivos: File[], otro = '') {
-		const libres = MAX_FOTOS - fotos.length;
+		const libres = max - fotos.length;
 		const lleno =
 			archivos.length <= libres
 				? ''
 				: libres <= 0
-					? `Solo caben ${MAX_FOTOS} fotos.`
-					: `Solo caben ${MAX_FOTOS} fotos: se ${libres === 1 ? 'agregó 1' : `agregaron ${libres}`}.`;
+					? `Solo caben ${max} fotos.`
+					: `Solo caben ${max} fotos: se ${libres === 1 ? 'agregó 1' : `agregaron ${libres}`}.`;
 		aviso = [lleno, otro].filter(Boolean).join(' ');
 		for (const archivo of archivos.slice(0, Math.max(0, libres))) {
 			fotos.push({
@@ -136,6 +149,67 @@
 	function principal(f: Foto) {
 		fotos = [f, ...fotos.filter((x) => x !== f)];
 		opciones?.close();
+	}
+
+	// #224: el orden de las fotos es el de los <input name="foto">, el que se guarda y usa la tienda
+	let lugar = $state('');
+	const anunciar = (f: Foto) =>
+		(lugar = `La foto quedó en el lugar ${fotos.indexOf(f) + 1} de ${fotos.length}.`);
+	function mover(f: Foto, paso: -1 | 1) {
+		const i = fotos.indexOf(f);
+		moverEn(fotos, i, i + paso);
+		anunciar(f);
+	}
+
+	// Arrastrar: con el mouse empieza al moverse; con el dedo, después de dejarlo quieto un momento (si se
+	// mueve antes, es desplazar la página). El último lugar de la lista es "Agregar fotos": no cuenta.
+	let lista = $state<HTMLUListElement>();
+	let recienMovida = false;
+	function alPresionar(e: PointerEvent, f: Foto) {
+		if (!lista || e.button !== 0 || f.estado === 'subiendo') return;
+		const x0 = e.clientX;
+		const y0 = e.clientY;
+		const empezar = () => {
+			limpiar();
+			// Ya arrastrando, el dedo no desplaza la página
+			const quieto = (ev: TouchEvent) => ev.preventDefault();
+			window.addEventListener('touchmove', quieto, { passive: false });
+			const fin = () => {
+				window.removeEventListener('touchmove', quieto);
+				window.removeEventListener('pointerup', fin);
+				window.removeEventListener('pointercancel', fin);
+			};
+			window.addEventListener('pointerup', fin);
+			window.addEventListener('pointercancel', fin);
+			arrastrar(
+				e,
+				lista!,
+				fotos.indexOf(f),
+				(de, a) => {
+					const ultima = fotos.length - 1;
+					moverEn(fotos, Math.min(de, ultima), Math.min(a, ultima));
+				},
+				() => {
+					recienMovida = true;
+					anunciar(f);
+				}
+			);
+		};
+		const antes = (ev: PointerEvent) => {
+			if (ev.pointerId !== e.pointerId || Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+			if (e.pointerType === 'mouse') empezar();
+			else limpiar();
+		};
+		const espera = e.pointerType === 'mouse' ? undefined : setTimeout(empezar, 350);
+		const limpiar = () => {
+			clearTimeout(espera);
+			window.removeEventListener('pointermove', antes);
+			window.removeEventListener('pointerup', limpiar);
+			window.removeEventListener('pointercancel', limpiar);
+		};
+		window.addEventListener('pointermove', antes);
+		window.addEventListener('pointerup', limpiar);
+		window.addEventListener('pointercancel', limpiar);
 	}
 
 	// A18: el original se lee del archivo si se subió ahora, o del panel (mismo dominio, para el canvas)
@@ -208,6 +282,7 @@
 <section
 	class="grupo"
 	class:encima
+	class:galeria
 	aria-labelledby="fotos-titulo"
 	ondragover={sobre}
 	ondragleave={(e) => {
@@ -217,14 +292,15 @@
 >
 	<div class="titulo">
 		<h2 id="fotos-titulo" class="t3">Fotos</h2>
-		<span class="small muted num">{fotos.length} de {MAX_FOTOS}</span>
+		<span class="small muted num">{fotos.length} de {max}</span>
 	</div>
 
-	<ul class="fotos">
+	<ul class="fotos" bind:this={lista}>
 		{#each fotos as f, i (f.id)}
-			<li class:ppal={i === 0}>
+			<li class:ppal={i === 0 && !galeria}>
 				{#if f.estado === 'lista'}
 					<input type="hidden" name="foto" value={f.clave} />
+					{#if f.oculta}<input type="hidden" name="oculta" value={f.clave} />{/if}
 					{#if f.original}
 						<input type="hidden" name="encuadre:{f.clave}" value={encuadreDe(f)} />
 					{/if}
@@ -233,12 +309,21 @@
 					type="button"
 					class="tocar"
 					disabled={f.estado === 'subiendo'}
-					aria-label="Foto {i + 1}{i === 0 ? ', principal' : ''}: opciones"
-					onclick={() => abrir(f)}
+					aria-label="Foto {i + 1}{i === 0 && !galeria ? ', principal' : ''}{f.oculta
+						? ', oculta'
+						: ''}: opciones"
+					onpointerdown={(e) => alPresionar(e, f)}
+					oncontextmenu={(e) => e.preventDefault()}
+					onclick={() => {
+						// Soltar después de arrastrar no abre las opciones
+						if (recienMovida) recienMovida = false;
+						else abrir(f);
+					}}
 				>
-					<img src={f.vista} alt="" />
+					<img src={f.vista} alt="" draggable="false" />
 				</button>
-				{#if i === 0}<span class="etiqueta">Principal</span>{/if}
+				{#if f.oculta}<span class="etiqueta">Oculta</span>
+				{:else if i === 0 && !galeria}<span class="etiqueta">Principal</span>{/if}
 				{#if f.estado === 'subiendo'}
 					<div class="sube" role="status">
 						Subiendo… <span class="num">{Math.round(f.progreso * 100)}%</span>
@@ -252,7 +337,7 @@
 				{/if}
 			</li>
 		{/each}
-		{#if fotos.length < MAX_FOTOS}
+		{#if fotos.length < max}
 			<li class="agregar">
 				<label>
 					<Icono nombre="mas" />
@@ -270,8 +355,10 @@
 			{fotos.find((f) => f.error)?.error ?? ''}
 		</p>
 	{/if}
+	<p class="solo-lectores" aria-live="polite">{lugar}</p>
 	<p class="small muted">
-		Toque una foto para sus opciones. La primera es la principal.
+		Toque una foto para sus opciones, o arrástrela para cambiarla de lugar.
+		{galeria ? 'La tienda las muestra en este orden.' : 'La primera es la principal.'}
 		<noscript>Para subir fotos hace falta JavaScript.</noscript>
 	</p>
 </section>
@@ -284,9 +371,23 @@
 			<img src={f.vista} alt="" />
 			<h3 id="opciones-titulo" class="t3">Foto {i + 1}</h3>
 		</div>
-		{#if i > 0}
-			<button type="button" class="opcion" onclick={() => principal(f)}>Hacer principal</button>
+		{#if galeria}
+			<button type="button" class="opcion" onclick={() => (f.oculta = !f.oculta)}>
+				{f.oculta ? 'Mostrar en la tienda' : 'Ocultar en la tienda'}
+			</button>
 		{/if}
+		{#if i > 0}
+			{#if !galeria}
+				<button type="button" class="opcion" onclick={() => principal(f)}>Hacer principal</button>
+			{/if}
+			<button type="button" class="opcion" onclick={() => mover(f, -1)}>
+				Mover a la izquierda
+			</button>
+		{/if}
+		{#if i < fotos.length - 1}
+			<button type="button" class="opcion" onclick={() => mover(f, 1)}>Mover a la derecha</button>
+		{/if}
+		<p class="solo-lectores" aria-live="polite">{lugar}</p>
 		{#if f.estado === 'lista'}
 			<button type="button" class="opcion" onclick={() => encuadrar(f)}>Encuadrar y centrar</button>
 			<button type="button" class="opcion" onclick={() => girar(f)}>Girar</button>
@@ -357,6 +458,9 @@
 		display: block;
 		width: 100%;
 		height: 100%;
+		/* Dejar el dedo encima arrastra la foto (#224): sin el menú de "guardar imagen" ni seleccionar */
+		-webkit-touch-callout: none;
+		user-select: none;
 	}
 	.tocar:focus-visible {
 		outline: 2px solid var(--focus);
@@ -480,6 +584,24 @@
 		background: var(--soft);
 	}
 	/* EP3: cuadrícula de 3 en vez de la tira que se desliza */
+	/* La galería (hasta 60) se ve entera en una cuadrícula, no en una fila que se desliza */
+	.galeria .fotos {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+		margin: 0;
+		padding: 0;
+		overflow: visible;
+	}
+	.galeria .fotos li {
+		width: auto;
+		height: auto;
+		aspect-ratio: 4 / 5;
+	}
+	@media (min-width: 1024px) {
+		.galeria .fotos {
+			grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+		}
+	}
 	@media (min-width: 1024px) {
 		.fotos {
 			display: grid;

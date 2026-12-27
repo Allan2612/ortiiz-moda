@@ -4,13 +4,15 @@
      instante, aparte del formulario. Se ven de a 24 con "Ver más": arrastrar ordena las que se ven y el menú
      mueve sobre todo el catálogo (D-058). -->
 <script lang="ts">
+	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
+	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { goto, refreshAll } from '$app/navigation';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
-	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
+	import CampoBusqueda from '../../CampoBusqueda.svelte';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
@@ -22,6 +24,10 @@
 	import { POR_PAGINA } from '#lib/tienda.ts';
 
 	let { data, form } = $props();
+
+	// Aviso al salir sin guardar (#222)
+	let formDatos = $state<HTMLFormElement>();
+	avisarSinGuardar(() => formDatos);
 
 	const panel = $derived(`/${page.params.panel}`);
 	const e = $derived(form?.errores ?? {});
@@ -65,10 +71,8 @@
 	const accion = (nombre: string) =>
 		`?${ver ? `ver=${encodeURIComponent(ver)}&` : ''}${data.q ? `q=${encodeURIComponent(data.q)}&` : ''}/${nombre}`;
 	// Sin volver arriba ni perder lo escrito en el formulario de arriba
-	let esperaBusca: ReturnType<typeof setTimeout>;
 	function buscar(q: string) {
-		clearTimeout(esperaBusca);
-		goto(`${aqui}${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`, {
+		return goto(`${aqui}${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`, {
 			replace: true,
 			reset: false
 		});
@@ -234,6 +238,7 @@
 	</header>
 
 	<form
+		bind:this={formDatos}
 		id="datos"
 		method="POST"
 		action="?/guardar"
@@ -254,6 +259,7 @@
 			};
 		}}
 	>
+		<ResumenErrores errores={form?.errores} />
 		{#if e.general}<p class="error general" role="alert">{e.general}</p>{/if}
 
 		<section class="grupo" aria-labelledby="portada-titulo">
@@ -416,22 +422,13 @@
 						buscar(new FormData(ev.currentTarget).get('q') as string);
 					}}
 				>
-					<Icono nombre="buscar" tamano={18} />
 					<label class="solo-lectores" for="q">Buscar en este catálogo</label>
-					<input
-						id="q"
-						name="q"
-						type="search"
-						value={data.q}
+					<CampoBusqueda
+						valor={data.q}
 						placeholder="Ej.: vestido rojo o MV-130"
-						autocomplete="off"
-						oninput={(ev) => {
-							const q = ev.currentTarget.value;
-							clearTimeout(esperaBusca);
-							esperaBusca = setTimeout(() => buscar(q), 250);
-						}}
+						anuncio="{data.encontradas} {data.encontradas === 1 ? 'prenda' : 'prendas'}"
+						onbuscar={(f) => buscar(new FormData(f).get('q') as string)}
 					/>
-					<BorrarBusqueda />
 				</form>
 			{/if}
 			{#if data.q && !lista.length}
@@ -563,16 +560,6 @@
 	.busca:focus-within {
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
-	}
-	.busca input {
-		flex: 1;
-		min-width: 0;
-		height: 46px;
-		border: 0;
-		outline: 0;
-		background: none;
-		color: var(--ink);
-		font: inherit;
 	}
 	.prendas .titulo,
 	.prendas > p {

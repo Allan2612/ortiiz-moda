@@ -9,8 +9,9 @@ Guía corta para manejar la tienda desde el celular (#34).
 5. [Referencias y etiquetas](#referencias-y-etiquetas)
 6. [Catálogos](#catálogos)
 7. [Promos](#promos)
-8. [Ajustes](#ajustes)
-9. [Si algo falla](#si-algo-falla)
+8. [Tatuajes](#tatuajes)
+9. [Ajustes](#ajustes)
+10. [Si algo falla](#si-algo-falla)
 
 ## Instalar el panel en el celular (#20)
 
@@ -114,9 +115,14 @@ Arriba elija **Semana**, el mes o **Año**. El resumen siempre llega hasta hoy y
 - **Por catálogo**: cuánto se vendió de cada catálogo. Si una prenda está en dos, suma en los dos.
 - **Pago**: qué parte se pagó con **SINPE**, **Efectivo** u **Otro**.
 - **Tallas por acabarse**: solo con el inventario en **Cantidades**. Las tallas a las que quedan 3 unidades o menos, de las prendas que se vendieron en el periodo. Toque una para ir a la prenda y anotar **Llegó mercadería**.
+- **Inventario**: lo que hay hoy, no solo lo vendido. Toque un número para ver esas prendas en Productos.
+  - **Visibles** y **Ocultas**: las que se ven o no en la tienda. Entre las dos están todas.
+  - **Apartadas** y **Por encargo**: las prendas en ese estado.
+  - **Agotadas**: con el inventario encendido, las prendas con todas sus tallas en 0. Debajo dice cuántas tallas hay en 0 en todas las prendas.
+  - **En existencia** y **Valor**: con el inventario en **Cantidades**, cuántas unidades hay contadas y cuánto valen a precio de lista. Las prendas sin precio suman unidades pero no valor.
 - **Últimas ventas**: las 5 más recientes.
 
-Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el panel le muestra el botón **Anotar la primera venta**.
+Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el panel le muestra el botón **Anotar la primera venta**, y debajo el bloque **Inventario**.
 
 ## Productos
 
@@ -127,7 +133,7 @@ Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el pa
 ### Buscar y filtrar
 
 - Escriba en el cuadro el número o lo que recuerde de la prenda: qué es, el color o la tela, en cualquier orden. Con `130` aparece **MV-130**; con `vestido rojo`, los vestidos rojos. Da igual si escribe `vestidos` o `vestido`, con tildes o sin ellas.
-- Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas** u **Ocultos**. Cada uno dice cuántas prendas tiene.
+- Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas**, **Por encargo**, **Visibles** (las que se ven en la tienda) u **Ocultas**. Con el inventario encendido también sale **Agotadas** (todas sus tallas en 0). Cada uno dice cuántas prendas tiene; deslice la fila para ver los demás.
 - La lista se ve de a partes: al final, toque **Ver más prendas** para seguir. La búsqueda y los filtros buscan en todas, no solo en las que se ven.
 
 ### En la computadora
@@ -164,14 +170,23 @@ Para hacer lo mismo con varias prendas a la vez:
 
 Lo único obligatorio es el nombre y el tipo. Para cambiar algo después, toque la prenda en la lista y luego **Guardar cambios**. El número no cambia nunca.
 
+Esto vale para todos los formularios del panel (prendas, promos, ventas, catálogos y Ajustes):
+
+- Si falta algo o algo está mal, arriba sale **Revise:** con los campos que faltan, cada uno marcado en rojo con lo que pasa. Toque un nombre para ir a ese campo.
+- Si cambió algo y toca la ×, otra sección o **Atrás** sin guardar, el panel pregunta **Tiene cambios sin guardar. ¿Salir sin guardar?**. **Cancelar** la deja donde estaba, con lo escrito.
+- Al escribir, el campo se acomoda solo para que el teclado no lo tape.
+
 ### Fotos de la prenda
 
 Toque una foto para ver sus opciones:
 
 - **Hacer principal**: la pasa al primer lugar. La principal es la que sale en la tarjeta de la tienda, en las portadas y al compartir la prenda. (La que ya es principal no tiene este botón.)
+- **Mover a la izquierda** y **Mover a la derecha**: la cambian un lugar. El menú queda abierto para seguir moviéndola.
 - **Encuadrar y centrar**: abre el editor, que se explica abajo.
 - **Girar**: la gira un cuarto de vuelta. Cuatro toques la dejan como estaba.
 - **Quitar foto**: la saca de la prenda.
+
+También puede arrastrar una foto a otro lugar: en el celular deje el dedo quieto sobre ella un momento y muévala; en la computadora, arrástrela con el mouse. La tienda muestra las fotos en ese orden. Toque **Guardar cambios** para que quede así.
 
 En el editor (**Encuadrar**) la foto se ve en el marco de la tarjeta:
 
@@ -195,7 +210,7 @@ El panel guarda siempre la foto original, así que puede volver a encuadrarla la
 
 ### Mostrar u ocultar
 
-En la lista, el interruptor de cada prenda la muestra o la oculta en la tienda. Oculta no se borra: solo nadie la ve. Las ocultas dicen **Oculto**, y el filtro **Ocultos** las junta.
+En la lista, el interruptor de cada prenda la muestra o la oculta en la tienda. Oculta no se borra: solo nadie la ve. Las ocultas dicen **Oculto**, y el filtro **Ocultas** las junta.
 
 ### Duplicar y eliminar
 
@@ -304,19 +319,19 @@ En la tienda, las activas se ven solas: la rebaja con el precio anterior tachado
 
 **Crear una promo**
 
-Toque **Promo**. Son cinco pasos en la misma pantalla: con **Siguiente** se abre el de abajo. Si falta algo, se lo dice ahí mismo. Puede subir y cambiar un paso anterior cuando quiera.
+Toque **Promo**. Son tres pasos en la misma pantalla: con **Siguiente** se abre el de abajo. Si falta algo, se lo dice ahí mismo. Puede subir y cambiar un paso anterior cuando quiera.
 
 1. **¿Qué promo es?** Elija el tipo.
-2. **¿De cuánto?** Llene los números.
-3. **¿A qué aplica?** Elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
-4. **¿Cuándo vale?** Si quiere, ponga **Desde** y **Hasta**.
-5. **Póngale nombre** para reconocerla, mire **Así se verá** y toque **Crear promo**.
+2. **¿A qué aplica?** Elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
+3. **¿De cuánto?** Arriba dice cuántas prendas eligió y entre qué precios están, por ejemplo "36 prendas de ₡2.500 a ₡5.500". Llene los números. En una rebaja ve cada precio tachado con el nuevo, y si el precio nuevo no baja alguna prenda, se lo avisa.
+
+El nombre se llena solo (por ejemplo "Promo 3×2 en Otoño / Invierno"); cámbielo si quiere. Si la promo tiene fechas, toque **Fechas** y ponga **Desde** y **Hasta**. Mire **Así se verá**, con una de las prendas elegidas, y toque **Crear promo**.
 
 Las prendas salen de 24 en 24: al final de la lista toque **Ver más prendas**, o búsquelas por nombre o referencia. Con **Mujer** y **Hombre** ve solo ese lado, y con **Elegidas** revisa las que ya marcó.
 
-Al tocar una promo ya creada, los cinco pasos salen abiertos: cambie lo que quiera y toque **Guardar cambios**.
+Al tocar una promo ya creada, todo sale abierto: cambie lo que quiera y toque **Guardar cambios**.
 
-![Promo nueva por pasos: ya se eligió Lleva y paga, el paso 2 pide lleva 3 y paga 2, y abajo esperan los otros tres.](guia-admin/promo-3x2.png)
+![Promo nueva por pasos: Lleva y paga en el catálogo Otoño / Invierno; el paso 3 dice 36 prendas de ₡2.500 a ₡5.500, lleva 3 y paga 2, y se regala la más barata de cada 3.](guia-admin/promo-3x2.png)
 
 **Los cuatro tipos**
 
@@ -328,6 +343,17 @@ Al tocar una promo ya creada, los cinco pasos salen abiertos: cambie lo que quie
 **Fechas**: son opcionales. Sin **Desde** empieza ya; sin **Hasta** sigue hasta que la apague. Al pasar la fecha, la promo deja de valer sola. Si **Desde** es una fecha que todavía no llega, queda en **Programadas**.
 
 **Las promos no se acumulan.** Cada prenda usa una sola promo: la que más le ahorra a la clienta. Si hay 20 % en toda la tienda y 3×2 en blusas, las blusas se quedan con lo que más ahorre, no con las dos.
+
+## Tatuajes
+
+La galería de tatuajes del estudio: solo fotos, hasta 60. Se maneja igual que las fotos de una prenda (vea [Fotos de la prenda](#fotos-de-la-prenda)):
+
+- **Agregar fotos**: elija varias a la vez. En la computadora también puede soltarlas sobre la zona de fotos.
+- Toque una foto para **Ocultar en la tienda** (o **Mostrar en la tienda**), **Mover a la izquierda** o **a la derecha**, **Encuadrar y centrar**, **Girar** o **Quitar foto**. Las ocultas dicen **Oculta**: siguen aquí, pero la tienda no las muestra.
+- Para cambiar el orden también puede arrastrarlas. La tienda las muestra en este orden.
+- Nada cambia hasta que toque **Guardar cambios**. Si sale sin guardar, el panel le pregunta. Una foto quitada se borra al guardar y no se puede recuperar.
+
+En la tienda las fotos salen en la página **Tatuajes**: en Inicio, debajo de los catálogos, hay una muestra con **Ver todos**, y en la computadora también está en el menú de arriba. Mientras no haya ninguna foto visible, ni la muestra ni el menú aparecen. Al tocar una foto se ve grande, y deslizando se pasa a la siguiente.
 
 ## Ajustes
 

@@ -2,6 +2,7 @@
 <script lang="ts">
 	const TRAZOS = {
 		atras: ['M15 5l-7 7 7 7'],
+		siguiente: ['M9 5l7 7-7 7'],
 		bolsa: ['M5.5 8h13l-1 12.5h-11z', 'M9 8V6.5a3 3 0 0 1 6 0V8'],
 		sol: [
 			'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
@@ -16,6 +17,8 @@
 		calendario: ['M4 6h16v14H4zM4 10h16M9 3v4M15 3v4'],
 		grafico: ['M4 20V11M10 20V5M16 20v-7M21 20H3'],
 		percha: ['M10 5.5a2 2 0 1 1 2 2v1.5M12 9l8.5 6.5h-17z'],
+		// Una foto: marco, montaña y sol (la galería de tatuajes)
+		galeria: ['M4 5h16v14H4z', 'M4 16l5-5 4 4 2-2 5 5', 'M15.5 8.5a1 1 0 1 0 0 .01'],
 		cuadros: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
 		candado: [
 			'M6.5 10.5h11a1.5 1.5 0 0 1 1.5 1.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19v-7a1.5 1.5 0 0 1 1.5-1.5z',

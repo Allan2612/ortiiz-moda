@@ -6,11 +6,13 @@
 
 	const enTodo = $derived(page.url.pathname === '/todo');
 	const buscado = $derived(enTodo ? (page.url.searchParams.get('q') ?? '') : '');
-	const LINKS = [
+	// Tatuajes (#229) solo si hay fotos visibles: sin ellas, el link llevaría a una página vacía
+	const LINKS = $derived([
 		{ href: '/mujer', texto: 'Mujer' },
 		{ href: '/hombre', texto: 'Hombre' },
-		{ href: '/todo', texto: 'Todo' }
-	];
+		{ href: '/todo', texto: 'Todo' },
+		...(page.data.contacto?.tatuajes ? [{ href: '/tatuajes', texto: 'Tatuajes' }] : [])
+	]);
 </script>
 
 <div class="menu-tienda solo-compu">

@@ -47,7 +47,9 @@ test.describe('sin JavaScript', () => {
 	});
 });
 
-test('una promo nueva va por pasos, con las prendas de a 24 (#210)', async ({ page }) => {
+test('una promo nueva va por pasos: a qué aplica antes de cuánto (#210, #223)', async ({
+	page
+}) => {
 	await entrar(page);
 	await page.goto(`${PANEL}/promos/nueva`);
 	const siguiente = page.getByRole('button', { name: /^Siguiente/ });
@@ -55,20 +57,17 @@ test('una promo nueva va por pasos, con las prendas de a 24 (#210)', async ({ pa
 
 	// Solo el primer paso abierto; los demás, con su título
 	await expect(page.getByLabel('Lleva', { exact: true })).toHaveCount(0);
-	await expect(page.getByRole('heading', { name: 'Póngale nombre' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: '¿De cuánto?' })).toBeVisible();
 	await page.getByRole('radio', { name: /^Combo/ }).check();
 	await siguiente.click();
-
-	// Sin el precio no deja seguir; Enter en el campo también avanza
-	await siguiente.click();
-	await expect(page.getByLabel('Por', { exact: true })).toBeFocused();
-	await expect(page.getByText('Escriba el precio del combo')).toBeVisible();
-	await page.getByLabel('Por', { exact: true }).fill('6000');
-	await page.getByLabel('Por', { exact: true }).press('Enter');
 	await expect(page.getByRole('heading', { name: '¿A qué aplica?' })).toBeFocused();
 
-	// De a 24, y lo elegido no se pierde al buscar ni al filtrar
+	// Sin prendas no deja seguir
 	await prendas.getByText('Prendas', { exact: true }).click();
+	await siguiente.click();
+	await expect(page.getByText('Elija al menos una prenda')).toBeVisible();
+
+	// De a 24, y lo elegido no se pierde al buscar ni al filtrar
 	const filas = prendas.getByRole('checkbox');
 	await expect(filas).toHaveCount(24);
 	await prendas.getByRole('button', { name: 'Ver más prendas' }).click();
@@ -83,24 +82,61 @@ test('una promo nueva va por pasos, con las prendas de a 24 (#210)', async ({ pa
 	await prendas.getByText(/^Elegidas/).click();
 	await expect(filas).toHaveCount(2);
 
+	// De cuánto: ya dice cuántas prendas y sus precios; es el último paso
 	await siguiente.click();
-	await siguiente.click();
+	const cuanto = page.getByRole('region', { name: '¿De cuánto?' });
+	await expect(page.getByRole('heading', { name: '¿De cuánto?' })).toBeFocused();
+	await expect(cuanto).toContainText(/2 prendas de ₡/);
+	const crear = page.getByRole('button', { name: 'Crear promo' });
+	await crear.click();
+	await expect(page.getByLabel('Por', { exact: true })).toBeFocused();
+	await expect(page.getByText('Escriba el precio del combo')).toBeVisible();
+	await page.getByLabel('Por', { exact: true }).fill('6000');
+
+	// El nombre se propone solo y la vista previa usa una prenda de verdad
+	const nombre = page.getByLabel('Nombre', { exact: true });
+	await expect(nombre).toHaveValue('Promo 2 × ₡6.000 en 2 prendas');
 	const vista = page.getByRole('region', { name: 'Así se verá' });
 	await expect(vista).toContainText('Promo 2 × ₡6.000');
-	await page.getByLabel('Nombre', { exact: true }).fill('Combo por pasos');
-	await page.getByRole('button', { name: 'Crear promo' }).click();
+	await expect(vista).not.toContainText('Prenda de ejemplo');
+	await nombre.fill('Combo por pasos');
+	await crear.click();
 	await expect(page.getByRole('status')).toHaveText('Se creó "Combo por pasos".');
 	await expect(page.getByRole('link', { name: /Combo por pasos/ })).toContainText(
 		'Combo 2 por ₡6.000'
 	);
 
-	// Al editar está todo abierto, con la vista previa al escribir
+	// Al editar está todo abierto, con la vista previa al escribir, y el nombre no se cambia solo
 	await page.getByRole('link', { name: /Combo por pasos/ }).click();
 	await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeVisible();
 	await page.getByLabel('Por', { exact: true }).fill('');
 	await expect(vista).toContainText('Complete los números del tipo');
 	await page.getByLabel('Por', { exact: true }).fill('5000');
 	await expect(vista).toContainText('Promo 2 × ₡5.000');
+	await expect(nombre).toHaveValue('Combo por pasos');
+});
+
+test('rebaja: cada precio con el nuevo, y avisa si no baja (#223)', async ({ page }) => {
+	await entrar(page);
+	await page.goto(`${PANEL}/promos/nueva`);
+	const siguiente = page.getByRole('button', { name: /^Siguiente/ });
+	await page.getByRole('radio', { name: /^Rebaja/ }).check();
+	await siguiente.click();
+	const prendas = page.getByRole('region', { name: '¿A qué aplica?' });
+	await prendas.getByText('Prendas', { exact: true }).click();
+	await prendas.getByRole('checkbox').first().check();
+	await siguiente.click();
+
+	const cuanto = page.getByRole('region', { name: '¿De cuánto?' });
+	await expect(cuanto).toContainText(/1 prenda de ₡/);
+	await page.getByLabel('o porcentaje').fill('20');
+	const lista = cuanto.getByRole('list', { name: 'Cómo quedan los precios' });
+	await expect(lista.getByRole('listitem')).toHaveCount(1);
+	await expect(lista.locator('s')).toHaveCount(1);
+
+	await page.getByLabel('o porcentaje').fill('');
+	await page.getByLabel('Precio nuevo', { exact: true }).fill('999999');
+	await expect(cuanto).toContainText('1 prenda ya cuesta eso o menos: no baja.');
 });
 
 test('todos los campos de texto tienen un ejemplo (#210)', async ({ page }) => {
