@@ -519,7 +519,12 @@
 		main > form > * {
 			grid-column: 2;
 		}
-		main > form > :first-child {
+		/* El resumen de errores (#222) va arriba a la derecha: a todo el ancho empujaba la columna hacia abajo */
+		main > form > :global(.caja) {
+			grid-area: 1 / 2;
+		}
+		/* Contacto a la izquierda (no :first-child: ese es el resumen) */
+		main > form > section:first-of-type {
 			grid-area: 1 / 1 / -1 / 2;
 			border-bottom: 0;
 		}
