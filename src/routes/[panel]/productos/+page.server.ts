@@ -22,8 +22,19 @@ import { referencia } from '#lib/referencia.ts';
 export function load({ url }) {
 	const q = url.searchParams.get('q') ?? '';
 	const f = url.searchParams.get('filtro');
-	const filtro: Filtro = FILTROS.includes(f as Filtro) ? (f as Filtro) : 'todos';
-	const { vencidos, ...lista } = listaDelPanel(base(), q, filtro, url.searchParams.get('ver'));
+	const modo = modoInventario(base());
+	// Sin inventario no hay agotadas: ese filtro vuelve a Todos
+	const filtro: Filtro =
+		FILTROS.includes(f as Filtro) && !(f === 'agotadas' && modo === 'apagado')
+			? (f as Filtro)
+			: 'todos';
+	const { vencidos, ...lista } = listaDelPanel(
+		base(),
+		q,
+		filtro,
+		url.searchParams.get('ver'),
+		modo
+	);
 	const borrar = Number(url.searchParams.get('borrar'));
 	return {
 		q,
@@ -39,7 +50,7 @@ export function load({ url }) {
 		borrar: borrar ? resumenParaBorrar(base(), borrar) : null,
 		// Para "Agregar a catálogo" con las marcadas (EP2)
 		catalogos: url.searchParams.get('marcar') === '1' ? nombresDeCatalogos(base()) : [],
-		modo: modoInventario(base())
+		modo
 	};
 }
 
