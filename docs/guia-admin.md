@@ -353,6 +353,8 @@ La galería de tatuajes del estudio: solo fotos, hasta 60. Se maneja igual que l
 - Para cambiar el orden también puede arrastrarlas. La tienda las muestra en este orden.
 - Nada cambia hasta que toque **Guardar cambios**. Si sale sin guardar, el panel le pregunta. Una foto quitada se borra al guardar y no se puede recuperar.
 
+En la tienda las fotos salen en la página **Tatuajes**: en Inicio, debajo de los catálogos, hay una muestra con **Ver todos**, y en la computadora también está en el menú de arriba. Mientras no haya ninguna foto visible, ni la muestra ni el menú aparecen. Al tocar una foto se ve grande, y deslizando se pasa a la siguiente.
+
 ## Ajustes
 
 ![Ajustes: WhatsApp de pedidos, SINPE Móvil, Instagram, TikTok y Facebook.](guia-admin/ajustes-contacto.png)

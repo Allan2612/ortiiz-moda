@@ -173,10 +173,11 @@ src/
     [lado=lado]/[catalogo]/     catálogo: portada, pestañas fijas y cuadrícula; oculto o vacío da 404
     todo/                       catálogo general: ?lado=&catalogo=&ver= (sin JavaScript también)
     p/[ref]/                    detalle de producto (`?de=` es el catálogo de donde vino, para la miga)
+    tatuajes/                   galería de tatuajes (#229): cuadrícula y foto grande con scroll-snap
     PanelBolsa.svelte           la misma página de la bolsa dentro de un <dialog> que se desliza desde la derecha (#168)
     bolsa/                      líneas, mensaje exacto y botón a wa.me; se arma en el navegador
     bolsa/estado/               GET ?refs=: cómo están hoy esas prendas (nombre, precio, foto y cuántas hay por talla)
-    sitemap.xml/, robots.txt/   GET: lados, catálogos y prendas visibles; robots no nombra el panel (#25)
+    sitemap.xml/, robots.txt/   GET: lados, tatuajes (si hay), catálogos y prendas visibles; robots no nombra el panel (#25)
     [panel]/                    panel en ADMIN_PATH; entrar/ es el login (ver hooks.server.ts)
       manifest.webmanifest/     GET: manifest del panel instalable (RA-10); se ve sin sesión, con otra dirección da el 404 de siempre
       productos/                lista con búsqueda, visible, duplicar, borrar y existencias (lib/server/productos.ts)
@@ -193,6 +194,7 @@ src/
       promos/                   activas, programadas y apagadas o terminadas, con interruptor y lo vendido con cada una (lib/server/promos.ts)
       promos/[id]/              crear (nueva) o editar una promo: tipo, alcance, fechas y vista previa con lib/promos.ts
       ajustes/                  contacto, promo, modo de inventario y cerrar sesión (lib/server/ajustes.ts)
+      tatuajes/                 la galería de tatuajes: Fotos.svelte con `galeria`, se guarda con un botón (lib/server/tatuajes.ts)
       ajustes/contrasena/       cambiar la contraseña (pide la actual)
       ajustes/tipos/            tipos de prenda: nombres, agregar y borrar los que no se usan (lib/server/tipos.ts)
 docs/                           esta documentación
