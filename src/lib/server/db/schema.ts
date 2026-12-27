@@ -82,6 +82,17 @@ export const foto = sqliteTable('foto', {
 	encuadre: text('encuadre', { mode: 'json' }).$type<Encuadre>()
 });
 
+/** Galería de tatuajes (#228, D-094): como una foto de prenda, sin prenda; con encuadre, url es la horneada. */
+export const tatuaje = sqliteTable('tatuaje', {
+	id: integer('id').primaryKey(),
+	url: text('url').notNull(),
+	urlMini: text('url_mini').notNull(),
+	orden: integer('orden').notNull().default(0),
+	visible: integer('visible', { mode: 'boolean' }).notNull().default(true),
+	encuadre: text('encuadre', { mode: 'json' }).$type<Encuadre>(),
+	creado: creado()
+});
+
 /** #44: los números de cada tipo van en sus columnas (ver migración 0003_promos y lib/promos.ts). */
 export const promo = sqliteTable('promo', {
 	id: integer('id').primaryKey(),
