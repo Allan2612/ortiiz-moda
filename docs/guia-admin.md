@@ -114,9 +114,14 @@ Arriba elija **Semana**, el mes o **Año**. El resumen siempre llega hasta hoy y
 - **Por catálogo**: cuánto se vendió de cada catálogo. Si una prenda está en dos, suma en los dos.
 - **Pago**: qué parte se pagó con **SINPE**, **Efectivo** u **Otro**.
 - **Tallas por acabarse**: solo con el inventario en **Cantidades**. Las tallas a las que quedan 3 unidades o menos, de las prendas que se vendieron en el periodo. Toque una para ir a la prenda y anotar **Llegó mercadería**.
+- **Inventario**: lo que hay hoy, no solo lo vendido. Toque un número para ver esas prendas en Productos.
+  - **Visibles** y **Ocultas**: las que se ven o no en la tienda. Entre las dos están todas.
+  - **Apartadas** y **Por encargo**: las prendas en ese estado.
+  - **Agotadas**: con el inventario encendido, las prendas con todas sus tallas en 0. Debajo dice cuántas tallas hay en 0 en todas las prendas.
+  - **En existencia** y **Valor**: con el inventario en **Cantidades**, cuántas unidades hay contadas y cuánto valen a precio de lista. Las prendas sin precio suman unidades pero no valor.
 - **Últimas ventas**: las 5 más recientes.
 
-Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el panel le muestra el botón **Anotar la primera venta**.
+Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el panel le muestra el botón **Anotar la primera venta**, y debajo el bloque **Inventario**.
 
 ## Productos
 
@@ -127,7 +132,7 @@ Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el pa
 ### Buscar y filtrar
 
 - Escriba en el cuadro el número o lo que recuerde de la prenda: qué es, el color o la tela, en cualquier orden. Con `130` aparece **MV-130**; con `vestido rojo`, los vestidos rojos. Da igual si escribe `vestidos` o `vestido`, con tildes o sin ellas.
-- Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas**, **Visibles** (las que se ven en la tienda) u **Ocultos**. Con el inventario encendido también sale **Agotadas** (todas sus tallas en 0). Cada uno dice cuántas prendas tiene; deslice la fila para ver los demás.
+- Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas**, **Por encargo**, **Visibles** (las que se ven en la tienda) u **Ocultos**. Con el inventario encendido también sale **Agotadas** (todas sus tallas en 0). Cada uno dice cuántas prendas tiene; deslice la fila para ver los demás.
 - La lista se ve de a partes: al final, toque **Ver más prendas** para seguir. La búsqueda y los filtros buscan en todas, no solo en las que se ven.
 
 ### En la computadora
