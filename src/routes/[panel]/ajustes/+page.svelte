@@ -219,14 +219,15 @@
 		</div>
 	</form>
 
-	<!-- #151: foto propia de cada lado en Inicio, 2:1, encuadrada como las de las prendas -->
+	<!-- #151: fotos propias de Inicio, encuadradas como las de las prendas: la portada 4:5 (D-097) y cada lado 2:1 -->
 	<section class="grupo" aria-labelledby="inicio-titulo">
 		<h2 id="inicio-titulo" class="t3">Fotos de Inicio</h2>
 		<p class="small muted">
-			La foto de Mujer y la de Hombre en la primera pantalla. Mejor horizontal y sin texto. Sin foto
-			propia, Inicio usa la portada del primer catálogo del lado.
+			La portada es la foto grande de la primera pantalla, vertical. Sin ella, la portada va sin
+			foto. Mujer y Hombre, mejor horizontales y sin texto; sin foto propia, usan la portada del
+			primer catálogo del lado.
 		</p>
-		{#each ['mujer', 'hombre'] as const as l (l)}
+		{#each ['portada', 'mujer', 'hombre'] as const as l (l)}
 			<FotoInicio
 				lado={l}
 				foto={data.fotosLado[l]}

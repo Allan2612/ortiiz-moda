@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import type { Db } from './db/conexion.ts';
 import { catalogo, foto, producto, tatuaje } from './db/schema.ts';
 import type { Objeto } from './espacio.ts';
-import { archivosDeFotoLado, leerFotoLado } from './ajustes.ts';
+import { archivosDeFotoLado, leerFotoLado, LUGARES_FOTO } from './ajustes.ts';
 import { archivosDePortada } from './catalogos.ts';
 import { archivosDe } from './producto.ts';
 import { firmar, type Credenciales } from './s3.ts';
@@ -127,8 +127,7 @@ export function clavesEnUso(db: Db): Set<string> {
 	for (const c of db.select().from(catalogo).all()) {
 		claves.push(...archivosDePortada(c.portadaUrl, c.portadaEncuadre));
 	}
-	for (const l of ['mujer', 'hombre'] as const)
-		claves.push(...archivosDeFotoLado(leerFotoLado(db, l)));
+	for (const l of LUGARES_FOTO) claves.push(...archivosDeFotoLado(leerFotoLado(db, l)));
 	return new Set(claves);
 }
 

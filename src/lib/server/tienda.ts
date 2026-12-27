@@ -123,7 +123,7 @@ export function rutasPublicas(db: Db): string[] {
 	];
 }
 
-/** Inicio: Mujer y Hombre con su foto y cantidades, cuántas hay en Todo, lo nuevo y el carrusel de catálogos. */
+/** Inicio: la portada, Mujer y Hombre con su foto y cantidades, cuántas hay en Todo, lo nuevo y los catálogos. */
 export function inicio(db: Db) {
 	const catalogos = catalogosVisibles(db);
 	const lado = (l: Lado): LadoInicio => {
@@ -133,6 +133,8 @@ export function inicio(db: Db) {
 		};
 	};
 	return {
+		// La foto de portada la elige la dueña en Ajustes; sin ella, la portada va sin foto (D-097)
+		portada: leerFotoLado(db, 'portada')?.url ?? null,
 		mujer: lado('mujer'),
 		hombre: lado('hombre'),
 		todo: { prendas: prendasVisibles(db) },

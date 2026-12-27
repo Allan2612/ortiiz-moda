@@ -1,5 +1,6 @@
-<!-- Foto de un lado en Inicio (#151): se elige, se encuadra 2:1 con el mismo editor de las prendas, se hornea
-     y se guarda al instante (aparte del formulario de Ajustes). Se sube también el original, para reencuadrar. -->
+<!-- Foto de Inicio (#151): la de un lado (2:1) o la portada (4:5, D-097). Se elige, se encuadra con el mismo
+     editor de las prendas, se hornea y se guarda al instante (aparte del formulario de Ajustes). Se sube también
+     el original, para reencuadrar. -->
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -8,8 +9,10 @@
 	import Encuadre from '#lib/components/Encuadre.svelte';
 	import {
 		SIN_AJUSTE,
+		VISTA,
 		VISTA_LADO,
 		VISTA_LADO_MINI,
+		VISTA_MINI,
 		type Ajuste,
 		type Encuadre as DatosEncuadre
 	} from '#lib/encuadre.ts';
@@ -21,12 +24,17 @@
 		foto,
 		error = ''
 	}: {
-		lado: 'mujer' | 'hombre';
+		lado: 'portada' | 'mujer' | 'hombre';
 		foto: { url: string; encuadre: DatosEncuadre } | null;
 		error?: string;
 	} = $props();
 
-	const NOMBRE = { mujer: 'Mujer', hombre: 'Hombre' };
+	const NOMBRE = { portada: 'Portada', mujer: 'Mujer', hombre: 'Hombre' };
+	// La portada es vertical como la foto grande de Inicio; los lados, apaisados como sus entradas
+	const portada = $derived(lado === 'portada');
+	const vistas = $derived<[typeof VISTA, typeof VISTA]>(
+		portada ? [VISTA, VISTA_MINI] : [VISTA_LADO, VISTA_LADO_MINI]
+	);
 	const panel = $derived(`/${page.params.panel}`);
 
 	let valor = $state(''); // lo que se manda: la foto nueva en JSON, o vacío para quitarla
@@ -84,7 +92,7 @@
 			const original = nueva
 				? (await subirFoto(panel, blob, (p) => (progreso = p * parte))).url
 				: foto!.encuadre.original;
-			const listo = await hornear(blob, a, [VISTA_LADO, VISTA_LADO_MINI]);
+			const listo = await hornear(blob, a, vistas);
 			const r = await subirPar(
 				panel,
 				listo.foto,
@@ -137,7 +145,7 @@
 		</span>
 	</div>
 
-	<div class="muestra" class:vacia={!fondo} aria-hidden="true">
+	<div class="muestra" class:vacia={!fondo} class:vertical={portada} aria-hidden="true">
 		{#if fondo}<img src={fondo} alt="" />{/if}
 		<span class="nm">{NOMBRE[lado]}</span>
 		{#if !fondo}<span class="small muted sin">Sin foto propia</span>{/if}
@@ -171,7 +179,7 @@
 		<Encuadre
 			fuente={ed.fuente}
 			inicial={ed.inicial}
-			proporcion={0.5}
+			proporcion={portada ? 1.25 : 0.5}
 			donde="Inicio, {NOMBRE[lado]}"
 			oncerrar={cerrarEditor}
 			onlisto={(a) => {
@@ -214,6 +222,10 @@
 		border-radius: 2px;
 		background: var(--soft);
 		color: var(--foto-texto);
+	}
+	.muestra.vertical {
+		max-width: 240px;
+		aspect-ratio: 4 / 5;
 	}
 	.muestra img {
 		width: 100%;
