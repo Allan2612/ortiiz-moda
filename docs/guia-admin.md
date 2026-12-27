@@ -310,19 +310,19 @@ En la tienda, las activas se ven solas: la rebaja con el precio anterior tachado
 
 **Crear una promo**
 
-Toque **Promo**. Son cinco pasos en la misma pantalla: con **Siguiente** se abre el de abajo. Si falta algo, se lo dice ahí mismo. Puede subir y cambiar un paso anterior cuando quiera.
+Toque **Promo**. Son tres pasos en la misma pantalla: con **Siguiente** se abre el de abajo. Si falta algo, se lo dice ahí mismo. Puede subir y cambiar un paso anterior cuando quiera.
 
 1. **¿Qué promo es?** Elija el tipo.
-2. **¿De cuánto?** Llene los números.
-3. **¿A qué aplica?** Elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
-4. **¿Cuándo vale?** Si quiere, ponga **Desde** y **Hasta**.
-5. **Póngale nombre** para reconocerla, mire **Así se verá** y toque **Crear promo**.
+2. **¿A qué aplica?** Elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
+3. **¿De cuánto?** Arriba dice cuántas prendas eligió y entre qué precios están, por ejemplo "36 prendas de ₡2.500 a ₡5.500". Llene los números. En una rebaja ve cada precio tachado con el nuevo, y si el precio nuevo no baja alguna prenda, se lo avisa.
+
+El nombre se llena solo (por ejemplo "Promo 3×2 en Otoño / Invierno"); cámbielo si quiere. Si la promo tiene fechas, toque **Fechas** y ponga **Desde** y **Hasta**. Mire **Así se verá**, con una de las prendas elegidas, y toque **Crear promo**.
 
 Las prendas salen de 24 en 24: al final de la lista toque **Ver más prendas**, o búsquelas por nombre o referencia. Con **Mujer** y **Hombre** ve solo ese lado, y con **Elegidas** revisa las que ya marcó.
 
-Al tocar una promo ya creada, los cinco pasos salen abiertos: cambie lo que quiera y toque **Guardar cambios**.
+Al tocar una promo ya creada, todo sale abierto: cambie lo que quiera y toque **Guardar cambios**.
 
-![Promo nueva por pasos: ya se eligió Lleva y paga, el paso 2 pide lleva 3 y paga 2, y abajo esperan los otros tres.](guia-admin/promo-3x2.png)
+![Promo nueva por pasos: Lleva y paga en el catálogo Otoño / Invierno; el paso 3 dice 36 prendas de ₡2.500 a ₡5.500, lleva 3 y paga 2, y se regala la más barata de cada 3.](guia-admin/promo-3x2.png)
 
 **Los cuatro tipos**
 
