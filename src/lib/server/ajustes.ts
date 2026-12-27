@@ -185,14 +185,17 @@ export function validarAjustes(
 /** El modo de inventario, para las pantallas que solo necesitan eso. */
 export const modoInventario = (db: Db) => leerAjustes(db).inventario;
 
-// ── Foto de Mujer y Hombre en Inicio (#151): propia, 2:1 y horneada con el editor de encuadre ──
+// ── Fotos de Inicio (#151): Mujer y Hombre 2:1 y la portada 4:5, propias y horneadas con el editor ──
 
 export type FotoLado = { url: string; encuadre: Encuadre };
+/** Dónde va la foto en Inicio: la entrada de un lado o la portada grande */
+export type LugarFoto = Lado | 'portada';
+export const LUGARES_FOTO: LugarFoto[] = ['portada', 'mujer', 'hombre'];
 const CLAVE_FOTO = /^fotos\/[0-9a-f]{16}\.webp$/;
-const claveLado = (l: Lado) => `foto_${l}`;
+const claveLado = (l: LugarFoto) => `foto_${l}`;
 
-/** La foto propia del lado, o null (Inicio usa entonces la portada del primer catálogo). */
-export function leerFotoLado(db: Db, l: Lado): FotoLado | null {
+/** La foto propia, o null (un lado usa entonces la portada del primer catálogo; la portada, ninguna). */
+export function leerFotoLado(db: Db, l: LugarFoto): FotoLado | null {
 	const fila = db
 		.select()
 		.from(ajuste)
@@ -218,8 +221,8 @@ export function validarFotoLado(v: unknown): FotoLado | null {
 export const archivosDeFotoLado = (f: FotoLado | null) =>
 	f ? archivosDe({ url: f.url, urlMini: miniDe(f.url), encuadre: f.encuadre }) : [];
 
-/** Guarda (o quita, con null) la foto del lado. Devuelve los archivos que ya no se usan. */
-export function guardarFotoLado(db: Db, l: Lado, f: FotoLado | null): string[] {
+/** Guarda (o quita, con null) la foto. Devuelve los archivos que ya no se usan. */
+export function guardarFotoLado(db: Db, l: LugarFoto, f: FotoLado | null): string[] {
 	const antes = leerFotoLado(db, l);
 	const clave = claveLado(l);
 	if (f) {

@@ -16,6 +16,7 @@ import {
 	valoresDeAjustes
 } from './ajustes';
 import { abrir } from './db/conexion';
+import { clavesEnUso } from './fotos';
 
 const formulario = (campos: Record<string, string>) => {
 	const fd = new FormData();
@@ -145,5 +146,13 @@ describe('foto de Mujer y Hombre en Inicio (#151)', () => {
 			'fotos/00000000000000b1-mini.webp'
 		]);
 		expect(leerFotoLado(db, 'mujer')).toBeNull();
+	});
+
+	it('la portada (D-097) se guarda aparte de los lados y sus archivos siguen en uso', () => {
+		const db = abrir(':memory:');
+		guardarFotoLado(db, 'portada', { url: F1, encuadre });
+		expect(leerFotoLado(db, 'portada')).toEqual({ url: F1, encuadre });
+		expect(leerFotoLado(db, 'mujer')).toBeNull();
+		expect([...clavesEnUso(db)]).toEqual(expect.arrayContaining([F1, ORIGINAL]));
 	});
 });

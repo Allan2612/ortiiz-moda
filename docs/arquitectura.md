@@ -223,7 +223,7 @@ venta_item         id, venta_id, producto_id (null si se borró la prenda), refe
                    talla, cantidad, precio_lista (de una unidad), pagado (de la fila), promo_id
 movimiento         id, producto_id, talla, cantidad (+/−), motivo ('venta'|'ingreso'|
                    'ajuste'|'devolucion'|'anulacion'), nota, fecha (UTC), venta_id
-ajuste             clave (PK), valor (foto_mujer / foto_hombre: JSON {url, encuadre}, #151)
+ajuste             clave (PK), valor (foto_portada / foto_mujer / foto_hombre: JSON {url, encuadre}, #151, D-097)
 sesion             id (token aleatorio, guardado como hash), expira
 intento_login      ip, momento
 ```
