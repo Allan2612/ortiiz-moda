@@ -13,6 +13,7 @@ import { leerAjustes, leerFotoLado } from './ajustes.ts';
 import type { Db } from './db/conexion.ts';
 import { nombresDeTipos } from './productos.ts';
 import { promosVigentes } from './promos.ts';
+import { tatuajesVisibles } from './tatuajes.ts';
 import { catalogo, foto, producto, productoCatalogo, type Tallas } from './db/schema.ts';
 
 export type CatalogoTienda = {
@@ -116,6 +117,7 @@ export function rutasPublicas(db: Db): string[] {
 		'/mujer',
 		'/hombre',
 		'/todo',
+		...(tatuajesVisibles(db).length ? ['/tatuajes'] : []),
 		...catalogosVisibles(db).map((c) => `/${c.lado}/${c.slug}`),
 		...prendas.map((p) => `/p/${referencia(p.lado, p.tipo, p.numero)}`)
 	];
@@ -135,7 +137,9 @@ export function inicio(db: Db) {
 		hombre: lado('hombre'),
 		todo: { prendas: prendasVisibles(db) },
 		nuevas: nuevasConFoto(db, 8),
-		catalogos
+		catalogos,
+		// #229: una muestra de la galería, con link a /tatuajes
+		tatuajes: tatuajesVisibles(db).slice(0, 4)
 	};
 }
 
@@ -162,9 +166,14 @@ export type Contacto = {
 	tiktok: string;
 	/** Texto de la promo vigente, o null si está apagada */
 	promo: string | null;
+	/** Si hay tatuajes visibles: el menú de computadora los muestra (#229) */
+	tatuajes: boolean;
 };
 
-/** Lo que muestra el pie (RT-09), tomado de Ajustes. */
+/**
+ * Lo que muestra el pie (RT-09), tomado de Ajustes, y si hay tatuajes para el menú. Va con los datos de cada
+ * página y no en un +layout.server.ts: sin red, un loader en la raíz impide la página de error de la tienda.
+ */
 export function contacto(db: Db): Contacto {
 	const { whatsapp, sinpe, instagram, facebook, tiktok, promoActiva, promoTexto } = leerAjustes(db);
 	return {
@@ -173,7 +182,8 @@ export function contacto(db: Db): Contacto {
 		instagram,
 		facebook,
 		tiktok,
-		promo: promoActiva && promoTexto.trim() ? promoTexto.trim() : null
+		promo: promoActiva && promoTexto.trim() ? promoTexto.trim() : null,
+		tatuajes: tatuajesVisibles(db).length > 0
 	};
 }
 
