@@ -4,6 +4,8 @@
      Una promo nueva va por pasos en la misma pantalla (#210, D-088): "Siguiente" revisa lo abierto y abre el
      paso de abajo. Al editar, o sin JavaScript, están todos abiertos. -->
 <script lang="ts">
+	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
+	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
@@ -26,6 +28,10 @@
 	} from '#lib/promos.ts';
 
 	let { data, form } = $props();
+
+	// Aviso al salir sin guardar (#222)
+	let formulario = $state<HTMLFormElement>();
+	avisarSinGuardar(() => formulario);
 
 	const panel = $derived(`/${page.params.panel}`);
 	// Los que encuentra "Siguiente" antes de mandar nada; al final manda el servidor
@@ -214,6 +220,7 @@
 	{/snippet}
 
 	<form
+		bind:this={formulario}
 		method="POST"
 		novalidate
 		use:enhance={({ cancel }) => {
@@ -232,6 +239,7 @@
 			};
 		}}
 	>
+		<ResumenErrores errores={form?.errores} />
 		{#if e.general}<p class="error general" role="alert">{e.general}</p>{/if}
 
 		<section class="grupo paso" class:espera={!abierto(1)} aria-labelledby="paso-1">

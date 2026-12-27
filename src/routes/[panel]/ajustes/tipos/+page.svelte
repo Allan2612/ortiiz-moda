@@ -1,6 +1,7 @@
 <!-- Tipos de prenda (RA-12, #37). La letra va en la referencia (MV-130) y en las etiquetas ya impresas:
      no se cambia. El nombre sí, y se ve en el formulario de la prenda y en los filtros de la tienda. -->
 <script lang="ts">
+	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
@@ -8,6 +9,10 @@
 	import type { SubmitFunction } from './$types';
 
 	let { data, form } = $props();
+
+	// Aviso al salir sin guardar (#222)
+	let formulario = $state<HTMLFormElement>();
+	avisarSinGuardar(() => formulario);
 
 	const volver = $derived(`/${page.params.panel}/ajustes`);
 	const nombres = $derived(form?.nombres);
@@ -55,7 +60,7 @@
 		igual para Mujer y Hombre. La letra no se cambia porque ya está en las etiquetas; el nombre sí.
 	</p>
 
-	<form method="POST" action="?/nombres" novalidate use:enhance={alEnviar}>
+	<form bind:this={formulario} method="POST" action="?/nombres" novalidate use:enhance={alEnviar}>
 		<section class="grupo" aria-label="Tipos">
 			{#if form?.borrar}
 				<p class="error" role="alert" tabindex="-1">{form.borrar.error}</p>
