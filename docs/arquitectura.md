@@ -150,6 +150,7 @@ src/
       promos.ts    promos del panel: leer (con objetivos), guardar, apagar, la lista de A14 por día y las vigentes para la bolsa y las ventas
       ventas.ts    anotar una venta con su inventario, anular, el historial por día y lo vendido con cada promo
       resumen.ts   el resumen de ventas por periodo, las clientas cerca del regalo y lo vendido de una prenda
+      tatuajes.ts  la galería de tatuajes: leer, guardar (como las fotos de una prenda) y las visibles para la tienda
       tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie, un catálogo con sus prendas y Todo con filtros
     whatsapp.ts    arma el mensaje del pedido con sus promos y el total (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
@@ -209,6 +210,7 @@ producto           id, numero (único), lado, tipo → tipo_prenda, nombre, desc
                    encargo_dias, visible, creado
 producto_catalogo  producto_id, catalogo_id, orden            -- PK (producto_id, catalogo_id)
 foto               id, producto_id, url, url_mini, orden, encuadre (JSON)
+tatuaje            id, url, url_mini, orden, visible, encuadre (JSON), creado   -- galería (#228, D-094)
 promo              id, nombre, tipo ('rebaja'|'nxm'|'combo'|'regalo'), activa,
                    desde, hasta, alcance ('todo'|'prendas'|'catalogos'),
                    precio, porcentaje, cantidad, paga, regalo, creada
