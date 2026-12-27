@@ -127,7 +127,7 @@ Las ventas anuladas no entran en ninguna cifra. Si todavía no hay ventas, el pa
 ### Buscar y filtrar
 
 - Escriba en el cuadro el número o lo que recuerde de la prenda: qué es, el color o la tela, en cualquier orden. Con `130` aparece **MV-130**; con `vestido rojo`, los vestidos rojos. Da igual si escribe `vestidos` o `vestido`, con tildes o sin ellas.
-- Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas** u **Ocultos**. Cada uno dice cuántas prendas tiene.
+- Toque un filtro: **Todos**, **Mujer**, **Hombre**, **Apartadas**, **Visibles** (las que se ven en la tienda) u **Ocultos**. Con el inventario encendido también sale **Agotadas** (todas sus tallas en 0). Cada uno dice cuántas prendas tiene; deslice la fila para ver los demás.
 - La lista se ve de a partes: al final, toque **Ver más prendas** para seguir. La búsqueda y los filtros buscan en todas, no solo en las que se ven.
 
 ### En la computadora
