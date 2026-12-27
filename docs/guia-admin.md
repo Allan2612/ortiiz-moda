@@ -369,6 +369,8 @@ Cambie lo que necesite y toque **Guardar ajustes**.
 
 **Promo vigente**: prenda el interruptor y escriba la frase (hasta 120 letras), por ejemplo "4 prendas en el mes = tatuaje minimalista de regalo". Sale en el Inicio de la tienda y en la bolsa.
 
+**Fotos de Inicio**: la **Portada** es la foto grande de la primera pantalla de la tienda; mejor vertical. **Mujer** y **Hombre** son las entradas de al lado; mejor horizontales y sin texto. Toque **Elegir foto**, encuádrela y toque **Listo**: se guarda sola. Después puede **Ajustar** o **Quitar**. Sin portada, la tienda la muestra en oscuro, solo con el título.
+
 **Tipos de prenda**: toque **Tipos de prenda**. Son las letras de las referencias (la V de MV-130). Ahí puede:
 
 - cambiar el nombre de un tipo y tocar **Guardar nombres** (la letra no se cambia, porque ya está en las etiquetas);

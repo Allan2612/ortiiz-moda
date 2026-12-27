@@ -14,6 +14,7 @@
 	import FilaCatalogos from '#lib/components/FilaCatalogos.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
 	import type { Lado } from '#lib/referencia.ts';
+	import { miniDe } from '#lib/producto.ts';
 
 	const enBolsa = $derived(prendasEnBolsa());
 	let { data } = $props();
@@ -23,6 +24,7 @@
 	const cuenta = (n: number) => (n ? plural(n, 'prenda', 'prendas') : 'Muy pronto');
 	const img = (clave: string) => `${PUBLIC_IMG_URL}/${clave}`;
 	let rotas: Record<string, boolean> = $state({});
+	const portada = $derived(data.portada && PUBLIC_IMG_URL && !rotas.portada ? data.portada : null);
 </script>
 
 <Compartir
@@ -62,18 +64,20 @@
 	<!-- La portada (#243): la ropa manda. En el celular va arriba y las entradas debajo; en computadora, a la
 	     izquierda con las entradas apiladas al lado. Todo cabe en la primera pantalla (RT-01). -->
 	<div class="landing" class:con-tatuajes={data.tatuajes.length}>
-		<div class="portada noche">
-			<!-- Foto: Katelyn Montagna en Unsplash (https://unsplash.com/photos/u-U_ei_zlrA), licencia Unsplash:
-			     uso comercial libre, sin atribución obligatoria (D-096) -->
-			<img
-				src="/portada-1200.webp"
-				srcset="/portada-800.webp 800w, /portada-1200.webp 1200w, /portada-1600.webp 1600w"
-				sizes="(min-width: 1800px) 1030px, (min-width: 768px) 62vw, 100vw"
-				width="1200"
-				height="1500"
-				alt=""
-				fetchpriority="high"
-			/>
+		<!-- La foto la elige la dueña en Ajustes, 4:5 (D-097); sin ella, la portada va en oscuro sin foto -->
+		<div class="portada noche" class:sin-foto={!portada}>
+			{#if portada}
+				<img
+					src={img(portada)}
+					srcset="{img(miniDe(portada))} 480w, {img(portada)} 1200w"
+					sizes="(min-width: 1800px) 1030px, (min-width: 768px) 62vw, 100vw"
+					width="1200"
+					height="1500"
+					alt=""
+					fetchpriority="high"
+					onerror={() => (rotas.portada = true)}
+				/>
+			{/if}
 			<div class="titular asoma">
 				<h2 class="display">Nueva colección</h2>
 				<p>

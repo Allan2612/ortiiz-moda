@@ -7,6 +7,7 @@ import {
 	guardarFotoLado,
 	leerAjustes,
 	leerFotoLado,
+	LUGARES_FOTO,
 	validarAjustes,
 	validarFotoLado,
 	valoresDeAjustes
@@ -21,7 +22,11 @@ export function load() {
 	const espacio = leerEspacio(db);
 	return {
 		valores: valoresDeAjustes(leerAjustes(db)),
-		fotosLado: { mujer: leerFotoLado(db, 'mujer'), hombre: leerFotoLado(db, 'hombre') },
+		fotosLado: {
+			portada: leerFotoLado(db, 'portada'),
+			mujer: leerFotoLado(db, 'mujer'),
+			hombre: leerFotoLado(db, 'hombre')
+		},
 		espacio,
 		partes: espacio && partes(espacio),
 		// de la base, prendas y tatuajes: cada foto guarda en R2 también su original y su miniatura (D-051)
@@ -47,7 +52,9 @@ export const actions = {
 	// Se guarda al terminar de encuadrar, aparte del formulario (#151); vacío quita la foto
 	foto: async ({ request }) => {
 		const fd = await request.formData();
-		const lado = fd.get('lado') === 'hombre' ? 'hombre' : 'mujer';
+		const pedido = fd.get('lado');
+		const lado = LUGARES_FOTO.find((l) => l === pedido);
+		if (!lado) return fail(400, { errorFoto: { lado: 'mujer', texto: 'La foto no es válida' } });
 		const texto = String(fd.get('foto') ?? '');
 		let foto = null;
 		if (texto) {
