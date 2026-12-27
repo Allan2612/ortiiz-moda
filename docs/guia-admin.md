@@ -175,9 +175,12 @@ Esto vale para todos los formularios del panel (prendas, promos, ventas, catálo
 Toque una foto para ver sus opciones:
 
 - **Hacer principal**: la pasa al primer lugar. La principal es la que sale en la tarjeta de la tienda, en las portadas y al compartir la prenda. (La que ya es principal no tiene este botón.)
+- **Mover a la izquierda** y **Mover a la derecha**: la cambian un lugar. El menú queda abierto para seguir moviéndola.
 - **Encuadrar y centrar**: abre el editor, que se explica abajo.
 - **Girar**: la gira un cuarto de vuelta. Cuatro toques la dejan como estaba.
 - **Quitar foto**: la saca de la prenda.
+
+También puede arrastrar una foto a otro lugar: en el celular deje el dedo quieto sobre ella un momento y muévala; en la computadora, arrástrela con el mouse. La tienda muestra las fotos en ese orden. Toque **Guardar cambios** para que quede así.
 
 En el editor (**Encuadrar**) la foto se ve en el marco de la tarjeta:
 

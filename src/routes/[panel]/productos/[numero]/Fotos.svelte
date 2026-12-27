@@ -1,5 +1,6 @@
 <!-- Fotos de la prenda (RA-04, RIM-04 a RIM-06, A17): varias a la vez, progreso y reintento por foto.
-     Al tocar una foto: hacer principal, encuadrar (A18), girar o quitar. Cada foto lista va en un
+     Al tocar una foto: hacer principal, moverla, encuadrar (A18), girar o quitar. También se ordenan
+     arrastrando (#224): con el mouse al moverlo, en el celular dejando el dedo un momento. Cada foto lista va en un
      <input type="hidden" name="foto">, y si está encuadrada su encuadre en "encuadre:<clave>": se
      guardan junto con el formulario. Encuadrar hornea una foto 4:5 nueva desde el original (#39).
      En computadora (EP3) también se pueden soltar varias fotos sobre la zona: siguen el mismo camino. -->
@@ -10,6 +11,7 @@
 	import { FOTO_INVALIDA, hornear, subirFoto, subirPar } from '#lib/imagen.ts';
 	import { MAX_FOTOS, miniDe } from '#lib/producto.ts';
 	import Encuadre from '#lib/components/Encuadre.svelte';
+	import { arrastrar, moverEn } from '#lib/ordenar.ts';
 
 	type Foto = {
 		id: number;
@@ -138,6 +140,67 @@
 		opciones?.close();
 	}
 
+	// #224: el orden de las fotos es el de los <input name="foto">, el que se guarda y usa la tienda
+	let lugar = $state('');
+	const anunciar = (f: Foto) =>
+		(lugar = `La foto quedó en el lugar ${fotos.indexOf(f) + 1} de ${fotos.length}.`);
+	function mover(f: Foto, paso: -1 | 1) {
+		const i = fotos.indexOf(f);
+		moverEn(fotos, i, i + paso);
+		anunciar(f);
+	}
+
+	// Arrastrar: con el mouse empieza al moverse; con el dedo, después de dejarlo quieto un momento (si se
+	// mueve antes, es desplazar la página). El último lugar de la lista es "Agregar fotos": no cuenta.
+	let lista = $state<HTMLUListElement>();
+	let recienMovida = false;
+	function alPresionar(e: PointerEvent, f: Foto) {
+		if (!lista || e.button !== 0 || f.estado === 'subiendo') return;
+		const x0 = e.clientX;
+		const y0 = e.clientY;
+		const empezar = () => {
+			limpiar();
+			// Ya arrastrando, el dedo no desplaza la página
+			const quieto = (ev: TouchEvent) => ev.preventDefault();
+			window.addEventListener('touchmove', quieto, { passive: false });
+			const fin = () => {
+				window.removeEventListener('touchmove', quieto);
+				window.removeEventListener('pointerup', fin);
+				window.removeEventListener('pointercancel', fin);
+			};
+			window.addEventListener('pointerup', fin);
+			window.addEventListener('pointercancel', fin);
+			arrastrar(
+				e,
+				lista!,
+				fotos.indexOf(f),
+				(de, a) => {
+					const ultima = fotos.length - 1;
+					moverEn(fotos, Math.min(de, ultima), Math.min(a, ultima));
+				},
+				() => {
+					recienMovida = true;
+					anunciar(f);
+				}
+			);
+		};
+		const antes = (ev: PointerEvent) => {
+			if (ev.pointerId !== e.pointerId || Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+			if (e.pointerType === 'mouse') empezar();
+			else limpiar();
+		};
+		const espera = e.pointerType === 'mouse' ? undefined : setTimeout(empezar, 350);
+		const limpiar = () => {
+			clearTimeout(espera);
+			window.removeEventListener('pointermove', antes);
+			window.removeEventListener('pointerup', limpiar);
+			window.removeEventListener('pointercancel', limpiar);
+		};
+		window.addEventListener('pointermove', antes);
+		window.addEventListener('pointerup', limpiar);
+		window.addEventListener('pointercancel', limpiar);
+	}
+
 	// A18: el original se lee del archivo si se subió ahora, o del panel (mismo dominio, para el canvas)
 	let editor = $state<{ foto: Foto; fuente: string; blob: Blob }>();
 	async function original(f: Foto): Promise<Blob> {
@@ -220,7 +283,7 @@
 		<span class="small muted num">{fotos.length} de {MAX_FOTOS}</span>
 	</div>
 
-	<ul class="fotos">
+	<ul class="fotos" bind:this={lista}>
 		{#each fotos as f, i (f.id)}
 			<li class:ppal={i === 0}>
 				{#if f.estado === 'lista'}
@@ -234,9 +297,15 @@
 					class="tocar"
 					disabled={f.estado === 'subiendo'}
 					aria-label="Foto {i + 1}{i === 0 ? ', principal' : ''}: opciones"
-					onclick={() => abrir(f)}
+					onpointerdown={(e) => alPresionar(e, f)}
+					oncontextmenu={(e) => e.preventDefault()}
+					onclick={() => {
+						// Soltar después de arrastrar no abre las opciones
+						if (recienMovida) recienMovida = false;
+						else abrir(f);
+					}}
 				>
-					<img src={f.vista} alt="" />
+					<img src={f.vista} alt="" draggable="false" />
 				</button>
 				{#if i === 0}<span class="etiqueta">Principal</span>{/if}
 				{#if f.estado === 'subiendo'}
@@ -270,8 +339,10 @@
 			{fotos.find((f) => f.error)?.error ?? ''}
 		</p>
 	{/if}
+	<p class="solo-lectores" aria-live="polite">{lugar}</p>
 	<p class="small muted">
-		Toque una foto para sus opciones. La primera es la principal.
+		Toque una foto para sus opciones, o arrástrela para cambiarla de lugar. La primera es la
+		principal.
 		<noscript>Para subir fotos hace falta JavaScript.</noscript>
 	</p>
 </section>
@@ -286,7 +357,14 @@
 		</div>
 		{#if i > 0}
 			<button type="button" class="opcion" onclick={() => principal(f)}>Hacer principal</button>
+			<button type="button" class="opcion" onclick={() => mover(f, -1)}>
+				Mover a la izquierda
+			</button>
 		{/if}
+		{#if i < fotos.length - 1}
+			<button type="button" class="opcion" onclick={() => mover(f, 1)}>Mover a la derecha</button>
+		{/if}
+		<p class="solo-lectores" aria-live="polite">{lugar}</p>
 		{#if f.estado === 'lista'}
 			<button type="button" class="opcion" onclick={() => encuadrar(f)}>Encuadrar y centrar</button>
 			<button type="button" class="opcion" onclick={() => girar(f)}>Girar</button>
@@ -357,6 +435,9 @@
 		display: block;
 		width: 100%;
 		height: 100%;
+		/* Dejar el dedo encima arrastra la foto (#224): sin el menú de "guardar imagen" ni seleccionar */
+		-webkit-touch-callout: none;
+		user-select: none;
 	}
 	.tocar:focus-visible {
 		outline: 2px solid var(--focus);
