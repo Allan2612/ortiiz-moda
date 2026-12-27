@@ -11,7 +11,7 @@
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
-	import BorrarBusqueda from '../BorrarBusqueda.svelte';
+	import CampoBusqueda from '../CampoBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
 	import { fechaCorta, vencido } from '#lib/estado.ts';
@@ -80,9 +80,7 @@
 
 	// Búsqueda mientras se escribe. goto con reset: false deja el foco en el campo
 	// (el atributo data-sveltekit-keepfocus no lo conserva al enviar el formulario)
-	let espera: ReturnType<typeof setTimeout>;
 	function buscar(form: HTMLFormElement) {
-		clearTimeout(espera);
 		const datos = new URLSearchParams(new FormData(form) as unknown as Record<string, string>);
 		if (!datos.get('q')) datos.delete('q');
 		return goto(conMarcas(`${lista}?${datos}`), { replace: true, reset: false });
@@ -159,22 +157,13 @@
 			buscar(e.currentTarget);
 		}}
 	>
-		<Icono nombre="buscar" tamano={18} />
 		<label class="solo-lectores" for="q">Buscar por nombre o número</label>
-		<input
-			id="q"
-			name="q"
-			type="search"
-			value={data.q}
+		<CampoBusqueda
+			valor={data.q}
 			placeholder="Ej.: vestido rojo o MV-130"
-			autocomplete="off"
-			oninput={(e) => {
-				const form = e.currentTarget.form!;
-				clearTimeout(espera);
-				espera = setTimeout(() => buscar(form), 250);
-			}}
+			anuncio="{data.total} {data.total === 1 ? 'prenda' : 'prendas'}"
+			onbuscar={buscar}
 		/>
-		<BorrarBusqueda />
 		{#if data.filtro !== 'todos'}<input type="hidden" name="filtro" value={data.filtro} />{/if}
 		{#if marcar}<input type="hidden" name="marcar" value="1" />{/if}
 	</form>
@@ -585,16 +574,6 @@
 	.busca:focus-within {
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
-	}
-	.busca input {
-		flex: 1;
-		min-width: 0;
-		height: 46px;
-		border: 0;
-		outline: 0;
-		background: transparent;
-		color: var(--ink);
-		font-size: 16px;
 	}
 	.chips {
 		display: flex;

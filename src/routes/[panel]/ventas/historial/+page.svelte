@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import FilaVenta from '#lib/components/FilaVenta.svelte';
-	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
+	import CampoBusqueda from '../../CampoBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import { nombreDia } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
@@ -14,9 +14,8 @@
 
 	const panel = $derived(`/${page.params.panel}`);
 
-	let espera: ReturnType<typeof setTimeout>;
+	const vendidas = $derived(data.dias.reduce((n, d) => n + d.ventas.length, 0));
 	function buscar(form: HTMLFormElement) {
-		clearTimeout(espera);
 		const q = String(new FormData(form).get('q') ?? '').trim();
 		return goto(q ? `?q=${encodeURIComponent(q)}` : '?', { replace: true, reset: false });
 	}
@@ -42,22 +41,13 @@
 			buscar(e.currentTarget);
 		}}
 	>
-		<Icono nombre="buscar" tamano={18} />
 		<label class="solo-lectores" for="q">Buscar por clienta o prenda</label>
-		<input
-			id="q"
-			name="q"
-			type="search"
-			value={data.q}
+		<CampoBusqueda
+			valor={data.q}
 			placeholder="Ej.: Ana o vestido rojo"
-			autocomplete="off"
-			oninput={(e) => {
-				const form = e.currentTarget.form!;
-				clearTimeout(espera);
-				espera = setTimeout(() => buscar(form), 250);
-			}}
+			anuncio={vendidas === 1 ? '1 venta' : `${vendidas} ventas${data.hayMas ? ' o más' : ''}`}
+			onbuscar={buscar}
 		/>
-		<BorrarBusqueda />
 	</form>
 
 	{#if data.dias.length === 0 && data.q}
@@ -152,16 +142,6 @@
 	.busca:focus-within {
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
-	}
-	.busca input {
-		flex: 1;
-		min-width: 0;
-		height: 46px;
-		border: 0;
-		outline: 0;
-		background: transparent;
-		color: var(--ink);
-		font-size: 16px;
 	}
 	.dia {
 		display: flex;

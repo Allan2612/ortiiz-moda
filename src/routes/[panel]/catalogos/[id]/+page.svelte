@@ -10,7 +10,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
-	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
+	import CampoBusqueda from '../../CampoBusqueda.svelte';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
@@ -65,10 +65,8 @@
 	const accion = (nombre: string) =>
 		`?${ver ? `ver=${encodeURIComponent(ver)}&` : ''}${data.q ? `q=${encodeURIComponent(data.q)}&` : ''}/${nombre}`;
 	// Sin volver arriba ni perder lo escrito en el formulario de arriba
-	let esperaBusca: ReturnType<typeof setTimeout>;
 	function buscar(q: string) {
-		clearTimeout(esperaBusca);
-		goto(`${aqui}${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`, {
+		return goto(`${aqui}${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`, {
 			replace: true,
 			reset: false
 		});
@@ -416,22 +414,13 @@
 						buscar(new FormData(ev.currentTarget).get('q') as string);
 					}}
 				>
-					<Icono nombre="buscar" tamano={18} />
 					<label class="solo-lectores" for="q">Buscar en este catálogo</label>
-					<input
-						id="q"
-						name="q"
-						type="search"
-						value={data.q}
+					<CampoBusqueda
+						valor={data.q}
 						placeholder="Ej.: vestido rojo o MV-130"
-						autocomplete="off"
-						oninput={(ev) => {
-							const q = ev.currentTarget.value;
-							clearTimeout(esperaBusca);
-							esperaBusca = setTimeout(() => buscar(q), 250);
-						}}
+						anuncio="{data.encontradas} {data.encontradas === 1 ? 'prenda' : 'prendas'}"
+						onbuscar={(f) => buscar(new FormData(f).get('q') as string)}
 					/>
-					<BorrarBusqueda />
 				</form>
 			{/if}
 			{#if data.q && !lista.length}
@@ -563,16 +552,6 @@
 	.busca:focus-within {
 		outline: 2px solid var(--focus);
 		outline-offset: 2px;
-	}
-	.busca input {
-		flex: 1;
-		min-width: 0;
-		height: 46px;
-		border: 0;
-		outline: 0;
-		background: none;
-		color: var(--ink);
-		font: inherit;
 	}
 	.prendas .titulo,
 	.prendas > p {
