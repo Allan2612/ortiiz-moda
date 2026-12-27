@@ -2,6 +2,7 @@
      editor de las prendas, se hornea y se guarda al instante (aparte del formulario de Ajustes). Se sube también
      el original, para reencuadrar. -->
 <script lang="ts">
+	import { confirmar } from '#lib/confirmar.svelte.ts';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
@@ -123,7 +124,14 @@
 				<button
 					type="button"
 					class="lnk"
-					onclick={() => {
+					onclick={async () => {
+						const si = await confirmar({
+							titulo:
+								lado === 'portada' ? '¿Quitar la portada?' : `¿Quitar la foto de ${NOMBRE[lado]}?`,
+							texto: 'Inicio se queda sin esta foto hasta que elija otra.',
+							boton: 'Quitar foto'
+						});
+						if (!si) return;
 						vista = '';
 						void guardar('');
 					}}

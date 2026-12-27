@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import Confirmar from '#lib/components/Confirmar.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
+	import { pregunta } from '#lib/confirmar.svelte.ts';
 	import { fechaCorta } from '#lib/estado.ts';
 	import { tamano } from '#lib/tamano.ts';
 
@@ -127,6 +129,13 @@
 
 <!-- Después del contenido: en el celular el orden con Tab sigue siendo el de antes -->
 {#if menu}<NavPanel {abajo} />{/if}
+
+<!-- La pregunta de confirmar() (borrar, salir sin guardar): una a la vez -->
+{#if pregunta.actual}
+	{#key pregunta.actual}
+		<Confirmar {...pregunta.actual} onrespuesta={pregunta.actual.responder} />
+	{/key}
+{/if}
 
 <style>
 	.espacio {

@@ -23,25 +23,23 @@ test('salir de una prenda con cambios pregunta; sin cambios, no', async ({ page 
 	await volver.click();
 	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos$`));
 	expect(preguntas).toBe(0);
-	page.removeAllListeners('dialog');
 
 	await page.goto(`${PANEL}/productos/1`);
 	const nombre = page.getByLabel('Nombre', { exact: true });
 	await nombre.fill('Nombre cambiado sin guardar');
 
-	// "Cancelar" se queda con lo escrito
-	page.once('dialog', async (d) => {
-		expect(d.message()).toBe('Tiene cambios sin guardar. ¿Salir sin guardar?');
-		await d.dismiss();
-	});
+	// Pregunta la ventana del panel (Confirmar; más casos en confirmar.e2e.ts): "Seguir editando" se queda
+	const ventana = page.getByRole('alertdialog', { name: '¿Salir sin guardar?' });
 	await volver.click();
+	await ventana.getByRole('button', { name: 'Seguir editando' }).click();
 	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos/1$`));
 	await expect(nombre).toHaveValue('Nombre cambiado sin guardar');
 
-	// "Aceptar" sale
-	page.once('dialog', (d) => d.accept());
+	// "Salir sin guardar" sale
 	await volver.click();
+	await ventana.getByRole('button', { name: 'Salir sin guardar' }).click();
 	await expect(page).toHaveURL(new RegExp(`${PANEL}/productos$`));
+	expect(preguntas).toBe(0);
 });
 
 test('crear una prenda vacía dice qué falta y enfoca el primero', async ({ page }) => {

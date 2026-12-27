@@ -86,8 +86,13 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 	await page.goto(`${PANEL}/ventas`);
 	await fila.click();
 	await page.getByRole('link', { name: 'Anular venta' }).click();
-	const dialogo = page.getByRole('dialog', { name: '¿Anular esta venta de ₡6.000?' });
+	const dialogo = page.getByRole('alertdialog', { name: '¿Anular esta venta de ₡6.000?' });
 	await expect(dialogo.getByRole('link', { name: 'Cancelar' })).toBeFocused();
+	// Escape no anula
+	await page.keyboard.press('Escape');
+	await expect(dialogo).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Anular venta' })).toBeVisible();
+	await page.getByRole('link', { name: 'Anular venta' }).click();
 	await dialogo.getByRole('button', { name: 'Anular venta' }).click();
 	await expect(page.getByRole('status')).toHaveText(
 		'Se anuló la venta y las prendas volvieron a las existencias.'
