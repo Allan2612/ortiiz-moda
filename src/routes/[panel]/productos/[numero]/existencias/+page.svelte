@@ -3,6 +3,7 @@
      un movimiento cada vez, así las existencias siempre cuadran con el historial. La hoja se abre con
      ?mov=ingreso|ajuste|devolucion: funciona igual sin JavaScript. -->
 <script lang="ts">
+	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
@@ -216,6 +217,7 @@
 					({ update }) =>
 						update({ reset: false })}
 			>
+				<ResumenErrores errores={form?.errores} />
 				<fieldset class="seg tres">
 					<legend class="solo-lectores">Motivo</legend>
 					{#each MOTIVOS as [m, nombre] (m)}

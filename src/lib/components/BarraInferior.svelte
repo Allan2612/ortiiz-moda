@@ -12,7 +12,9 @@
 </script>
 
 <div class="espacio" class:panel class:solo-celular={soloCelular} aria-hidden="true"></div>
-<div class="barra" class:panel class:solo-celular={soloCelular}>{@render children()}</div>
+<div class="barra" class:panel class:solo-celular={soloCelular} data-barra-fija>
+	{@render children()}
+</div>
 
 <style>
 	/* Reserva el alto de la barra para que no tape el final de la página */

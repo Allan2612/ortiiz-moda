@@ -2,6 +2,8 @@
      todo menos subir fotos: los catálogos del otro lado se esconden con CSS, no con código.
      EP3 (≥ 1024 px): fotos a la izquierda y datos a la derecha; "Guardar" en la cabeza, que no se mueve. -->
 <script lang="ts">
+	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
+	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
@@ -21,6 +23,10 @@
 	import Fotos from './Fotos.svelte';
 
 	let { data, form } = $props();
+
+	// Aviso al salir sin guardar (#222)
+	let formulario = $state<HTMLFormElement>();
+	avisarSinGuardar(() => formulario);
 
 	const panel = $derived(`/${page.params.panel}`);
 	const lista = $derived(`${panel}/productos`);
@@ -103,6 +109,7 @@
 	{/if}
 
 	<form
+		bind:this={formulario}
 		id="producto"
 		method="POST"
 		novalidate
@@ -123,6 +130,7 @@
 			};
 		}}
 	>
+		<ResumenErrores errores={form?.errores} />
 		{#if e.general}<p class="error general" role="alert">{e.general}</p>{/if}
 
 		<Fotos {panel} inicial={v.fotos} encuadres={v.encuadres} error={e.fotos} bind:pendientes />

@@ -4,6 +4,8 @@
      instante, aparte del formulario. Se ven de a 24 con "Ver más": arrastrar ordena las que se ven y el menú
      mueve sobre todo el catálogo (D-058). -->
 <script lang="ts">
+	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
+	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { goto, refreshAll } from '$app/navigation';
@@ -22,6 +24,10 @@
 	import { POR_PAGINA } from '#lib/tienda.ts';
 
 	let { data, form } = $props();
+
+	// Aviso al salir sin guardar (#222)
+	let formDatos = $state<HTMLFormElement>();
+	avisarSinGuardar(() => formDatos);
 
 	const panel = $derived(`/${page.params.panel}`);
 	const e = $derived(form?.errores ?? {});
@@ -232,6 +238,7 @@
 	</header>
 
 	<form
+		bind:this={formDatos}
 		id="datos"
 		method="POST"
 		action="?/guardar"
@@ -252,6 +259,7 @@
 			};
 		}}
 	>
+		<ResumenErrores errores={form?.errores} />
 		{#if e.general}<p class="error general" role="alert">{e.general}</p>{/if}
 
 		<section class="grupo" aria-labelledby="portada-titulo">

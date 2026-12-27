@@ -1,6 +1,8 @@
 <!-- A6 · Ajustes (RA-09, RI-01, #151). Cada opción dice en una línea qué cambia en la tienda. El inventario
      viene apagado por defecto: lo que la dueña probablemente no use, apagado. -->
 <script lang="ts">
+	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
+	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
@@ -10,6 +12,10 @@
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, form } = $props();
+
+	// Aviso al salir sin guardar (#222)
+	let formulario = $state<HTMLFormElement>();
+	avisarSinGuardar(() => formulario);
 
 	const panel = $derived(`/${page.params.panel}`);
 	const v = $derived(form?.valores ?? data.valores);
@@ -80,6 +86,7 @@
 	<p class="aviso small" role="status">{aviso}</p>
 
 	<form
+		bind:this={formulario}
 		method="POST"
 		action="?/guardar"
 		novalidate
@@ -93,6 +100,7 @@
 			};
 		}}
 	>
+		<ResumenErrores errores={form?.errores} />
 		<section class="grupo" aria-labelledby="contacto">
 			<h2 id="contacto" class="t3">Contacto</h2>
 

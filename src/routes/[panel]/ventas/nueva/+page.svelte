@@ -2,6 +2,7 @@
      la talla y "Agregar". El precio sale solo y se puede cambiar; las promos se ven como en la bolsa, con el
      mismo cálculo (lib/ventas.ts). Necesita JavaScript: la venta se arma en la pantalla. -->
 <script lang="ts">
+	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
@@ -26,6 +27,10 @@
 	} from '#lib/ventas.ts';
 
 	let { data, form } = $props();
+
+	// Aviso al salir sin guardar (#222)
+	let formulario = $state<HTMLFormElement>();
+	avisarSinGuardar(() => formulario);
 
 	type Prenda = (typeof data.prendas)[number];
 	type Linea = { prenda: Prenda; talla: string; cantidad: number; precio: number; agotar: boolean };
@@ -333,6 +338,7 @@
 	</section>
 
 	<form
+		bind:this={formulario}
 		method="POST"
 		novalidate
 		use:enhance={({ cancel }) => {
