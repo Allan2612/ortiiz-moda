@@ -57,6 +57,7 @@
 		mujer: 'Mujer',
 		hombre: 'Hombre',
 		apartadas: 'Apartadas',
+		encargo: 'Por encargo',
 		visibles: 'Visibles',
 		ocultos: 'Ocultos',
 		agotadas: 'Agotadas'

@@ -10,12 +10,14 @@ import {
 	contar,
 	duplicarProducto,
 	filtrar,
+	inventario,
 	listaDelPanel,
 	listarProductos,
 	ocultarPrendas,
 	resumenParaBorrar,
 	ajustarExistencia,
-	vencidos
+	vencidos,
+	type FilaProducto
 } from './productos';
 import { POR_PAGINA } from '../tienda';
 
@@ -147,6 +149,36 @@ describe('filtros Visibles y Agotadas (#225)', () => {
 		expect(filtrar(lista, '', 'agotadas')).toEqual([]);
 		expect(contar(lista).agotadas).toBe(0);
 		expect(contar(lista, 'agotados').agotadas).toBe(agotadas.length);
+	});
+});
+
+describe('bloque Inventario de Ventas (#226)', () => {
+	const todas = listarProductos(base());
+	const lista: FilaProducto[] = [
+		{ ...todas[0], precio: 5000, tallas: { S: 2, M: 0, L: null } },
+		{ ...todas[1], precio: null, tallas: { U: 3 } }
+	];
+
+	it('las cuentas son las de los filtros de Productos', () => {
+		expect(inventario(todas, 'apagado').cuentas).toEqual(contar(todas));
+		const c = inventario(todas, 'apagado').cuentas;
+		expect(c.apartadas + c.encargo).toBeLessThanOrEqual(c.todos);
+		expect(filtrar(todas, '', 'encargo').every((p) => p.estado === 'encargo')).toBe(true);
+	});
+
+	it('apagado: solo cuentas; agotados: tallas en 0; cantidades: unidades y valor', () => {
+		expect(inventario(lista, 'apagado')).toMatchObject({
+			tallasAgotadas: null,
+			unidades: null,
+			valor: null
+		});
+		expect(inventario(lista, 'agotados')).toMatchObject({ tallasAgotadas: 1, unidades: null });
+		// La sin precio suma unidades pero no valor
+		expect(inventario(lista, 'cantidades')).toMatchObject({
+			tallasAgotadas: 1,
+			unidades: 5,
+			valor: 10000
+		});
 	});
 });
 

@@ -33,12 +33,13 @@ export type FilaProducto = Buscable & {
 	apartadoHasta: string | null;
 };
 
-// #225: visibles y, con inventario, agotadas (todas sus tallas en 0, como en la tienda)
+// #225: visibles y, con inventario, agotadas (todas sus tallas en 0, como en la tienda); #226: por encargo
 export const FILTROS = [
 	'todos',
 	'mujer',
 	'hombre',
 	'apartadas',
+	'encargo',
 	'visibles',
 	'ocultos',
 	'agotadas'
@@ -102,8 +103,8 @@ const enFiltro = (p: FilaProducto, filtro: Filtro, modo: ModoInventario) =>
 			? p.visible
 			: filtro === 'ocultos'
 				? !p.visible
-				: filtro === 'apartadas'
-					? p.estado === 'apartado'
+				: filtro === 'apartadas' || filtro === 'encargo'
+					? p.estado === (filtro === 'apartadas' ? 'apartado' : 'encargo')
 					: filtro === 'agotadas'
 						? productoAgotado(p.tallas, modo)
 						: p.lado === filtro;
@@ -152,6 +153,25 @@ export function contar(
 	return Object.fromEntries(
 		FILTROS.map((f) => [f, lista.filter((p) => enFiltro(p, f, modo)).length])
 	) as Record<Filtro, number>;
+}
+
+/**
+ * El bloque Inventario del resumen de Ventas (#226): las cuentas de los filtros de Productos (las mismas,
+ * para que cada número lleve a su filtro), y con inventario las tallas en 0; con cantidades, las unidades y
+ * lo que valen a precio de lista (las prendas sin precio no suman valor).
+ */
+export function inventario(lista: FilaProducto[], modo: ModoInventario) {
+	const cuentas = contar(lista, modo);
+	const tallas = lista.flatMap((p) =>
+		Object.values(p.tallas).map((n) => ({ n, precio: p.precio }))
+	);
+	const contadas = tallas.filter((t) => t.n !== null && t.n > 0);
+	return {
+		cuentas,
+		tallasAgotadas: modo === 'apagado' ? null : tallas.filter((t) => t.n === 0).length,
+		unidades: modo === 'cantidades' ? contadas.reduce((s, t) => s + t.n!, 0) : null,
+		valor: modo === 'cantidades' ? contadas.reduce((s, t) => s + t.n! * (t.precio ?? 0), 0) : null
+	};
 }
 
 /** Apartados cuya fecha ya pasó: el panel avisa y la dueña decide (RA-13: no se liberan solos). */
