@@ -10,6 +10,7 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
+	import Confirmar from '#lib/components/Confirmar.svelte';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import CampoBusqueda from '../CampoBusqueda.svelte';
 	import Icono from '#lib/components/Icono.svelte';
@@ -119,22 +120,12 @@
 	// El switch cambia al instante; si el servidor falla, vuelve a como estaba
 	let cambiando = $state<Record<number, boolean>>({});
 
-	let dialogo = $state<HTMLDialogElement>();
-	$effect(() => {
-		if (!dialogo || !data.borrar) return;
-		// Sin JavaScript se ve abierto (atributo open); con JavaScript pasa a modal
-		// removeAttribute en vez de close(): close() dispararía onclose y lo cerraría del todo
-		dialogo.removeAttribute('open');
-		dialogo.showModal();
-	});
 	// El filtro elegido se ve aunque los chips no quepan (a 320 px Ocultas queda fuera)
 	let chips = $state<HTMLElement>();
 	$effect(() => {
 		void data.filtro;
 		chips?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	});
-
-	const cerrarDialogo = () => goto(aqui, { replace: true, reset: false });
 </script>
 
 <svelte:head>
@@ -492,38 +483,20 @@
 
 	{#if data.borrar}
 		{@const b = data.borrar}
-		<dialog
-			bind:this={dialogo}
-			open
-			aria-labelledby="borrar-titulo"
-			aria-describedby="borrar-texto"
-			onclose={cerrarDialogo}
-		>
-			<h2 id="borrar-titulo" class="t3">¿Eliminar "{b.nombre}"?</h2>
-			<p id="borrar-texto" class="small muted">
-				{b.referencia}{b.catalogos
+		<Confirmar
+			titulo={`¿Eliminar "${b.nombre}"?`}
+			texto={`${b.referencia}${
+				b.catalogos
 					? ` se quita de ${b.catalogos} ${b.catalogos === 1 ? 'catálogo' : 'catálogos'}`
-					: ''}{b.fotos
-					? `${b.catalogos ? ' y' : ''} se borran sus ${b.fotos} ${b.fotos === 1 ? 'foto' : 'fotos'}`
-					: ''}{b.catalogos || b.fotos ? '. ' : ': '}No se puede deshacer. Si solo quiere
-				esconderla, apague "Visible".
-			</p>
-			<form method="POST" action="{aqui}&/borrar">
-				<input type="hidden" name="numero" value={b.numero} />
-				<button class="btn eliminar">Eliminar</button>
-			</form>
-			<!-- Empieza en Cancelar: lo seguro -->
-			<!-- svelte-ignore a11y_autofocus -->
-			<a
-				autofocus
-				class="btn sec"
-				href={aqui}
-				data-sveltekit-replacestate
-				data-sveltekit-reset="false"
-			>
-				Cancelar
-			</a>
-		</dialog>
+					: ''
+			}${b.fotos ? `${b.catalogos ? ' y' : ''} se borran sus ${b.fotos} ${b.fotos === 1 ? 'foto' : 'fotos'}` : ''}${
+				b.catalogos || b.fotos ? '. ' : ': '
+			}No se puede deshacer. Si solo quiere esconderla, apague "Visible".`}
+			boton="Eliminar"
+			accion="{aqui}&/borrar"
+			campos={{ numero: b.numero }}
+			volver={aqui}
+		/>
 	{/if}
 </main>
 
@@ -759,37 +732,6 @@
 	}
 	.vacio {
 		padding: 16px;
-	}
-	dialog {
-		inset: auto 0 0;
-		width: 100%;
-		max-width: 480px;
-		margin: 0 auto;
-		padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
-		border: 0;
-		border-radius: 2px 2px 0 0;
-		background: var(--surface);
-		color: var(--ink);
-		display: grid;
-		gap: 8px;
-	}
-	dialog:not([open]) {
-		display: none;
-	}
-	dialog:not(:modal) {
-		position: fixed;
-		z-index: 10;
-		box-shadow: 0 0 0 100vmax var(--scrim);
-	}
-	dialog::backdrop {
-		background: var(--scrim);
-	}
-	dialog p {
-		margin-bottom: 8px;
-	}
-	.eliminar {
-		background: var(--estado-agotado);
-		color: var(--base-surface);
 	}
 	/* Lo que solo se ve en computadora: encabezados y celdas de la tabla, y las acciones de la barra */
 	.encabezados,

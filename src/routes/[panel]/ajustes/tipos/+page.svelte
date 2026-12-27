@@ -1,6 +1,7 @@
 <!-- Tipos de prenda (RA-12, #37). La letra va en la referencia (MV-130) y en las etiquetas ya impresas:
      no se cambia. El nombre sí, y se ve en el formulario de la prenda y en los filtros de la tienda. -->
 <script lang="ts">
+	import { preguntarAntes } from '#lib/confirmar.svelte.ts';
 	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -93,6 +94,12 @@
 										formaction="?/borrar"
 										name="letra"
 										value={t.letra}
+										use:preguntarAntes={{
+											titulo: `¿Borrar el tipo ${t.letra}, ${t.nombre}?`,
+											texto:
+												'No tiene prendas. Las referencias nuevas ya no podrán usar esa letra hasta crearlo de nuevo.',
+											boton: 'Borrar tipo'
+										}}
 										aria-label="Borrar el tipo {t.letra}, {t.nombre}"
 									>
 										Borrar

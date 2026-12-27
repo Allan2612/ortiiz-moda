@@ -1,8 +1,8 @@
-<!-- Una venta (RV-04): qué se vendió, con qué promo y por cuánto. Anular pregunta antes; sin JavaScript
-     el diálogo se ve abierto en la página (?anular). -->
+<!-- Una venta (RV-04): qué se vendió, con qué promo y por cuánto. Anular pregunta antes (Confirmar); sin
+     JavaScript la pregunta se ve abierta en la página (?anular). -->
 <script lang="ts">
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import Confirmar from '#lib/components/Confirmar.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import { fechaCorta } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
@@ -21,13 +21,6 @@
 				: 'Se anuló la venta.'
 			: ''
 	);
-
-	let dialogo = $state<HTMLDialogElement>();
-	$effect(() => {
-		if (!dialogo || !data.anular) return;
-		dialogo.removeAttribute('open');
-		dialogo.showModal();
-	});
 </script>
 
 <svelte:head>
@@ -101,34 +94,15 @@
 	{/if}
 
 	{#if data.anular}
-		<dialog
-			bind:this={dialogo}
-			open
-			aria-labelledby="anular-titulo"
-			aria-describedby="anular-texto"
-			onclose={() => goto(aqui, { replace: true, reset: false })}
-		>
-			<h2 id="anular-titulo" class="t3">¿Anular esta venta de {precio(v.total)}?</h2>
-			<p id="anular-texto" class="small muted">
-				Deja de sumar en las ventas{data.modo === 'cantidades'
-					? ' y las prendas vuelven a las existencias'
-					: ''}. Queda en el historial como anulada; no se puede deshacer.
-			</p>
-			<form method="POST" action="{aqui}?/anular">
-				<button class="btn eliminar">Anular venta</button>
-			</form>
-			<!-- Empieza en Cancelar: lo seguro -->
-			<!-- svelte-ignore a11y_autofocus -->
-			<a
-				autofocus
-				class="btn sec"
-				href={aqui}
-				data-sveltekit-replacestate
-				data-sveltekit-reset="false"
-			>
-				Cancelar
-			</a>
-		</dialog>
+		<Confirmar
+			titulo="¿Anular esta venta de {precio(v.total)}?"
+			texto="Deja de sumar en las ventas{data.modo === 'cantidades'
+				? ' y las prendas vuelven a las existencias'
+				: ''}. Queda en el historial como anulada; no se puede deshacer."
+			boton="Anular venta"
+			accion="{aqui}?/anular"
+			volver={aqui}
+		/>
 	{/if}
 </main>
 
@@ -191,36 +165,5 @@
 	.acciones {
 		padding: 8px 16px 32px;
 		display: grid;
-	}
-	dialog {
-		inset: auto 0 0;
-		width: 100%;
-		max-width: 480px;
-		margin: 0 auto;
-		padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
-		border: 0;
-		border-radius: 2px 2px 0 0;
-		background: var(--surface);
-		color: var(--ink);
-		display: grid;
-		gap: 8px;
-	}
-	dialog:not([open]) {
-		display: none;
-	}
-	dialog:not(:modal) {
-		position: fixed;
-		z-index: 10;
-		box-shadow: 0 0 0 100vmax var(--scrim);
-	}
-	dialog::backdrop {
-		background: var(--scrim);
-	}
-	dialog p {
-		margin-bottom: 8px;
-	}
-	.eliminar {
-		background: var(--estado-agotado);
-		color: var(--base-surface);
 	}
 </style>

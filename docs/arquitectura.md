@@ -159,6 +159,8 @@ src/
     tallas.ts      rango de tallas de un catálogo ("Tallas S a XL")
     tienda.ts      lo que comparten servidor y página de la tienda (prendas por tanda en Todo)
     bolsa.svelte.ts  la bolsa en localStorage: sumar y revisar líneas (puro, con tests), cantidad, quitar, vaciar y contador
+    confirmar.svelte.ts  `confirmar()` abre la pregunta de `Confirmar.svelte` (puesta una vez en el layout del panel) y espera la respuesta; `preguntarAntes` para un botón que envía un formulario (D-098, con tests)
+    sinGuardar.svelte.ts  aviso al salir de un formulario con cambios (#222): pregunta con `confirmar()`; al cerrar la pestaña, el navegador
     panelBolsa.ts    abre /bolsa como panel lateral con shallow routing (goto con state) en vez de cambiar de página (#168)
     colores.ts     separa "Blanca, negra y café" en colores para elegir
     imagen.ts      compresión WebP en el navegador y subida directa a S3

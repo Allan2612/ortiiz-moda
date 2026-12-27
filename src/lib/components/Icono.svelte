@@ -36,6 +36,8 @@
 		],
 		salir: ['M14 4.5H6.5v15H14M10 12h10M16.5 8.5L20 12l-3.5 3.5'],
 		menos: ['M5 12h14'],
+		// Triángulo con signo de admiración: las preguntas antes de borrar o salir sin guardar
+		aviso: ['M12 4.5l8.5 15h-17z', 'M12 10v4M12 16.8v.01'],
 		check: ['M5 12.5l4.5 4.5L19 7.5'],
 		whatsapp: [
 			'M4 20l1.2-3.8A8.5 8.5 0 1 1 8 19z',

@@ -141,6 +141,7 @@ test('tipos de prenda: agregar una letra, usarla en una prenda y borrarla', asyn
 	await page.goto(`${PANEL}/ajustes/tipos`);
 	await expect(page.getByRole('button', { name: /Borrar el tipo V/ })).toHaveCount(0);
 	await page.getByRole('button', { name: /Borrar el tipo G/ }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Borrar tipo' }).click();
 	await expect(page.getByRole('status')).toHaveText('Se borró "Gorra".');
 	await expect(page.getByLabel('Nombre de la G')).toHaveCount(0);
 });

@@ -2,6 +2,7 @@
      viene apagado por defecto: lo que la dueña probablemente no use, apagado. -->
 <script lang="ts">
 	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
+	import { CERRAR_SESION, preguntarAntes } from '#lib/confirmar.svelte.ts';
 	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -316,7 +317,7 @@
 			<Icono nombre="derecha" tamano={18} />
 		</a>
 		<form method="POST" action="{panel}?/salir">
-			<button class="fila">
+			<button class="fila" use:preguntarAntes={CERRAR_SESION}>
 				<span class="con-icono"><Icono nombre="salir" tamano={18} />Cerrar sesión</span>
 			</button>
 		</form>
