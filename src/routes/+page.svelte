@@ -138,6 +138,25 @@
 		</section>
 	{/if}
 
+	{#if data.tatuajes.length}
+		<!-- #229: el estudio también tatúa; una muestra de la galería -->
+		<section aria-labelledby="tatuajes">
+			<div class="sh">
+				<h2 id="tatuajes" class="t2">Tatuajes</h2>
+				<a class="lnk" href="/tatuajes">Ver todos</a>
+			</div>
+			<ul class="nuevas">
+				{#each data.tatuajes as t, i (t.url)}
+					<li>
+						<a class="tatuaje" href="/tatuajes" aria-label="Tatuaje {i + 1}: ver la galería">
+							<img src={img(t.urlMini)} alt="" width="480" height="600" loading="lazy" />
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	<PieTienda contacto={data.contacto} />
 </main>
 
@@ -281,6 +300,25 @@
 		scroll-snap-type: x mandatory;
 		scroll-padding: 0 16px;
 		scrollbar-width: none;
+	}
+	.tatuaje {
+		display: block;
+		overflow: hidden;
+		border-radius: 2px;
+		background: var(--soft);
+	}
+	.tatuaje img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		transition: transform var(--medio) var(--curva);
+	}
+	@media (hover: hover) {
+		.tatuaje:hover img {
+			transform: scale(1.03);
+		}
 	}
 	.nuevas::-webkit-scrollbar {
 		display: none;

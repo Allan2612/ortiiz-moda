@@ -2,6 +2,7 @@
 <script lang="ts">
 	const TRAZOS = {
 		atras: ['M15 5l-7 7 7 7'],
+		siguiente: ['M9 5l7 7-7 7'],
 		bolsa: ['M5.5 8h13l-1 12.5h-11z', 'M9 8V6.5a3 3 0 0 1 6 0V8'],
 		sol: [
 			'M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
