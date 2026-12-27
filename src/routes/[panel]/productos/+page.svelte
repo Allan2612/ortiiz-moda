@@ -57,7 +57,9 @@
 		mujer: 'Mujer',
 		hombre: 'Hombre',
 		apartadas: 'Apartadas',
-		ocultos: 'Ocultos'
+		visibles: 'Visibles',
+		ocultos: 'Ocultos',
+		agotadas: 'Agotadas'
 	} as const;
 
 	const aviso = $derived.by(() => {
@@ -169,7 +171,7 @@
 	</form>
 
 	<nav class="chips" aria-label="Filtrar" bind:this={chips}>
-		{#each Object.entries(NOMBRES) as [filtro, nombre] (filtro)}
+		{#each Object.entries(NOMBRES).filter(([f]) => f !== 'agotadas' || data.modo !== 'apagado') as [filtro, nombre] (filtro)}
 			<a
 				class="chip"
 				href={enlaceFiltro(filtro)}

@@ -124,6 +124,32 @@ describe('búsqueda', () => {
 	});
 });
 
+describe('filtros Visibles y Agotadas (#225)', () => {
+	const todas = listarProductos(base());
+	// Dos de prueba: una con todas las tallas en 0 y otra con una talla sin contar
+	const lista = [
+		{ ...todas[0], numero: 9001, tallas: { S: 0, M: 0 } },
+		{ ...todas[1], numero: 9002, tallas: { S: 0, M: null } },
+		...todas.slice(2)
+	];
+
+	it('visibles y ocultos se reparten todas', () => {
+		const c = contar(lista);
+		expect(c.visibles + c.ocultos).toBe(c.todos);
+		expect(filtrar(lista, '', 'visibles').every((p) => p.visible)).toBe(true);
+	});
+
+	it('agotada es con todas las tallas en 0, y solo con inventario', () => {
+		const agotadas = filtrar(lista, '', 'agotadas', 'agotados').map((p) => p.numero);
+		expect(agotadas).toContain(9001);
+		expect(agotadas).not.toContain(9002);
+		expect(filtrar(lista, '', 'agotadas', 'cantidades').map((p) => p.numero)).toContain(9001);
+		expect(filtrar(lista, '', 'agotadas')).toEqual([]);
+		expect(contar(lista).agotadas).toBe(0);
+		expect(contar(lista, 'agotados').agotadas).toBe(agotadas.length);
+	});
+});
+
 describe('lista del panel de a 24 (#112)', () => {
 	const db = base();
 
