@@ -39,6 +39,21 @@ test('compra: Inicio → catálogo → prenda → bolsa → link de WhatsApp', a
 	await expect(pedir).toHaveAttribute('target', '_blank');
 });
 
+test('Inicio sin tatuajes: Ver todo, Mujer y Hombre sin bajar, y nada de tatuajes (RT-01, #243)', async ({
+	page
+}) => {
+	for (const [width, height] of [
+		[375, 600],
+		[1280, 720]
+	]) {
+		await page.setViewportSize({ width, height });
+		await page.goto('/');
+		for (const name of [/^Ver todo ·/, /^Mujer \d/, /^Hombre \d/])
+			await expect(page.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+		await expect(page.locator('a[href="/tatuajes"]')).toHaveCount(0);
+	}
+});
+
 test('panel instalable: manifest sin sesión, y con otra dirección el 404 de siempre', async ({
 	request
 }) => {
