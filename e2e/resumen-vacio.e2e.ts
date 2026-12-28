@@ -45,6 +45,10 @@ test('un mes sin ventas lo dice en el gráfico y lleva al historial', async ({ p
 	await expect(page.getByText(/ vs /)).toHaveCount(0); // sin "▼ 100 % vs noviembre"
 	await expect(page.getByText('en 0 ventas')).toHaveCount(0);
 	await expect(page.getByText('sin ventas', { exact: true })).toBeVisible();
+	// El aviso va centrado: sin barras, el gráfico no deja libre la franja del botón + (solo las barras)
+	const aviso = (await dias.getByText(`Sin ventas en ${mes}`).boundingBox())!;
+	const ancho = page.viewportSize()!.width;
+	expect(Math.abs(aviso.x + aviso.width / 2 - ancho / 2)).toBeLessThan(2);
 
 	await dias.getByRole('link', { name: 'Ver el historial' }).click();
 	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas/historial$`));
