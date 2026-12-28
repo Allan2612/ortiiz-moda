@@ -139,18 +139,21 @@ test.describe('con JavaScript', () => {
 	});
 });
 
-test('Nueva venta dice cuántas hay y las muestra todas (#212)', async ({ page }) => {
+test('Nueva venta: la ventana de elegir dice cuántas hay y las muestra todas (#212, D-099)', async ({
+	page
+}) => {
 	await entrar(page);
 	await page.goto(`${PANEL}/ventas/nueva`);
-	const filas = page.getByRole('list', { name: 'Prendas que coinciden' }).getByRole('listitem');
-	await expect(filas).toHaveCount(0);
-	await page.getByLabel('Buscar la prenda por número, código o nombre').fill('vestidos');
-	await expect(page.getByText('Mostrando 8 de 27')).toBeVisible();
-	await page.getByRole('button', { name: 'Ver más prendas' }).click();
+	await page.getByRole('button', { name: /^Buscar la prenda/ }).click();
+	const ventana = page.getByRole('dialog', { name: 'Elegir la prenda' });
+	const filas = ventana.getByRole('option');
+	await expect(ventana.getByText(/^16\d prendas$/)).toBeVisible();
+	await expect(filas).toHaveCount(24);
+	await ventana.getByRole('combobox').fill('vestidos');
+	await expect(ventana.getByText('27 prendas con "vestidos"')).toBeVisible();
+	await expect(ventana.getByText('Mostrando 24 de 27')).toBeVisible();
+	await ventana.getByRole('button', { name: 'Ver más prendas' }).click();
 	await expect(filas).toHaveCount(27);
-	await page.getByRole('button', { name: 'Borrar la búsqueda' }).click();
-	await page.getByRole('button', { name: 'Ver todas las prendas' }).click();
-	await expect(page.getByText(/^Mostrando \d+ de 16\d$/)).toBeVisible();
 });
 
 test('Editar catálogo: buscar una prenda y moverla en todo el catálogo (#212)', async ({

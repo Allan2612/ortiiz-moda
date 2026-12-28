@@ -1,5 +1,5 @@
-<!-- A11 · Nueva venta (RV-01 a RV-03). Se escribe el número de la etiqueta (o el nombre), se toca la prenda,
-     la talla y "Agregar". El precio sale solo y se puede cambiar; las promos se ven como en la bolsa, con el
+<!-- A11 · Nueva venta (RV-01 a RV-03). Se busca la prenda en la ventana de elegir (número de la etiqueta o
+     nombre, D-099), se toca la talla y "Agregar". El precio sale solo y se puede cambiar; las promos se ven como en la bolsa, con el
      mismo cálculo (lib/ventas.ts). Necesita JavaScript: la venta se arma en la pantalla. -->
 <script lang="ts">
 	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
@@ -8,14 +8,10 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
-	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
+	import ElegirPrendas from '../../ElegirPrendas.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import VerMas from '#lib/components/VerMas.svelte';
 	import { precio as formato } from '#lib/precio.ts';
-	import { buscar } from '#lib/producto.ts';
 	import { vigente } from '#lib/promos.ts';
-	import { numeroDeReferencia } from '#lib/referencia.ts';
-	import { POR_PAGINA } from '#lib/tienda.ts';
 	import {
 		CANTIDAD_VENTA_MAX,
 		CLIENTA_MAX,
@@ -50,21 +46,9 @@
 	let fecha = $state(data.hoy);
 	let enviando = $state(false);
 	let error = $state('');
-	let buscador = $state<HTMLInputElement>();
-
-	// Primero la del número exacto; después las que coinciden, las más nuevas primero
-	const coinciden = $derived.by(() => {
-		if ((!q.trim() && !todas) || elegida) return [];
-		const n = numeroDeReferencia(q);
-		return [...buscar(data.prendas, q)].sort(
-			(a, b) => Number(b.numero === n) - Number(a.numero === n)
-		);
-	});
-	// Pocas, para que la venta quede cerca; las demás con "Ver más" (#212)
-	const PRIMERAS = 8;
-	let ver = $state(PRIMERAS);
-	let todas = $state(false); // sin escribir nada, para cuando no se sabe el nombre
-	const resultados = $derived(coinciden.slice(0, ver));
+	let buscador = $state<HTMLButtonElement>();
+	let buscando = $state(false);
+	let botonAgregar = $state<HTMLButtonElement>();
 
 	const conTallas = $derived(!!elegida && Object.keys(elegida.tallas).length > 0);
 	const precioElegido = $derived(leerColones(precio));
@@ -256,6 +240,7 @@
 				<button
 					type="button"
 					class="btn sec"
+					bind:this={botonAgregar}
 					disabled={!listo}
 					aria-describedby={falta ? 'falta-talla' : undefined}
 					onclick={agregar}
@@ -265,75 +250,50 @@
 				{#if falta}<p id="falta-talla" class="small muted">Elija la talla</p>{/if}
 			</div>
 		{:else}
-			<div class="busca">
+			<!-- Lo primero es buscar la prenda: abre la ventana para elegirla (D-099). Escribir con el botón
+			     enfocado la abre con esa tecla, así el número de la etiqueta se escribe de una vez -->
+			<!-- svelte-ignore a11y_autofocus -->
+			<button
+				type="button"
+				class="buscar"
+				bind:this={buscador}
+				autofocus
+				onclick={() => (buscando = true)}
+				onkeydown={(e) => {
+					if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || e.key === ' ') return;
+					e.preventDefault();
+					q = e.key;
+					buscando = true;
+				}}
+			>
 				<Icono nombre="buscar" tamano={18} />
-				<label for="q" class="solo-lectores">Buscar la prenda por número, código o nombre</label>
-				<!-- Lo primero que se hace en esta pantalla es escribir el número de la etiqueta -->
-				<!-- svelte-ignore a11y_autofocus -->
-				<input
-					id="q"
-					type="search"
-					bind:this={buscador}
-					bind:value={q}
-					autofocus
-					placeholder="Ej.: 130, MV-130 o vestido rojo"
-					autocomplete="off"
-					oninput={() => (ver = PRIMERAS)}
-					onkeydown={(e) => {
-						if (e.key === 'Enter') {
-							e.preventDefault();
-							if (q.trim() && resultados[0]) elegir(resultados[0]);
-						}
-					}}
-				/>
-				<BorrarBusqueda />
-			</div>
-			{#if !q.trim() && !todas}
-				<button type="button" class="lnk small ver-todas" onclick={() => (todas = true)}>
-					Ver todas las prendas
-				</button>
-			{:else}
-				{#if resultados.length}
-					<ul class="resultados" aria-label="Prendas que coinciden">
-						{#each resultados as p (p.id)}
-							<li>
-								<button type="button" class="resultado" onclick={() => elegir(p)}>
-									{#if foto(p)}
-										<img class="mini" src={foto(p)} alt="" loading="lazy" />
-									{:else}
-										<span class="mini sin-foto" aria-hidden="true">O</span>
-									{/if}
-									<span class="texto">
-										<span class="small">{p.nombre}</span>
-										<span class="small muted num">
-											{p.referencia} · {p.precio === null ? 'sin precio' : formato(p.precio)}
-										</span>
-									</span>
-								</button>
-							</li>
-						{/each}
-					</ul>
-					<VerMas
-						mostradas={resultados.length}
-						total={coinciden.length}
-						alVer={() => (ver += POR_PAGINA)}
-					/>
-				{:else}
-					<p class="small">
-						No hay prendas con "{q.trim()}".
-						<button
-							type="button"
-							class="lnk"
-							onclick={() => {
-								q = '';
-								buscador?.focus();
-							}}
-						>
-							Borrar la búsqueda
-						</button>
-					</p>
-				{/if}
-			{/if}
+				<span>Buscar la prenda: número, MV-130 o nombre</span>
+			</button>
+		{/if}
+		{#if buscando}
+			<ElegirPrendas
+				prendas={data.prendas}
+				titulo="Elegir la prenda"
+				bind:q
+				detalle={(p) => (data.modo === 'cantidades' && quedan(p) ? `quedan ${quedan(p)}` : '')}
+				onelegir={async (p) => {
+					elegir(p);
+					buscando = false;
+					q = '';
+					// Que el teclado siga donde va lo que falta: la talla, o Agregar si ya está
+					await tick();
+					(
+						(!talla && document.querySelector<HTMLInputElement>('.tallas input:not(:disabled)')) ||
+						botonAgregar
+					)?.focus();
+				}}
+				oncerrar={async () => {
+					buscando = false;
+					q = '';
+					await tick();
+					buscador?.focus();
+				}}
+			/>
 		{/if}
 	</section>
 
@@ -499,48 +459,26 @@
 		display: grid;
 		gap: 8px;
 	}
-	.busca {
+	/* Parece un buscador y abre la ventana de elegir (D-099) */
+	.buscar {
 		display: flex;
 		align-items: center;
 		gap: 10px;
+		width: 100%;
+		height: 48px;
 		padding: 0 14px;
 		border: 1px solid var(--muted);
 		border-radius: 2px;
 		background: var(--surface);
 		color: var(--muted);
-	}
-	.busca:focus-within {
-		outline: 2px solid var(--focus);
-		outline-offset: 2px;
-	}
-	.busca input {
-		flex: 1;
-		min-width: 0;
-		height: 46px;
-		border: 0;
-		outline: 0;
-		background: transparent;
-		color: var(--ink);
-		font-size: 16px;
-	}
-	.resultados {
-		list-style: none;
-		border-top: 1px solid var(--line);
-	}
-	.resultado {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		width: 100%;
-		min-height: 60px;
-		padding: 6px 0;
-		border: 0;
-		border-bottom: 1px solid var(--line);
-		background: none;
-		color: inherit;
-		text-align: left;
 		font: inherit;
+		font-size: 16px;
+		text-align: left;
 		cursor: pointer;
+	}
+	.buscar:hover {
+		border-color: var(--ink);
+		color: var(--ink);
 	}
 	.mini {
 		flex: none;

@@ -13,13 +13,10 @@
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import BarraInferior from '#lib/components/BarraInferior.svelte';
-	import BorrarBusqueda from '../../BorrarBusqueda.svelte';
+	import ElegirPrendas from '../../ElegirPrendas.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import TarjetaProducto from '#lib/components/TarjetaProducto.svelte';
-	import VerMas from '#lib/components/VerMas.svelte';
 	import { precio as formato } from '#lib/precio.ts';
-	import { buscar } from '#lib/producto.ts';
-	import { POR_PAGINA } from '#lib/tienda.ts';
 	import {
 		calcular,
 		numerosDe,
@@ -47,7 +44,6 @@
 	// svelte-ignore state_referenced_locally
 	const inicial = form?.valores ?? data.valores;
 	let v = $state({ ...inicial, prendas: [...inicial.prendas], catalogos: [...inicial.catalogos] });
-	let q = $state('');
 	let conJs = $state(false);
 	let enviando = $state(false);
 	$effect(() => {
@@ -60,20 +56,11 @@
 		(a, b) => Number(inicial.prendas.includes(b.id)) - Number(inicial.prendas.includes(a.id))
 	);
 
-	// De a 24, como las demás listas (#112). Todas siguen en el formulario: las que no tocan se esconden.
-	let mostrar = $state('todas');
-	let ver = $state(POR_PAGINA);
-	const encontradas = $derived(
-		buscar(
-			prendas.filter(
-				(p) =>
-					mostrar === 'todas' ||
-					(mostrar === 'elegidas' ? v.prendas.includes(p.id) : p.lado === mostrar)
-			),
-			q
-		)
-	);
-	const aLaVista = $derived(new Set(encontradas.slice(0, ver).map((p) => p.id)));
+	// Las elegidas en el orden de la lista, para verlas bajo "A qué aplica" (D-099)
+	let eligiendo = $state(false);
+	const ELEGIDAS_A_LA_VISTA = 6;
+	let todasALaVista = $state(false);
+	const elegidasLista = $derived(prendas.filter((p) => v.prendas.includes(p.id)));
 
 	const PASOS: { boton: string; campos: (keyof ErroresPromo)[] }[] = [
 		{ boton: 'tipo', campos: [] },
@@ -132,12 +119,6 @@
 		{ valor: 'prendas', nombre: 'Prendas' },
 		{ valor: 'catalogos', nombre: 'Catálogos' },
 		{ valor: 'todo', nombre: 'Todo' }
-	] as const;
-	const MOSTRAR = [
-		{ valor: 'todas', nombre: 'Todas' },
-		{ valor: 'mujer', nombre: 'Mujer' },
-		{ valor: 'hombre', nombre: 'Hombre' },
-		{ valor: 'elegidas', nombre: 'Elegidas' }
 	] as const;
 	const LADOS = [
 		{ lado: 'mujer', nombre: 'Mujer' },
@@ -319,52 +300,24 @@
 
 				<div class="si-prendas">
 					{#if conJs}
-						<div class="busca">
-							<Icono nombre="buscar" tamano={18} />
-							<label for="q" class="solo-lectores">Buscar prendas por nombre o referencia</label>
-							<input
-								id="q"
-								type="search"
-								bind:value={q}
-								placeholder="Ej.: vestido rojo o MV-130"
-								autocomplete="off"
-								oninput={() => (ver = POR_PAGINA)}
-								onkeydown={(ev) => ev.key === 'Enter' && ev.preventDefault()}
-							/>
-							<BorrarBusqueda />
-						</div>
-						<div class="chips mostrar" role="radiogroup" aria-label="Cuáles prendas se ven">
-							{#each MOSTRAR as m (m.valor)}
-								<label class="chip">
-									<input
-										type="radio"
-										name="mostrar"
-										value={m.valor}
-										bind:group={mostrar}
-										onchange={() => (ver = POR_PAGINA)}
-									/>{m.nombre}{#if m.valor === 'elegidas'}
-										<span class="num">· {v.prendas.length}</span>{/if}
-								</label>
-							{/each}
-						</div>
-					{/if}
-					<fieldset aria-describedby={ayuda('prendas')}>
-						<legend
-							class="small muted elegidas"
-							class:solo-lectores={conJs && v.prendas.length > 0}
-						>
+						<!-- Con JavaScript se eligen en la ventana (D-099); aquí, solo las elegidas -->
+						<!-- En el orden de la lista: quitar y volver a poner una no cuenta como cambio sin guardar -->
+						{#each elegidasLista as p (p.id)}<input
+								type="hidden"
+								name="prenda"
+								value={p.id}
+							/>{/each}
+						<p class="small muted elegidas" id="prendas-cuantas">
 							{v.prendas.length === 0
-								? 'Elija una o varias'
+								? 'Todavía no ha elegido ninguna.'
 								: v.prendas.length === 1
 									? '1 elegida'
 									: `${v.prendas.length} elegidas`}
-						</legend>
-						<ul class="prendas">
-							{#each prendas as p (p.id)}
-								<!-- Las que no coinciden se esconden, no se quitan: así no se pierde lo ya marcado -->
-								<li hidden={conJs && !aLaVista.has(p.id)}>
-									<label class="prenda">
-										<input type="checkbox" name="prenda" value={p.id} bind:group={v.prendas} />
+						</p>
+						{#if elegidasLista.length}
+							<ul class="prendas" aria-labelledby="prendas-cuantas">
+								{#each todasALaVista ? elegidasLista : elegidasLista.slice(0, ELEGIDAS_A_LA_VISTA) as p (p.id)}
+									<li class="prenda">
 										{#if p.mini && PUBLIC_IMG_URL}
 											<img class="mini" src="{PUBLIC_IMG_URL}/{p.mini}" alt="" loading="lazy" />
 										{:else}
@@ -376,24 +329,70 @@
 												{p.referencia} · {p.precio === null ? 'sin precio' : formato(p.precio)}
 											</span>
 										</span>
-									</label>
-								</li>
-							{/each}
-						</ul>
-						{#if conJs && !encontradas.length}
-							<p class="small">
-								{q.trim()
-									? `No hay prendas con "${q.trim()}".`
-									: 'Todavía no ha elegido ninguna prenda.'}
-							</p>
+										<button
+											type="button"
+											class="quitar"
+											aria-label="Quitar {p.referencia} de la promo"
+											onclick={() => (v.prendas = v.prendas.filter((x) => x !== p.id))}
+										>
+											<Icono nombre="cerrar" tamano={18} />
+										</button>
+									</li>
+								{/each}
+							</ul>
+							{#if elegidasLista.length > ELEGIDAS_A_LA_VISTA}
+								<button
+									type="button"
+									class="lnk small"
+									onclick={() => (todasALaVista = !todasALaVista)}
+								>
+									{todasALaVista ? 'Ver menos' : `Ver las ${elegidasLista.length} elegidas`}
+								</button>
+							{/if}
 						{/if}
-					</fieldset>
-					{#if conJs}
-						<VerMas
-							mostradas={aLaVista.size}
-							total={encontradas.length}
-							alVer={() => (ver += POR_PAGINA)}
-						/>
+						<button
+							type="button"
+							class="btn sec elegir"
+							aria-describedby={ayuda('prendas')}
+							onclick={() => (eligiendo = true)}
+						>
+							<Icono nombre="mas" tamano={16} />{v.prendas.length
+								? 'Agregar o quitar prendas'
+								: 'Elegir prendas'}
+						</button>
+						{#if eligiendo}
+							<ElegirPrendas
+								{prendas}
+								titulo="Prendas de la promo"
+								varias
+								bind:elegidas={v.prendas}
+								oncerrar={() => (eligiendo = false)}
+							/>
+						{/if}
+					{:else}
+						<fieldset aria-describedby={ayuda('prendas')}>
+							<legend class="small muted elegidas">Elija una o varias</legend>
+							<ul class="prendas">
+								{#each prendas as p (p.id)}
+									<li>
+										<label class="prenda">
+											<input type="checkbox" name="prenda" value={p.id} bind:group={v.prendas} />
+											{#if p.mini && PUBLIC_IMG_URL}
+												<img class="mini" src="{PUBLIC_IMG_URL}/{p.mini}" alt="" loading="lazy" />
+											{:else}
+												<span class="mini sin-foto" aria-hidden="true">O</span>
+											{/if}
+											<span class="texto">
+												<span class="nombre">{p.nombre}</span>
+												<span class="meta num">
+													{p.referencia} · {p.precio === null ? 'sin precio' : formato(p.precio)}
+												</span>
+											</span>
+										</label>
+									</li>
+								{/each}
+							</ul>
+						</fieldset>
 					{/if}
 					{#if e.prendas}<p id="prendas-error" class="error" tabindex="-1">{e.prendas}</p>{/if}
 				</div>
@@ -976,30 +975,7 @@
 		pointer-events: none;
 	}
 
-	/* Prendas: buscador y lista con casillas (como Agregar a un catálogo) */
-	.busca {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 0 14px;
-		border: 1px solid var(--muted);
-		border-radius: 2px;
-		color: var(--muted);
-	}
-	.busca:focus-within {
-		outline: 2px solid var(--focus);
-		outline-offset: 2px;
-	}
-	.busca input {
-		flex: 1;
-		min-width: 0;
-		height: 46px;
-		border: 0;
-		outline: 0;
-		background: none;
-		color: var(--ink);
-		font: inherit;
-	}
+	/* Prendas: las elegidas y el botón que abre la ventana (D-099); sin JavaScript, la lista con casillas */
 	.elegidas {
 		margin-bottom: 4px;
 	}
@@ -1016,6 +992,27 @@
 		padding: 6px 12px;
 		border-bottom: 1px solid var(--line);
 		cursor: pointer;
+	}
+	label.prenda:hover {
+		background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+	}
+	.quitar {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 44px;
+		height: 44px;
+		margin-right: -10px;
+		border: 0;
+		background: none;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.quitar:hover {
+		color: var(--estado-agotado);
+	}
+	.elegir {
+		margin-top: 8px;
 	}
 	.prenda:has(:checked) {
 		background: var(--soft);
@@ -1043,6 +1040,7 @@
 			serif;
 	}
 	.texto {
+		flex: 1;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		min-width: 0;
@@ -1081,13 +1079,6 @@
 		background: var(--surface);
 		font-size: 14px;
 		cursor: pointer;
-	}
-	.mostrar {
-		gap: 6px;
-		margin: 0;
-	}
-	.mostrar .chip {
-		padding: 0 12px;
 	}
 	.chip :global(svg) {
 		display: none;

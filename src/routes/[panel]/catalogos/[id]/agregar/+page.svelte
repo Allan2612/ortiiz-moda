@@ -213,6 +213,10 @@
 		border-bottom: 1px solid var(--line);
 		cursor: pointer;
 	}
+	/* Sobre cuál está el mouse (D-099) */
+	.fila:hover {
+		background: color-mix(in srgb, var(--ink) 8%, var(--surface));
+	}
 	.fila:has(:checked) {
 		background: var(--soft);
 	}

@@ -67,20 +67,28 @@ test('una promo nueva va por pasos: a qué aplica antes de cuánto (#210, #223)'
 	await siguiente.click();
 	await expect(page.getByText('Elija al menos una prenda')).toBeVisible();
 
-	// De a 24, y lo elegido no se pierde al buscar ni al filtrar
-	const filas = prendas.getByRole('checkbox');
+	// Se eligen en la ventana (D-099): de a 24, y lo elegido no se pierde al buscar ni al filtrar
+	await prendas.getByRole('button', { name: 'Elegir prendas' }).click();
+	const ventana = page.getByRole('dialog', { name: 'Prendas de la promo' });
+	const filas = ventana.getByRole('option');
 	await expect(filas).toHaveCount(24);
-	await prendas.getByRole('button', { name: 'Ver más prendas' }).click();
+	await ventana.getByRole('button', { name: 'Ver más prendas' }).click();
 	await expect(filas).toHaveCount(48);
-	await filas.nth(30).check();
-	await prendas.getByRole('radiogroup').getByText('Hombre').click();
-	await expect(prendas.getByText('Mostrando 24 de 34')).toBeVisible();
-	await filas.first().check();
-	await prendas.getByRole('searchbox').fill('zzz');
-	await expect(prendas.getByText('No hay prendas con "zzz".')).toBeVisible();
-	await prendas.getByRole('button', { name: 'Borrar la búsqueda' }).click();
-	await prendas.getByText(/^Elegidas/).click();
+	await filas.nth(30).click();
+	await ventana.getByText('Hombre', { exact: true }).click();
+	await expect(ventana.getByText('Mostrando 24 de 34')).toBeVisible();
+	await filas.first().click();
+	await ventana.getByRole('combobox').fill('zzz');
+	await expect(ventana.getByText('No hay prendas con "zzz".')).toBeVisible();
+	await ventana.getByRole('button', { name: 'Borrar la búsqueda' }).click();
+	await ventana.getByText(/^Elegidas/).click();
 	await expect(filas).toHaveCount(2);
+	await ventana.getByRole('button', { name: 'Listo · 2 elegidas' }).click();
+	await expect(ventana).toHaveCount(0);
+	// Y quedan a la vista bajo "A qué aplica"
+	await expect(prendas.getByRole('list', { name: '2 elegidas' }).getByRole('listitem')).toHaveCount(
+		2
+	);
 
 	// De cuánto: ya dice cuántas prendas y sus precios; es el último paso
 	await siguiente.click();
@@ -124,7 +132,10 @@ test('rebaja: cada precio con el nuevo, y avisa si no baja (#223)', async ({ pag
 	await siguiente.click();
 	const prendas = page.getByRole('region', { name: '¿A qué aplica?' });
 	await prendas.getByText('Prendas', { exact: true }).click();
-	await prendas.getByRole('checkbox').first().check();
+	await prendas.getByRole('button', { name: 'Elegir prendas' }).click();
+	const ventana = page.getByRole('dialog', { name: 'Prendas de la promo' });
+	await ventana.getByRole('option').first().click();
+	await ventana.getByRole('button', { name: 'Listo · 1 elegida' }).click();
 	await siguiente.click();
 
 	const cuanto = page.getByRole('region', { name: '¿De cuánto?' });

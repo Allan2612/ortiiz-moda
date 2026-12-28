@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import Confirmar from '#lib/components/Confirmar.svelte';
 	import NavPanel from '#lib/components/NavPanel.svelte';
@@ -8,6 +9,10 @@
 	import { tamano } from '#lib/tamano.ts';
 
 	let { data, children } = $props();
+
+	// Una pregunta abierta no sigue en otra página (Atrás con ella abierta): se cancela. "Salir sin guardar"
+	// se abre sobre una navegación cancelada, que no llega aquí.
+	afterNavigate(() => pregunta.actual?.responder(false));
 
 	// Que el teclado no tape el campo (#222): al escribir, si el campo queda debajo del teclado o de la barra
 	// fija de abajo, se lleva al centro de lo que se ve. El navegador solo lo deja justo en el borde.

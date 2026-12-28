@@ -9,7 +9,9 @@ export type Pregunta = {
 	cancelar?: string;
 };
 
-let actual = $state<(Pregunta & { responder: (si: boolean) => void }) | null>(null);
+// raw: con $state el objeto guardado sería un proxy y `actual === esta` nunca daría true en el navegador,
+// así que la pregunta respondida no se quitaba
+let actual = $state.raw<(Pregunta & { responder: (si: boolean) => void }) | null>(null);
 
 /** La pregunta abierta, para el layout */
 export const pregunta = {
