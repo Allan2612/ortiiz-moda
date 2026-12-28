@@ -144,7 +144,7 @@ test('Nueva venta: la ventana de elegir dice cuántas hay y las muestra todas (#
 }) => {
 	await entrar(page);
 	await page.goto(`${PANEL}/ventas/nueva`);
-	await page.getByRole('button', { name: /^Buscar la prenda/ }).click();
+	await page.getByRole('button', { name: /^Agregar una prenda/ }).click();
 	const ventana = page.getByRole('dialog', { name: 'Elegir la prenda' });
 	const filas = ventana.getByRole('option');
 	await expect(ventana.getByText(/^16\d prendas$/)).toBeVisible();

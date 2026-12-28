@@ -15,7 +15,7 @@ const fondo = (l: Locator) => l.evaluate((el) => getComputedStyle(el).background
 
 async function abrirEnVenta(page: Page) {
 	await page.goto(`${PANEL}/ventas/nueva`);
-	await page.getByRole('button', { name: /^Buscar la prenda/ }).click();
+	await page.getByRole('button', { name: /^Agregar una prenda/ }).click();
 	const ventana = page.getByRole('dialog', { name: 'Elegir la prenda' });
 	await expect(ventana).toBeVisible();
 	return ventana;
@@ -83,10 +83,10 @@ test('Nueva venta: el número de la etiqueta va primero y Escape cierra sin eleg
 	await expect(ventana).toHaveCount(0);
 	// Sigue sin prenda elegida y el foco vuelve al botón de buscar
 	await expect(page.getByRole('button', { name: 'Agregar a la venta' })).toHaveCount(0);
-	await expect(page.getByRole('button', { name: /^Buscar la prenda/ })).toBeFocused();
+	await expect(page.getByRole('button', { name: /^Agregar una prenda/ })).toBeFocused();
 
 	// La × de arriba también cierra
-	await page.getByRole('button', { name: /^Buscar la prenda/ }).click();
+	await page.getByRole('button', { name: /^Agregar una prenda/ }).click();
 	await ventana.getByRole('button', { name: 'Cerrar' }).click();
 	await expect(ventana).toHaveCount(0);
 });

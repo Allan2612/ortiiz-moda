@@ -147,7 +147,7 @@
 
 	<noscript><p class="error general">Para anotar ventas hay que activar JavaScript.</p></noscript>
 
-	<section class="grupo" aria-label="Buscar la prenda">
+	<section class="grupo" aria-label="La prenda">
 		{#if elegida}
 			{@const p = elegida}
 			<div class="elegida">
@@ -250,12 +250,13 @@
 				{#if falta}<p id="falta-talla" class="small muted">Elija la talla</p>{/if}
 			</div>
 		{:else}
-			<!-- Lo primero es buscar la prenda: abre la ventana para elegirla (D-099). Escribir con el botón
-			     enfocado la abre con esa tecla, así el número de la etiqueta se escribe de una vez -->
+			<!-- Lo primero es la prenda: un botón grande y lleno, lo único que hay que tocar al empezar. Abre la
+			     ventana para elegirla (D-099); escribir con el botón enfocado la abre con esa tecla, así el
+			     número de la etiqueta se escribe de una vez -->
 			<!-- svelte-ignore a11y_autofocus -->
 			<button
 				type="button"
-				class="buscar"
+				class="btn agregar-prenda"
 				bind:this={buscador}
 				autofocus
 				onclick={() => (buscando = true)}
@@ -266,8 +267,11 @@
 					buscando = true;
 				}}
 			>
-				<Icono nombre="buscar" tamano={18} />
-				<span>Buscar la prenda: número, MV-130 o nombre</span>
+				<span class="mas" aria-hidden="true"><Icono nombre="mas" tamano={22} /></span>
+				<span class="tx">
+					<span>{lineas.length ? 'Agregar otra prenda' : 'Agregar una prenda'}</span>
+					<span class="pista">Busque por número, MV-130 o nombre</span>
+				</span>
 			</button>
 		{/if}
 		{#if buscando}
@@ -317,7 +321,7 @@
 		<section class="grupo ultimo" aria-labelledby="venta-titulo">
 			<h2 id="venta-titulo" class="eyebrow muted">En esta venta</h2>
 			{#if lineas.length === 0}
-				<p class="small muted">Todavía no hay prendas. Busque la primera por número o nombre.</p>
+				<p class="small muted">Todavía no hay prendas. Toque «Agregar una prenda».</p>
 			{:else}
 				<ul class="lineas">
 					{#each lineas as l, i (`${l.prenda.id}-${l.talla}-${l.precio}`)}
@@ -459,26 +463,33 @@
 		display: grid;
 		gap: 8px;
 	}
-	/* Parece un buscador y abre la ventana de elegir (D-099) */
-	.buscar {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		width: 100%;
-		height: 48px;
-		padding: 0 14px;
-		border: 1px solid var(--muted);
-		border-radius: 2px;
-		background: var(--surface);
-		color: var(--muted);
-		font: inherit;
-		font-size: 16px;
+	/* "Agregar una prenda": el botón principal de la pantalla hasta que hay una prenda elegida */
+	.agregar-prenda {
+		justify-content: flex-start;
+		gap: 14px;
+		min-height: 76px;
+		padding: 12px 16px;
 		text-align: left;
-		cursor: pointer;
 	}
-	.buscar:hover {
-		border-color: var(--ink);
-		color: var(--ink);
+	.mas {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 44px;
+		height: 44px;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--on-accent) 12%, transparent);
+	}
+	.agregar-prenda .tx {
+		display: grid;
+		gap: 2px;
+		font-size: 16px;
+	}
+	.pista {
+		font-size: 13px;
+		font-weight: 400;
+		line-height: 18px;
+		opacity: 0.75;
 	}
 	.mini {
 		flex: none;

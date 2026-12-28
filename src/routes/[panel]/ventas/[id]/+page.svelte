@@ -35,46 +35,47 @@
 
 	<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
 
-	{#if v.anulada}
-		<p class="anulada-aviso small"><span class="tag">Anulada</span> No suma en las ventas.</p>
-	{/if}
+	<!-- Como un recibo (D-086): un recuadro con lo vendido, el total y cómo se pagó -->
+	<div class="recibo">
+		{#if v.anulada}
+			<p class="anulada small"><span class="tag">Anulada</span> No suma en las ventas.</p>
+		{/if}
 
-	<section class="grupo" aria-labelledby="prendas-titulo">
-		<h2 id="prendas-titulo" class="eyebrow muted">
-			{unidades}
-			{unidades === 1 ? 'prenda' : 'prendas'}
-		</h2>
-		<ul class="lineas">
-			{#each v.filas as f (f.id)}
-				{@const lista = f.precioLista === null ? null : f.precioLista * f.cantidad}
-				<li class="linea">
-					<span class="small">
-						<span class="fuerte">{f.referencia}</span>
-						{f.nombre}{f.talla ? ` · ${f.talla}` : ''}{f.cantidad > 1 ? ` × ${f.cantidad}` : ''}
-						{#if f.promo}<span class="promo-nombre">Promo: {f.promo}</span>{/if}
-					</span>
-					<span class="small num precio">
-						{#if lista !== null && lista !== f.pagado}
-							<s class="muted">{precio(lista)}</s>
-						{/if}
-						{precio(f.pagado)}
-					</span>
+		<section aria-labelledby="prendas-titulo">
+			<h2 id="prendas-titulo" class="eyebrow muted">
+				{unidades}
+				{unidades === 1 ? 'prenda' : 'prendas'}
+			</h2>
+			<ul class="lineas">
+				{#each v.filas as f (f.id)}
+					{@const lista = f.precioLista === null ? null : f.precioLista * f.cantidad}
+					<li class="linea">
+						<span class="small">
+							<span class="fuerte">{f.referencia}</span>
+							{f.nombre}{f.talla ? ` · ${f.talla}` : ''}{f.cantidad > 1 ? ` × ${f.cantidad}` : ''}
+							{#if f.promo}<span class="promo-nombre">Promo: {f.promo}</span>{/if}
+						</span>
+						<span class="small num precio">
+							{#if lista !== null && lista !== f.pagado}
+								<s class="muted">{precio(lista)}</s>
+							{/if}
+							{precio(f.pagado)}
+						</span>
+					</li>
+				{/each}
+				{#if v.descuento}
+					<li class="linea">
+						<span class="small">Descuento</span>
+						<span class="small num">−{precio(v.descuento)}</span>
+					</li>
+				{/if}
+				<li class="linea total">
+					<span class="fuerte">Total</span>
+					<span class="fuerte num" class:tachado={v.anulada}>{precio(v.total)}</span>
 				</li>
-			{/each}
-			{#if v.descuento}
-				<li class="linea">
-					<span class="small">Descuento</span>
-					<span class="small num">−{precio(v.descuento)}</span>
-				</li>
-			{/if}
-			<li class="linea total">
-				<span class="fuerte">Total</span>
-				<span class="fuerte num" class:tachado={v.anulada}>{precio(v.total)}</span>
-			</li>
-		</ul>
-	</section>
+			</ul>
+		</section>
 
-	<section class="grupo">
 		<dl class="datos small">
 			<dt class="muted">Pago</dt>
 			<dd>{NOMBRE_PAGO[v.pago]}</dd>
@@ -83,7 +84,7 @@
 				<dd>{v.clienta}</dd>
 			{/if}
 		</dl>
-	</section>
+	</div>
 
 	{#if !v.anulada}
 		<div class="acciones">
@@ -125,11 +126,23 @@
 		width: 44px;
 		height: 44px;
 	}
-	.anulada-aviso {
+	.recibo {
+		display: grid;
+		gap: 16px;
+		margin: 16px;
+		padding: 16px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+	}
+	.anulada {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		margin: 0 16px;
+		padding-bottom: 14px;
+		border-bottom: 1px solid var(--line);
+	}
+	.anulada .tag {
+		margin: 0;
 	}
 	.lineas {
 		list-style: none;
@@ -143,7 +156,11 @@
 		border-bottom: 1px solid var(--line);
 	}
 	.linea.total {
+		padding-bottom: 0;
 		border-bottom: 0;
+	}
+	.total .num {
+		font-size: 18px;
 	}
 	.promo-nombre {
 		display: block;
@@ -158,12 +175,14 @@
 		text-decoration: line-through;
 	}
 	.datos {
+		padding-top: 14px;
+		border-top: 1px solid var(--line);
 		display: grid;
 		grid-template-columns: auto 1fr;
 		gap: 8px 16px;
 	}
 	.acciones {
-		padding: 8px 16px 32px;
+		padding: 0 16px 32px;
 		display: grid;
 	}
 </style>
