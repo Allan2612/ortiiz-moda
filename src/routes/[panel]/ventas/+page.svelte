@@ -650,8 +650,9 @@
 		main > .fab span {
 			display: none;
 		}
-		section.dias {
-			padding-right: calc(16px + 52px + 8px);
+		/* Solo las barras y su eje: sin ventas, el aviso va centrado a todo el ancho */
+		section.dias :is(.barras, .barras + .eje) {
+			margin-right: calc(52px + 8px);
 		}
 	}
 

@@ -59,10 +59,10 @@ Al cambiarla, el panel se cierra en los otros aparatos donde estuviera abierto. 
 
 ### Anotar una venta
 
-![Pantalla Nueva venta: el buscador, dos prendas en la venta (una con el precio cambiado a mano), el descuento, la clienta, el pago, la fecha y el botón Guardar venta con el total.](guia-admin/ventas-nueva.png)
+![Pantalla Nueva venta: el botón Agregar otra prenda, dos prendas en la venta (una con el precio cambiado a mano), el descuento, la clienta, el pago, la fecha y el botón Guardar venta con el total.](guia-admin/ventas-nueva.png)
 
 1. En **Ventas**, toque el botón redondo **+** (abajo a la derecha; en la computadora dice **+ Venta**, arriba).
-2. Toque **Buscar la prenda** (o empiece a escribir) y se abre la ventana para elegirla. Escriba el número de la etiqueta (por ejemplo 21), la referencia (**MV-021**) o lo que recuerde de la prenda (**vestido rojo**); también puede filtrar por **Mujer** u **Hombre**. Con el número, toque **Enter** y la prenda queda elegida; si no, tóquela en la lista. En la computadora, la fila bajo el mouse se marca con un fondo, y las flechas ↑ ↓ mueven esa marca. La × o Escape cierra sin elegir.
+2. Toque el botón grande **Agregar una prenda** (o empiece a escribir) y se abre la ventana para elegirla. Escriba el número de la etiqueta (por ejemplo 21), la referencia (**MV-021**) o lo que recuerde de la prenda (**vestido rojo**); también puede filtrar por **Mujer** u **Hombre**. Con el número, toque **Enter** y la prenda queda elegida; si no, tóquela en la lista. En la computadora, la fila bajo el mouse se marca con un fondo, y las flechas ↑ ↓ mueven esa marca. La × o Escape cierra sin elegir.
 3. Elija la **Talla** y la **Cantidad** con **−** y **+**. Mientras falte la talla, **Agregar a la venta** no se puede tocar y al lado dice **Elija la talla**.
 4. El **Precio** sale solo, con la promo vigente. Si cobró otro precio, cámbielo.
 5. Toque **Agregar a la venta**. Para otra prenda en la misma venta, repita desde el paso 2.

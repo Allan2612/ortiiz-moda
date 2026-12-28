@@ -41,7 +41,7 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 
 	// El número de la etiqueta y Enter eligen la prenda (en la ventana de elegir, D-099: escribir la abre
 	// con esa tecla); luego talla, cantidad y agregar
-	const buscar = page.getByRole('button', { name: /^Buscar la prenda/ });
+	const buscar = page.getByRole('button', { name: /^Agregar una prenda/ });
 	await expect(buscar).toBeFocused();
 	await page.keyboard.type('2');
 	const ventana = page.getByRole('dialog', { name: 'Elegir la prenda' });
@@ -57,6 +57,8 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 	await expect(page.getByText('Elija la talla')).toBeHidden();
 	await page.getByRole('button', { name: 'Una más' }).click();
 	await agregar.click();
+	// Con una prenda en la venta, el botón grande dice "otra" y el teclado vuelve a él
+	await expect(page.getByRole('button', { name: /^Agregar otra prenda/ })).toBeFocused();
 
 	const venta = page.getByRole('region', { name: 'En esta venta' });
 	await expect(venta).toContainText('Blusa a rayas · M × 2');
