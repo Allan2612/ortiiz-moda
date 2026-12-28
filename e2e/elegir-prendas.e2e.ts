@@ -60,6 +60,19 @@ test('Nueva venta: el mouse y las flechas resaltan la misma fila y Enter la elig
 	await expect(page.getByText(referencia, { exact: true })).toBeVisible();
 });
 
+test('Nueva venta: después de elegir, el teclado sigue en la talla o en Agregar', async ({
+	page
+}) => {
+	const ventana = await abrirEnVenta(page);
+	// MB-002 tiene dos tallas (M y L): el foco va a la primera
+	await ventana.getByRole('combobox').fill('2');
+	await page.keyboard.press('Enter');
+	await expect(ventana).toHaveCount(0);
+	await expect(page.getByRole('radio', { name: 'M', exact: true })).toBeFocused();
+	await page.keyboard.press('ArrowRight');
+	await expect(page.getByRole('radio', { name: 'L', exact: true })).toBeChecked();
+});
+
 test('Nueva venta: el número de la etiqueta va primero y Escape cierra sin elegir', async ({
 	page
 }) => {
@@ -133,11 +146,40 @@ test('Promos: se marcan varias, quedan a la vista y se quitan con la ×', async 
 		2
 	);
 
-	// Al volver a abrir, "Elegidas" dice las mismas
+	const enviadas = () =>
+		page
+			.locator('input[type=hidden][name=prenda]')
+			.evaluateAll((l) => l.map((i) => (i as HTMLInputElement).value));
+	const antes = await enviadas();
+	expect(antes).toHaveLength(2);
+
+	// Al volver a abrir, "Elegidas" dice las mismas; desmarcar una no la saca de la lista bajo el dedo
 	await prendas.getByRole('button', { name: 'Agregar o quitar prendas' }).click();
 	await ventana.getByText(/^Elegidas/).click();
 	await expect(filas).toHaveCount(2);
+	await filas.nth(0).click();
+	await expect(filas).toHaveCount(2);
+	await expect(filas.nth(0)).toHaveAttribute('aria-selected', 'false');
+	await expect(ventana.getByText('Elegidas · 1')).toBeVisible();
+	await filas.nth(0).click();
 	await ventana.getByRole('button', { name: 'Listo · 2 elegidas' }).click();
+	// Lo que se envía no cambia de orden por quitar y volver a poner (no cuenta como cambio sin guardar)
+	expect(await enviadas()).toEqual(antes);
+});
+
+test('Promos: Enter sin resultados no envía el formulario', async ({ page }) => {
+	await page.goto(`${PANEL}/promos/nueva`);
+	await page.getByRole('radio', { name: /^Rebaja/ }).check();
+	await page.getByRole('button', { name: /^Siguiente/ }).click();
+	const prendas = page.getByRole('region', { name: '¿A qué aplica?' });
+	await prendas.getByText('Prendas', { exact: true }).click();
+	await prendas.getByRole('button', { name: 'Elegir prendas' }).click();
+	const ventana = page.getByRole('dialog', { name: 'Prendas de la promo' });
+	await ventana.getByRole('combobox').fill('zzz');
+	await page.keyboard.press('Enter');
+	await page.waitForTimeout(300);
+	await expect(ventana).toBeVisible();
+	await expect(page.getByText('Elija al menos una prenda')).toHaveCount(0);
 });
 
 test.describe('sin JavaScript', () => {
