@@ -191,6 +191,7 @@ src/
       catalogos/[id]/agregar/   elegir prendas del mismo lado para sumarlas al final
       ventas/                   resumen (A10), el inicio del panel: semana, mes o año (lib/server/resumen.ts)
       ventas/historial/         historial por día con total y búsqueda (lib/server/ventas.ts)
+      ElegirPrendas.svelte      la ventana para elegir prendas (D-099): una en Nueva venta, varias en Promos
       ventas/nueva/             anotar una venta (A11): se arma en el navegador con lib/ventas.ts
       ventas/[id]/              una venta con sus filas y promos; anular con confirmación (?anular)
       promos/                   activas, programadas y apagadas o terminadas, con interruptor y lo vendido con cada una (lib/server/promos.ts)
