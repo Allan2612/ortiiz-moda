@@ -4,6 +4,20 @@
      La fila bajo el mouse o elegida con las flechas se resalta (la misma); Enter la elige. Escribir el número
      de la etiqueta y Enter elige esa prenda. Con `varias`, tocar marca o desmarca y lo marcado cambia en el
      momento (bind:elegidas); sin `varias`, tocar elige y cierra (onelegir). -->
+<script lang="ts" module>
+	import type { Buscable } from '#lib/producto.ts';
+
+	/** Lo que necesita la ventana de cada prenda */
+	export type Prenda = Buscable & {
+		id: number;
+		nombre: string;
+		referencia: string;
+		precio: number | null;
+		mini?: string | null;
+		lado?: 'mujer' | 'hombre';
+	};
+</script>
+
 <script lang="ts" generics="P extends Prenda">
 	import { onMount, tick } from 'svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
@@ -14,7 +28,6 @@
 	import { numeroDeReferencia } from '#lib/referencia.ts';
 	import { POR_PAGINA } from '#lib/tienda.ts';
 	import BorrarBusqueda from './BorrarBusqueda.svelte';
-	import type { Prenda } from './elegirPrendas.ts';
 
 	type Props = {
 		prendas: P[];
@@ -45,6 +58,8 @@
 	let filtro = $state<'todas' | 'mujer' | 'hombre' | 'elegidas'>('todas');
 	let ver = $state(POR_PAGINA);
 	let activa = $state(0);
+	// Con el filtro Elegidas, las que había al tocarlo: desmarcar una no la saca de la lista bajo el dedo
+	let fijas = $state<number[]>([]);
 
 	const conLados = $derived(prendas.some((p) => p.lado));
 	const FILTROS = $derived([
@@ -63,11 +78,7 @@
 		const n = numeroDeReferencia(q);
 		return buscar(
 			prendas.filter((p) =>
-				filtro === 'todas'
-					? true
-					: filtro === 'elegidas'
-						? elegidas.includes(p.id)
-						: p.lado === filtro
+				filtro === 'todas' ? true : filtro === 'elegidas' ? fijas.includes(p.id) : p.lado === filtro
 			),
 			q
 		).toSorted((a, b) => Number(b.numero === n) - Number(a.numero === n));
@@ -78,6 +89,7 @@
 
 	// Otra búsqueda u otro filtro: vuelve a la primera fila y a la primera tanda
 	function reiniciar() {
+		if (filtro === 'elegidas') fijas = [...elegidas];
 		activa = 0;
 		ver = POR_PAGINA;
 		lista?.scrollTo({ top: 0 });
@@ -100,7 +112,10 @@
 	function teclas(e: KeyboardEvent) {
 		if (e.key === 'ArrowDown') mover(1);
 		else if (e.key === 'ArrowUp') mover(-1);
-		else if (e.key === 'Enter' && vistas[activa]) tocar(vistas[activa]);
+		// Enter nunca envía el formulario de la página (en Promos la ventana está dentro), ni sin resultados
+		else if (e.key === 'Enter') {
+			if (vistas[activa]) tocar(vistas[activa]);
+		}
 		// En un campo de búsqueda, Escape solo borraría lo escrito: aquí cierra la ventana de una vez
 		else if (e.key === 'Escape') dialogo?.close();
 		else return;

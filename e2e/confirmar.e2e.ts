@@ -296,4 +296,33 @@ test.describe('cerrar sesión', () => {
 		await expect(ventana).toBeHidden();
 		await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
 	});
+
+	test('tocar el borde de adentro no la cierra; tocar fuera sí', async ({ page }) => {
+		await entrar(page);
+		await page.goto(`${PANEL}/ajustes`);
+		await page.getByRole('main').getByRole('button', { name: 'Cerrar sesión' }).click();
+		const ventana = page.getByRole('alertdialog', { name: '¿Cerrar sesión?' });
+		await expect(ventana).toBeVisible();
+		const c = (await ventana.boundingBox())!;
+		await page.mouse.click(c.x + 6, c.y + c.height / 2);
+		await page.mouse.click(c.x + c.width / 2, c.y + 6);
+		await expect(ventana).toBeVisible();
+		await page.mouse.click(c.x + c.width / 2, Math.max(c.y - 40, 4));
+		await expect(ventana).toBeHidden();
+	});
+
+	test('con Atrás la pregunta no sigue abierta en la otra página', async ({ page }) => {
+		await entrar(page);
+		await page
+			.getByRole('navigation', { name: 'Secciones del panel' })
+			.getByRole('link', { name: 'Ajustes' })
+			.click();
+		await expect(page.getByRole('heading', { name: 'Ajustes', level: 1 })).toBeVisible();
+		await page.getByRole('main').getByRole('button', { name: 'Cerrar sesión' }).click();
+		const ventana = page.getByRole('alertdialog', { name: '¿Cerrar sesión?' });
+		await expect(ventana).toBeVisible();
+		await page.evaluate(() => history.back());
+		await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas$`));
+		await expect(ventana).toHaveCount(0);
+	});
 });

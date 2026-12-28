@@ -301,7 +301,12 @@
 				<div class="si-prendas">
 					{#if conJs}
 						<!-- Con JavaScript se eligen en la ventana (D-099); aquí, solo las elegidas -->
-						{#each v.prendas as id (id)}<input type="hidden" name="prenda" value={id} />{/each}
+						<!-- En el orden de la lista: quitar y volver a poner una no cuenta como cambio sin guardar -->
+						{#each elegidasLista as p (p.id)}<input
+								type="hidden"
+								name="prenda"
+								value={p.id}
+							/>{/each}
 						<p class="small muted elegidas" id="prendas-cuantas">
 							{v.prendas.length === 0
 								? 'Todavía no ha elegido ninguna.'

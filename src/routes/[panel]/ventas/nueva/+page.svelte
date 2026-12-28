@@ -48,6 +48,7 @@
 	let error = $state('');
 	let buscador = $state<HTMLButtonElement>();
 	let buscando = $state(false);
+	let botonAgregar = $state<HTMLButtonElement>();
 
 	const conTallas = $derived(!!elegida && Object.keys(elegida.tallas).length > 0);
 	const precioElegido = $derived(leerColones(precio));
@@ -239,6 +240,7 @@
 				<button
 					type="button"
 					class="btn sec"
+					bind:this={botonAgregar}
 					disabled={!listo}
 					aria-describedby={falta ? 'falta-talla' : undefined}
 					onclick={agregar}
@@ -274,10 +276,16 @@
 				titulo="Elegir la prenda"
 				bind:q
 				detalle={(p) => (data.modo === 'cantidades' && quedan(p) ? `quedan ${quedan(p)}` : '')}
-				onelegir={(p) => {
+				onelegir={async (p) => {
 					elegir(p);
 					buscando = false;
 					q = '';
+					// Que el teclado siga donde va lo que falta: la talla, o Agregar si ya está
+					await tick();
+					(
+						(!talla && document.querySelector<HTMLInputElement>('.tallas input:not(:disabled)')) ||
+						botonAgregar
+					)?.focus();
 				}}
 				oncerrar={async () => {
 					buscando = false;

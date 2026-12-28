@@ -60,7 +60,13 @@
 	aria-labelledby="{id}-titulo"
 	aria-describedby="{id}-texto"
 	onclose={cerrada}
-	onclick={(e) => e.target === dialogo && responder(false)}
+	onclick={(e) => {
+		// Solo un toque fuera de la ventana cancela: el borde de adentro también es el <dialog>
+		const r = dialogo!.getBoundingClientRect();
+		const fuera =
+			e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+		if (e.target === dialogo && fuera) responder(false);
+	}}
 >
 	<span class="icono" aria-hidden="true"><Icono nombre="aviso" /></span>
 	<h2 id="{id}-titulo" class="t3">{titulo}</h2>
