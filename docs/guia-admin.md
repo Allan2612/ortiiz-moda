@@ -62,7 +62,7 @@ Al cambiarla, el panel se cierra en los otros aparatos donde estuviera abierto. 
 ![Pantalla Nueva venta: el buscador, dos prendas en la venta (una con el precio cambiado a mano), el descuento, la clienta, el pago, la fecha y el botón Guardar venta con el total.](guia-admin/ventas-nueva.png)
 
 1. En **Ventas**, toque el botón redondo **+** (abajo a la derecha; en la computadora dice **+ Venta**, arriba).
-2. Escriba el número de la etiqueta (por ejemplo 21), la referencia (**MV-021**) o lo que recuerde de la prenda (**vestido rojo**). Con el número, toque **Enter** en el teclado y la prenda queda elegida; si no, toque la prenda en la lista. Si hay más, toque **Ver más prendas**. Si no sabe cómo se llama, toque **Ver todas las prendas**.
+2. Toque **Buscar la prenda** (o empiece a escribir) y se abre la ventana para elegirla. Escriba el número de la etiqueta (por ejemplo 21), la referencia (**MV-021**) o lo que recuerde de la prenda (**vestido rojo**); también puede filtrar por **Mujer** u **Hombre**. Con el número, toque **Enter** y la prenda queda elegida; si no, tóquela en la lista. En la computadora, la fila bajo el mouse se marca con un fondo, y las flechas ↑ ↓ mueven esa marca. La × o Escape cierra sin elegir.
 3. Elija la **Talla** y la **Cantidad** con **−** y **+**. Mientras falte la talla, **Agregar a la venta** no se puede tocar y al lado dice **Elija la talla**.
 4. El **Precio** sale solo, con la promo vigente. Si cobró otro precio, cámbielo.
 5. Toque **Agregar a la venta**. Para otra prenda en la misma venta, repita desde el paso 2.
@@ -324,7 +324,7 @@ En la tienda, las activas se ven solas: la rebaja con el precio anterior tachado
 Toque **Promo**. Son tres pasos en la misma pantalla: con **Siguiente** se abre el de abajo. Si falta algo, se lo dice ahí mismo. Puede subir y cambiar un paso anterior cuando quiera.
 
 1. **¿Qué promo es?** Elija el tipo.
-2. **¿A qué aplica?** Elija **Prendas** (marque cuáles), **Catálogos** (marque cuáles) o **Todo**.
+2. **¿A qué aplica?** Elija **Prendas**, **Catálogos** (marque cuáles) o **Todo**. Con **Prendas**, toque **Elegir prendas**: se abre una ventana con buscador y filtros (**Elegidas** muestra solo las marcadas). Toque cada prenda para marcarla o desmarcarla y luego **Listo**. Las elegidas quedan a la vista bajo **¿A qué aplica?**, cada una con su × para quitarla; **Agregar o quitar prendas** abre la ventana otra vez.
 3. **¿De cuánto?** Arriba dice cuántas prendas eligió y entre qué precios están, por ejemplo "36 prendas de ₡2.500 a ₡5.500". Llene los números. En una rebaja ve cada precio tachado con el nuevo, y si el precio nuevo no baja alguna prenda, se lo avisa.
 
 El nombre se llena solo (por ejemplo "Promo 3×2 en Otoño / Invierno"); cámbielo si quiere. Si la promo tiene fechas, toque **Fechas** y ponga **Desde** y **Hasta**. Mire **Así se verá**, con una de las prendas elegidas, y toque **Crear promo**.

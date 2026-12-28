@@ -39,11 +39,15 @@ test('anotar una venta con promo, verla en el día y anularla', async ({ page })
 		.click();
 	await page.getByRole('link', { name: 'Anotar la primera venta' }).click();
 
-	// El número de la etiqueta y Enter eligen la prenda; luego talla, cantidad y agregar
-	const buscar = page.getByLabel('Buscar la prenda por número, código o nombre');
+	// El número de la etiqueta y Enter eligen la prenda (en la ventana de elegir, D-099: escribir la abre
+	// con esa tecla); luego talla, cantidad y agregar
+	const buscar = page.getByRole('button', { name: /^Buscar la prenda/ });
 	await expect(buscar).toBeFocused();
-	await buscar.fill('2');
-	await buscar.press('Enter');
+	await page.keyboard.type('2');
+	const ventana = page.getByRole('dialog', { name: 'Elegir la prenda' });
+	await expect(ventana.getByRole('combobox')).toHaveValue('2');
+	await page.keyboard.press('Enter');
+	await expect(ventana).toHaveCount(0);
 	await expect(page.getByText('MB-002', { exact: true })).toBeVisible();
 	// Con dos tallas y ninguna elegida, el botón dice por qué no se puede (#154)
 	const agregar = page.getByRole('button', { name: 'Agregar a la venta' });
