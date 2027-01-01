@@ -5,6 +5,7 @@
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 	import { diaLargo, HORAS_PARA_PAGAR, hora } from '#lib/agenda.ts';
 	import { precio } from '#lib/precio.ts';
 	import { enlaceWhatsapp } from '#lib/whatsapp.ts';
@@ -120,6 +121,12 @@
 							{/each}
 						</div>
 					{/each}
+					<VerMas
+						mostradas={data.espacios.length}
+						total={data.total}
+						que="horas"
+						enlace={(ver) => `?ver=${ver}`}
+					/>
 				</fieldset>
 
 				<div class="campo">

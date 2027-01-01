@@ -215,6 +215,35 @@ test('una persona no aparta dos espacios a la vez y el campo trampa frena a los 
 	expect(usar((db) => db.prepare('SELECT count(*) AS n FROM cita').get())).toEqual({ n: 1 });
 });
 
+test('el mismo teléfono no pide otra cita con otro número, y las horas vienen de a tandas', async ({
+	page
+}) => {
+	for (let d = 1; d <= 15; d++) {
+		abrirEnBase(enDias(d), '09:00', '10:00');
+		abrirEnBase(enDias(d), '11:00', '12:00');
+	}
+	abrirEnBase(MANANA, '14:00', '16:00');
+	await page.goto('/tatuajes/cita');
+	await expect(page.getByRole('radio')).toHaveCount(24);
+	await expect(page.getByText('Mostrando 24 de 31')).toBeVisible();
+	await page.getByRole('link', { name: 'Ver más horas' }).click();
+	await expect(page.getByRole('radio')).toHaveCount(31);
+	await expect(page.getByRole('link', { name: 'Ver más horas' })).toHaveCount(0);
+
+	const ref = await pedir(page);
+	await page.goto('/tatuajes/cita');
+	await page.getByRole('radio').first().check();
+	await page.getByLabel('Su nombre').fill('Otra Persona');
+	await page.getByLabel('Su WhatsApp').fill('7777 6666');
+	await page.getByRole('button', { name: 'Pedir cita' }).click();
+	await expect(
+		page.getByText(
+			`Desde este teléfono ya se pidió la cita ${ref}: espere a que se confirme o se libere`
+		)
+	).toBeVisible();
+	expect(usar((db) => db.prepare('SELECT count(*) AS n FROM cita').get())).toEqual({ n: 1 });
+});
+
 test.describe('sin JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 	test('se pide la cita con un formulario común', async ({ page }) => {
