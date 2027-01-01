@@ -1,6 +1,7 @@
 <!-- A4 · Catálogos (RA-07). Por lado; "Todo" fijo arriba. Se ordena arrastrando el ⠿, con las
      flechas del teclado sobre el ⠿, o con Subir/Bajar del menú (este último funciona sin JavaScript). -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
@@ -91,9 +92,7 @@
 		{/each}
 	</nav>
 
-	<p class="aviso small" class:error={!!form?.error} role="status">
-		{form?.error ?? (anuncio || aviso)}
-	</p>
+	<Toast texto={form?.error ?? (anuncio || aviso)} error={!!form?.error} />
 
 	<div class="fila todo">
 		<span class="asa" aria-hidden="true"><Icono nombre="candado" tamano={18} /></span>

@@ -2,6 +2,7 @@
      del periodo anterior. El gráfico es de una sola serie, sin leyenda: al tocar una barra (o con el teclado)
      arriba dice el día y el monto; cada barra lo dice también al lector de pantalla. -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import { page } from '$app/state';
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
@@ -133,7 +134,7 @@
 		{/if}
 	</header>
 
-	<p class="aviso small" role="status">{aviso}</p>
+	<Toast texto={aviso} />
 
 	{#if data.ultimas.length === 0}
 		<EstadoVacio
@@ -674,9 +675,6 @@
 		main:has(> .fab) > .fab {
 			grid-area: 1 / 11 / 2 / 13;
 			justify-self: end;
-		}
-		.aviso {
-			grid-row: 2;
 		}
 		.cifras {
 			grid-row: 3;

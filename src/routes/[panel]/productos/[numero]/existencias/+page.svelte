@@ -3,6 +3,7 @@
      un movimiento cada vez, así las existencias siempre cuadran con el historial. La hoja se abre con
      ?mov=ingreso|ajuste|devolucion: funciona igual sin JavaScript. -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -101,7 +102,7 @@
 	</header>
 	<PestanasProducto numero={data.numero} actual="existencias" />
 
-	<p class="aviso small" role="status">{aviso}</p>
+	<Toast texto={aviso} />
 
 	<section class="grupo" aria-labelledby="vendido-titulo">
 		<h2 id="vendido-titulo" class="solo-lectores">Lo vendido</h2>

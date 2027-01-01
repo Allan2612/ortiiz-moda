@@ -3,6 +3,7 @@
      "Mover a otro día" la pasa a otro
      espacio libre; después de la sesión se marca hecha con lo cobrado (D-107). -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { page } from '$app/state';
 	import Confirmar from '#lib/components/Confirmar.svelte';
 	import Icono from '#lib/components/Icono.svelte';
@@ -52,7 +53,7 @@
 		<h1 class="fuerte">Cita <span class="num">C-{c.referencia}</span></h1>
 	</header>
 
-	<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
+	<Toast texto={form?.error ?? aviso} error={!!form?.error} />
 
 	<div class="recibo">
 		<p class="estado">

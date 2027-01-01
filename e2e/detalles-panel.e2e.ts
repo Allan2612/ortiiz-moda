@@ -95,7 +95,8 @@ test.describe('sin JavaScript', () => {
 test('Editar catálogo: mover anuncia el lugar y quita "Se agregaron"', async ({ page }) => {
 	await entrar(page);
 	await page.goto(`${PANEL}/catalogos/1?aviso=agregadas&n=2`);
-	const estado = page.locator('#prendas').getByRole('status');
+	// El toast (D-110) va al principio de la página, fuera de la lista
+	const estado = page.getByRole('status').first();
 	await expect(estado).toHaveText('Se agregaron 2 prendas al final.');
 	const total = (await page.getByRole('heading', { name: /^Prendas · / }).innerText()).split(
 		'· '
