@@ -222,7 +222,7 @@ foto               id, producto_id, url, url_mini, orden, encuadre (JSON)
 tatuaje            id, url, url_mini, orden, visible, encuadre (JSON), creado   -- galería (#228, D-094)
 espacio            id, dia, inicio, fin ('HH:MM'), adelanto (colones), creado   -- agenda (#262, D-102)
 cita               id, referencia (única, 4 cifras; 5 si ya casi no quedan), espacio_id → espacio (SET NULL), dia, inicio, fin, adelanto,
-                   nombre, whatsapp, idea, estado ('solicitada'|'reservada'|'hecha'|'descartada'|'cancelada'),
+                   nombre, whatsapp, idea, estado ('solicitada'|'reservada'|'hecha'|'descartada'|'cancelada'; 'descartada' solo en citas de antes de D-109),
                    creada, confirmada, cerrada, pedido (única: clave del formulario, D-104),
                    cobrado (colones, al marcarla hecha, D-107)
 promo              id, nombre, tipo ('rebaja'|'nxm'|'combo'|'regalo'), activa,
