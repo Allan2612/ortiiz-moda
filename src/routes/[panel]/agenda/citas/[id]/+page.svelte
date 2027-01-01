@@ -94,14 +94,19 @@
 	<div class="acciones">
 		{#if c.estado === 'solicitada' || (c.estado === 'descartada' && c.espacioId && !data.paso)}
 			<form method="POST" action="?/confirmar">
-				<button class="btn">
+				<button class="btn corto">
 					<Icono nombre="check" tamano={18} />
 					{c.estado === 'descartada' ? 'Confirmar pago de todos modos' : 'Confirmar pago'}
 				</button>
 			</form>
 		{/if}
 		{#if c.estado === 'solicitada' || c.estado === 'reservada'}
-			<a class="btn sec" href="?cancelar" data-sveltekit-replacestate data-sveltekit-reset="false">
+			<a
+				class="btn sec corto"
+				href="?cancelar"
+				data-sveltekit-replacestate
+				data-sveltekit-reset="false"
+			>
 				Cancelar cita
 			</a>
 		{/if}
@@ -184,6 +189,13 @@
 	}
 	.acciones form {
 		display: grid;
+	}
+	/* En computadora los dos botones van en una fila, cada uno del tamaño de su texto */
+	@media (min-width: 768px) {
+		.acciones {
+			display: flex;
+			flex-wrap: wrap;
+		}
 	}
 	@media (min-width: 1024px) {
 		.recibo,

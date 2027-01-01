@@ -532,6 +532,13 @@ html {
 	min-height: 44px;
 	font-size: 14px;
 }
+/* En computadora un botón suelto mide lo que su texto, no todo el ancho de la columna */
+@media (min-width: 768px) {
+	.btn.corto {
+		width: fit-content;
+		padding-inline: 24px;
+	}
+}
 
 /* ---------- Formularios ---------- */
 .campo {

@@ -71,7 +71,7 @@
 			</p>
 		{/if}
 		{#if data.libres}
-			<a class="btn pedir" href="/tatuajes/cita">
+			<a class="btn sec corto pedir" href="/tatuajes/cita">
 				<Icono nombre="calendario" tamano={18} />Pedir cita
 			</a>
 		{/if}
@@ -205,10 +205,16 @@
 		.cabeza {
 			padding-inline: 0;
 		}
-		/* En computadora el botón mide lo que su texto, como en el Inicio */
+		/* En computadora el botón va a la derecha del título */
+		.cabeza {
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: 24px;
+			align-items: center;
+		}
 		.pedir {
-			width: fit-content;
-			padding: 0 24px;
+			grid-column: 2;
+			grid-row: 1 / span 2;
+			margin-top: 0;
 		}
 	}
 	@media (min-width: 1024px) {

@@ -216,7 +216,9 @@
 		</fieldset>
 
 		<div class="guardar">
-			<button class="btn" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar ajustes'}</button>
+			<button class="btn corto" disabled={enviando}>
+				{enviando ? 'Guardando…' : 'Guardar ajustes'}
+			</button>
 		</div>
 	</form>
 
@@ -402,9 +404,6 @@
 	.guardar {
 		padding: 20px 16px;
 		border-bottom: 8px solid var(--soft);
-	}
-	.guardar .btn {
-		width: 100%;
 	}
 	.cuenta {
 		gap: 0;
