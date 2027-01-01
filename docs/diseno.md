@@ -193,7 +193,7 @@ En la app las fuentes están autoalojadas en `static/fonts` (D-030): DM Sans var
 | Bolsa vacía | Mensaje + "Ver catálogos" |
 | Sin conexión | "Sin conexión" + "Intentar de nuevo"; carga sola al volver el internet y la bolsa no se pierde (#155) |
 | Error | "Algo falló" + "Ver los catálogos" |
-| Toast (panel) | `Toast` (D-110): tarjeta `surface` con borde `line`, esquinas de 2 px y sombra, flotando abajo (sobre la barra de secciones o la de la acción en el celular; abajo a la derecha, 400 px, desde 1024 px). Ícono en círculo: ✓ en `estado-ok` o ! en `estado-agotado`, texto de 14 px y × de 44 px. Lo bueno se va solo a los 6 s (espera con el mouse o el foco encima); un error se queda hasta cerrarlo. Sin raya al costado. Los errores de un campo siguen junto al campo |
+| Toast (panel) | `Toast` (D-110): tarjeta teñida del color del estado (`estado-ok` o `estado-agotado` al 14 % sobre `surface`, borde al 50 %), esquinas de 2 px y sombra doble, flotando abajo (sobre la barra de secciones o la de la acción en el celular; abajo a la derecha, 400 px, desde 1024 px). Ícono de 34 px relleno del color del estado (✓ o !) que entra con un pequeño rebote, texto en negrita y × de 44 px que gira al pasar el mouse. Lo bueno se va solo a los 6 s, con una barra de 3 px abajo que se acorta (espera con el mouse o el foco encima); un error se queda hasta cerrarlo. Sin raya al costado. Los errores de un campo siguen junto al campo |
 | Agregado a la bolsa | Aviso de 3 s: burbuja con la foto que sale de la bolsa y, sobre el botón, "Agregada a la bolsa" con "Ver bolsa" (espera si el mouse o el foco está ahí). Con movimiento reducido no hay burbuja y la foto va en ese renglón (#155) |
 
 ### Panel
