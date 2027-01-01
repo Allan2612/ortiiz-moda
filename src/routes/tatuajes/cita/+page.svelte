@@ -24,7 +24,7 @@
 	const cuando = $derived(lista ? `${diaLargo(lista.dia)} a las ${hora(lista.inicio)}` : '');
 	const mensaje = $derived(
 		lista
-			? `Hola, pedí la cita C-${lista.referencia} para el ${cuando}.${
+			? `Hola, pedí la cita C-${lista.referencia} para el ${cuando.replace(/\.$/, '')}.${
 					lista.adelanto ? ` Le mando el comprobante del SINPE de ${precio(lista.adelanto)}.` : ''
 				}`
 			: ''
@@ -39,11 +39,7 @@
 <main class="tienda lado-base">
 	<BarraSuperior
 		atras="/tatuajes"
-		migas={[
-			{ texto: 'Inicio', href: '/' },
-			{ texto: 'Tatuajes', href: '/tatuajes' },
-			{ texto: 'Pedir cita' }
-		]}
+		migas={[{ texto: 'Tatuajes', href: '/tatuajes' }, { texto: 'Pedir cita' }]}
 	/>
 
 	{#if lista}
@@ -59,9 +55,9 @@
 			<ol class="pasos">
 				{#if lista.adelanto}
 					<li>
-						Haga un SINPE Móvil de <strong class="num">{precio(lista.adelanto)}</strong>{#if sinpe}
-							al <strong class="num">{sinpe}</strong>{/if} y escriba
-						<strong class="num">C-{lista.referencia}</strong> en el detalle.
+						Haga un SINPE Móvil de <strong class="num">{precio(lista.adelanto)}</strong>
+						{#if sinpe}al <strong class="num">{sinpe}</strong>{/if}
+						y escriba <strong class="num">C-{lista.referencia}</strong> en el detalle.
 					</li>
 					<li>Mande el comprobante por WhatsApp.</li>
 					<li>

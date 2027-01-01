@@ -4,6 +4,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
+	import PestanasTatuajes from '../PestanasTatuajes.svelte';
 	import {
 		diaLargo,
 		hora,
@@ -57,6 +58,7 @@
 </svelte:head>
 
 <main class="lado-base">
+	<PestanasTatuajes />
 	<header class="cabeza">
 		<h1 class="t2">Agenda</h1>
 		<a class="lnk small" href="{panel}/agenda/citas">Todas las citas</a>
@@ -186,11 +188,11 @@
 							{#if x.citaId && x.estado}
 								<a class="small quien" href="{panel}/agenda/citas/{x.citaId}">
 									<span class="tag {x.estado}">{NOMBRE_ESTADO[x.estado]}</span>
-									<span class="num">C-{x.referencia}</span> · {x.nombre}
+									<span><span class="num">C-{x.referencia}</span> · {x.nombre}</span>
 								</a>
 							{:else}
 								<span class="tag">Libre</span>
-								<form method="POST" action="?/cerrar">
+								<form method="POST" action="?dia={data.dia}&/cerrar">
 									<input type="hidden" name="id" value={x.id} />
 									<input type="hidden" name="dia" value={x.dia} />
 									<button class="btn sec cerrar" aria-label="Cerrar el espacio de {hora(x.inicio)}">
@@ -206,7 +208,7 @@
 			{/if}
 
 			{#if data.dia >= hoy}
-				<form class="abrir" method="POST" action="?/abrir" novalidate>
+				<form class="abrir" method="POST" action="?dia={data.dia}&/abrir" novalidate>
 					<h3 class="fuerte">Abrir un espacio</h3>
 					<input type="hidden" name="dia" value={data.dia} />
 					{#if e.dia}<p class="error">{e.dia}</p>{/if}
@@ -309,6 +311,8 @@
 		outline: none;
 	}
 	.buscar {
+		flex: none;
+		width: auto;
 		min-height: 40px;
 		padding: 0 12px;
 	}
@@ -406,7 +410,8 @@
 		border: 1.5px solid currentColor;
 	}
 	.punto.solicitada {
-		background: var(--estado-pendiente);
+		background: var(--estado-pendiente-fondo);
+		border: 1px solid var(--estado-pendiente);
 	}
 	.punto.reservada {
 		background: var(--estado-ok);

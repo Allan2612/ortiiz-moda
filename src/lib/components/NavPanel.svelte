@@ -15,8 +15,8 @@
 		{ ruta: 'productos', texto: 'Productos', icono: 'percha' },
 		{ ruta: 'catalogos', texto: 'Catálogos', icono: 'cuadros' },
 		{ ruta: 'promos', texto: 'Promos', icono: 'regalo' },
-		{ ruta: 'tatuajes', texto: 'Tatuajes', icono: 'galeria' },
-		{ ruta: 'agenda', texto: 'Agenda', icono: 'calendario' },
+		// La agenda y la galería son una sola sección con pestañas (D-102): 7 no caben abajo en el celular
+		{ ruta: 'agenda', texto: 'Tatuajes', icono: 'galeria', otra: 'tatuajes' },
 		{ ruta: 'ajustes', texto: 'Ajustes', icono: 'ajustes' }
 	] as const;
 </script>
@@ -27,7 +27,9 @@
 		<span class="logo-sub">Panel</span>
 	</p>
 	{#each SECCIONES as s (s.ruta)}
-		{@const actual = page.url.pathname.startsWith(`${panel}/${s.ruta}`)}
+		{@const actual = [s.ruta, 'otra' in s ? s.otra : null].some(
+			(r) => r && page.url.pathname.startsWith(`${panel}/${r}`)
+		)}
 		<a href="{panel}/{s.ruta}" aria-current={actual ? 'page' : undefined}>
 			<Icono nombre={s.icono} />
 			{s.texto}

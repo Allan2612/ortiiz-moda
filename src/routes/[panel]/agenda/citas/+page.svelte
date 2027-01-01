@@ -158,6 +158,8 @@
 		outline: none;
 	}
 	.buscar {
+		flex: none;
+		width: auto;
 		min-height: 40px;
 		padding: 0 12px;
 	}

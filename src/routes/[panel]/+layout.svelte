@@ -56,11 +56,21 @@
 		'/catalogos',
 		'/promos',
 		'/tatuajes',
+		'/agenda',
+		'/agenda/citas',
 		'/ajustes'
 	];
 	// Listas, resumen y la ficha de la prenda (fotos y datos lado a lado) llegan a 1040 px; lo demás
 	// (formularios y listas que se ordenan arrastrando), a 640
-	const LISTAS = ['/ventas', '/ventas/historial', '/productos', '/promos', '/productos/[numero]'];
+	const LISTAS = [
+		'/ventas',
+		'/ventas/historial',
+		'/productos',
+		'/promos',
+		'/productos/[numero]',
+		'/agenda',
+		'/agenda/citas'
+	];
 	// Angostas hasta 1439 px que desde 1440 se reparten en columnas o tarjetas (D-086): unas a todo el ancho
 	// y los formularios de dos columnas a 1200. Los formularios cortos quedan en 720
 	const ANCHAS = [
