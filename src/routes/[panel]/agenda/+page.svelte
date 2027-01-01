@@ -73,7 +73,7 @@
 			type="search"
 			enterkeyhint="search"
 			autocomplete="off"
-			placeholder="Referencia, nombre o WhatsApp"
+			placeholder="Ej.: C-4827 o Ana"
 		/>
 		<button class="btn sec buscar">Buscar</button>
 	</form>

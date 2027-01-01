@@ -50,7 +50,7 @@
 			type="search"
 			enterkeyhint="search"
 			autocomplete="off"
-			placeholder="Referencia, nombre o WhatsApp"
+			placeholder="Ej.: C-4827 o Ana"
 			value={data.q}
 		/>
 		{#if data.estado}<input type="hidden" name="estado" value={data.estado} />{/if}
