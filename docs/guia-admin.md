@@ -358,6 +358,8 @@ La gente solo puede pedir cita en los espacios que usted abre.
 2. En **Abrir un espacio**, ponga **Desde**, **Hasta** y el **Adelanto para reservar** (en colones; 0 si no cobra adelanto). El adelanto queda puesto para el siguiente.
 3. Toque **Abrir espacio**.
 
+![Un día abierto en la agenda: un espacio libre con Cerrar, otro reservado, y el formulario Abrir un espacio con Desde, Hasta y el adelanto.](guia-admin/agenda-dia.png)
+
 Cada día del calendario tiene un punto por espacio: vacío si está libre, amarillo si alguien lo pidió y verde si está reservado. Un espacio libre se quita con **Cerrar**.
 
 ### Cuando alguien pide una cita
@@ -366,10 +368,14 @@ En la tienda, la página **Tatuajes** tiene el botón **Pedir cita** mientras ha
 
 La cita queda **Solicitada** (amarillo) y aparta el espacio **3 horas**. La ve arriba en **Por confirmar**, con la hora en que se libera.
 
+![La agenda: las pestañas Agenda y Galería, el buscador, una cita por confirmar y el calendario del mes con un punto por espacio.](guia-admin/agenda.png)
+
 ### Confirmar o cancelar
 
 1. Busque la referencia que viene en el SINPE (sirve **C-4827** o **4827**; también el nombre o el WhatsApp).
 2. Abra la cita y toque **Confirmar pago**. Queda **Reservada** (verde).
+
+![Una cita solicitada abierta: la referencia C-4827 en grande, el día, el adelanto, el nombre, el WhatsApp, la idea y los botones Confirmar pago y Cancelar cita.](guia-admin/agenda-cita.png)
 
 Si no la confirma en 3 horas, se **descarta** sola y el espacio queda libre otra vez. Si la persona pagó tarde, abra la cita descartada y toque **Confirmar pago de todos modos** (solo si nadie más tomó el espacio).
 
