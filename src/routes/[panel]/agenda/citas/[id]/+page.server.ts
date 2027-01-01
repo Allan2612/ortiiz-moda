@@ -9,11 +9,11 @@ import {
 	deshacerConfirmacion,
 	espaciosLibres,
 	leerCitaPorId,
-	leerCobrado,
 	marcarHecha,
 	moverCita
 } from '#lib/server/agenda.ts';
 import { base } from '#lib/server/db/index.ts';
+import { leerColones } from '#lib/ventas.ts';
 
 function idDe(param: string) {
 	if (!/^\d{1,9}$/.test(param)) error(404, 'Not Found');
@@ -67,7 +67,7 @@ export const actions = {
 	},
 	hecha: async ({ params, request }) => {
 		const texto = String((await request.formData()).get('cobrado') ?? '');
-		const r = marcarHecha(base(), idDe(params.id), leerCobrado(texto));
+		const r = marcarHecha(base(), idDe(params.id), leerColones(texto));
 		if (r.errorCobrado) return fail(400, { errorCobrado: r.errorCobrado, cobrado: texto });
 		if (r.error) return fail(400, { error: r.error });
 		redirect(303, `/${params.panel}/agenda/citas/${params.id}?aviso=hecha`);

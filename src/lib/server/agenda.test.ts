@@ -5,8 +5,8 @@ import {
 	cancelarCita,
 	cerrarEspacio,
 	cobradoDelMes,
-	leerCobrado,
 	marcarHecha,
+	porMarcar,
 	moverCita,
 	confirmarCita,
 	deshacerConfirmacion,
@@ -152,6 +152,8 @@ describe('pedir una cita', () => {
 		const otro = abrirEspacio(db, espacio('2027-01-08'), AHORA);
 		if (!('espacio' in otro) || !otro.espacio) throw new Error('no abrió');
 		const ref = cita.referencia;
+		// La cookie del teléfono guarda la clave del pedido, no la referencia
+		const llave = cita.pedido!;
 		// Con el número de otra persona no se averigua su cita
 		const ajeno = {
 			errores: {
@@ -160,10 +162,10 @@ describe('pedir una cita', () => {
 			}
 		};
 		expect(pedirCita(db, persona(otro.espacio.id), AHORA)).toEqual(ajeno);
-		expect(pedirCita(db, persona(otro.espacio.id), AHORA, ref)).toEqual({
+		expect(pedirCita(db, persona(otro.espacio.id), AHORA, llave)).toEqual({
 			errores: { whatsapp: `Ya pidió la cita C-${ref}: falta confirmar el pago` }
 		});
-		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, ref)).toEqual({
+		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, llave)).toEqual({
 			errores: {
 				espacio: `Desde este teléfono ya se pidió la cita C-${ref}: falta confirmar el pago`
 			}
@@ -171,17 +173,20 @@ describe('pedir una cita', () => {
 		confirmarCita(db, cita.id, AHORA);
 		const otraVez = 'para otra más, escríbale al estudio por WhatsApp';
 		expect(pedirCita(db, persona(otro.espacio.id), AHORA)).toEqual(ajeno);
-		expect(pedirCita(db, persona(otro.espacio.id), AHORA, ref)).toEqual({
+		expect(pedirCita(db, persona(otro.espacio.id), AHORA, llave)).toEqual({
 			errores: { whatsapp: `Ya tiene la cita C-${ref}: ${otraVez}` }
 		});
-		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, ref)).toEqual({
+		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, llave)).toEqual({
 			errores: { espacio: `Desde este teléfono ya se pidió la cita C-${ref}: ${otraVez}` }
 		});
-		expect(citaDeEsteTelefono(db, ref, AHORA)?.id).toBe(cita.id);
-		expect(citaDeEsteTelefono(db, '0000', AHORA)).toBeNull();
+		expect(citaDeEsteTelefono(db, llave, AHORA)?.id).toBe(cita.id);
+		// Adivinar la referencia (4 cifras) no muestra la cita de nadie
+		expect(citaDeEsteTelefono(db, ref, AHORA)).toBeNull();
+		expect(citaDeEsteTelefono(db, nuevoPedido(), AHORA)).toBeNull();
+		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, ref)).toHaveProperty('cita');
 		// Pasado el día de la cita (miércoles 6), ya puede pedir otra y su teléfono no la ve como activa
-		expect(citaDeEsteTelefono(db, ref, mas(48))).toBeNull();
-		expect(pedirCita(db, persona(otro.espacio.id), mas(48), ref)).toHaveProperty('cita');
+		expect(citaDeEsteTelefono(db, llave, mas(48))).toBeNull();
+		expect(pedirCita(db, persona(otro.espacio.id), mas(48), llave)).toHaveProperty('cita');
 	});
 
 	it('el mismo pedido dos veces es la misma cita (doble toque o reenviar al recargar)', () => {
@@ -355,15 +360,21 @@ describe('mover y marcar hecha (D-107)', () => {
 		expect(cobradoDelMes(db, '2027-02')).toEqual({ citas: 0, cobrado: 0 });
 		// El calendario la sigue mostrando en su espacio, y ya no cuenta como activa para la persona
 		expect(espaciosDelMes(db, '2027-01', despues)[0]).toMatchObject({ estado: 'hecha' });
-		expect(citaDeEsteTelefono(db, cita.referencia, despues)).toBeNull();
+		expect(citaDeEsteTelefono(db, cita.pedido!, despues)).toBeNull();
 	});
 
-	it('lo cobrado son colones enteros', () => {
-		expect(leerCobrado('₡60.000')).toBe(60000);
-		expect(leerCobrado('0')).toBe(0);
-		expect(leerCobrado('')).toBeNull();
-		expect(leerCobrado('abc')).toBeNull();
-		expect(leerCobrado('-5')).toBeNull();
+	it('terminada la sesión, la reservada pasa a "por marcar" y la persona ya puede pedir otra ese mismo día', () => {
+		const { db, cita } = pedida();
+		confirmarCita(db, cita.id, mas(1));
+		// La sesión es el martes 5 de 2:00 a 4:00 p. m. (20:00 a 22:00 UTC)
+		const durante = new Date('2027-01-05T21:00:00Z');
+		expect(porMarcar(db, durante)).toEqual([]);
+		expect(citaDeEsteTelefono(db, cita.pedido!, durante)?.id).toBe(cita.id);
+		const alTerminar = new Date('2027-01-05T22:30:00Z');
+		expect(porMarcar(db, alTerminar).map((c) => c.id)).toEqual([cita.id]);
+		expect(citaDeEsteTelefono(db, cita.pedido!, alTerminar)).toBeNull();
+		marcarHecha(db, cita.id, 60000, alTerminar);
+		expect(porMarcar(db, alTerminar)).toEqual([]);
 	});
 });
 

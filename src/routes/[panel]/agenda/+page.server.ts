@@ -9,6 +9,7 @@ import {
 	espaciosDelMes,
 	leerEspacio,
 	porConfirmar,
+	porMarcar,
 	ultimoAdelanto
 } from '#lib/server/agenda.ts';
 import { leerAjustes } from '#lib/server/ajustes.ts';
@@ -27,6 +28,7 @@ export function load({ url }) {
 		espacios: espaciosDelMes(db, mes),
 		mesCobrado: cobradoDelMes(db, mes),
 		porConfirmar: porConfirmar(db),
+		porMarcar: porMarcar(db),
 		adelanto: ultimoAdelanto(db),
 		// Sin SINPE la tienda no dice a dónde pagar; sin WhatsApp, a dónde mandar el comprobante
 		faltan: [!sinpe && 'SINPE', !whatsapp && 'WhatsApp'].filter((x): x is string => !!x)

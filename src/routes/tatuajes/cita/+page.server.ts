@@ -71,9 +71,9 @@ export const actions = {
 		const r = pedirCita(base(), valores, new Date(), cookies.get('cita'));
 		if (r.errores) return fail(400, { valores, errores: r.errores });
 		anotarPedido(ip);
-		const { referencia } = r.cita;
-		// Solo la referencia: así el mismo teléfono no pide otra mientras esta siga activa (RC-06)
-		cookies.set('cita', referencia, {
+		// La clave al azar del pedido, no la referencia (4 cifras, se adivina): con ella el mismo teléfono ve su
+		// cita y no pide otra mientras esta siga activa (RC-06)
+		cookies.set('cita', r.cita.pedido!, {
 			path: '/tatuajes',
 			httpOnly: true,
 			sameSite: 'lax',

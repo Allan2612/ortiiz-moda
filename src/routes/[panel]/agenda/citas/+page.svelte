@@ -15,6 +15,7 @@
 		[null, 'Todas'],
 		['solicitada', 'Solicitadas'],
 		['reservada', 'Reservadas'],
+		['hecha', 'Hechas'],
 		['descartada', 'Descartadas'],
 		['cancelada', 'Canceladas']
 	] as const;
