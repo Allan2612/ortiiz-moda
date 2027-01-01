@@ -151,6 +151,7 @@ src/
       ventas.ts    anotar una venta con su inventario, anular, el historial por día y lo vendido con cada promo
       resumen.ts   el resumen de ventas por periodo, las clientas cerca del regalo y lo vendido de una prenda
       tatuajes.ts  la galería de tatuajes: leer, guardar (como las fotos de una prenda) y las visibles para la tienda
+      agenda.ts    citas de tatuaje (D-102): abrir y cerrar espacios, pedir, confirmar, cancelar, descartar a las 3 h y buscar
       tienda.ts    lo que lee la tienda: catálogos visibles y no vacíos, cantidades, fotos del Inicio y el pie, un catálogo con sus prendas y Todo con filtros
     whatsapp.ts    arma el mensaje del pedido con sus promos y el total (puro, con tests)
     inventario.ts  reglas de los 3 modos (puro, con tests)
@@ -175,7 +176,8 @@ src/
     [lado=lado]/[catalogo]/     catálogo: portada, pestañas fijas y cuadrícula; oculto o vacío da 404
     todo/                       catálogo general: ?lado=&catalogo=&ver= (sin JavaScript también)
     p/[ref]/                    detalle de producto (`?de=` es el catálogo de donde vino, para la miga)
-    tatuajes/                   galería de tatuajes (#229): cuadrícula y foto grande con scroll-snap
+    tatuajes/                   galería de tatuajes (#229): cuadrícula y foto grande con scroll-snap, de a 24 con "Ver más" (D-101)
+      cita/                     pedir cita (#264): espacios libres, nombre y WhatsApp; muestra la referencia para el SINPE
     PanelBolsa.svelte           la misma página de la bolsa dentro de un <dialog> que se desliza desde la derecha (#168)
     bolsa/                      líneas, mensaje exacto y botón a wa.me; se arma en el navegador
     bolsa/estado/               GET ?refs=: cómo están hoy esas prendas (nombre, precio, foto y cuántas hay por talla)
@@ -198,6 +200,8 @@ src/
       promos/[id]/              crear (nueva) o editar una promo: tipo, alcance, fechas y vista previa con lib/promos.ts
       ajustes/                  contacto, promo, modo de inventario y cerrar sesión (lib/server/ajustes.ts)
       tatuajes/                 la galería de tatuajes: Fotos.svelte con `galeria`, se guarda con un botón (lib/server/tatuajes.ts)
+      agenda/                   citas (#262, #263): por confirmar, calendario del mes y espacios del día; pestañas con la galería
+        citas/, citas/[id]/     todas las citas (búsqueda, estado, Ver más) y una cita: confirmar pago o cancelar
       ajustes/contrasena/       cambiar la contraseña (pide la actual)
       ajustes/tipos/            tipos de prenda: nombres, agregar y borrar los que no se usan (lib/server/tipos.ts)
 docs/                           esta documentación
@@ -216,6 +220,10 @@ producto           id, numero (único), lado, tipo → tipo_prenda, nombre, desc
 producto_catalogo  producto_id, catalogo_id, orden            -- PK (producto_id, catalogo_id)
 foto               id, producto_id, url, url_mini, orden, encuadre (JSON)
 tatuaje            id, url, url_mini, orden, visible, encuadre (JSON), creado   -- galería (#228, D-094)
+espacio            id, dia, inicio, fin ('HH:MM'), adelanto (colones), creado   -- agenda (#262, D-102)
+cita               id, referencia (única, 4 cifras), espacio_id → espacio (SET NULL), dia, inicio, fin, adelanto,
+                   nombre, whatsapp, idea, estado ('solicitada'|'reservada'|'descartada'|'cancelada'),
+                   creada, confirmada, cerrada
 promo              id, nombre, tipo ('rebaja'|'nxm'|'combo'|'regalo'), activa,
                    desde, hasta, alcance ('todo'|'prendas'|'catalogos'),
                    precio, porcentaje, cantidad, paga, regalo, creada
@@ -240,6 +248,7 @@ intento_login      ip, momento
 - Referencia = `lado` + `tipo` + `numero` con 3 cifras (`MV-130`), calculada, no guardada como texto; `numero` es único en toda la tienda y nunca se reutiliza (ver [etiquetado.md](etiquetado.md)).
 - `orden = 0` en `foto` es la principal. Encuadre (#39, D-051): al encuadrar, el navegador hornea la foto 4:5 (1200 × 1500 y mini 480 × 600) desde el original y la sube con claves nuevas; `url` y `url_mini` pasan a ser la horneada y `encuadre` = `{"x":0.5,"y":0.4,"zoom":1.2,"giro":90,"original":"fotos/….webp"}` guarda cómo se hizo y el original, del que se vuelve a encuadrar. La tienda no cambia: siempre muestra `url`/`url_mini`. La cuenta vive en `lib/encuadre.ts` (la misma para la vista del editor y para el canvas). El editor lee el original desde `<ADMIN_PATH>/fotos/original?clave=` (mismo dominio, con sesión), porque un canvas no se puede exportar con una imagen de otro dominio sin CORS; el bucket sigue con CORS solo para `PUT`. Al guardar, una foto es la misma fila mientras venga del mismo original, y se borran de S3 los archivos que ninguna foto usa ya (`archivosDe` en `lib/server/producto.ts`).
 - `tallas` guarda las existencias actuales y se actualiza en la misma transacción que cada `movimiento`, que es el historial (D-050). Todo pasa por `lib/server/movimientos.ts`: `mover(tx, { productoId, talla, cantidad, motivo, nota })` sube o baja una talla y anota el movimiento (no baja de 0 ni pasa de 999; si devuelve `{ error }` no escribió nada), y `anotarCambios` anota la diferencia cuando el cambio viene del formulario, de los − / + o de duplicar. Las ventas (#42) llaman `mover` dentro de la transacción de la venta, con motivo `venta` o `anulacion`.
+- Agenda (#262, D-102): la cita copia día, horas y adelanto del espacio, así cerrar un espacio no borra su historia. Un índice único parcial deja una sola cita activa (solicitada o reservada) por espacio. Las solicitadas con más de 3 h se descartan al leer (`descartarVencidas` al inicio de cada lista y de cada pedido), sin tareas programadas. Nombre y WhatsApp de la persona solo salen en el panel; van en el respaldo diario como el resto de la base.
 - Promos (#44, D-049): cada tipo usa sus columnas, el resto queda vacío. Rebaja: `precio` (nuevo) o `porcentaje`; nxm: `cantidad` (lleva) y `paga`; combo: `cantidad` y `precio` (del grupo); regalo: `cantidad` y `regalo` ("un tatuaje"). `desde` y `hasta` son días `YYYY-MM-DD` de Costa Rica; la vigencia se calcula, no se guarda. `promo_objetivo` guarda las prendas o los catálogos del alcance (`ON DELETE CASCADE`: borrar una prenda no deja filas sueltas; un `CHECK` exige uno de los dos). Las promos no se borran, se apagan. El cálculo vive en un solo módulo, `lib/promos.ts`, que usan la vista previa del panel, la bolsa (#45) y las ventas (#42). En la tienda (#45, D-054), las tarjetas y la prenda traen del servidor `rebaja` y la etiqueta, calculadas con las promos vigentes y todos los catálogos de la prenda; la bolsa recibe las promos vigentes y los catálogos de cada prenda (`/bolsa/estado`) y calcula en el navegador.
 - Ventas (#42, D-052): `lib/ventas.ts` (puro) hace la cuenta con `calcular` de `lib/promos.ts`: las promos vigentes en la fecha de la venta, una línea con precio cambiado a mano fuera de promos, y el descuento de cada promo repartido entre sus unidades según el precio, para saber lo pagado por fila. Una prenda con parte de sus unidades en una promo se guarda en dos filas. `lib/server/ventas.ts` vuelve a calcular con los precios de la base y guarda venta, filas e inventario en una transacción: en `cantidades`, `mover(…, motivo 'venta', ventaId)` (si no alcanza, no se guarda nada); en `agotados`, la talla que se marcó; anular devuelve con `anulacion` los movimientos `venta` de esa venta. Las ventas no se borran.
 - El resumen de ventas (#43, D-053) es SQL con agregados sobre `venta`/`venta_item`, sin las anuladas; con el volumen de una tienda pequeña no hace falta precalcular (2 años de prueba: 32 ms el año). Cada periodo va de su inicio a hoy y se compara con el mismo tramo del anterior.
