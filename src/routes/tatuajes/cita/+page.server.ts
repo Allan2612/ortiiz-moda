@@ -14,8 +14,9 @@ import {
 import { base } from '#lib/server/db/index.ts';
 import { contacto } from '#lib/server/tienda.ts';
 import { hasta } from '#lib/tienda.ts';
+import { HORAS_POR_TANDA } from '#lib/agenda.ts';
 
-/** Lo que la página de éxito necesita de una cita; nada de nombre ni WhatsApp. */
+/** Lo que la página de éxito necesita de una cita; nada de nombre ni WhatsApp. La idea va en el mensaje. */
 const paraMostrar = (c: {
 	referencia: string;
 	dia: string;
@@ -24,6 +25,7 @@ const paraMostrar = (c: {
 	adelanto: number;
 	estado: string;
 	creada: string;
+	idea: string | null;
 }) => ({
 	referencia: c.referencia,
 	dia: c.dia,
@@ -31,7 +33,8 @@ const paraMostrar = (c: {
 	fin: c.fin,
 	adelanto: c.adelanto,
 	estado: c.estado,
-	creada: c.creada
+	creada: c.creada,
+	idea: c.idea
 });
 
 export function load({ url, cookies }) {
@@ -41,7 +44,7 @@ export function load({ url, cookies }) {
 	return {
 		// Si este teléfono ya tiene una cita activa, se le muestra en vez del formulario
 		activa: activa && paraMostrar(activa),
-		espacios: todos.slice(0, hasta(url.searchParams.get('ver'), todos.length)),
+		espacios: todos.slice(0, hasta(url.searchParams.get('ver'), todos.length, HORAS_POR_TANDA)),
 		total: todos.length,
 		// Cada vez que se muestra el formulario, una clave nueva: mandarlo dos veces no pide dos citas (D-104)
 		pedido: nuevoPedido(),

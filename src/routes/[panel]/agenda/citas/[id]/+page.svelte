@@ -1,6 +1,7 @@
 <!-- Una cita (#262): como un recibo, con la referencia grande para compararla con el SINPE. "Confirmar pago"
      la reserva; "Cancelar cita" pregunta antes (Confirmar) y deja el espacio libre. Una descartada se puede
-     confirmar igual si la persona pagó tarde y el espacio sigue libre. -->
+     confirmar igual si la persona pagó tarde y el espacio sigue libre. "Mover a otro día" la pasa a otro
+     espacio libre; después de la sesión se marca hecha con lo cobrado (D-107). -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import Confirmar from '#lib/components/Confirmar.svelte';
@@ -18,17 +19,28 @@
 	const cuando = $derived(`${diaLargo(c.dia)} a las ${hora(c.inicio)}`);
 	const AVISOS: Record<string, string> = {
 		reservada: 'Listo: la cita quedó reservada.',
-		cancelada: 'Se canceló la cita; el espacio quedó libre.'
+		cancelada: 'Se canceló la cita; el espacio quedó libre.',
+		movida: 'Listo: la cita cambió de día. Avísele tocando su WhatsApp.',
+		hecha: 'Listo: la cita quedó hecha.'
 	};
+	const libresPorDia = $derived(
+		data.libres.reduce(
+			(m, x) => m.set(x.dia, [...(m.get(x.dia) ?? []), x]),
+			new Map<string, typeof data.libres>()
+		)
+	);
+	const anotar = $derived((c.estado === 'reservada' && data.paso) || data.corregir);
 	const aviso = $derived(AVISOS[page.url.searchParams.get('aviso') ?? ''] ?? '');
 	const momento = (utc: string) => {
 		const cr = enCR(utc);
 		return `${fechaCorta(cr.slice(0, 10))}, ${hora(cr.slice(11))}`;
 	};
 	const mensaje = $derived(
-		c.estado === 'reservada'
-			? `Hola ${c.nombre}, su cita C-${c.referencia} del ${cuando} quedó reservada. ¡La espero!`
-			: `Hola ${c.nombre}, le escribo por su cita C-${c.referencia} del ${cuando}.`
+		page.url.searchParams.get('aviso') === 'movida'
+			? `Hola ${c.nombre}, su cita C-${c.referencia} quedó para el ${cuando}.`
+			: c.estado === 'reservada'
+				? `Hola ${c.nombre}, su cita C-${c.referencia} del ${cuando} quedó reservada. ¡La espero!`
+				: `Hola ${c.nombre}, le escribo por su cita C-${c.referencia} del ${cuando}.`
 	);
 </script>
 
@@ -54,6 +66,8 @@
 					Esperando el SINPE. Se libera {cuandoSeLibera(c.creada)} si no lo confirma.
 				{:else if c.estado === 'reservada'}
 					Pago confirmado{c.confirmada ? ` el ${momento(c.confirmada)}` : '.'}
+				{:else if c.estado === 'hecha'}
+					Sesión hecha.
 				{:else if c.estado === 'descartada'}
 					Nadie confirmó el pago en 3 horas{data.paso ? ' y la hora de la cita ya pasó.' : '.'}
 				{:else}
@@ -69,6 +83,18 @@
 			<dd class="primera">{cuando.replace(' a las ', ', ')} a {hora(c.fin)}</dd>
 			<dt class="muted">Adelanto</dt>
 			<dd class="num">{precio(c.adelanto)}</dd>
+			{#if c.estado === 'hecha'}
+				<dt class="muted">Cobrado</dt>
+				<dd>
+					<span class="num">{precio(c.cobrado ?? 0)}</span>
+					{#if !data.corregir}
+						·
+						<a class="lnk" href="?cobrado" data-sveltekit-replacestate data-sveltekit-noscroll>
+							Corregir
+						</a>
+					{/if}
+				</dd>
+			{/if}
 			<dt class="muted">Nombre</dt>
 			<dd>{c.nombre}</dd>
 			<dt class="muted">WhatsApp</dt>
@@ -91,6 +117,66 @@
 		</dl>
 	</div>
 
+	{#if anotar}
+		<form class="hecha" method="POST" action="?/hecha" novalidate>
+			<div class="campo">
+				<label for="cobrado">¿Cuánto cobró en total?</label>
+				<input
+					id="cobrado"
+					name="cobrado"
+					class="entrada num"
+					inputmode="numeric"
+					placeholder="Ej.: 60000"
+					value={form?.cobrado ?? (c.estado === 'hecha' ? c.cobrado : '')}
+					aria-invalid={!!form?.errorCobrado}
+					aria-describedby="cobrado-ayuda{form?.errorCobrado ? ' cobrado-error' : ''}"
+				/>
+				<p id="cobrado-ayuda" class="small muted">Con el adelanto incluido, en colones.</p>
+				{#if form?.errorCobrado}<p id="cobrado-error" class="error">{form.errorCobrado}</p>{/if}
+			</div>
+			<button class="btn corto">
+				<Icono nombre="check" tamano={18} />{c.estado === 'hecha' ? 'Guardar' : 'Marcar como hecha'}
+			</button>
+		</form>
+	{/if}
+
+	{#if data.mover}
+		<section class="mover" aria-labelledby="mover-titulo">
+			<h2 id="mover-titulo" class="t3">Mover a otro día</h2>
+			{#if data.libres.length}
+				<form method="POST" action="?/mover">
+					<fieldset>
+						<legend class="small muted">Elija el espacio nuevo. El adelanto no cambia.</legend>
+						{#each libresPorDia as [dia, espacios] (dia)}
+							<p class="fuerte primera">{diaLargo(dia)}</p>
+							{#each espacios as x (x.id)}
+								<label class="opcion">
+									<input type="radio" name="espacio" value={x.id} required />
+									<span class="num">
+										<span class="solo-lectores">{diaLargo(dia)}, </span>{hora(x.inicio)} a {hora(
+											x.fin
+										)}
+									</span>
+								</label>
+							{/each}
+						{/each}
+					</fieldset>
+					<div class="botones">
+						<button class="btn corto">Mover cita</button>
+						<a class="btn sec corto" href={aqui} data-sveltekit-replacestate>No mover</a>
+					</div>
+				</form>
+			{:else}
+				<p class="small muted">
+					No hay otros espacios libres. <a class="lnk" href="{panel}/agenda">
+						Abra uno en la agenda
+					</a>
+					y vuelva aquí.
+				</p>
+			{/if}
+		</section>
+	{/if}
+
 	<div class="acciones">
 		{#if c.estado === 'solicitada' || (c.estado === 'descartada' && c.espacioId && !data.paso)}
 			<form method="POST" action="?/confirmar">
@@ -99,6 +185,16 @@
 					{c.estado === 'descartada' ? 'Confirmar pago de todos modos' : 'Confirmar pago'}
 				</button>
 			</form>
+		{/if}
+		{#if (c.estado === 'solicitada' || c.estado === 'reservada') && !data.mover}
+			<a
+				class="btn sec corto"
+				href="?mover"
+				data-sveltekit-replacestate
+				data-sveltekit-reset="false"
+			>
+				Mover a otro día
+			</a>
 		{/if}
 		{#if c.estado === 'solicitada' || c.estado === 'reservada'}
 			<a
@@ -187,19 +283,67 @@
 		gap: 12px;
 		padding: 0 16px 32px;
 	}
+	.hecha,
+	.mover {
+		display: grid;
+		gap: 12px;
+		margin: 0 16px 16px;
+		padding: 16px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+	}
+	.mover fieldset {
+		display: grid;
+		gap: 8px;
+		border: 0;
+	}
+	.mover legend {
+		margin-bottom: 4px;
+	}
+	.mover .fuerte {
+		margin-top: 8px;
+	}
+	.opcion {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 48px;
+		padding: 0 14px;
+		border: 1px solid var(--line);
+		border-radius: 2px;
+		background: var(--surface);
+		cursor: pointer;
+	}
+	.opcion:has(:checked) {
+		border-color: var(--ink);
+		background: var(--soft);
+	}
+	.opcion input {
+		width: 20px;
+		height: 20px;
+		accent-color: var(--ink);
+	}
+	.botones {
+		display: grid;
+		gap: 12px;
+		margin-top: 12px;
+	}
 	.acciones form {
 		display: grid;
 	}
 	/* En computadora los dos botones van en una fila, cada uno del tamaño de su texto */
 	@media (min-width: 768px) {
-		.acciones {
+		.acciones,
+		.botones {
 			display: flex;
 			flex-wrap: wrap;
 		}
 	}
 	@media (min-width: 1024px) {
 		.recibo,
-		.acciones {
+		.acciones,
+		.hecha,
+		.mover {
 			max-width: 560px;
 		}
 	}

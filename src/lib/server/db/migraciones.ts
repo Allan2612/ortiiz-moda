@@ -240,5 +240,38 @@ CREATE INDEX cita_dia ON cita (dia);`
 		nombre: '0010_cita_pedido',
 		sql: `ALTER TABLE cita ADD COLUMN pedido TEXT;
 CREATE UNIQUE INDEX cita_pedido ON cita (pedido);`
+	},
+	{
+		// Cita hecha (D-107): la dueña la marca después de la sesión y anota cuánto cobró en total, para ver lo
+		// cobrado por mes. SQLite no cambia un CHECK: se rehace la tabla (nadie la referencia) con los mismos datos
+		nombre: '0011_cita_hecha',
+		sql: `CREATE TABLE cita_nueva (
+	id INTEGER PRIMARY KEY,
+	referencia TEXT NOT NULL UNIQUE,
+	espacio_id INTEGER REFERENCES espacio (id) ON DELETE SET NULL,
+	dia TEXT NOT NULL,
+	inicio TEXT NOT NULL,
+	fin TEXT NOT NULL,
+	adelanto INTEGER NOT NULL CHECK (adelanto >= 0),
+	nombre TEXT NOT NULL,
+	whatsapp TEXT NOT NULL,
+	idea TEXT,
+	estado TEXT NOT NULL CHECK (estado IN ('solicitada', 'reservada', 'hecha', 'descartada', 'cancelada')),
+	creada TEXT NOT NULL DEFAULT (datetime('now')),
+	confirmada TEXT,
+	cerrada TEXT,
+	pedido TEXT,
+	cobrado INTEGER CHECK (cobrado >= 0)
+);
+INSERT INTO cita_nueva (id, referencia, espacio_id, dia, inicio, fin, adelanto, nombre, whatsapp, idea, estado,
+	creada, confirmada, cerrada, pedido)
+SELECT id, referencia, espacio_id, dia, inicio, fin, adelanto, nombre, whatsapp, idea, estado, creada, confirmada,
+	cerrada, pedido FROM cita;
+DROP TABLE cita;
+ALTER TABLE cita_nueva RENAME TO cita;
+CREATE UNIQUE INDEX cita_espacio_activa ON cita (espacio_id) WHERE estado IN ('solicitada', 'reservada');
+CREATE INDEX cita_estado ON cita (estado);
+CREATE INDEX cita_dia ON cita (dia);
+CREATE UNIQUE INDEX cita_pedido ON cita (pedido);`
 	}
 ];

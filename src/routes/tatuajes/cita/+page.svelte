@@ -3,13 +3,13 @@
      la referencia en el detalle y el comprobante por WhatsApp. Si este teléfono ya tiene una cita activa (su
      cookie), se le muestra esa en vez del formulario. Sin JavaScript es un formulario común. -->
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
-	import { cuandoSeLibera, diaLargo, hora } from '#lib/agenda.ts';
+	import { cuandoSeLibera, diaLargo, hora, HORAS_POR_TANDA } from '#lib/agenda.ts';
 	import { precio } from '#lib/precio.ts';
 	import { enlaceWhatsapp } from '#lib/whatsapp.ts';
 
@@ -31,15 +31,36 @@
 	const reservada = $derived(lista?.estado === 'reservada');
 	const sinpe = $derived(data.contacto.sinpe.replace(/^(\d{4})(\d{4})$/, '$1 $2'));
 	const cuando = $derived(lista ? `${diaLargo(lista.dia)} a las ${hora(lista.inicio)}` : '');
-	const mensaje = $derived(
-		!lista
-			? ''
-			: reservada
-				? `Hola, tengo la cita C-${lista.referencia} para el ${cuando.replace(/\.$/, '')}.`
-				: `Hola, pedí la cita C-${lista.referencia} para el ${cuando.replace(/\.$/, '')}.${
-						lista.adelanto ? ` Le mando el comprobante del SINPE de ${precio(lista.adelanto)}.` : ''
-					}`
-	);
+	// Lo que llega al WhatsApp del estudio: qué espacio, la referencia para buscarla y, si la contó, la idea
+	// (con ella empieza la cotización en el mismo chat)
+	const mensaje = $derived.by(() => {
+		if (!lista) return '';
+		// Sin el punto de "p. m." al final, para no escribir "p. m.."
+		const espacio = `${diaLargo(lista.dia)}, de ${hora(lista.inicio)} a ${hora(lista.fin)}`.replace(
+			/\.$/,
+			''
+		);
+		if (reservada) return `Hola, tengo reservada la cita C-${lista.referencia} del ${espacio}.`;
+		const pago = lista.adelanto
+			? ` Le mando el comprobante del SINPE de ${precio(lista.adelanto)}.`
+			: '';
+		const idea = lista.idea ? `\n\nMi idea: ${lista.idea}` : '';
+		return `Hola, quiero reservar el espacio del ${espacio}. Mi referencia es C-${lista.referencia}.${pago}${idea}`;
+	});
+	// Copiar la referencia para pegarla en el detalle del SINPE (solo con JavaScript)
+	let puedeCopiar = $state(false);
+	let copiada = $state(false);
+	onMount(() => (puedeCopiar = !!navigator.clipboard));
+	async function copiar() {
+		if (!lista) return;
+		try {
+			await navigator.clipboard.writeText(`C-${lista.referencia}`);
+			copiada = true;
+			setTimeout(() => (copiada = false), 2000);
+		} catch {
+			puedeCopiar = false;
+		}
+	}
 </script>
 
 <svelte:head>
@@ -63,6 +84,14 @@
 			<div class="recibo">
 				<p class="eyebrow muted">Su referencia</p>
 				<p class="ref num">C-{lista.referencia}</p>
+				{#if puedeCopiar}
+					<button type="button" class="btn sec peq copiar" onclick={copiar}>
+						<Icono nombre={copiada ? 'check' : 'copiar'} tamano={16} />{copiada
+							? 'Copiada'
+							: 'Copiar'}
+					</button>
+					<span class="solo-lectores" role="status">{copiada ? 'Referencia copiada' : ''}</span>
+				{/if}
 			</div>
 
 			{#if reservada}
@@ -75,13 +104,19 @@
 							{#if sinpe}al <strong class="num">{sinpe}</strong>{/if}
 							y escriba <strong class="num">C-{lista.referencia}</strong> en el detalle.
 						</li>
-						<li>Mande el comprobante por WhatsApp.</li>
+						<li>
+							Mande el comprobante por WhatsApp con el botón de abajo: el mensaje ya lleva la
+							referencia. Ahí mismo puede mandar fotos de su idea para cotizar.
+						</li>
 						<li>
 							Cuando confirmemos el pago, la cita queda reservada. El espacio se libera
 							{cuandoSeLibera(lista.creada)} si no se confirma.
 						</li>
 					{:else}
-						<li>No necesita adelanto. Escríbanos por WhatsApp con la referencia.</li>
+						<li>
+							No necesita adelanto. Escríbanos por WhatsApp con el botón de abajo: el mensaje ya
+							lleva la referencia.
+						</li>
 						<li>
 							Cuando la confirmemos, la cita queda reservada. El espacio se libera
 							{cuandoSeLibera(lista.creada)} si no se confirma.
@@ -149,6 +184,7 @@
 						mostradas={data.espacios.length}
 						total={data.total}
 						que="horas"
+						tanda={HORAS_POR_TANDA}
 						enlace={(ver) => `?ver=${ver}`}
 					/>
 				</fieldset>
@@ -314,6 +350,11 @@
 		line-height: 48px;
 		font-weight: 600;
 		letter-spacing: 0.02em;
+	}
+	.copiar {
+		justify-self: center;
+		margin-top: 4px;
+		padding: 0 16px;
 	}
 	.pasos {
 		display: grid;

@@ -2,10 +2,13 @@
 // Costa Rica, como las ventas.
 
 export const HORAS_PARA_PAGAR = 3;
+/** Horas libres por tanda en "Pedir cita": menos que en las listas, para que el formulario quede cerca. */
+export const HORAS_POR_TANDA = 8;
 
 export const NOMBRE_ESTADO = {
 	solicitada: 'Solicitada',
 	reservada: 'Reservada',
+	hecha: 'Hecha',
 	descartada: 'Descartada',
 	cancelada: 'Cancelada'
 } as const;

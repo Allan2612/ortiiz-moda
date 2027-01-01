@@ -13,6 +13,7 @@ import { cita, espacio, type EstadoCita } from './db/schema.ts';
 import { normalizarWhatsapp } from './ajustes.ts';
 
 export const ADELANTO_MAX = 1_000_000;
+export const COBRADO_MAX = 10_000_000;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ACTIVAS: EstadoCita[] = ['solicitada', 'reservada'];
 
@@ -112,7 +113,7 @@ export function espaciosLibres(db: Db, ahora = new Date()) {
 		.all();
 }
 
-/** Los espacios de un mes con su cita activa, si tiene (para el calendario del panel). */
+/** Los espacios de un mes con su cita activa o hecha, si tiene (para el calendario del panel). */
 export function espaciosDelMes(db: Db, mes: string, ahora = new Date()) {
 	descartarVencidas(db, ahora);
 	return db
@@ -128,7 +129,10 @@ export function espaciosDelMes(db: Db, mes: string, ahora = new Date()) {
 			nombre: cita.nombre
 		})
 		.from(espacio)
-		.leftJoin(cita, and(eq(cita.espacioId, espacio.id), inArray(cita.estado, ACTIVAS)))
+		.leftJoin(
+			cita,
+			and(eq(cita.espacioId, espacio.id), inArray(cita.estado, [...ACTIVAS, 'hecha']))
+		)
 		.where(like(espacio.dia, `${mes}-%`))
 		.orderBy(asc(espacio.dia), asc(espacio.inicio))
 		.all();
@@ -319,6 +323,66 @@ export function cancelarCita(db: Db, id: number, ahora = new Date()) {
 		.where(eq(cita.id, id))
 		.run();
 	return { ok: true as const };
+}
+
+/**
+ * Pasa una cita activa a otro espacio libre (la persona cambió de día). Conserva el adelanto y el estado: una
+ * reservada sigue reservada y una solicitada sigue con su plazo para pagar.
+ */
+export function moverCita(db: Db, id: number, espacioId: number, ahora = new Date()) {
+	const c = leerCitaPorId(db, id, ahora);
+	if (!c) return { error: 'Esa cita no existe' };
+	if (!ACTIVAS.includes(c.estado))
+		return { error: 'Solo se mueve una cita solicitada o reservada' };
+	const libre = espaciosLibres(db, ahora).find((s) => s.id === espacioId);
+	if (!libre) return { error: 'Elija un espacio libre' };
+	try {
+		db.update(cita)
+			.set({ espacioId: libre.id, dia: libre.dia, inicio: libre.inicio, fin: libre.fin })
+			.where(eq(cita.id, id))
+			.run();
+	} catch (err) {
+		if (String(err).includes('cita.espacio_id')) return { error: 'Ese espacio ya no está libre' };
+		throw err;
+	}
+	return { ok: true as const };
+}
+
+/** Lee lo cobrado de un formulario: colones enteros, sin puntos ni ₡. */
+export function leerCobrado(texto: string) {
+	const n = Number(texto.replace(/[₡\s.,]/g, ''));
+	return texto.trim() && Number.isInteger(n) && n >= 0 && n <= COBRADO_MAX ? n : null;
+}
+
+/**
+ * La sesión ya pasó: la cita reservada queda hecha, con lo que se cobró en total (adelanto incluido). En una
+ * hecha, corrige lo cobrado.
+ */
+export function marcarHecha(db: Db, id: number, cobrado: number | null, ahora = new Date()) {
+	const c = leerCitaPorId(db, id, ahora);
+	if (!c) return { error: 'Esa cita no existe' };
+	if (c.estado !== 'reservada' && c.estado !== 'hecha')
+		return { error: 'Solo se marca hecha una cita reservada' };
+	if (`${c.dia} ${c.inicio}` > ahoraCR(ahora)) return { error: 'La cita todavía no empieza' };
+	if (cobrado === null)
+		return { errorCobrado: 'Escriba cuánto cobró en total, por ejemplo 60000 (o 0)' };
+	db.update(cita)
+		.set({ estado: 'hecha', cobrado, cerrada: c.cerrada ?? utc(ahora) })
+		.where(eq(cita.id, id))
+		.run();
+	return { ok: true as const };
+}
+
+/** Las citas hechas de un mes ("2027-01") y lo cobrado en ellas. */
+export function cobradoDelMes(db: Db, mes: string) {
+	return db
+		.select({
+			citas: sql<number>`count(*)`,
+			cobrado: sql<number>`coalesce(sum(${cita.cobrado}), 0)`
+		})
+		.from(cita)
+		.where(and(eq(cita.estado, 'hecha'), like(cita.dia, `${mes}-%`)))
+		.get()!;
 }
 
 /** Las que esperan el pago, la más vieja (la que vence antes) primero. */

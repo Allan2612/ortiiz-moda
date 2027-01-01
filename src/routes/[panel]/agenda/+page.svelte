@@ -47,7 +47,9 @@
 			cuenta(null) && `${cuenta(null)} libre${cuenta(null) > 1 ? 's' : ''}`,
 			cuenta('solicitada') &&
 				`${cuenta('solicitada')} solicitada${cuenta('solicitada') > 1 ? 's' : ''}`,
-			cuenta('reservada') && `${cuenta('reservada')} reservada${cuenta('reservada') > 1 ? 's' : ''}`
+			cuenta('reservada') &&
+				`${cuenta('reservada')} reservada${cuenta('reservada') > 1 ? 's' : ''}`,
+			cuenta('hecha') && `${cuenta('hecha')} hecha${cuenta('hecha') > 1 ? 's' : ''}`
 		];
 		return `${diaLargo(dia)}: ${partes.filter(Boolean).join(', ')}`;
 	}
@@ -176,7 +178,15 @@
 				<span><i class="punto libre"></i>Libre</span>
 				<span><i class="punto solicitada"></i>Solicitada</span>
 				<span><i class="punto reservada"></i>Reservada</span>
+				<span><i class="punto hecha"></i>Hecha</span>
 			</p>
+			{#if data.mesCobrado.citas}
+				<p class="cobrado small">
+					En {nombreMes(data.mes).replace(/ de \d+$/, '')}:
+					{data.mesCobrado.citas === 1 ? '1 cita hecha' : `${data.mesCobrado.citas} citas hechas`} ·
+					<strong class="num">{precio(data.mesCobrado.cobrado)}</strong> cobrados
+				</p>
+			{/if}
 			{#if !data.espacios.length}
 				<p class="small muted vacio">No hay espacios abiertos en este mes.</p>
 			{/if}
@@ -429,6 +439,12 @@
 	}
 	.punto.reservada {
 		background: var(--estado-ok);
+	}
+	.punto.hecha {
+		background: var(--ink);
+	}
+	.cobrado {
+		padding: 8px 8px 0;
 	}
 	.dia[aria-current='date'] .punto {
 		outline: 1.5px solid var(--on-accent);

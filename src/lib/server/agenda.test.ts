@@ -4,6 +4,10 @@ import {
 	buscarCitas,
 	cancelarCita,
 	cerrarEspacio,
+	cobradoDelMes,
+	leerCobrado,
+	marcarHecha,
+	moverCita,
 	confirmarCita,
 	anotarPedido,
 	demasiadosPedidos,
@@ -285,6 +289,62 @@ describe('confirmar, descartar y cancelar', () => {
 		expect(cancelarCita(db, cita.id, AHORA)).toEqual({ error: 'La cita ya no está activa' });
 		expect(confirmarCita(db, cita.id, AHORA)).toEqual({ error: 'La cita está cancelada' });
 		expect(confirmarCita(db, 999, AHORA)).toEqual({ error: 'Esa cita no existe' });
+	});
+});
+
+describe('mover y marcar hecha (D-107)', () => {
+	it('mueve una cita activa a otro espacio libre; el de antes queda libre y el adelanto no cambia', () => {
+		const { db, id, cita } = pedida();
+		const otro = abrirEspacio(db, espacio('2027-01-08', '10:00', '12:00', '50000'), AHORA);
+		if (!('espacio' in otro) || !otro.espacio) throw new Error('no abrió');
+		expect(moverCita(db, cita.id, id, AHORA)).toEqual({ error: 'Elija un espacio libre' });
+		expect(moverCita(db, cita.id, otro.espacio.id, AHORA)).toEqual({ ok: true });
+		const movida = leerCitaPorId(db, cita.id, AHORA)!;
+		expect(movida).toMatchObject({
+			espacioId: otro.espacio.id,
+			dia: '2027-01-08',
+			inicio: '10:00',
+			fin: '12:00',
+			adelanto: 20000,
+			estado: 'solicitada'
+		});
+		expect(espaciosLibres(db, AHORA).map((s) => s.id)).toEqual([id]);
+		cancelarCita(db, cita.id, AHORA);
+		expect(moverCita(db, cita.id, id, AHORA)).toEqual({
+			error: 'Solo se mueve una cita solicitada o reservada'
+		});
+	});
+
+	it('se marca hecha una reservada cuando empezó, con lo cobrado; el mes suma lo cobrado', () => {
+		const { db, cita } = pedida();
+		// Todavía no está reservada
+		expect(marcarHecha(db, cita.id, 60000, mas(1))).toEqual({
+			error: 'Solo se marca hecha una cita reservada'
+		});
+		confirmarCita(db, cita.id, mas(1));
+		// La cita es el martes 5 a las 2:00 p. m. (20:00 UTC)
+		expect(marcarHecha(db, cita.id, 60000, mas(1))).toEqual({
+			error: 'La cita todavía no empieza'
+		});
+		const despues = new Date('2027-01-05T22:00:00Z');
+		expect(marcarHecha(db, cita.id, null, despues)).toHaveProperty('errorCobrado');
+		expect(marcarHecha(db, cita.id, 60000, despues)).toEqual({ ok: true });
+		expect(leerCitaPorId(db, cita.id, despues)).toMatchObject({ estado: 'hecha', cobrado: 60000 });
+		// Se corrige lo cobrado
+		expect(marcarHecha(db, cita.id, 65000, despues)).toEqual({ ok: true });
+		expect(cobradoDelMes(db, '2027-01')).toEqual({ citas: 1, cobrado: 65000 });
+		expect(cobradoDelMes(db, '2027-02')).toEqual({ citas: 0, cobrado: 0 });
+		// El calendario la sigue mostrando en su espacio, y ya no cuenta como activa para la persona
+		expect(espaciosDelMes(db, '2027-01', despues)[0]).toMatchObject({ estado: 'hecha' });
+		expect(citaDeEsteTelefono(db, cita.referencia, despues)).toBeNull();
+	});
+
+	it('lo cobrado son colones enteros', () => {
+		expect(leerCobrado('₡60.000')).toBe(60000);
+		expect(leerCobrado('0')).toBe(0);
+		expect(leerCobrado('')).toBeNull();
+		expect(leerCobrado('abc')).toBeNull();
+		expect(leerCobrado('-5')).toBeNull();
 	});
 });
 
