@@ -64,7 +64,8 @@
 			<span class="tag {c.estado}">{NOMBRE_ESTADO[c.estado]}</span>
 			<span class="small muted">
 				{#if c.estado === 'solicitada'}
-					Esperando el SINPE. Se libera {cuandoSeLibera(c.creada)} si no lo confirma.
+					{c.adelanto ? 'Esperando el SINPE.' : 'Esperando que le escriba.'} Se libera
+					{cuandoSeLibera(c.creada)} si no la confirma.
 				{:else if c.estado === 'reservada'}
 					Pago confirmado{c.confirmada ? ` el ${momento(c.confirmada)}` : '.'}
 				{:else if c.estado === 'hecha'}
@@ -220,9 +221,9 @@
 	{#if data.confirmar}
 		<Confirmar
 			titulo="¿Confirmar el pago de C-{c.referencia}?"
-			texto="Revise que el SINPE{c.adelanto
-				? ` de ${precio(c.adelanto)}`
-				: ''} traiga la referencia C-{c.referencia}. La cita del {cuando} queda reservada."
+			texto={c.adelanto
+				? `Revise que el SINPE de ${precio(c.adelanto)} traiga la referencia C-${c.referencia}. La cita del ${cuando} queda reservada.`
+				: `Este espacio no pide adelanto. La cita del ${cuando} queda reservada.`}
 			boton="Confirmar pago"
 			cancelar="Todavía no"
 			accion="{aqui}?/confirmar"

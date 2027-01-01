@@ -346,7 +346,10 @@ test('la referencia se copia y va en el mensaje; la dueña mueve la cita y despu
 	// Pasó la sesión: reservada y de ayer, se marca hecha con lo cobrado
 	const ayer = enDias(-1);
 	usar((db) => db.prepare("UPDATE cita SET estado = 'reservada', dia = ?").run(ayer));
-	await page.reload();
+	// La agenda la pone en "Por marcar como hechas"
+	await page.goto(`${PANEL}/agenda`);
+	const porMarcar = page.getByRole('region', { name: /Por marcar como hechas/ });
+	await porMarcar.getByRole('link', { name: new RegExp(ref) }).click();
 	await page.getByLabel('¿Cuánto cobró en total?').fill('abc');
 	await page.getByRole('button', { name: 'Marcar como hecha' }).click();
 	await expect(page.getByText('Escriba cuánto cobró en total')).toBeVisible();
@@ -357,6 +360,9 @@ test('la referencia se copia y va en el mensaje; la dueña mueve la cita y despu
 	await page.goto(`${PANEL}/agenda?mes=${ayer.slice(0, 7)}`);
 	await expect(page.getByText('1 cita hecha')).toBeVisible();
 	await expect(page.locator('.cobrado')).toContainText('₡60.000');
+	await expect(page.getByRole('region', { name: /Por marcar como hechas/ })).toHaveCount(0);
+	await page.goto(`${PANEL}/agenda/citas?estado=hecha`);
+	await expect(page.getByRole('link', { name: new RegExp(ref) })).toBeVisible();
 });
 
 test.describe('sin JavaScript', () => {

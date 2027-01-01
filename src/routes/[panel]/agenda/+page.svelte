@@ -112,6 +112,29 @@
 		</section>
 	{/if}
 
+	{#if data.porMarcar.length}
+		<section aria-labelledby="marcar-titulo">
+			<h2 id="marcar-titulo" class="eyebrow titulo">
+				Por marcar como hechas · <span class="num">{data.porMarcar.length}</span>
+			</h2>
+			<ul class="lista">
+				{#each data.porMarcar as c (c.id)}
+					<li>
+						<a class="fila" href="{panel}/agenda/citas/{c.id}">
+							<span>
+								<span class="tag reservada">Reservada</span>
+								<span class="fuerte num">C-{c.referencia}</span>
+								<span class="small">· {c.nombre}</span>
+							</span>
+							<span class="small num">{fechaCorta(c.dia)}, {hora(c.inicio)}</span>
+							<span class="small muted">Anote cuánto cobró</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	<div class="mes-y-dia">
 		<section class="calendario" aria-labelledby="mes-titulo">
 			<div class="mes">

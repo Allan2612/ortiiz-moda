@@ -4,26 +4,26 @@
 // se descarta al leer (cada lista y cada pedido llaman a descartarVencidas primero). better-sqlite3 es síncrono
 // y hay un solo proceso: entre leer si un espacio está libre y apartarlo no se mete otro pedido.
 import { randomInt, randomUUID } from 'node:crypto';
-import { and, asc, desc, eq, gt, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, like, lt, or, sql } from 'drizzle-orm';
 import { ahoraCR, diaValido, digitosDe, HORAS_PARA_PAGAR, hora } from '../agenda.ts';
 import { normal } from '../producto.ts';
+import { leerColones } from '../ventas.ts';
 import { hasta } from '../tienda.ts';
 import type { Db } from './db/conexion.ts';
 import { cita, espacio, type EstadoCita } from './db/schema.ts';
 import { normalizarWhatsapp } from './ajustes.ts';
 
 export const ADELANTO_MAX = 1_000_000;
-export const COBRADO_MAX = 10_000_000;
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ACTIVAS: EstadoCita[] = ['solicitada', 'reservada'];
 
 /** Fecha UTC como la guarda SQLite ("2027-01-04 20:05:00"). */
 const utc = (d: Date) => d.toISOString().slice(0, 19).replace('T', ' ');
-/** Cita activa para la persona: solicitada, o reservada cuyo día no pasó. */
+/** Cita activa para la persona: solicitada, o reservada que todavía no termina. */
 const activaDesde = (ahora: Date) =>
 	or(
 		eq(cita.estado, 'solicitada'),
-		and(eq(cita.estado, 'reservada'), gte(cita.dia, ahoraCR(ahora).slice(0, 10)))
+		and(eq(cita.estado, 'reservada'), sql`${cita.dia} || ' ' || ${cita.fin} > ${ahoraCR(ahora)}`)
 	);
 
 /** Descarta las solicitadas que pasaron HORAS_PARA_PAGAR sin confirmar; su espacio queda libre. */
@@ -55,8 +55,8 @@ export function abrirEspacio(db: Db, v: ValoresEspacio, ahora = new Date()) {
 	if (!HORA.test(v.inicio)) e.inicio = 'Escriba la hora de inicio';
 	if (!HORA.test(v.fin)) e.fin = 'Escriba la hora en que termina';
 	else if (!e.inicio && v.fin <= v.inicio) e.fin = 'Tiene que terminar después de empezar';
-	const adelanto = Number(v.adelanto.replace(/[₡\s.,]/g, ''));
-	if (!v.adelanto || !Number.isInteger(adelanto) || adelanto < 0 || adelanto > ADELANTO_MAX)
+	const adelanto = leerColones(v.adelanto);
+	if (adelanto === null || adelanto > ADELANTO_MAX)
 		e.adelanto = 'Escriba el adelanto en colones, por ejemplo 20000 (o 0 si no cobra)';
 	if (dia && !e.inicio && `${dia} ${v.inicio}` <= ahoraCR(ahora))
 		e.dia = 'Ese día y hora ya pasaron';
@@ -72,7 +72,7 @@ export function abrirEspacio(db: Db, v: ValoresEspacio, ahora = new Date()) {
 	return {
 		espacio: db
 			.insert(espacio)
-			.values({ dia: dia!, inicio: v.inicio, fin: v.fin, adelanto })
+			.values({ dia: dia!, inicio: v.inicio, fin: v.fin, adelanto: adelanto! })
 			.returning()
 			.get()
 	};
@@ -182,8 +182,9 @@ function nuevaReferencia(db: Db) {
 
 /**
  * Pide un espacio libre desde la tienda. Una persona tiene a lo sumo una cita activa a la vez (solicitada, o
- * reservada que aún no pasó): así nadie aparta toda la agenda. Se reconoce por su WhatsApp y por `previa`, la
- * referencia que su teléfono guardó al pedir la última vez (aunque escriba otro número).
+ * reservada que aún no termina): así nadie aparta toda la agenda. Se reconoce por su WhatsApp y por `previa`,
+ * la clave (`pedido`) que su teléfono guardó al pedir la última vez (aunque escriba otro número). No es la
+ * referencia: esa tiene 4 cifras y se adivina.
  * Idempotente: el mismo `pedido` (la clave del formulario) devuelve la cita que ya creó. Si dos personas piden
  * el mismo espacio a la vez, el índice único `cita_espacio_activa` deja entrar a una sola.
  */
@@ -205,36 +206,42 @@ export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: s
 	const libre = espaciosLibres(db, ahora).find((s) => s.id === id);
 	if (!libre)
 		return { errores: { espacio: 'Ese espacio ya no está libre: elija otro' } as ErroresCita };
+	const llave = previa && PEDIDO.test(previa) ? previa : null;
 	const activas = db
-		.select({ referencia: cita.referencia, whatsapp: cita.whatsapp, estado: cita.estado })
+		.select({
+			referencia: cita.referencia,
+			whatsapp: cita.whatsapp,
+			estado: cita.estado,
+			pedido: cita.pedido
+		})
 		.from(cita)
 		.where(
 			and(
-				or(eq(cita.whatsapp, whatsapp!), previa ? eq(cita.referencia, previa) : undefined),
+				or(eq(cita.whatsapp, whatsapp!), llave ? eq(cita.pedido, llave) : undefined),
 				activaDesde(ahora)
 			)
 		)
 		.all();
 	// La referencia y el estado solo se dicen al teléfono que la pidió: con el número de otra persona no se
 	// averigua si tiene cita (RC-06)
-	const otra = activas.find((c) => c.referencia === previa) ?? activas[0];
+	const suya = (c: { pedido: string | null }) => !!llave && c.pedido === llave;
+	const otra = activas.find(suya) ?? activas[0];
 	if (otra) {
 		const ref = `C-${otra.referencia}`;
 		const falta =
 			otra.estado === 'solicitada'
 				? 'falta confirmar el pago'
 				: 'para otra más, escríbale al estudio por WhatsApp';
-		const errores: ErroresCita =
-			otra.referencia !== previa
+		const errores: ErroresCita = !suya(otra)
+			? {
+					whatsapp:
+						'Ese número ya tiene una cita pendiente o reservada. Si es suyo, escríbale al estudio por WhatsApp'
+				}
+			: otra.whatsapp === whatsapp
 				? {
-						whatsapp:
-							'Ese número ya tiene una cita pendiente o reservada. Si es suyo, escríbale al estudio por WhatsApp'
+						whatsapp: `Ya ${otra.estado === 'solicitada' ? 'pidió' : 'tiene'} la cita ${ref}: ${falta}`
 					}
-				: otra.whatsapp === whatsapp
-					? {
-							whatsapp: `Ya ${otra.estado === 'solicitada' ? 'pidió' : 'tiene'} la cita ${ref}: ${falta}`
-						}
-					: { espacio: `Desde este teléfono ya se pidió la cita ${ref}: ${falta}` };
+				: { espacio: `Desde este teléfono ya se pidió la cita ${ref}: ${falta}` };
 		return { errores };
 	}
 	const valores = {
@@ -249,7 +256,8 @@ export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: s
 		idea: v.idea || null,
 		estado: 'solicitada' as const,
 		creada: utc(ahora),
-		pedido
+		// Sin clave válida (un formulario armado a mano) se le da una: es la que guarda la cookie del teléfono
+		pedido: pedido ?? randomUUID()
 	};
 	try {
 		return { cita: db.insert(cita).values(valores).returning().get() };
@@ -263,15 +271,18 @@ export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: s
 	}
 }
 
-/** La cita activa que pidió este teléfono (su cookie): al volver a la página se le muestra otra vez. */
-export function citaDeEsteTelefono(db: Db, referencia: string | undefined, ahora = new Date()) {
-	if (!referencia) return null;
+/**
+ * La cita activa que pidió este teléfono: su cookie guarda la clave al azar del pedido, no la referencia (que
+ * se adivina). Al volver a la página se le muestra otra vez.
+ */
+export function citaDeEsteTelefono(db: Db, llave: string | undefined, ahora = new Date()) {
+	if (!llave || !PEDIDO.test(llave)) return null;
 	descartarVencidas(db, ahora);
 	return (
 		db
 			.select()
 			.from(cita)
-			.where(and(eq(cita.referencia, referencia), activaDesde(ahora)))
+			.where(and(eq(cita.pedido, llave), activaDesde(ahora)))
 			.get() ?? null
 	);
 }
@@ -363,12 +374,6 @@ export function moverCita(db: Db, id: number, espacioId: number, ahora = new Dat
 	return { ok: true as const };
 }
 
-/** Lee lo cobrado de un formulario: colones enteros, sin puntos ni ₡. */
-export function leerCobrado(texto: string) {
-	const n = Number(texto.replace(/[₡\s.,]/g, ''));
-	return texto.trim() && Number.isInteger(n) && n >= 0 && n <= COBRADO_MAX ? n : null;
-}
-
 /**
  * La sesión ya pasó: la cita reservada queda hecha, con lo que se cobró en total (adelanto incluido). En una
  * hecha, corrige lo cobrado.
@@ -408,6 +413,18 @@ export function porConfirmar(db: Db, ahora = new Date()) {
 		.from(cita)
 		.where(eq(cita.estado, 'solicitada'))
 		.orderBy(asc(cita.creada))
+		.all();
+}
+
+/** Reservadas cuya sesión ya terminó y falta marcar como hechas (con lo cobrado), la más vieja primero. */
+export function porMarcar(db: Db, ahora = new Date()) {
+	return db
+		.select()
+		.from(cita)
+		.where(
+			and(eq(cita.estado, 'reservada'), sql`${cita.dia} || ' ' || ${cita.fin} <= ${ahoraCR(ahora)}`)
+		)
+		.orderBy(asc(cita.dia), asc(cita.inicio))
 		.all();
 }
 
