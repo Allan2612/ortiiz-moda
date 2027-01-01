@@ -76,7 +76,7 @@ test('la dueña abre y cierra espacios en el calendario', async ({ page }) => {
 	await expect(lista.getByText('2:00 p. m. a 4:00 p. m.')).toBeVisible();
 	await expect(lista.getByText('Adelanto ₡20.000')).toBeVisible();
 	// El día del calendario lo dice para los lectores de pantalla
-	await expect(page.locator(`a[href="?dia=${MANANA}"]`)).toHaveAttribute(
+	await expect(page.locator(`a[href="?dia=${MANANA}#dia-titulo"]`)).toHaveAttribute(
 		'aria-label',
 		/1 espacio, 1 libre/
 	);
@@ -122,7 +122,11 @@ test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar
 		new RegExp(`^Hola, pedí la cita ${ref} para el .+ a las 2:00 p\\. m\\. Le mando el comprobante`)
 	);
 
-	// El espacio ya no se ofrece a otra persona
+	// Al volver a la página, ese teléfono ve su cita otra vez, no el formulario
+	await page.goto('/tatuajes/cita');
+	await expect(page.locator('.ref')).toHaveText(ref);
+	// Y a otra persona ya no se le ofrece el espacio
+	await page.context().clearCookies();
 	await page.goto('/tatuajes/cita');
 	await expect(page.getByText('Ahora no hay espacios libres.')).toBeVisible();
 
@@ -131,7 +135,9 @@ test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar
 	await page.goto(`${PANEL}/agenda`);
 	const pendientes = page.getByRole('region', { name: /Por confirmar/ });
 	await expect(pendientes.getByText(ref)).toBeVisible();
-	await expect(pendientes.getByText(/Se libera a las/)).toBeVisible();
+	await expect(pendientes.getByText(/Se libera/)).toBeVisible();
+	// El menú avisa cuántas esperan el pago
+	await expect(page.getByRole('link', { name: 'Tatuajes, 1 por confirmar' })).toBeVisible();
 	await page.getByRole('searchbox', { name: 'Buscar una cita' }).fill(ref.toLowerCase());
 	await page.getByRole('button', { name: 'Buscar' }).click();
 	await expect(page.getByText('1 cita con')).toBeVisible();
@@ -151,7 +157,7 @@ test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar
 
 	// En el calendario, el día tiene su cita reservada
 	await page.goto(`${PANEL}/agenda?dia=${MANANA}`);
-	await expect(page.locator(`a[href="?dia=${MANANA}"]`)).toHaveAttribute(
+	await expect(page.locator(`a[href="?dia=${MANANA}#dia-titulo"]`)).toHaveAttribute(
 		'aria-label',
 		/1 reservada/
 	);
@@ -192,30 +198,40 @@ test('sin confirmar en 3 horas se descarta sola; si pagó tarde, se confirma igu
 	await expect(page.getByText('Listo: la cita quedó reservada.')).toBeVisible();
 });
 
-test('una persona no aparta dos espacios a la vez y el campo trampa frena a los robots', async ({
-	page
+test('con el WhatsApp de otra persona no se ve su cita, y el campo trampa frena a los robots', async ({
+	page,
+	browser
 }) => {
 	abrirEnBase(MANANA, '14:00', '16:00');
 	abrirEnBase(enDias(2), '14:00', '16:00');
-	const ref = await pedir(page);
-	await page.goto('/tatuajes/cita');
-	await page.getByRole('radio', { name: /2:00 p\. m\./ }).check();
-	await page.getByLabel('Su nombre').fill('Ana Prueba');
-	await page.getByLabel('Su WhatsApp').fill('+506 8888-7777');
-	await page.getByRole('button', { name: 'Pedir cita' }).click();
-	await expect(
-		page.getByText(`Ya pidió la cita ${ref}: espere a que se confirme o se libere`)
-	).toBeVisible();
-	await expect(page.getByLabel('Su nombre')).toHaveValue('Ana Prueba');
+	await pedir(page);
 
-	await page.locator('#sitio').fill('https://spam.example');
-	await page.getByLabel('Su WhatsApp').fill('7777 6666');
-	await page.getByRole('button', { name: 'Pedir cita' }).click();
-	await expect(page.getByRole('heading', { name: 'Pedir cita' })).toBeVisible();
+	// Otra persona, en otro teléfono, escribe ese número
+	const otro = await browser.newPage();
+	await otro.goto('/tatuajes/cita');
+	await otro.getByRole('radio', { name: /2:00 p\. m\./ }).check();
+	await otro.getByLabel('Su nombre').fill('Alguien');
+	await otro.getByLabel('Su WhatsApp').fill('+506 8888-7777');
+	await otro.getByRole('button', { name: 'Pedir cita' }).click();
+	await expect(
+		otro.getByText(
+			'Ese número ya tiene una cita pendiente o reservada. Si es suyo, escríbale al estudio por WhatsApp'
+		)
+	).toBeVisible();
+	await expect(otro.getByText(/C-\d{4}/)).toHaveCount(0);
+	// El error se anuncia arriba del formulario, a la vista
+	await expect(otro.getByRole('alert').getByRole('button', { name: 'Su WhatsApp' })).toBeVisible();
+	await expect(otro.getByLabel('Su nombre')).toHaveValue('Alguien');
+
+	await otro.locator('#sitio').fill('https://spam.example');
+	await otro.getByLabel('Su WhatsApp').fill('7777 6666');
+	await otro.getByRole('button', { name: 'Pedir cita' }).click();
+	await expect(otro.getByText('No se pudo enviar: intente de nuevo')).toBeVisible();
 	expect(usar((db) => db.prepare('SELECT count(*) AS n FROM cita').get())).toEqual({ n: 1 });
+	await otro.close();
 });
 
-test('pedidos a la vez: el mismo formulario es una cita, dos personas no se llevan el mismo espacio; el mismo teléfono no pide otra y las horas vienen de a tandas', async ({
+test('pedidos a la vez: el mismo formulario es una cita y dos personas no se llevan el mismo espacio; las horas vienen de a tandas', async ({
 	page
 }) => {
 	for (let d = 1; d <= 15; d++) {
@@ -226,8 +242,13 @@ test('pedidos a la vez: el mismo formulario es una cita, dos personas no se llev
 	await page.goto('/tatuajes/cita');
 	await expect(page.getByRole('radio')).toHaveCount(24);
 	await expect(page.getByText('Mostrando 24 de 31')).toBeVisible();
+	// Lo ya escrito no se pierde al ver más horas
+	await page.getByLabel('Su nombre').fill('Ana Prueba');
+	await page.getByLabel('Su WhatsApp').fill('8888 7777');
 	await page.getByRole('link', { name: 'Ver más horas' }).click();
 	await expect(page.getByRole('radio')).toHaveCount(31);
+	await expect(page.getByLabel('Su nombre')).toHaveValue('Ana Prueba');
+	await expect(page.getByLabel('Su WhatsApp')).toHaveValue('8888 7777');
 	await expect(page.getByRole('link', { name: 'Ver más horas' })).toHaveCount(0);
 
 	// Ana manda su formulario dos veces y Beto pide el mismo espacio, todo a la vez
@@ -262,16 +283,10 @@ test('pedidos a la vez: el mismo formulario es una cita, dos personas no se llev
 		expect(await r.text()).toContain('Ese espacio ya no está libre: elija otro');
 	}
 
+	// Al volver, el teléfono ve la cita que quedó (la cookie la puso la respuesta que ganó)
 	await page.goto('/tatuajes/cita');
-	await page.getByRole('radio').first().check();
-	await page.getByLabel('Su nombre').fill('Otra Persona');
-	await page.getByLabel('Su WhatsApp').fill('6666 5555');
-	await page.getByRole('button', { name: 'Pedir cita' }).click();
-	await expect(
-		page.getByText(
-			`Desde este teléfono ya se pidió la cita ${ref}: espere a que se confirme o se libere`
-		)
-	).toBeVisible();
+	await expect(page.locator('.ref')).toHaveText(ref);
+	await expect(page.getByRole('button', { name: 'Pedir cita' })).toHaveCount(0);
 	expect(usar((db) => db.prepare('SELECT count(*) AS n FROM cita').get())).toEqual({ n: 1 });
 });
 

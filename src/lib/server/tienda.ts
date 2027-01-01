@@ -13,7 +13,11 @@ import { leerAjustes, leerFotoLado } from './ajustes.ts';
 import type { Db } from './db/conexion.ts';
 import { nombresDeTipos } from './productos.ts';
 import { promosVigentes } from './promos.ts';
+import { espaciosLibres } from './agenda.ts';
 import { tatuajesVisibles } from './tatuajes.ts';
+
+/** /tatuajes tiene algo que ver: fotos en la galería o espacios para pedir cita. */
+const hayTatuajes = (db: Db) => tatuajesVisibles(db).length > 0 || espaciosLibres(db).length > 0;
 import { catalogo, foto, producto, productoCatalogo, type Tallas } from './db/schema.ts';
 
 export type CatalogoTienda = {
@@ -117,7 +121,7 @@ export function rutasPublicas(db: Db): string[] {
 		'/mujer',
 		'/hombre',
 		'/todo',
-		...(tatuajesVisibles(db).length ? ['/tatuajes'] : []),
+		...(hayTatuajes(db) ? ['/tatuajes'] : []),
 		...catalogosVisibles(db).map((c) => `/${c.lado}/${c.slug}`),
 		...prendas.map((p) => `/p/${referencia(p.lado, p.tipo, p.numero)}`)
 	];
@@ -141,7 +145,9 @@ export function inicio(db: Db) {
 		nuevas: nuevasConFoto(db, 8),
 		catalogos,
 		// #229: una muestra de la galería, con link a /tatuajes
-		tatuajes: tatuajesVisibles(db).slice(0, 4)
+		tatuajes: tatuajesVisibles(db).slice(0, 4),
+		// Sin fotos todavía, igual se puede pedir cita si la dueña abrió espacios
+		citas: espaciosLibres(db).length > 0
 	};
 }
 
@@ -168,7 +174,7 @@ export type Contacto = {
 	tiktok: string;
 	/** Texto de la promo vigente, o null si está apagada */
 	promo: string | null;
-	/** Si hay tatuajes visibles: el menú de computadora los muestra (#229) */
+	/** Si hay tatuajes visibles o espacios para pedir cita: el menú de computadora los muestra (#229) */
 	tatuajes: boolean;
 };
 
@@ -185,7 +191,7 @@ export function contacto(db: Db): Contacto {
 		facebook,
 		tiktok,
 		promo: promoActiva && promoTexto.trim() ? promoTexto.trim() : null,
-		tatuajes: tatuajesVisibles(db).length > 0
+		tatuajes: hayTatuajes(db)
 	};
 }
 

@@ -348,15 +348,15 @@ Al tocar una promo ya creada, todo sale abierto: cambie lo que quiera y toque **
 
 ## Tatuajes y citas
 
-En la barra, **Tatuajes** tiene dos pestañas arriba: **Agenda** (las citas) y **Galería** (las fotos).
+En la barra, **Tatuajes** tiene dos pestañas arriba: **Agenda** (las citas) y **Galería** (las fotos). Cuando hay citas esperando su confirmación, **Tatuajes** lleva un número amarillo con cuántas son.
 
 ### Abrir espacios
 
 La gente solo puede pedir cita en los espacios que usted abre.
 
-1. En **Agenda**, toque el día en el calendario.
+1. En **Agenda**, toque el día en el calendario. La página baja sola hasta ese día.
 2. En **Abrir un espacio**, ponga **Desde**, **Hasta** y el **Adelanto para reservar** (en colones; 0 si no cobra adelanto). El adelanto queda puesto para el siguiente.
-3. Toque **Abrir espacio**.
+3. Toque **Abrir espacio**. El aviso **Se abrió el espacio** (o lo que falte corregir) sale justo debajo del día.
 
 ![Un día abierto en la agenda: un espacio libre con Cerrar, otro reservado, y el formulario Abrir un espacio con Desde, Hasta y el adelanto.](guia-admin/agenda-dia.png)
 
@@ -366,9 +366,9 @@ Cada día del calendario tiene un punto por espacio: vacío si está libre, amar
 
 En la tienda, la página **Tatuajes** tiene el botón **Pedir cita** mientras haya espacios libres. La persona elige uno y deja su nombre y WhatsApp. Recibe una referencia, por ejemplo **C-4827**, y le pide que haga el SINPE del adelanto con esa referencia en el detalle y le mande el comprobante por WhatsApp.
 
-La cita queda **Solicitada** (amarillo) y aparta el espacio **3 horas**. La ve arriba en **Por confirmar**, con la hora en que se libera.
+La cita queda **Solicitada** (amarillo) y aparta el espacio **3 horas**. La ve arriba en **Por confirmar**, con la hora en que se libera (y el día, si la pidieron de noche y se libera mañana).
 
-Cada persona puede tener una sola cita pendiente o reservada a la vez: la tienda no la deja pedir otra con el mismo WhatsApp ni desde el mismo teléfono. Si quiere una segunda sesión, le escribe a usted.
+Cada persona puede tener una sola cita pendiente o reservada a la vez: la tienda no la deja pedir otra con el mismo WhatsApp ni desde el mismo teléfono. Si quiere una segunda sesión, le escribe a usted. Si la persona vuelve a la página desde el mismo teléfono, ve otra vez su referencia y los pasos.
 
 ![La agenda: las pestañas Agenda y Galería, el buscador, una cita por confirmar y el calendario del mes con un punto por espacio.](guia-admin/agenda.png)
 
@@ -379,11 +379,11 @@ Cada persona puede tener una sola cita pendiente o reservada a la vez: la tienda
 
 ![Una cita solicitada abierta: la referencia C-4827 en grande, el día, el adelanto, el nombre, el WhatsApp, la idea y los botones Confirmar pago y Cancelar cita.](guia-admin/agenda-cita.png)
 
-Si no la confirma en 3 horas, se **descarta** sola y el espacio queda libre otra vez. Si la persona pagó tarde, abra la cita descartada y toque **Confirmar pago de todos modos** (solo si nadie más tomó el espacio).
+Si no la confirma en 3 horas, se **descarta** sola y el espacio queda libre otra vez. Si la persona pagó tarde, abra la cita descartada y toque **Confirmar pago de todos modos**. Se puede solo si nadie más tomó el espacio, la hora no pasó y la persona no pidió otra cita mientras tanto.
 
 Para cancelar una cita, ábrala y toque **Cancelar cita**; el panel pregunta antes. El espacio queda libre. Si ya había pagado, la devolución la arregla usted con la persona.
 
-En **Todas las citas** están todas, con filtros por estado. El número de WhatsApp de cada cita abre una conversación con un mensaje listo.
+En **Todas las citas** están todas, con filtros por estado: primero las que vienen y después las pasadas. La búsqueda encuentra "Sofía" aunque escriba "sofia". El número de WhatsApp de cada cita abre una conversación con un mensaje listo.
 
 ### Galería
 

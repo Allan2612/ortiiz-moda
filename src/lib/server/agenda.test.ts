@@ -5,10 +5,12 @@ import {
 	cancelarCita,
 	cerrarEspacio,
 	confirmarCita,
+	anotarPedido,
 	demasiadosPedidos,
 	INTENTOS_MAX,
 	espaciosDelMes,
 	espaciosLibres,
+	citaDeEsteTelefono,
 	leerCitaPorId,
 	nuevoPedido,
 	pedirCita,
@@ -140,25 +142,40 @@ describe('pedir una cita', () => {
 		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA)).toHaveProperty('cita');
 	});
 
-	it('una reservada que aún no pasó también cuenta, y el mismo teléfono no pide otra con otro número', () => {
+	it('una reservada que aún no pasó también cuenta; la referencia solo se le dice al teléfono que la pidió', () => {
 		const { db, cita } = pedida();
 		const otro = abrirEspacio(db, espacio('2027-01-08'), AHORA);
 		if (!('espacio' in otro) || !otro.espacio) throw new Error('no abrió');
 		const ref = cita.referencia;
+		// Con el número de otra persona no se averigua su cita
+		const ajeno = {
+			errores: {
+				whatsapp:
+					'Ese número ya tiene una cita pendiente o reservada. Si es suyo, escríbale al estudio por WhatsApp'
+			}
+		};
+		expect(pedirCita(db, persona(otro.espacio.id), AHORA)).toEqual(ajeno);
+		expect(pedirCita(db, persona(otro.espacio.id), AHORA, ref)).toEqual({
+			errores: { whatsapp: `Ya pidió la cita C-${ref}: falta confirmar el pago` }
+		});
 		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, ref)).toEqual({
 			errores: {
-				espacio: `Desde este teléfono ya se pidió la cita C-${ref}: espere a que se confirme o se libere`
+				espacio: `Desde este teléfono ya se pidió la cita C-${ref}: falta confirmar el pago`
 			}
 		});
 		confirmarCita(db, cita.id, AHORA);
 		const otraVez = 'para otra más, escríbale al estudio por WhatsApp';
-		expect(pedirCita(db, persona(otro.espacio.id), AHORA)).toEqual({
+		expect(pedirCita(db, persona(otro.espacio.id), AHORA)).toEqual(ajeno);
+		expect(pedirCita(db, persona(otro.espacio.id), AHORA, ref)).toEqual({
 			errores: { whatsapp: `Ya tiene la cita C-${ref}: ${otraVez}` }
 		});
 		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, ref)).toEqual({
 			errores: { espacio: `Desde este teléfono ya se pidió la cita C-${ref}: ${otraVez}` }
 		});
-		// Pasado el día de la cita (miércoles 6), ya puede pedir otra
+		expect(citaDeEsteTelefono(db, ref, AHORA)?.id).toBe(cita.id);
+		expect(citaDeEsteTelefono(db, '0000', AHORA)).toBeNull();
+		// Pasado el día de la cita (miércoles 6), ya puede pedir otra y su teléfono no la ve como activa
+		expect(citaDeEsteTelefono(db, ref, mas(48))).toBeNull();
 		expect(pedirCita(db, persona(otro.espacio.id), mas(48), ref)).toHaveProperty('cita');
 	});
 
@@ -171,6 +188,24 @@ describe('pedir una cita', () => {
 		expect(buscarCitas(db, {}, AHORA).total).toBe(1);
 		// Una clave que no tiene forma de clave no cuenta
 		expect(pedirCita(db, { ...persona(id), pedido: 'x' }, AHORA)).toHaveProperty('errores.espacio');
+	});
+
+	it('un formulario viejo no muestra una cita que ya no está activa ni la de otro espacio', () => {
+		const { db, id } = conEspacio();
+		const otro = abrirEspacio(db, espacio('2027-01-08'), AHORA);
+		if (!('espacio' in otro) || !otro.espacio) throw new Error('no abrió');
+		const pedido = nuevoPedido();
+		const r = pedirCita(db, { ...persona(id), pedido }, AHORA);
+		if (!('cita' in r) || !r.cita) throw new Error('no pidió');
+		const usado = {
+			errores: { espacio: 'Este formulario ya se usó: elija de nuevo el día y la hora' }
+		};
+		// Atrás en el navegador y otro espacio con el mismo formulario
+		expect(pedirCita(db, { ...persona(otro.espacio.id, '7777 6666'), pedido }, AHORA)).toEqual(
+			usado
+		);
+		// Recargar la página de éxito cuando la cita ya se descartó
+		expect(pedirCita(db, { ...persona(id), pedido }, mas(4))).toEqual(usado);
 	});
 
 	it('si dos personas piden el mismo espacio a la vez, entra una sola', () => {
@@ -211,6 +246,22 @@ describe('confirmar, descartar y cancelar', () => {
 		expect(espaciosLibres(db, mas(10))).toEqual([]);
 	});
 
+	it('no se revive una descartada si su hora pasó o la persona ya tiene otra cita', () => {
+		const { db, cita } = pedida();
+		const otro = abrirEspacio(db, espacio('2027-01-08'), AHORA);
+		if (!('espacio' in otro) || !otro.espacio) throw new Error('no abrió');
+		const nueva = pedirCita(db, persona(otro.espacio.id), mas(4));
+		if (!('cita' in nueva) || !nueva.cita) throw new Error('no pidió');
+		expect(confirmarCita(db, cita.id, mas(4))).toEqual({
+			error: `Esta persona ya tiene la cita C-${nueva.cita.referencia}`
+		});
+		cancelarCita(db, nueva.cita.id, mas(4));
+		// Martes 5, 2:30 p. m.: la cita de las 2:00 ya empezó
+		expect(confirmarCita(db, cita.id, new Date('2027-01-05T20:30:00Z'))).toEqual({
+			error: 'La hora de esta cita ya pasó'
+		});
+	});
+
 	it('una descartada se revive si pagó tarde y el espacio sigue libre; si no, no', () => {
 		const { db, cita } = pedida();
 		expect(confirmarCita(db, cita.id, mas(4))).toEqual({ ok: true });
@@ -249,12 +300,41 @@ describe('buscar citas', () => {
 		expect(buscarCitas(db, { estado: 'reservada' }, AHORA).total).toBe(0);
 		expect(buscarCitas(db, { estado: 'solicitada' }, AHORA).total).toBe(1);
 	});
+
+	it('el nombre sin fijarse en tildes, y primero las que vienen (la más cercana), después las pasadas', () => {
+		const db = abrir(':memory:');
+		const cita = (referencia: string, dia: string, nombre: string) =>
+			db.$client
+				.prepare(
+					`INSERT INTO cita (referencia, dia, inicio, fin, adelanto, nombre, whatsapp, estado)
+					VALUES (?, ?, '10:00', '11:00', 0, ?, '50688887777', 'cancelada')`
+				)
+				.run(referencia, dia, nombre);
+		cita('1001', '2027-01-02', 'Sofía');
+		cita('1002', '2027-01-20', 'Ana');
+		cita('1003', '2027-01-06', 'Ana');
+		cita('1004', '2026-12-20', 'Ana');
+		expect(buscarCitas(db, { q: 'sofia' }, AHORA).total).toBe(1);
+		expect(buscarCitas(db, { q: 'SOFÍA' }, AHORA).total).toBe(1);
+		// Hoy es lunes 4 de enero
+		expect(buscarCitas(db, {}, AHORA).citas.map((c) => c.referencia)).toEqual([
+			'1003',
+			'1002',
+			'1001',
+			'1004'
+		]);
+	});
 });
 
 describe('freno de pedidos', () => {
 	it('deja INTENTOS_MAX por IP cada 10 minutos', () => {
 		const t = 1_000_000;
-		for (let i = 0; i < INTENTOS_MAX; i++) expect(demasiadosPedidos('1.1.1.1', t)).toBe(false);
+		// Preguntar no cuenta (los errores de tecleo no frenan a nadie); solo las citas creadas
+		expect(demasiadosPedidos('1.1.1.1', t)).toBe(false);
+		for (let i = 0; i < INTENTOS_MAX; i++) {
+			expect(demasiadosPedidos('1.1.1.1', t)).toBe(false);
+			anotarPedido('1.1.1.1', t);
+		}
 		expect(demasiadosPedidos('1.1.1.1', t)).toBe(true);
 		expect(demasiadosPedidos('2.2.2.2', t)).toBe(false);
 		expect(demasiadosPedidos('1.1.1.1', t + 10 * 60_000 + 1)).toBe(false);

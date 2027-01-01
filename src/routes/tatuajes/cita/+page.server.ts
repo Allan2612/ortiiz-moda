@@ -2,6 +2,8 @@
 // solicitada y la página muestra la referencia para el SINPE. Sirve sin JavaScript (un POST común).
 import { fail } from '@sveltejs/kit';
 import {
+	anotarPedido,
+	citaDeEsteTelefono,
 	demasiadosPedidos,
 	espaciosLibres,
 	leerCita,
@@ -13,10 +15,32 @@ import { base } from '#lib/server/db/index.ts';
 import { contacto } from '#lib/server/tienda.ts';
 import { hasta } from '#lib/tienda.ts';
 
-export function load({ url }) {
+/** Lo que la página de éxito necesita de una cita; nada de nombre ni WhatsApp. */
+const paraMostrar = (c: {
+	referencia: string;
+	dia: string;
+	inicio: string;
+	fin: string;
+	adelanto: number;
+	estado: string;
+	creada: string;
+}) => ({
+	referencia: c.referencia,
+	dia: c.dia,
+	inicio: c.inicio,
+	fin: c.fin,
+	adelanto: c.adelanto,
+	estado: c.estado,
+	creada: c.creada
+});
+
+export function load({ url, cookies }) {
 	const db = base();
 	const todos = espaciosLibres(db);
+	const activa = citaDeEsteTelefono(db, cookies.get('cita'));
 	return {
+		// Si este teléfono ya tiene una cita activa, se le muestra en vez del formulario
+		activa: activa && paraMostrar(activa),
 		espacios: todos.slice(0, hasta(url.searchParams.get('ver'), todos.length)),
 		total: todos.length,
 		// Cada vez que se muestra el formulario, una clave nueva: mandarlo dos veces no pide dos citas (D-104)
@@ -30,15 +54,21 @@ export const actions = {
 		const fd = await request.formData();
 		const valores = leerCita(fd);
 		// Campo trampa: la gente no lo ve; un robot que llena todo, sí
-		if (String(fd.get('sitio') ?? '')) return fail(400, { valores, errores: {} as ErroresCita });
-		if (demasiadosPedidos(getClientAddress()))
+		if (String(fd.get('sitio') ?? ''))
+			return fail(400, {
+				valores,
+				errores: { espacio: 'No se pudo enviar: intente de nuevo' } as ErroresCita
+			});
+		const ip = getClientAddress();
+		if (demasiadosPedidos(ip))
 			return fail(429, {
 				valores,
 				errores: { espacio: 'Son muchos intentos: pruebe en unos minutos' } as ErroresCita
 			});
 		const r = pedirCita(base(), valores, new Date(), cookies.get('cita'));
 		if (r.errores) return fail(400, { valores, errores: r.errores });
-		const { referencia, dia, inicio, fin, adelanto } = r.cita;
+		anotarPedido(ip);
+		const { referencia } = r.cita;
 		// Solo la referencia: así el mismo teléfono no pide otra mientras esta siga activa (RC-06)
 		cookies.set('cita', referencia, {
 			path: '/tatuajes',
@@ -46,6 +76,6 @@ export const actions = {
 			sameSite: 'lax',
 			maxAge: 60 * 60 * 24 * 365
 		});
-		return { cita: { referencia, dia, inicio, fin, adelanto } };
+		return { cita: paraMostrar(r.cita) };
 	}
 };

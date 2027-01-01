@@ -38,7 +38,7 @@
 		<span class="nombre solo-compu" aria-hidden="true">Ortiiz</span>
 	</a>
 
-	<nav aria-label="Estás en">
+	<nav aria-label="Dónde está">
 		<ol>
 			{#each migas as miga, i (i)}
 				<li>
@@ -168,6 +168,8 @@
 		   el overflow del li (para los "…") recortaría lo que sobresale y no se podría tocar */
 		display: block;
 		min-width: 44px;
+		/* Un nombre más largo que 44 px ("Tatuajes") no queda pegado al "›" */
+		padding-inline: 4px;
 		line-height: 44px;
 		text-align: center;
 		overflow: hidden;

@@ -6,6 +6,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { and, asc, desc, eq, gt, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
 import { ahoraCR, diaValido, digitosDe, HORAS_PARA_PAGAR, hora } from '../agenda.ts';
+import { normal } from '../producto.ts';
 import { hasta } from '../tienda.ts';
 import type { Db } from './db/conexion.ts';
 import { cita, espacio, type EstadoCita } from './db/schema.ts';
@@ -17,6 +18,12 @@ const ACTIVAS: EstadoCita[] = ['solicitada', 'reservada'];
 
 /** Fecha UTC como la guarda SQLite ("2027-01-04 20:05:00"). */
 const utc = (d: Date) => d.toISOString().slice(0, 19).replace('T', ' ');
+/** Cita activa para la persona: solicitada, o reservada cuyo día no pasó. */
+const activaDesde = (ahora: Date) =>
+	or(
+		eq(cita.estado, 'solicitada'),
+		and(eq(cita.estado, 'reservada'), gte(cita.dia, ahoraCR(ahora).slice(0, 10)))
+	);
 
 /** Descarta las solicitadas que pasaron HORAS_PARA_PAGAR sin confirmar; su espacio queda libre. */
 export function descartarVencidas(db: Db, ahora = new Date()) {
@@ -151,6 +158,15 @@ export const nuevoPedido = () => randomUUID();
 const PEDIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const yaPedida = (db: Db, pedido: string | null) =>
 	pedido ? db.select().from(cita).where(eq(cita.pedido, pedido)).get() : undefined;
+/** El mismo formulario otra vez: la misma cita, solo si sigue activa y es del espacio que se eligió. */
+const repetir = (c: typeof cita.$inferSelect, v: ValoresCita) =>
+	ACTIVAS.includes(c.estado) && String(c.espacioId) === v.espacio
+		? { cita: c }
+		: {
+				errores: {
+					espacio: 'Este formulario ya se usó: elija de nuevo el día y la hora'
+				} as ErroresCita
+			};
 
 /** Una referencia corta que no se haya usado: 4 cifras, y 5 si ya casi no quedan de 4. */
 function nuevaReferencia(db: Db) {
@@ -168,9 +184,10 @@ function nuevaReferencia(db: Db) {
  * el mismo espacio a la vez, el índice único `cita_espacio_activa` deja entrar a una sola.
  */
 export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: string) {
+	descartarVencidas(db, ahora);
 	const pedido = PEDIDO.test(v.pedido) ? v.pedido : null;
 	const repetido = yaPedida(db, pedido);
-	if (repetido) return { cita: repetido };
+	if (repetido) return repetir(repetido, v);
 	const e: ErroresCita = {};
 	const id = Number(v.espacio);
 	if (!Number.isInteger(id) || id <= 0) e.espacio = 'Elija un día y una hora';
@@ -184,29 +201,36 @@ export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: s
 	const libre = espaciosLibres(db, ahora).find((s) => s.id === id);
 	if (!libre)
 		return { errores: { espacio: 'Ese espacio ya no está libre: elija otro' } as ErroresCita };
-	const hoy = ahoraCR(ahora).slice(0, 10);
 	const activas = db
 		.select({ referencia: cita.referencia, whatsapp: cita.whatsapp, estado: cita.estado })
 		.from(cita)
 		.where(
 			and(
 				or(eq(cita.whatsapp, whatsapp!), previa ? eq(cita.referencia, previa) : undefined),
-				or(eq(cita.estado, 'solicitada'), and(eq(cita.estado, 'reservada'), gte(cita.dia, hoy)))
+				activaDesde(ahora)
 			)
 		)
 		.all();
-	const otra = activas.find((c) => c.whatsapp === whatsapp) ?? activas[0];
+	// La referencia y el estado solo se dicen al teléfono que la pidió: con el número de otra persona no se
+	// averigua si tiene cita (RC-06)
+	const otra = activas.find((c) => c.referencia === previa) ?? activas[0];
 	if (otra) {
-		const espere =
+		const ref = `C-${otra.referencia}`;
+		const falta =
 			otra.estado === 'solicitada'
-				? 'espere a que se confirme o se libere'
+				? 'falta confirmar el pago'
 				: 'para otra más, escríbale al estudio por WhatsApp';
 		const errores: ErroresCita =
-			otra.whatsapp === whatsapp
+			otra.referencia !== previa
 				? {
-						whatsapp: `Ya ${otra.estado === 'solicitada' ? 'pidió' : 'tiene'} la cita C-${otra.referencia}: ${espere}`
+						whatsapp:
+							'Ese número ya tiene una cita pendiente o reservada. Si es suyo, escríbale al estudio por WhatsApp'
 					}
-				: { espacio: `Desde este teléfono ya se pidió la cita C-${otra.referencia}: ${espere}` };
+				: otra.whatsapp === whatsapp
+					? {
+							whatsapp: `Ya ${otra.estado === 'solicitada' ? 'pidió' : 'tiene'} la cita ${ref}: ${falta}`
+						}
+					: { espacio: `Desde este teléfono ya se pidió la cita ${ref}: ${falta}` };
 		return { errores };
 	}
 	const valores = {
@@ -228,11 +252,24 @@ export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: s
 	} catch (err) {
 		// Otro pedido entró entre la revisión y aquí (p. ej. otro proceso durante un despliegue)
 		const msg = String(err);
-		if (msg.includes('cita.pedido')) return { cita: yaPedida(db, pedido)! };
+		if (msg.includes('cita.pedido')) return repetir(yaPedida(db, pedido)!, v);
 		if (msg.includes('cita.espacio_id'))
 			return { errores: { espacio: 'Ese espacio ya no está libre: elija otro' } as ErroresCita };
 		throw err;
 	}
+}
+
+/** La cita activa que pidió este teléfono (su cookie): al volver a la página se le muestra otra vez. */
+export function citaDeEsteTelefono(db: Db, referencia: string | undefined, ahora = new Date()) {
+	if (!referencia) return null;
+	descartarVencidas(db, ahora);
+	return (
+		db
+			.select()
+			.from(cita)
+			.where(and(eq(cita.referencia, referencia), activaDesde(ahora)))
+			.get() ?? null
+	);
 }
 
 export function leerCitaPorId(db: Db, id: number, ahora = new Date()) {
@@ -242,7 +279,7 @@ export function leerCitaPorId(db: Db, id: number, ahora = new Date()) {
 
 /**
  * La dueña vio el pago: la cita queda reservada. También revive una descartada (pagó tarde) si su espacio
- * sigue abierto y libre.
+ * sigue abierto y libre, su hora no pasó y la persona no tiene otra cita activa (RC-06).
  */
 export function confirmarCita(db: Db, id: number, ahora = new Date()) {
 	const c = leerCitaPorId(db, id, ahora);
@@ -257,6 +294,13 @@ export function confirmarCita(db: Db, id: number, ahora = new Date()) {
 			.where(and(eq(cita.espacioId, c.espacioId), inArray(cita.estado, ACTIVAS)))
 			.get();
 		if (ocupado) return { error: `El espacio ya es de la cita C-${ocupado.referencia}` };
+		if (`${c.dia} ${c.inicio}` <= ahoraCR(ahora)) return { error: 'La hora de esta cita ya pasó' };
+		const otra = db
+			.select({ referencia: cita.referencia })
+			.from(cita)
+			.where(and(eq(cita.whatsapp, c.whatsapp), inArray(cita.estado, ACTIVAS)))
+			.get();
+		if (otra) return { error: `Esta persona ya tiene la cita C-${otra.referencia}` };
 	}
 	db.update(cita)
 		.set({ estado: 'reservada', confirmada: utc(ahora), cerrada: null })
@@ -289,8 +333,8 @@ export function porConfirmar(db: Db, ahora = new Date()) {
 }
 
 /**
- * Todas las citas, las más recientes primero, de a 24 (?ver=N). `q` busca por referencia ("C-4827", "4827"),
- * nombre o WhatsApp; `estado` filtra.
+ * Todas las citas, de a 24 (?ver=N): primero las que vienen y después las pasadas. `q` busca por referencia
+ * ("C-4827", "4827"), nombre (sin fijarse en tildes) o WhatsApp; `estado` filtra.
  */
 export function buscarCitas(
 	db: Db,
@@ -298,6 +342,7 @@ export function buscarCitas(
 	ahora = new Date()
 ) {
 	descartarVencidas(db, ahora);
+	const hoy = ahoraCR(ahora).slice(0, 10);
 	const q = filtro.q?.trim() ?? '';
 	const digitos = digitosDe(q);
 	const donde = and(
@@ -305,7 +350,7 @@ export function buscarCitas(
 		q
 			? or(
 					digitos.length >= 4 ? eq(cita.referencia, digitos) : undefined,
-					like(cita.nombre, `%${q}%`),
+					sql`normal(${cita.nombre}) LIKE ${`%${normal(q)}%`}`,
 					digitos.length >= 4 ? like(cita.whatsapp, `%${digitos}%`) : undefined
 				)
 			: undefined
@@ -319,7 +364,14 @@ export function buscarCitas(
 		.select()
 		.from(cita)
 		.where(donde)
-		.orderBy(desc(cita.dia), desc(cita.inicio), desc(cita.id))
+		// Primero las que vienen, de la más cercana; después las pasadas, de la más reciente
+		.orderBy(
+			sql`${cita.dia} < ${hoy}`,
+			sql`CASE WHEN ${cita.dia} >= ${hoy} THEN ${cita.dia} || ${cita.inicio} END`,
+			desc(cita.dia),
+			desc(cita.inicio),
+			desc(cita.id)
+		)
 		.limit(hasta(filtro.ver, total))
 		.all();
 	return { citas, total };
@@ -331,12 +383,18 @@ const intentos = new Map<string, number[]>();
 const VENTANA = 10 * 60_000;
 export const INTENTOS_MAX = 10;
 
-/** Cuenta un pedido de esta IP y dice si ya van demasiados en 10 minutos (freno contra robots). */
-export function demasiadosPedidos(ip: string, ahora = Date.now()) {
+const recientes = (ip: string, ahora: number) =>
+	(intentos.get(ip) ?? []).filter((t) => ahora - t < VENTANA);
+
+/**
+ * Si esta IP ya pidió INTENTOS_MAX citas en 10 minutos (freno contra robots). Solo cuentan las citas creadas
+ * (`anotarPedido`): los errores de tecleo no, porque muchas personas comparten la IP de su compañía de celular.
+ */
+export const demasiadosPedidos = (ip: string, ahora = Date.now()) =>
+	recientes(ip, ahora).length >= INTENTOS_MAX;
+
+export function anotarPedido(ip: string, ahora = Date.now()) {
 	// shortcut: vive en la memoria del proceso y se borra entera si crece; basta para un solo servidor
 	if (intentos.size > 5000) intentos.clear();
-	const recientes = (intentos.get(ip) ?? []).filter((t) => ahora - t < VENTANA);
-	recientes.push(ahora);
-	intentos.set(ip, recientes);
-	return recientes.length > INTENTOS_MAX;
+	intentos.set(ip, [...recientes(ip, ahora), ahora]);
 }

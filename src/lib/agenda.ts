@@ -21,6 +21,13 @@ export const enCR = (utc: string, masHoras = 0) =>
 /** Cuándo se descarta una cita solicitada, en hora de Costa Rica. */
 export const seLibera = (creada: string) => enCR(creada, HORAS_PARA_PAGAR);
 
+/** "a las 7:25 a. m." si es hoy; si no, "el sábado, 2 de enero, a las 1:25 a. m." (de noche pasa de día). */
+export function cuandoSeLibera(creada: string, ahora = ahoraCR()) {
+	const s = seLibera(creada);
+	const a = `a las ${hora(s.slice(11))}`;
+	return s.slice(0, 10) === ahora.slice(0, 10) ? a : `el ${diaLargo(s.slice(0, 10))}, ${a}`;
+}
+
 /** "14:30" → "2:30 p. m."; "09:00" → "9:00 a. m.". */
 export function hora(hhmm: string) {
 	const [h, m] = hhmm.split(':').map(Number);

@@ -5,7 +5,7 @@
 	import { page } from '$app/state';
 	import Confirmar from '#lib/components/Confirmar.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import { diaLargo, enCR, hora, NOMBRE_ESTADO, seLibera } from '#lib/agenda.ts';
+	import { cuandoSeLibera, diaLargo, enCR, hora, NOMBRE_ESTADO } from '#lib/agenda.ts';
 	import { fechaCorta } from '#lib/estado.ts';
 	import { precio } from '#lib/precio.ts';
 	import { enlaceWhatsapp } from '#lib/whatsapp.ts';
@@ -38,7 +38,7 @@
 
 <main class="lado-base">
 	<header class="cabeza">
-		<a class="icono" href="{panel}/agenda?dia={c.dia}" aria-label="Volver a la agenda">
+		<a class="icono" href="{panel}/agenda?dia={c.dia}#dia-titulo" aria-label="Volver a la agenda">
 			<Icono nombre="atras" />
 		</a>
 		<h1 class="fuerte">Cita <span class="num">C-{c.referencia}</span></h1>
@@ -51,11 +51,11 @@
 			<span class="tag {c.estado}">{NOMBRE_ESTADO[c.estado]}</span>
 			<span class="small muted">
 				{#if c.estado === 'solicitada'}
-					Esperando el SINPE. Se libera a las {hora(seLibera(c.creada).slice(11))} si no lo confirma.
+					Esperando el SINPE. Se libera {cuandoSeLibera(c.creada)} si no lo confirma.
 				{:else if c.estado === 'reservada'}
-					Pago confirmado{c.confirmada ? ` el ${momento(c.confirmada)}` : ''}.
+					Pago confirmado{c.confirmada ? ` el ${momento(c.confirmada)}` : '.'}
 				{:else if c.estado === 'descartada'}
-					Nadie confirmó el pago en 3 horas.
+					Nadie confirmó el pago en 3 horas{data.paso ? ' y la hora de la cita ya pasó.' : '.'}
 				{:else}
 					El espacio quedó libre.
 				{/if}
@@ -92,7 +92,7 @@
 	</div>
 
 	<div class="acciones">
-		{#if c.estado === 'solicitada' || (c.estado === 'descartada' && c.espacioId)}
+		{#if c.estado === 'solicitada' || (c.estado === 'descartada' && c.espacioId && !data.paso)}
 			<form method="POST" action="?/confirmar">
 				<button class="btn">
 					<Icono nombre="check" tamano={18} />

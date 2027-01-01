@@ -161,26 +161,41 @@
 		</section>
 	{/if}
 
-	{#if data.tatuajes.length}
-		<!-- El estudio (#229, #243): una franja siempre oscura, con las fotos pegadas como una hoja de diseños -->
-		<section class="estudio noche" aria-labelledby="tatuajes">
+	{#if data.tatuajes.length || data.citas}
+		<!-- El estudio (#229, #243): una franja siempre oscura, con las fotos pegadas como una hoja de diseños.
+		     Sin fotos todavía, sale igual si se puede pedir cita -->
+		<section
+			class="estudio noche"
+			class:sin-fotos={!data.tatuajes.length}
+			aria-labelledby="tatuajes"
+		>
 			<div class="estudio-texto">
 				<h2 id="tatuajes" class="display">Tatuajes</h2>
-				<p>En el estudio también tatuamos. Estos son algunos trabajos.</p>
-				<a class="btn sec tt" href="/tatuajes">
-					Ver los tatuajes
-					<Icono nombre="flecha" tamano={18} />
-				</a>
+				{#if data.tatuajes.length}
+					<p>En el estudio también tatuamos. Estos son algunos trabajos.</p>
+					<a class="btn sec tt" href="/tatuajes">
+						Ver los tatuajes
+						<Icono nombre="flecha" tamano={18} />
+					</a>
+				{:else}
+					<p>En el estudio también tatuamos. Elija un día y pida su cita.</p>
+					<a class="btn sec tt" href="/tatuajes/cita">
+						Pedir cita
+						<Icono nombre="flecha" tamano={18} />
+					</a>
+				{/if}
 			</div>
-			<ul class="hoja">
-				{#each data.tatuajes as t, i (t.url)}
-					<li>
-						<a class="tatuaje" href="/tatuajes" aria-label="Tatuaje {i + 1}: ver la galería">
-							<img src={img(t.urlMini)} alt="" width="480" height="600" loading="lazy" />
-						</a>
-					</li>
-				{/each}
-			</ul>
+			{#if data.tatuajes.length}
+				<ul class="hoja">
+					{#each data.tatuajes as t, i (t.url)}
+						<li>
+							<a class="tatuaje" href="/tatuajes" aria-label="Tatuaje {i + 1}: ver la galería">
+								<img src={img(t.urlMini)} alt="" width="480" height="600" loading="lazy" />
+							</a>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 		</section>
 	{/if}
 
@@ -432,6 +447,10 @@
 	.estudio-texto {
 		padding: 0 16px;
 	}
+	/* Sin la hoja de fotos debajo, el botón no queda pegado al borde de la franja */
+	.estudio.sin-fotos {
+		padding-bottom: 40px;
+	}
 	.estudio-texto p {
 		max-width: 34ch;
 		margin: 8px 0 20px;
@@ -542,6 +561,9 @@
 			gap: 40px;
 			margin-top: 64px;
 			padding: 0;
+		}
+		.estudio.sin-fotos {
+			padding: 48px 0;
 		}
 		.estudio .display {
 			font-size: clamp(44px, 5vw, 72px);

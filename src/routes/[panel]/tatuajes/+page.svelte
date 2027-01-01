@@ -35,7 +35,7 @@
 <main class="lado-base">
 	<PestanasTatuajes />
 	<header class="cabeza">
-		<h1 class="t1">Tatuajes</h1>
+		<h1 class="t1">Galería</h1>
 		<p class="small muted">Fotos de la galería de tatuajes de la tienda.</p>
 	</header>
 
