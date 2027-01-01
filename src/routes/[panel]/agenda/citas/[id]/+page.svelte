@@ -21,7 +21,8 @@
 		reservada: 'Listo: la cita quedó reservada.',
 		cancelada: 'Se canceló la cita; el espacio quedó libre.',
 		movida: 'Listo: la cita cambió de día. Avísele tocando su WhatsApp.',
-		hecha: 'Listo: la cita quedó hecha.'
+		hecha: 'Listo: la cita quedó hecha.',
+		deshecha: 'Se deshizo la confirmación del pago.'
 	};
 	const libresPorDia = $derived(
 		data.libres.reduce(
@@ -179,11 +180,19 @@
 
 	<div class="acciones">
 		{#if c.estado === 'solicitada' || (c.estado === 'descartada' && c.espacioId && !data.paso)}
-			<form method="POST" action="?/confirmar">
-				<button class="btn corto">
-					<Icono nombre="check" tamano={18} />
-					{c.estado === 'descartada' ? 'Confirmar pago de todos modos' : 'Confirmar pago'}
-				</button>
+			<a
+				class="btn corto"
+				href="?confirmar"
+				data-sveltekit-replacestate
+				data-sveltekit-reset="false"
+			>
+				<Icono nombre="check" tamano={18} />
+				{c.estado === 'descartada' ? 'Confirmar pago de todos modos' : 'Confirmar pago'}
+			</a>
+		{/if}
+		{#if c.estado === 'reservada'}
+			<form method="POST" action="?/deshacer">
+				<button class="btn sec corto">Deshacer confirmación</button>
 			</form>
 		{/if}
 		{#if (c.estado === 'solicitada' || c.estado === 'reservada') && !data.mover}
@@ -207,6 +216,20 @@
 			</a>
 		{/if}
 	</div>
+
+	{#if data.confirmar}
+		<Confirmar
+			titulo="¿Confirmar el pago de C-{c.referencia}?"
+			texto="Revise que el SINPE{c.adelanto
+				? ` de ${precio(c.adelanto)}`
+				: ''} traiga la referencia C-{c.referencia}. La cita del {cuando} queda reservada."
+			boton="Confirmar pago"
+			cancelar="Todavía no"
+			accion="{aqui}?/confirmar"
+			volver={aqui}
+			normal
+		/>
+	{/if}
 
 	{#if data.cancelar}
 		<Confirmar

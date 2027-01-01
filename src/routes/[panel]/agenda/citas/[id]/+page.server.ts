@@ -1,4 +1,4 @@
-// Una cita (#262): sus datos, confirmar el pago, cancelar (con pregunta; sin JavaScript, ?cancelar), moverla a
+// Una cita (#262): sus datos, confirmar el pago (con pregunta, ?confirmar) y deshacerlo, cancelar (con pregunta; sin JavaScript, ?cancelar), moverla a
 // otro espacio libre (?mover) y, después de la sesión, marcarla hecha con lo cobrado (D-107).
 import { error, fail, redirect } from '@sveltejs/kit';
 import { ahoraCR } from '#lib/agenda.ts';
@@ -6,6 +6,7 @@ import { formatoWhatsapp } from '#lib/server/ajustes.ts';
 import {
 	cancelarCita,
 	confirmarCita,
+	deshacerConfirmacion,
 	espaciosLibres,
 	leerCitaPorId,
 	leerCobrado,
@@ -32,6 +33,10 @@ export function load({ params, url }) {
 		// puede marcar hecha
 		paso: `${cita.dia} ${cita.inicio}` <= ahoraCR(),
 		cancelar: url.searchParams.has('cancelar') && activa,
+		// "Confirmar pago" pregunta antes (sin JavaScript, ?confirmar)
+		confirmar:
+			url.searchParams.has('confirmar') &&
+			(cita.estado === 'solicitada' || cita.estado === 'descartada'),
 		mover,
 		libres: mover ? espaciosLibres(db) : [],
 		corregir: url.searchParams.has('cobrado') && cita.estado === 'hecha'
@@ -43,6 +48,11 @@ export const actions = {
 		const r = confirmarCita(base(), idDe(params.id));
 		if (r.error) return fail(400, { error: r.error });
 		redirect(303, `/${params.panel}/agenda/citas/${params.id}?aviso=reservada`);
+	},
+	deshacer: ({ params }) => {
+		const r = deshacerConfirmacion(base(), idDe(params.id));
+		if (r.error) return fail(400, { error: r.error });
+		redirect(303, `/${params.panel}/agenda/citas/${params.id}?aviso=deshecha`);
 	},
 	cancelar: ({ params }) => {
 		const r = cancelarCita(base(), idDe(params.id));

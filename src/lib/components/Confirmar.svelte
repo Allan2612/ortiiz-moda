@@ -3,7 +3,8 @@
      fuera cancela.
      Dos usos: con `accion`, el botón rojo envía ese formulario y Cancelar es un enlace a `volver`; así
      funciona sin JavaScript (la página la muestra abierta con ?borrar o ?anular). Sin `accion`, responde a
-     `onrespuesta` (confirmar() en #lib/confirmar.svelte.ts). -->
+     `onrespuesta` (confirmar() en #lib/confirmar.svelte.ts). Con `normal`, lo que se confirma no es peligroso
+     (Confirmar pago): botón y aviso sin rojo. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -17,6 +18,7 @@
 		accion?: string;
 		campos?: Record<string, string | number>;
 		volver?: string;
+		normal?: boolean;
 		onrespuesta?: (si: boolean) => void;
 	};
 	let {
@@ -27,6 +29,7 @@
 		accion,
 		campos = {},
 		volver = '',
+		normal = false,
 		onrespuesta
 	}: Props = $props();
 
@@ -68,7 +71,9 @@
 		if (e.target === dialogo && fuera) responder(false);
 	}}
 >
-	<span class="icono" aria-hidden="true"><Icono nombre="aviso" /></span>
+	<span class="icono" class:normal aria-hidden="true">
+		<Icono nombre={normal ? 'check' : 'aviso'} />
+	</span>
 	<h2 id="{id}-titulo" class="t3">{titulo}</h2>
 	<p id="{id}-texto" class="small muted">{texto}</p>
 	<div class="botones">
@@ -77,7 +82,7 @@
 				{#each Object.entries(campos) as [nombre, valor] (nombre)}
 					<input type="hidden" name={nombre} value={valor} />
 				{/each}
-				<button class="btn rojo">{boton}</button>
+				<button class="btn" class:rojo={!normal}>{boton}</button>
 			</form>
 			<!-- svelte-ignore a11y_autofocus -->
 			<a
@@ -90,7 +95,9 @@
 				{cancelar}
 			</a>
 		{:else}
-			<button type="button" class="btn rojo" onclick={() => responder(true)}>{boton}</button>
+			<button type="button" class="btn" class:rojo={!normal} onclick={() => responder(true)}>
+				{boton}
+			</button>
 			<!-- svelte-ignore a11y_autofocus -->
 			<button type="button" class="btn sec" autofocus onclick={() => responder(false)}>
 				{cancelar}
@@ -133,6 +140,10 @@
 		border-radius: 50%;
 		background: color-mix(in srgb, var(--estado-agotado) 14%, transparent);
 		color: var(--estado-agotado);
+	}
+	.icono.normal {
+		background: var(--soft);
+		color: var(--ink);
 	}
 	p {
 		margin: 8px 0 20px;

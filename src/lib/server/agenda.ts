@@ -313,6 +313,21 @@ export function confirmarCita(db: Db, id: number, ahora = new Date()) {
 	return { ok: true as const };
 }
 
+/**
+ * Deshace "Confirmar pago" (se tocó por error): la reservada vuelve a solicitada con su plazo de siempre. Si
+ * las 3 horas desde que se pidió ya pasaron, queda descartada, como si nunca se hubiera confirmado (y se puede
+ * confirmar de todos modos si pagó).
+ */
+export function deshacerConfirmacion(db: Db, id: number, ahora = new Date()) {
+	const c = leerCitaPorId(db, id, ahora);
+	if (!c) return { error: 'Esa cita no existe' };
+	if (c.estado !== 'reservada')
+		return { error: 'Solo se deshace la confirmación de una reservada' };
+	db.update(cita).set({ estado: 'solicitada', confirmada: null }).where(eq(cita.id, id)).run();
+	descartarVencidas(db, ahora);
+	return { ok: true as const };
+}
+
 /** Cancela una cita solicitada o reservada; su espacio queda libre para otra persona. */
 export function cancelarCita(db: Db, id: number, ahora = new Date()) {
 	const c = leerCitaPorId(db, id, ahora);

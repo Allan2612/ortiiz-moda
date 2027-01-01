@@ -9,6 +9,7 @@ import {
 	marcarHecha,
 	moverCita,
 	confirmarCita,
+	deshacerConfirmacion,
 	anotarPedido,
 	demasiadosPedidos,
 	INTENTOS_MAX,
@@ -289,6 +290,24 @@ describe('confirmar, descartar y cancelar', () => {
 		expect(cancelarCita(db, cita.id, AHORA)).toEqual({ error: 'La cita ya no está activa' });
 		expect(confirmarCita(db, cita.id, AHORA)).toEqual({ error: 'La cita está cancelada' });
 		expect(confirmarCita(db, 999, AHORA)).toEqual({ error: 'Esa cita no existe' });
+	});
+});
+
+describe('deshacer la confirmación (D-107)', () => {
+	it('la reservada vuelve a solicitada; si ya pasaron las 3 horas, queda descartada', () => {
+		const { db, cita } = pedida();
+		expect(deshacerConfirmacion(db, cita.id, mas(1))).toEqual({
+			error: 'Solo se deshace la confirmación de una reservada'
+		});
+		confirmarCita(db, cita.id, mas(1));
+		expect(deshacerConfirmacion(db, cita.id, mas(1))).toEqual({ ok: true });
+		expect(leerCitaPorId(db, cita.id, mas(1))).toMatchObject({
+			estado: 'solicitada',
+			confirmada: null
+		});
+		confirmarCita(db, cita.id, mas(1));
+		deshacerConfirmacion(db, cita.id, mas(4));
+		expect(leerCitaPorId(db, cita.id, mas(4))?.estado).toBe('descartada');
 	});
 });
 

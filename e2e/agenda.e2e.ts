@@ -152,10 +152,24 @@ test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar
 		/wa\.me\/50688887777/
 	);
 
-	await page.getByRole('button', { name: 'Confirmar pago' }).click();
+	// Pregunta antes; "Todavía no" no cambia nada
+	await page.getByRole('link', { name: 'Confirmar pago' }).click();
+	const confirmar = page.getByRole('alertdialog', { name: `¿Confirmar el pago de ${ref}?` });
+	await expect(confirmar).toContainText('₡20.000');
+	await confirmar.getByRole('link', { name: 'Todavía no' }).click();
+	await expect(page.locator('.tag.solicitada')).toHaveText('Solicitada');
+	await page.getByRole('link', { name: 'Confirmar pago' }).click();
+	await confirmar.getByRole('button', { name: 'Confirmar pago' }).click();
 	await expect(page.getByText('Listo: la cita quedó reservada.')).toBeVisible();
 	await expect(page.locator('.tag.reservada')).toHaveText('Reservada');
-	await expect(page.getByRole('button', { name: 'Confirmar pago' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Confirmar pago' })).toHaveCount(0);
+	// Confirmada por error: se deshace y vuelve a esperar el pago; después se confirma otra vez
+	await page.getByRole('button', { name: 'Deshacer confirmación' }).click();
+	await expect(page.getByText('Se deshizo la confirmación del pago.')).toBeVisible();
+	await expect(page.locator('.tag.solicitada')).toHaveText('Solicitada');
+	await page.getByRole('link', { name: 'Confirmar pago' }).click();
+	await confirmar.getByRole('button', { name: 'Confirmar pago' }).click();
+	await expect(page.locator('.tag.reservada')).toHaveText('Reservada');
 
 	// En el calendario, el día tiene su cita reservada
 	await page.goto(`${PANEL}/agenda?dia=${MANANA}`);
@@ -196,7 +210,8 @@ test('sin confirmar en 3 horas se descarta sola; si pagó tarde, se confirma igu
 	await page.goto(`${PANEL}/agenda/citas?estado=descartada`);
 	await page.getByRole('link', { name: new RegExp(ref) }).click();
 	await expect(page.getByText('Nadie confirmó el pago en 3 horas.')).toBeVisible();
-	await page.getByRole('button', { name: 'Confirmar pago de todos modos' }).click();
+	await page.getByRole('link', { name: 'Confirmar pago de todos modos' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Confirmar pago' }).click();
 	await expect(page.getByText('Listo: la cita quedó reservada.')).toBeVisible();
 });
 
