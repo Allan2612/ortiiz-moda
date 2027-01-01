@@ -186,7 +186,13 @@ describe('pedir una cita', () => {
 		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, ref)).toHaveProperty('cita');
 		// Pasado el día de la cita (miércoles 6), ya puede pedir otra y su teléfono no la ve como activa
 		expect(citaDeEsteTelefono(db, llave, mas(48))).toBeNull();
-		expect(pedirCita(db, persona(otro.espacio.id), mas(48), llave)).toHaveProperty('cita');
+		// El espacio del 8 lo sigue apartando la cita de 7777 6666 (no se libera sola): pide el del 9
+		const tercero = abrirEspacio(db, espacio('2027-01-09'), AHORA);
+		if (!('espacio' in tercero) || !tercero.espacio) throw new Error('no abrió');
+		expect(pedirCita(db, persona(otro.espacio.id), mas(48), llave)).toHaveProperty(
+			'errores.espacio'
+		);
+		expect(pedirCita(db, persona(tercero.espacio.id), mas(48), llave)).toHaveProperty('cita');
 	});
 
 	it('el mismo pedido dos veces es la misma cita (doble toque o reenviar al recargar)', () => {
@@ -214,7 +220,8 @@ describe('pedir una cita', () => {
 		expect(pedirCita(db, { ...persona(otro.espacio.id, '7777 6666'), pedido }, AHORA)).toEqual(
 			usado
 		);
-		// Recargar la página de éxito cuando la cita ya se descartó
+		// Recargar la página de éxito cuando la cita ya se canceló
+		cancelarCita(db, r.cita.id, mas(4));
 		expect(pedirCita(db, { ...persona(id), pedido }, mas(4))).toEqual(usado);
 	});
 
@@ -240,51 +247,16 @@ describe('pedir una cita', () => {
 	});
 });
 
-describe('confirmar, descartar y cancelar', () => {
-	it('sin confirmar en 3 horas se descarta sola y el espacio vuelve a estar libre', () => {
+describe('confirmar y cancelar', () => {
+	it('sin confirmar no se libera sola: espera hasta que la dueña la confirme o la cancele (D-109)', () => {
 		const { db, cita } = pedida();
-		expect(espaciosLibres(db, mas(2.9))).toEqual([]);
-		expect(espaciosLibres(db, mas(3.1))).toHaveLength(1);
-		expect(leerCitaPorId(db, cita.id, mas(3.1))?.estado).toBe('descartada');
-		expect(porConfirmar(db, mas(3.1))).toEqual([]);
-	});
-
-	it('confirmar la deja reservada y ya no se descarta', () => {
-		const { db, cita } = pedida();
-		expect(confirmarCita(db, cita.id, mas(1))).toEqual({ ok: true });
-		expect(leerCitaPorId(db, cita.id, mas(10))?.estado).toBe('reservada');
-		expect(espaciosLibres(db, mas(10))).toEqual([]);
-	});
-
-	it('no se revive una descartada si su hora pasó o la persona ya tiene otra cita', () => {
-		const { db, cita } = pedida();
-		const otro = abrirEspacio(db, espacio('2027-01-08'), AHORA);
-		if (!('espacio' in otro) || !otro.espacio) throw new Error('no abrió');
-		const nueva = pedirCita(db, persona(otro.espacio.id), mas(4));
-		if (!('cita' in nueva) || !nueva.cita) throw new Error('no pidió');
-		expect(confirmarCita(db, cita.id, mas(4))).toEqual({
-			error: `Esta persona ya tiene la cita C-${nueva.cita.referencia}`
-		});
-		cancelarCita(db, nueva.cita.id, mas(4));
-		// Martes 5, 2:30 p. m.: la cita de las 2:00 ya empezó
-		expect(confirmarCita(db, cita.id, new Date('2027-01-05T20:30:00Z'))).toEqual({
-			error: 'La hora de esta cita ya pasó'
-		});
-	});
-
-	it('una descartada se revive si pagó tarde y el espacio sigue libre; si no, no', () => {
-		const { db, cita } = pedida();
-		expect(confirmarCita(db, cita.id, mas(4))).toEqual({ ok: true });
-		expect(leerCitaPorId(db, cita.id, mas(4))?.estado).toBe('reservada');
-
-		const otra = pedida();
-		const tarde = mas(4);
-		const nueva = pedirCita(otra.db, persona(otra.id, '7777 6666'), tarde);
-		expect(nueva).toHaveProperty('cita');
-		const ref = 'cita' in nueva && nueva.cita ? nueva.cita.referencia : '';
-		expect(confirmarCita(otra.db, otra.cita.id, tarde)).toEqual({
-			error: `El espacio ya es de la cita C-${ref}`
-		});
+		const dias = mas(24);
+		expect(espaciosLibres(db, dias)).toEqual([]);
+		expect(leerCitaPorId(db, cita.id)?.estado).toBe('solicitada');
+		expect(porConfirmar(db).map((c) => c.id)).toEqual([cita.id]);
+		expect(confirmarCita(db, cita.id, dias)).toEqual({ ok: true });
+		expect(leerCitaPorId(db, cita.id)?.estado).toBe('reservada');
+		expect(espaciosLibres(db, dias)).toEqual([]);
 	});
 
 	it('cancelar libera el espacio; una cancelada no se confirma', () => {
@@ -293,13 +265,15 @@ describe('confirmar, descartar y cancelar', () => {
 		expect(cancelarCita(db, cita.id, AHORA)).toEqual({ ok: true });
 		expect(espaciosLibres(db, AHORA)).toHaveLength(1);
 		expect(cancelarCita(db, cita.id, AHORA)).toEqual({ error: 'La cita ya no está activa' });
-		expect(confirmarCita(db, cita.id, AHORA)).toEqual({ error: 'La cita está cancelada' });
+		expect(confirmarCita(db, cita.id, AHORA)).toEqual({
+			error: 'Solo se confirma una cita solicitada'
+		});
 		expect(confirmarCita(db, 999, AHORA)).toEqual({ error: 'Esa cita no existe' });
 	});
 });
 
 describe('deshacer la confirmación (D-107)', () => {
-	it('la reservada vuelve a solicitada; si ya pasaron las 3 horas, queda descartada', () => {
+	it('la reservada vuelve a solicitada, aunque haya pasado tiempo', () => {
 		const { db, cita } = pedida();
 		expect(deshacerConfirmacion(db, cita.id, mas(1))).toEqual({
 			error: 'Solo se deshace la confirmación de una reservada'
@@ -311,8 +285,8 @@ describe('deshacer la confirmación (D-107)', () => {
 			confirmada: null
 		});
 		confirmarCita(db, cita.id, mas(1));
-		deshacerConfirmacion(db, cita.id, mas(4));
-		expect(leerCitaPorId(db, cita.id, mas(4))?.estado).toBe('descartada');
+		deshacerConfirmacion(db, cita.id, mas(20));
+		expect(leerCitaPorId(db, cita.id)?.estado).toBe('solicitada');
 	});
 });
 

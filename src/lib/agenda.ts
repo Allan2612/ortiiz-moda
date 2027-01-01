@@ -1,7 +1,7 @@
 // Agenda de citas (#262-#264, D-102): lo que comparten el panel y la tienda. Días YYYY-MM-DD y horas HH:MM de
 // Costa Rica, como las ventas.
+import { fechaCorta } from './estado.ts';
 
-export const HORAS_PARA_PAGAR = 3;
 /** Horas libres por tanda en "Pedir cita": menos que en las listas, para que el formulario quede cerca. */
 export const HORAS_POR_TANDA = 8;
 
@@ -18,17 +18,12 @@ export const ahoraCR = (d: Date = new Date()) =>
 	d.toLocaleString('sv-SE', { timeZone: 'America/Costa_Rica' }).slice(0, 16);
 
 /** Una fecha que SQLite guardó en UTC ("2027-01-04 20:05:00") en hora de Costa Rica: "2027-01-04 14:05". */
-export const enCR = (utc: string, masHoras = 0) =>
-	ahoraCR(new Date(Date.parse(`${utc.replace(' ', 'T')}Z`) + masHoras * 3600_000));
+export const enCR = (utc: string) => ahoraCR(new Date(`${utc.replace(' ', 'T')}Z`));
 
-/** Cuándo se descarta una cita solicitada, en hora de Costa Rica. */
-export const seLibera = (creada: string) => enCR(creada, HORAS_PARA_PAGAR);
-
-/** "a las 7:25 a. m." si es hoy; si no, "el sábado, 2 de enero, a las 1:25 a. m." (de noche pasa de día). */
-export function cuandoSeLibera(creada: string, ahora = ahoraCR()) {
-	const s = seLibera(creada);
-	const a = `a las ${hora(s.slice(11))}`;
-	return s.slice(0, 10) === ahora.slice(0, 10) ? a : `el ${diaLargo(s.slice(0, 10))}, ${a}`;
+/** Una fecha que SQLite guardó en UTC, corta y en hora de Costa Rica: "4 ene, 2:05 p. m.". */
+export function momento(utc: string) {
+	const cr = enCR(utc);
+	return `${fechaCorta(cr.slice(0, 10))}, ${hora(cr.slice(11))}`;
 }
 
 /** "14:30" → "2:30 p. m."; "09:00" → "9:00 a. m.". */

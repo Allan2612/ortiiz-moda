@@ -9,7 +9,7 @@
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
-	import { cuandoSeLibera, diaLargo, hora, HORAS_POR_TANDA } from '#lib/agenda.ts';
+	import { diaLargo, hora, HORAS_POR_TANDA } from '#lib/agenda.ts';
 	import { precio } from '#lib/precio.ts';
 	import { enlaceWhatsapp } from '#lib/whatsapp.ts';
 
@@ -109,18 +109,15 @@
 							referencia. Ahí mismo puede mandar fotos de su idea para cotizar.
 						</li>
 						<li>
-							Cuando confirmemos el pago, la cita queda reservada. El espacio se libera
-							{cuandoSeLibera(lista.creada)} si no se confirma.
+							Cuando confirmemos el pago, la cita queda reservada. Sin el adelanto, la cita no se
+							podrá atender.
 						</li>
 					{:else}
 						<li>
 							No necesita adelanto. Escríbanos por WhatsApp con el botón de abajo: el mensaje ya
 							lleva la referencia.
 						</li>
-						<li>
-							Cuando la confirmemos, la cita queda reservada. El espacio se libera
-							{cuandoSeLibera(lista.creada)} si no se confirma.
-						</li>
+						<li>Cuando la confirmemos, la cita queda reservada.</li>
 					{/if}
 				</ol>
 			{/if}
@@ -143,7 +140,8 @@
 		<div class="cabeza asoma">
 			<h1 class="t1">Pedir cita</h1>
 			<p class="small muted">
-				Elija el día y la hora. Para reservarla se paga un adelanto por SINPE Móvil.
+				Elija el día y la hora. Para reservarla se paga un adelanto por SINPE Móvil: sin el
+				adelanto, la cita no se podrá atender.
 			</p>
 		</div>
 

@@ -1,13 +1,12 @@
 <!-- Una cita (#262): como un recibo, con la referencia grande para compararla con el SINPE. "Confirmar pago"
-     la reserva; "Cancelar cita" pregunta antes (Confirmar) y deja el espacio libre. Una descartada se puede
-     confirmar igual si la persona pagó tarde y el espacio sigue libre. "Mover a otro día" la pasa a otro
+     la reserva; "Cancelar cita" pregunta antes (Confirmar) y deja el espacio libre (no se libera sola, D-109).
+     "Mover a otro día" la pasa a otro
      espacio libre; después de la sesión se marca hecha con lo cobrado (D-107). -->
 <script lang="ts">
 	import { page } from '$app/state';
 	import Confirmar from '#lib/components/Confirmar.svelte';
 	import Icono from '#lib/components/Icono.svelte';
-	import { cuandoSeLibera, diaLargo, enCR, hora, NOMBRE_ESTADO } from '#lib/agenda.ts';
-	import { fechaCorta } from '#lib/estado.ts';
+	import { diaLargo, hora, momento, NOMBRE_ESTADO } from '#lib/agenda.ts';
 	import { precio } from '#lib/precio.ts';
 	import { enlaceWhatsapp } from '#lib/whatsapp.ts';
 
@@ -32,10 +31,6 @@
 	);
 	const anotar = $derived((c.estado === 'reservada' && data.paso) || data.corregir);
 	const aviso = $derived(AVISOS[page.url.searchParams.get('aviso') ?? ''] ?? '');
-	const momento = (utc: string) => {
-		const cr = enCR(utc);
-		return `${fechaCorta(cr.slice(0, 10))}, ${hora(cr.slice(11))}`;
-	};
 	const mensaje = $derived(
 		page.url.searchParams.get('aviso') === 'movida'
 			? `Hola ${c.nombre}, su cita C-${c.referencia} quedó para el ${cuando}.`
@@ -64,14 +59,14 @@
 			<span class="tag {c.estado}">{NOMBRE_ESTADO[c.estado]}</span>
 			<span class="small muted">
 				{#if c.estado === 'solicitada'}
-					{c.adelanto ? 'Esperando el SINPE.' : 'Esperando que le escriba.'} Se libera
-					{cuandoSeLibera(c.creada)} si no la confirma.
+					{c.adelanto ? 'Esperando el SINPE.' : 'Esperando que le escriba.'} Aparta el espacio hasta que
+					la confirme o la cancele.
 				{:else if c.estado === 'reservada'}
 					Pago confirmado{c.confirmada ? ` el ${momento(c.confirmada)}` : '.'}
 				{:else if c.estado === 'hecha'}
 					Sesión hecha.
 				{:else if c.estado === 'descartada'}
-					Nadie confirmó el pago en 3 horas{data.paso ? ' y la hora de la cita ya pasó.' : '.'}
+					Se liberó sola porque nadie confirmó el pago a tiempo.
 				{:else}
 					El espacio quedó libre.
 				{/if}
@@ -180,7 +175,7 @@
 	{/if}
 
 	<div class="acciones">
-		{#if c.estado === 'solicitada' || (c.estado === 'descartada' && c.espacioId && !data.paso)}
+		{#if c.estado === 'solicitada'}
 			<a
 				class="btn corto"
 				href="?confirmar"
@@ -188,7 +183,7 @@
 				data-sveltekit-reset="false"
 			>
 				<Icono nombre="check" tamano={18} />
-				{c.estado === 'descartada' ? 'Confirmar pago de todos modos' : 'Confirmar pago'}
+				Confirmar pago
 			</a>
 		{/if}
 		{#if c.estado === 'reservada'}

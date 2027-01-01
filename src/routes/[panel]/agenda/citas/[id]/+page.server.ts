@@ -29,14 +29,11 @@ export function load({ params, url }) {
 	return {
 		cita,
 		telefono: formatoWhatsapp(cita.whatsapp),
-		// Una descartada cuya hora ya pasó no se puede confirmar de todos modos; una reservada que empezó se
-		// puede marcar hecha
+		// Una reservada que empezó se puede marcar hecha
 		paso: `${cita.dia} ${cita.inicio}` <= ahoraCR(),
 		cancelar: url.searchParams.has('cancelar') && activa,
 		// "Confirmar pago" pregunta antes (sin JavaScript, ?confirmar)
-		confirmar:
-			url.searchParams.has('confirmar') &&
-			(cita.estado === 'solicitada' || cita.estado === 'descartada'),
+		confirmar: url.searchParams.has('confirmar') && cita.estado === 'solicitada',
 		mover,
 		libres: mover ? espaciosLibres(db) : [],
 		corregir: url.searchParams.has('cobrado') && cita.estado === 'hecha'

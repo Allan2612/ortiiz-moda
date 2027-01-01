@@ -1,6 +1,6 @@
 // Agenda de citas de punta a punta (#262-#264): la dueña abre espacios en el panel, alguien pide uno en la
-// tienda y recibe la referencia, la dueña la busca y confirma el pago, o la cancela; sin confirmar en 3 horas
-// se descarta sola. También sin JavaScript. La base queda sin espacios ni citas al final.
+// tienda y recibe la referencia, la dueña la busca y confirma el pago, o la cancela; sin confirmar no se libera
+// sola (D-109). También sin JavaScript. La base queda sin espacios ni citas al final.
 import Database from 'better-sqlite3';
 import { expect, test, type Page } from '@playwright/test';
 import { BASE, CLAVE, PANEL, WHATSAPP } from './datos.ts';
@@ -137,7 +137,7 @@ test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar
 	await page.goto(`${PANEL}/agenda`);
 	const pendientes = page.getByRole('region', { name: /Por confirmar/ });
 	await expect(pendientes.getByText(ref)).toBeVisible();
-	await expect(pendientes.getByText(/Se libera/)).toBeVisible();
+	await expect(pendientes.getByText(/Pedida/)).toBeVisible();
 	// El menú avisa cuántas esperan el pago
 	await expect(page.getByRole('link', { name: 'Tatuajes, 1 por confirmar' })).toBeVisible();
 	await page.getByRole('searchbox', { name: 'Buscar una cita' }).fill(ref.toLowerCase());
@@ -195,24 +195,28 @@ test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar
 	await expect(page.getByRole('radio', { name: /2:00 p\. m\./ })).toBeVisible();
 });
 
-test('sin confirmar en 3 horas se descarta sola; si pagó tarde, se confirma igual', async ({
-	page
-}) => {
+test('sin confirmar no se libera sola: espera hasta que la dueña la cancele', async ({ page }) => {
 	abrirEnBase(MANANA, '14:00', '16:00');
 	const ref = await pedir(page);
-	// La cita se pidió hace 4 horas
-	usar((db) => db.prepare("UPDATE cita SET creada = datetime('now', '-4 hours')").run());
+	// La cita se pidió hace un día y nadie la confirmó
+	usar((db) => db.prepare("UPDATE cita SET creada = datetime('now', '-1 day')").run());
+
+	await page.goto('/tatuajes/cita');
+	await expect(page.getByRole('radio', { name: /2:00 p\. m\./ })).toHaveCount(0);
+
+	await entrar(page);
+	await page.goto(`${PANEL}/agenda`);
+	const pendientes = page.getByRole('region', { name: /Por confirmar/ });
+	await pendientes.getByRole('link', { name: new RegExp(ref) }).click();
+	await expect(
+		page.getByText('Aparta el espacio hasta que la confirme o la cancele.')
+	).toBeVisible();
+	await page.getByRole('link', { name: 'Cancelar cita' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar cita' }).click();
+	await expect(page.getByText('Se canceló la cita; el espacio quedó libre.')).toBeVisible();
 
 	await page.goto('/tatuajes/cita');
 	await expect(page.getByRole('radio', { name: /2:00 p\. m\./ })).toBeVisible();
-
-	await entrar(page);
-	await page.goto(`${PANEL}/agenda/citas?estado=descartada`);
-	await page.getByRole('link', { name: new RegExp(ref) }).click();
-	await expect(page.getByText('Nadie confirmó el pago en 3 horas.')).toBeVisible();
-	await page.getByRole('link', { name: 'Confirmar pago de todos modos' }).click();
-	await page.getByRole('alertdialog').getByRole('button', { name: 'Confirmar pago' }).click();
-	await expect(page.getByText('Listo: la cita quedó reservada.')).toBeVisible();
 });
 
 test('con el WhatsApp de otra persona no se ve su cita, y el campo trampa frena a los robots', async ({

@@ -38,7 +38,7 @@
 		>
 			<span class="ico">
 				<Icono nombre={s.icono} />
-				<!-- Citas que esperan la confirmación del pago: se descartan solas a las 3 horas -->
+				<!-- Citas que esperan la confirmación del pago, hasta que la dueña las confirme o las cancele -->
 				{#if citas}<span class="globo num" aria-hidden="true">{citas}</span>{/if}
 			</span>
 			{s.texto}

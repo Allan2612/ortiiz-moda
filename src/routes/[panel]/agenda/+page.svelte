@@ -10,7 +10,7 @@
 		hora,
 		NOMBRE_ESTADO,
 		nombreMes,
-		cuandoSeLibera,
+		momento,
 		semanasDelMes,
 		sumarMeses
 	} from '#lib/agenda.ts';
@@ -104,7 +104,7 @@
 							<span class="small num">
 								{fechaCorta(c.dia)}, {hora(c.inicio)} · {precio(c.adelanto)}
 							</span>
-							<span class="small muted">Se libera {cuandoSeLibera(c.creada, data.ahora)}</span>
+							<span class="small muted">Pedida {momento(c.creada)}</span>
 						</a>
 					</li>
 				{/each}
