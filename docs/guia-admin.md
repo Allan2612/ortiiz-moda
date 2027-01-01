@@ -366,7 +366,7 @@ Cada día del calendario tiene un punto por espacio: vacío si está libre, amar
 
 En la tienda, la página **Tatuajes** tiene el botón **Pedir cita** mientras haya espacios libres. La persona elige uno y deja su nombre y WhatsApp. Recibe una referencia, por ejemplo **C-4827** (con un botón para copiarla), y le pide que haga el SINPE del adelanto con esa referencia en el detalle y le mande el comprobante por WhatsApp. El botón de WhatsApp ya lleva el mensaje: qué espacio quiere, la referencia y su idea, así que la cotización sigue en ese chat.
 
-La cita queda **Solicitada** (amarillo) y aparta el espacio **3 horas**. La ve arriba en **Por confirmar**, con la hora en que se libera (y el día, si la pidieron de noche y se libera mañana).
+La cita queda **Solicitada** (amarillo) y aparta el espacio **hasta que usted la confirme o la cancele**: no se libera sola. La ve arriba en **Por confirmar**, con el día y la hora en que la pidieron. La página de pedir cita le avisa a la persona que, sin el adelanto, la cita no se podrá atender.
 
 Cada persona puede tener una sola cita pendiente o reservada a la vez: la tienda no la deja pedir otra con el mismo WhatsApp ni desde el mismo teléfono. Si quiere una segunda sesión, le escribe a usted. Si la persona vuelve a la página desde el mismo teléfono, ve otra vez su referencia y los pasos.
 
@@ -377,11 +377,11 @@ Cada persona puede tener una sola cita pendiente o reservada a la vez: la tienda
 1. Busque la referencia que viene en el SINPE (sirve **C-4827** o **4827**; también el nombre o el WhatsApp).
 2. Abra la cita y toque **Confirmar pago**. El panel pregunta antes, con el monto y la referencia que debe traer el SINPE; toque **Confirmar pago** otra vez. Queda **Reservada** (verde).
 
-Si la confirmó por error, toque **Deshacer confirmación**: vuelve a esperar el pago. Si ya pasaron las 3 horas desde que la pidieron, queda descartada.
+Si la confirmó por error, toque **Deshacer confirmación**: vuelve a esperar el pago.
 
 ![Una cita solicitada abierta: la referencia C-4827 en grande, el día, el adelanto, el nombre, el WhatsApp, la idea y los botones Confirmar pago y Cancelar cita.](guia-admin/agenda-cita.png)
 
-Si no la confirma en 3 horas, se **descarta** sola y el espacio queda libre otra vez. Si la persona pagó tarde, abra la cita descartada y toque **Confirmar pago de todos modos**. Se puede solo si nadie más tomó el espacio, la hora no pasó y la persona no pidió otra cita mientras tanto.
+Si la persona no paga, cancele la cita para que el espacio quede libre para otra persona. Mientras no la cancele, nadie más puede pedir esa hora. (Las citas **Descartadas** son de antes: la app ya no descarta sola.)
 
 Para cancelar una cita, ábrala y toque **Cancelar cita**; el panel pregunta antes. El espacio queda libre. Si ya había pagado, la devolución la arregla usted con la persona.
 

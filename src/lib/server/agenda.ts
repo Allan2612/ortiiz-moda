@@ -1,11 +1,10 @@
 // Agenda de citas de tatuaje (#262-#264, D-102): la dueña abre espacios y la gente los pide desde la tienda.
-// Una cita pedida queda 'solicitada' y aparta el espacio HORAS_PARA_PAGAR horas; la dueña la pasa a 'reservada'
-// cuando ve el SINPE con la referencia. Sin confirmar se 'descarta' sola: no hace falta un trabajo de fondo,
-// se descarta al leer (cada lista y cada pedido llaman a descartarVencidas primero). better-sqlite3 es síncrono
-// y hay un solo proceso: entre leer si un espacio está libre y apartarlo no se mete otro pedido.
+// Una cita pedida queda 'solicitada' y aparta el espacio hasta que la dueña la pasa a 'reservada' (vio el SINPE
+// con la referencia) o la cancela: no se libera sola (D-109; las 'descartada' son de antes). better-sqlite3 es
+// síncrono y hay un solo proceso: entre leer si un espacio está libre y apartarlo no se mete otro pedido.
 import { randomInt, randomUUID } from 'node:crypto';
 import { and, asc, desc, eq, gt, inArray, like, lt, or, sql } from 'drizzle-orm';
-import { ahoraCR, diaValido, digitosDe, HORAS_PARA_PAGAR, hora } from '../agenda.ts';
+import { ahoraCR, diaValido, digitosDe, hora } from '../agenda.ts';
 import { normal } from '../producto.ts';
 import { leerColones } from '../ventas.ts';
 import { hasta } from '../tienda.ts';
@@ -19,21 +18,9 @@ const ACTIVAS: EstadoCita[] = ['solicitada', 'reservada'];
 
 /** Fecha UTC como la guarda SQLite ("2027-01-04 20:05:00"). */
 const utc = (d: Date) => d.toISOString().slice(0, 19).replace('T', ' ');
-/** Cita activa para la persona: solicitada, o reservada que todavía no termina. */
+/** Cita activa para la persona: solicitada o reservada que todavía no termina. */
 const activaDesde = (ahora: Date) =>
-	or(
-		eq(cita.estado, 'solicitada'),
-		and(eq(cita.estado, 'reservada'), sql`${cita.dia} || ' ' || ${cita.fin} > ${ahoraCR(ahora)}`)
-	);
-
-/** Descarta las solicitadas que pasaron HORAS_PARA_PAGAR sin confirmar; su espacio queda libre. */
-export function descartarVencidas(db: Db, ahora = new Date()) {
-	const limite = utc(new Date(ahora.getTime() - HORAS_PARA_PAGAR * 3600_000));
-	db.update(cita)
-		.set({ estado: 'descartada', cerrada: utc(ahora) })
-		.where(and(eq(cita.estado, 'solicitada'), lt(cita.creada, limite)))
-		.run();
-}
+	and(inArray(cita.estado, ACTIVAS), sql`${cita.dia} || ' ' || ${cita.fin} > ${ahoraCR(ahora)}`);
 
 // ---------- Espacios ----------
 
@@ -80,7 +67,6 @@ export function abrirEspacio(db: Db, v: ValoresEspacio, ahora = new Date()) {
 
 /** Cierra (borra) un espacio sin cita activa; las citas viejas quedan con sus datos copiados. */
 export function cerrarEspacio(db: Db, id: number, ahora = new Date()) {
-	descartarVencidas(db, ahora);
 	const activa = db
 		.select({ referencia: cita.referencia })
 		.from(cita)
@@ -97,7 +83,6 @@ export const ultimoAdelanto = (db: Db) =>
 
 /** Espacios futuros sin cita activa, en orden. Los que pide la tienda. */
 export function espaciosLibres(db: Db, ahora = new Date()) {
-	descartarVencidas(db, ahora);
 	const [hoy, ya] = ahoraCR(ahora).split(' ');
 	return db
 		.select()
@@ -115,7 +100,6 @@ export function espaciosLibres(db: Db, ahora = new Date()) {
 
 /** Los espacios de un mes con su cita activa o hecha, si tiene (para el calendario del panel). */
 export function espaciosDelMes(db: Db, mes: string, ahora = new Date()) {
-	descartarVencidas(db, ahora);
 	return db
 		.select({
 			id: espacio.id,
@@ -189,7 +173,6 @@ function nuevaReferencia(db: Db) {
  * el mismo espacio a la vez, el índice único `cita_espacio_activa` deja entrar a una sola.
  */
 export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: string) {
-	descartarVencidas(db, ahora);
 	const pedido = PEDIDO.test(v.pedido) ? v.pedido : null;
 	const repetido = yaPedida(db, pedido);
 	if (repetido) return repetir(repetido, v);
@@ -277,7 +260,6 @@ export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: s
  */
 export function citaDeEsteTelefono(db: Db, llave: string | undefined, ahora = new Date()) {
 	if (!llave || !PEDIDO.test(llave)) return null;
-	descartarVencidas(db, ahora);
 	return (
 		db
 			.select()
@@ -288,35 +270,15 @@ export function citaDeEsteTelefono(db: Db, llave: string | undefined, ahora = ne
 }
 
 export function leerCitaPorId(db: Db, id: number, ahora = new Date()) {
-	descartarVencidas(db, ahora);
 	return db.select().from(cita).where(eq(cita.id, id)).get() ?? null;
 }
 
-/**
- * La dueña vio el pago: la cita queda reservada. También revive una descartada (pagó tarde) si su espacio
- * sigue abierto y libre, su hora no pasó y la persona no tiene otra cita activa (RC-06).
- */
+/** La dueña vio el pago (o, sin adelanto, la persona le escribió): la solicitada queda reservada. */
 export function confirmarCita(db: Db, id: number, ahora = new Date()) {
 	const c = leerCitaPorId(db, id, ahora);
 	if (!c) return { error: 'Esa cita no existe' };
 	if (c.estado === 'reservada') return { ok: true as const };
-	if (c.estado === 'cancelada') return { error: 'La cita está cancelada' };
-	if (c.estado === 'descartada') {
-		if (!c.espacioId) return { error: 'El espacio de esta cita ya se cerró' };
-		const ocupado = db
-			.select({ referencia: cita.referencia })
-			.from(cita)
-			.where(and(eq(cita.espacioId, c.espacioId), inArray(cita.estado, ACTIVAS)))
-			.get();
-		if (ocupado) return { error: `El espacio ya es de la cita C-${ocupado.referencia}` };
-		if (`${c.dia} ${c.inicio}` <= ahoraCR(ahora)) return { error: 'La hora de esta cita ya pasó' };
-		const otra = db
-			.select({ referencia: cita.referencia })
-			.from(cita)
-			.where(and(eq(cita.whatsapp, c.whatsapp), inArray(cita.estado, ACTIVAS)))
-			.get();
-		if (otra) return { error: `Esta persona ya tiene la cita C-${otra.referencia}` };
-	}
+	if (c.estado !== 'solicitada') return { error: 'Solo se confirma una cita solicitada' };
 	db.update(cita)
 		.set({ estado: 'reservada', confirmada: utc(ahora), cerrada: null })
 		.where(eq(cita.id, id))
@@ -324,18 +286,13 @@ export function confirmarCita(db: Db, id: number, ahora = new Date()) {
 	return { ok: true as const };
 }
 
-/**
- * Deshace "Confirmar pago" (se tocó por error): la reservada vuelve a solicitada con su plazo de siempre. Si
- * las 3 horas desde que se pidió ya pasaron, queda descartada, como si nunca se hubiera confirmado (y se puede
- * confirmar de todos modos si pagó).
- */
+/** Deshace "Confirmar pago" (se tocó por error): la reservada vuelve a solicitada. */
 export function deshacerConfirmacion(db: Db, id: number, ahora = new Date()) {
 	const c = leerCitaPorId(db, id, ahora);
 	if (!c) return { error: 'Esa cita no existe' };
 	if (c.estado !== 'reservada')
 		return { error: 'Solo se deshace la confirmación de una reservada' };
 	db.update(cita).set({ estado: 'solicitada', confirmada: null }).where(eq(cita.id, id)).run();
-	descartarVencidas(db, ahora);
 	return { ok: true as const };
 }
 
@@ -405,9 +362,8 @@ export function cobradoDelMes(db: Db, mes: string) {
 		.get()!;
 }
 
-/** Las que esperan el pago, la más vieja (la que vence antes) primero. */
+/** Las que esperan el pago, la más vieja primero: esperan hasta que la dueña las confirme o las cancele. */
 export function porConfirmar(db: Db, ahora = new Date()) {
-	descartarVencidas(db, ahora);
 	return db
 		.select()
 		.from(cita)
@@ -437,7 +393,6 @@ export function buscarCitas(
 	filtro: { q?: string; estado?: EstadoCita | null; ver?: number },
 	ahora = new Date()
 ) {
-	descartarVencidas(db, ahora);
 	const hoy = ahoraCR(ahora).slice(0, 10);
 	const q = filtro.q?.trim() ?? '';
 	const digitos = digitosDe(q);
