@@ -1,12 +1,15 @@
 <!-- Pedir cita de tatuaje (#264, D-102). Los espacios libres por día; se elige uno y se dejan nombre y
      WhatsApp. Al pedir, la misma página muestra la referencia (C-4827) y cómo reservar: SINPE del adelanto con
-     la referencia en el detalle y el comprobante por WhatsApp. Sin JavaScript es un formulario común. -->
+     la referencia en el detalle y el comprobante por WhatsApp. Si este teléfono ya tiene una cita activa (su
+     cookie), se le muestra esa en vez del formulario. Sin JavaScript es un formulario común. -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
+	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
-	import { diaLargo, HORAS_PARA_PAGAR, hora } from '#lib/agenda.ts';
+	import { cuandoSeLibera, diaLargo, hora } from '#lib/agenda.ts';
 	import { precio } from '#lib/precio.ts';
 	import { enlaceWhatsapp } from '#lib/whatsapp.ts';
 
@@ -20,15 +23,22 @@
 	);
 	const v = $derived(form?.valores);
 	const e = $derived(form?.errores ?? {});
-	const lista = $derived(form?.cita);
+	// Con estado propio: "Ver más horas" cambia de página sin borrar lo ya escrito
+	let nombre = $state(untrack(() => form?.valores?.nombre ?? ''));
+	let whatsapp = $state(untrack(() => form?.valores?.whatsapp ?? ''));
+	let idea = $state(untrack(() => form?.valores?.idea ?? ''));
+	const lista = $derived(form?.cita ?? data.activa);
+	const reservada = $derived(lista?.estado === 'reservada');
 	const sinpe = $derived(data.contacto.sinpe.replace(/^(\d{4})(\d{4})$/, '$1 $2'));
 	const cuando = $derived(lista ? `${diaLargo(lista.dia)} a las ${hora(lista.inicio)}` : '');
 	const mensaje = $derived(
-		lista
-			? `Hola, pedí la cita C-${lista.referencia} para el ${cuando.replace(/\.$/, '')}.${
-					lista.adelanto ? ` Le mando el comprobante del SINPE de ${precio(lista.adelanto)}.` : ''
-				}`
-			: ''
+		!lista
+			? ''
+			: reservada
+				? `Hola, tengo la cita C-${lista.referencia} para el ${cuando.replace(/\.$/, '')}.`
+				: `Hola, pedí la cita C-${lista.referencia} para el ${cuando.replace(/\.$/, '')}.${
+						lista.adelanto ? ` Le mando el comprobante del SINPE de ${precio(lista.adelanto)}.` : ''
+					}`
 	);
 </script>
 
@@ -45,34 +55,40 @@
 
 	{#if lista}
 		<section class="lista-cita" aria-labelledby="listo-titulo">
-			<h1 id="listo-titulo" class="t1">Su cita quedó solicitada</h1>
-			<p class="small muted primera">{cuando.replace(' a las ', ', ')} a {hora(lista.fin)}</p>
+			<h1 id="listo-titulo" class="t1">
+				{reservada ? 'Su cita está reservada' : 'Su cita quedó solicitada'}
+			</h1>
+			<p class="fuerte primera">{cuando.replace(' a las ', ', ')} a {hora(lista.fin)}</p>
 
 			<div class="recibo">
 				<p class="eyebrow muted">Su referencia</p>
 				<p class="ref num">C-{lista.referencia}</p>
 			</div>
 
-			<ol class="pasos">
-				{#if lista.adelanto}
-					<li>
-						Haga un SINPE Móvil de <strong class="num">{precio(lista.adelanto)}</strong>
-						{#if sinpe}al <strong class="num">{sinpe}</strong>{/if}
-						y escriba <strong class="num">C-{lista.referencia}</strong> en el detalle.
-					</li>
-					<li>Mande el comprobante por WhatsApp.</li>
-					<li>
-						Cuando confirmemos el pago, la cita queda reservada. Si no se confirma en {HORAS_PARA_PAGAR}
-						horas, el espacio se libera.
-					</li>
-				{:else}
-					<li>No necesita adelanto. Escríbanos por WhatsApp con la referencia.</li>
-					<li>
-						Cuando la confirmemos, la cita queda reservada. Si no se confirma en {HORAS_PARA_PAGAR}
-						horas, el espacio se libera.
-					</li>
-				{/if}
-			</ol>
+			{#if reservada}
+				<p>El pago está confirmado. Si necesita cambiar algo, escríbanos por WhatsApp.</p>
+			{:else}
+				<ol class="pasos">
+					{#if lista.adelanto}
+						<li>
+							Haga un SINPE Móvil de <strong class="num">{precio(lista.adelanto)}</strong>
+							{#if sinpe}al <strong class="num">{sinpe}</strong>{/if}
+							y escriba <strong class="num">C-{lista.referencia}</strong> en el detalle.
+						</li>
+						<li>Mande el comprobante por WhatsApp.</li>
+						<li>
+							Cuando confirmemos el pago, la cita queda reservada. El espacio se libera
+							{cuandoSeLibera(lista.creada)} si no se confirma.
+						</li>
+					{:else}
+						<li>No necesita adelanto. Escríbanos por WhatsApp con la referencia.</li>
+						<li>
+							Cuando la confirmemos, la cita queda reservada. El espacio se libera
+							{cuandoSeLibera(lista.creada)} si no se confirma.
+						</li>
+					{/if}
+				</ol>
+			{/if}
 
 			{#if data.contacto.whatsapp}
 				<a
@@ -81,7 +97,9 @@
 					target="_blank"
 					rel="noopener"
 				>
-					<Icono nombre="whatsapp" tamano={18} />Mandar por WhatsApp
+					<Icono nombre="whatsapp" tamano={18} />{reservada
+						? 'Escribir por WhatsApp'
+						: 'Mandar por WhatsApp'}
 				</a>
 			{/if}
 			<p class="small muted">Guarde la referencia: con ella buscamos su cita.</p>
@@ -97,6 +115,7 @@
 		{#if data.espacios.length}
 			<form class="pedir" method="POST" novalidate>
 				<input type="hidden" name="pedido" value={data.pedido} />
+				<div class="resumen"><ResumenErrores errores={form?.errores} /></div>
 				<fieldset class="espacios" aria-describedby={e.espacio ? 'espacio-error' : undefined}>
 					<legend class="t3">¿Qué día y hora?</legend>
 					{#if e.espacio}<p id="espacio-error" class="error" role="alert">{e.espacio}</p>{/if}
@@ -113,7 +132,11 @@
 										checked={v?.espacio === String(x.id)}
 									/>
 									<span>
-										<span class="num">{hora(x.inicio)} a {hora(x.fin)}</span>
+										<span class="num">
+											<span class="solo-lectores">{diaLargo(dia)}, </span>{hora(x.inicio)} a {hora(
+												x.fin
+											)}
+										</span>
 										<span class="small muted num">
 											{x.adelanto ? `Adelanto ${precio(x.adelanto)}` : 'Sin adelanto'}
 										</span>
@@ -139,7 +162,7 @@
 						autocomplete="name"
 						maxlength="60"
 						required
-						value={v?.nombre ?? ''}
+						bind:value={nombre}
 						aria-invalid={!!e.nombre}
 						aria-describedby={e.nombre ? 'nombre-error' : undefined}
 					/>
@@ -156,7 +179,7 @@
 						autocomplete="tel"
 						placeholder="Ej.: 8888 7777"
 						required
-						value={v?.whatsapp ?? ''}
+						bind:value={whatsapp}
 						aria-invalid={!!e.whatsapp}
 						aria-describedby={e.whatsapp ? 'whatsapp-error' : undefined}
 					/>
@@ -171,8 +194,8 @@
 						maxlength="500"
 						placeholder="Ej.: una rosa pequeña en el antebrazo, a color"
 						aria-invalid={!!e.idea}
-						aria-describedby={e.idea ? 'idea-error' : undefined}>{v?.idea ?? ''}</textarea
-					>
+						aria-describedby={e.idea ? 'idea-error' : undefined}
+						bind:value={idea}></textarea>
 					{#if e.idea}<p id="idea-error" class="error">{e.idea}</p>{/if}
 				</div>
 				<!-- Campo trampa para robots: fuera de la vista, del teclado y de los lectores -->
@@ -216,6 +239,9 @@
 		gap: 18px;
 		padding: 0 16px 32px;
 		max-width: 560px;
+	}
+	.resumen :global(.resumen) {
+		margin: 0;
 	}
 	.espacios {
 		display: grid;

@@ -16,7 +16,7 @@
 		{ ruta: 'catalogos', texto: 'Catálogos', icono: 'cuadros' },
 		{ ruta: 'promos', texto: 'Promos', icono: 'regalo' },
 		// La agenda y la galería son una sola sección con pestañas (D-102): 7 no caben abajo en el celular
-		{ ruta: 'agenda', texto: 'Tatuajes', icono: 'galeria', otra: 'tatuajes' },
+		{ ruta: 'agenda', texto: 'Tatuajes', icono: 'calendario', otra: 'tatuajes' },
 		{ ruta: 'ajustes', texto: 'Ajustes', icono: 'ajustes' }
 	] as const;
 </script>
@@ -30,8 +30,17 @@
 		{@const actual = [s.ruta, 'otra' in s ? s.otra : null].some(
 			(r) => r && page.url.pathname.startsWith(`${panel}/${r}`)
 		)}
-		<a href="{panel}/{s.ruta}" aria-current={actual ? 'page' : undefined}>
-			<Icono nombre={s.icono} />
+		{@const citas = s.ruta === 'agenda' ? (page.data.citas ?? 0) : 0}
+		<a
+			href="{panel}/{s.ruta}"
+			aria-current={actual ? 'page' : undefined}
+			aria-label={citas ? `${s.texto}, ${citas} por confirmar` : undefined}
+		>
+			<span class="ico">
+				<Icono nombre={s.icono} />
+				<!-- Citas que esperan la confirmación del pago: se descartan solas a las 3 horas -->
+				{#if citas}<span class="globo num" aria-hidden="true">{citas}</span>{/if}
+			</span>
 			{s.texto}
 		</a>
 	{/each}
@@ -76,6 +85,26 @@
 	a[aria-current='page'] {
 		color: var(--ink);
 		font-weight: 600;
+	}
+	.ico {
+		position: relative;
+		display: inline-grid;
+	}
+	.globo {
+		position: absolute;
+		top: -6px;
+		left: calc(100% - 6px);
+		min-width: 18px;
+		height: 18px;
+		padding: 0 5px;
+		border: 1px solid var(--estado-pendiente);
+		border-radius: 9px;
+		background: var(--estado-pendiente-fondo);
+		color: var(--ink);
+		font:
+			600 11px/16px 'DM Sans',
+			sans-serif;
+		text-align: center;
 	}
 	@media (width < 1024px) {
 		nav:not(.abajo) {
@@ -146,6 +175,15 @@
 		}
 		a[aria-current='page'] {
 			background: var(--soft);
+		}
+		/* En el menú lateral el número va al final de la fila, no encima del ícono */
+		.ico {
+			display: contents;
+		}
+		.globo {
+			position: static;
+			order: 1;
+			margin-left: auto;
 		}
 	}
 	/* Crece con el contenido (D-086) */

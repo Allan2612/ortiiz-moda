@@ -3,6 +3,7 @@
      foto es un link a la grande. -->
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
 	import BarraSuperior from '#lib/components/BarraSuperior.svelte';
 	import Compartir from '#lib/components/Compartir.svelte';
@@ -10,6 +11,7 @@
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
 	import VerMas from '#lib/components/VerMas.svelte';
+	import { POR_PAGINA } from '#lib/tienda.ts';
 
 	let { data } = $props();
 
@@ -29,11 +31,27 @@
 		await tick();
 		tira?.scrollTo({ left: i * tira.clientWidth, behavior: 'instant' });
 	}
+	// Cerca de la última foto cargada, trae la tanda siguiente (como "Ver más"): se sigue deslizando sin cortar
+	let cargando = false;
+	async function cargarMas() {
+		if (cargando || fotos.length >= data.total) return;
+		cargando = true;
+		// Como el link de "Ver más": sin volver arriba, sin sumar al historial y sin perder el visor abierto
+		await goto(`?ver=${fotos.length + POR_PAGINA}`, { replace: true, reset: false });
+		cargando = false;
+	}
 	const alDeslizar = () => {
-		if (tira) actual = Math.round(tira.scrollLeft / tira.clientWidth);
+		if (!tira) return;
+		actual = Math.round(tira.scrollLeft / tira.clientWidth);
+		if (actual >= fotos.length - 2) void cargarMas();
 	};
-	const ir = (paso: -1 | 1) =>
+	async function ir(paso: -1 | 1) {
+		if (paso === 1 && actual === fotos.length - 1) {
+			await cargarMas();
+			await tick();
+		}
 		tira?.scrollTo({ left: (actual + paso) * tira.clientWidth, behavior: suave() });
+	}
 </script>
 
 <Compartir
@@ -109,14 +127,14 @@
 		{#each fotos as f, i (f.url)}
 			<img
 				src={img(f.url)}
-				alt="Tatuaje {i + 1} de {fotos.length}"
+				alt="Tatuaje {i + 1} de {data.total}"
 				width="1200"
 				height="1500"
 				loading="lazy"
 			/>
 		{/each}
 	</div>
-	<p class="cuenta small num" aria-live="polite">{actual + 1} de {fotos.length}</p>
+	<p class="cuenta small num" aria-live="polite">{actual + 1} de {data.total}</p>
 	<button class="redondo cerrar" type="button" aria-label="Cerrar" onclick={() => visor?.close()}>
 		<Icono nombre="cerrar" />
 	</button>
@@ -130,7 +148,7 @@
 			<Icono nombre="atras" />
 		</button>
 	{/if}
-	{#if actual < fotos.length - 1}
+	{#if actual < data.total - 1}
 		<button
 			class="redondo despues solo-compu"
 			type="button"

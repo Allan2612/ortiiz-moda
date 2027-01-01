@@ -1,5 +1,6 @@
 // Una cita (#262): sus datos, confirmar el pago y cancelar (con pregunta; sin JavaScript, ?cancelar).
 import { error, fail, redirect } from '@sveltejs/kit';
+import { ahoraCR } from '#lib/agenda.ts';
 import { formatoWhatsapp } from '#lib/server/ajustes.ts';
 import { cancelarCita, confirmarCita, leerCitaPorId } from '#lib/server/agenda.ts';
 import { base } from '#lib/server/db/index.ts';
@@ -16,6 +17,8 @@ export function load({ params, url }) {
 	return {
 		cita,
 		telefono: formatoWhatsapp(cita.whatsapp),
+		// Una descartada cuya hora ya pasó no se puede confirmar de todos modos
+		paso: `${cita.dia} ${cita.inicio}` <= ahoraCR(),
 		cancelar: url.searchParams.has('cancelar') && activa
 	};
 }

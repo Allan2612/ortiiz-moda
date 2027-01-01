@@ -35,7 +35,7 @@
 		flex: 1;
 		display: grid;
 		place-items: center;
-		min-height: 40px;
+		min-height: 44px;
 		border-radius: 2px;
 		color: var(--muted);
 		font-size: 14px;

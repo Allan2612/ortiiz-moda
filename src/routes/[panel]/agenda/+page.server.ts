@@ -10,11 +10,13 @@ import {
 	porConfirmar,
 	ultimoAdelanto
 } from '#lib/server/agenda.ts';
+import { leerAjustes } from '#lib/server/ajustes.ts';
 import { base } from '#lib/server/db/index.ts';
 
 export function load({ url }) {
 	const db = base();
 	const ahora = ahoraCR();
+	const { sinpe, whatsapp } = leerAjustes(db);
 	const dia = diaValido(url.searchParams.get('dia'));
 	const mes = mesValido(url.searchParams.get('mes'), dia?.slice(0, 7) ?? ahora.slice(0, 7));
 	return {
@@ -23,7 +25,9 @@ export function load({ url }) {
 		ahora,
 		espacios: espaciosDelMes(db, mes),
 		porConfirmar: porConfirmar(db),
-		adelanto: ultimoAdelanto(db)
+		adelanto: ultimoAdelanto(db),
+		// Sin SINPE la tienda no dice a dónde pagar; sin WhatsApp, a dónde mandar el comprobante
+		faltan: [!sinpe && 'SINPE', !whatsapp && 'WhatsApp'].filter((x): x is string => !!x)
 	};
 }
 
@@ -32,12 +36,15 @@ export const actions = {
 		const v = leerEspacio(await request.formData());
 		const r = abrirEspacio(base(), v);
 		if (r.errores) return fail(400, { errores: r.errores, valores: v });
-		redirect(303, `/${params.panel}/agenda?dia=${v.dia}&aviso=abierto`);
+		redirect(303, `/${params.panel}/agenda?dia=${v.dia}&aviso=abierto#dia-titulo`);
 	},
 	cerrar: async ({ request, params }) => {
 		const fd = await request.formData();
 		const r = cerrarEspacio(base(), Number(fd.get('id')));
 		if (r.error) return fail(400, { error: r.error });
-		redirect(303, `/${params.panel}/agenda?dia=${String(fd.get('dia') ?? '')}&aviso=cerrado`);
+		redirect(
+			303,
+			`/${params.panel}/agenda?dia=${String(fd.get('dia') ?? '')}&aviso=cerrado#dia-titulo`
+		);
 	}
 };

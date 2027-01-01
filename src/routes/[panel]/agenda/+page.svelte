@@ -10,7 +10,7 @@
 		hora,
 		NOMBRE_ESTADO,
 		nombreMes,
-		seLibera,
+		cuandoSeLibera,
 		semanasDelMes,
 		sumarMeses
 	} from '#lib/agenda.ts';
@@ -60,7 +60,7 @@
 <main class="lado-base">
 	<PestanasTatuajes />
 	<header class="cabeza">
-		<h1 class="t2">Agenda</h1>
+		<h1 class="t1">Agenda</h1>
 		<a class="lnk small" href="{panel}/agenda/citas">Todas las citas</a>
 	</header>
 
@@ -78,7 +78,12 @@
 		<button class="btn sec buscar">Buscar</button>
 	</form>
 
-	<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
+	{#if data.faltan.length}
+		<p class="falta small">
+			La página de pedir cita no muestra su {data.faltan.join(' ni su ')}:
+			<a class="lnk" href="{panel}/ajustes">agréguelo en Ajustes</a>.
+		</p>
+	{/if}
 
 	{#if data.porConfirmar.length}
 		<section aria-labelledby="pendientes-titulo">
@@ -97,7 +102,7 @@
 							<span class="small num">
 								{fechaCorta(c.dia)}, {hora(c.inicio)} · {precio(c.adelanto)}
 							</span>
-							<span class="small muted">Se libera a las {hora(seLibera(c.creada).slice(11))}</span>
+							<span class="small muted">Se libera {cuandoSeLibera(c.creada, data.ahora)}</span>
 						</a>
 					</li>
 				{/each}
@@ -105,167 +110,176 @@
 		</section>
 	{/if}
 
-	<section class="calendario" aria-labelledby="mes-titulo">
-		<div class="mes">
-			<a
-				class="icono"
-				href="?mes={sumarMeses(data.mes, -1)}"
-				aria-label="Mes anterior"
-				data-sveltekit-replacestate
-				data-sveltekit-noscroll
-			>
-				<Icono nombre="atras" />
-			</a>
-			<h2 id="mes-titulo" class="t3 nombre-mes">{nombreMes(data.mes)}</h2>
-			<a
-				class="icono"
-				href="?mes={sumarMeses(data.mes, 1)}"
-				aria-label="Mes siguiente"
-				data-sveltekit-replacestate
-				data-sveltekit-noscroll
-			>
-				<Icono nombre="siguiente" />
-			</a>
-		</div>
-		<table>
-			<thead>
-				<tr>
-					{#each DIAS as nombre (nombre)}
-						<th scope="col" class="small muted">
-							<abbr title={nombre}>{nombre === 'miércoles' ? 'X' : nombre[0].toUpperCase()}</abbr>
-						</th>
-					{/each}
-				</tr>
-			</thead>
-			<tbody>
-				{#each semanas as semana, s (s)}
+	<div class="mes-y-dia">
+		<section class="calendario" aria-labelledby="mes-titulo">
+			<div class="mes">
+				<a
+					class="icono"
+					href="?mes={sumarMeses(data.mes, -1)}"
+					aria-label="Mes anterior"
+					data-sveltekit-replacestate
+					data-sveltekit-noscroll
+				>
+					<Icono nombre="atras" />
+				</a>
+				<h2 id="mes-titulo" class="t3 nombre-mes">{nombreMes(data.mes)}</h2>
+				<a
+					class="icono"
+					href="?mes={sumarMeses(data.mes, 1)}"
+					aria-label="Mes siguiente"
+					data-sveltekit-replacestate
+					data-sveltekit-noscroll
+				>
+					<Icono nombre="siguiente" />
+				</a>
+			</div>
+			<table>
+				<thead>
 					<tr>
-						{#each semana as d, i (i)}
-							<td>
-								{#if d}
-									<a
-										class="dia"
-										class:hoy={d === hoy}
-										class:pasado={d < hoy}
-										href="?dia={d}"
-										aria-label={resumen(d)}
-										aria-current={d === data.dia ? 'date' : undefined}
-										data-sveltekit-replacestate
-										data-sveltekit-noscroll
-									>
-										<span class="num">{Number(d.slice(8))}</span>
-										<span class="puntos" aria-hidden="true">
-											{#each porDia.get(d) ?? [] as x (x.id)}
-												<i class="punto {x.estado ?? 'libre'}"></i>
-											{/each}
-										</span>
-									</a>
-								{/if}
-							</td>
+						{#each DIAS as nombre (nombre)}
+							<th scope="col" class="small muted">
+								<abbr title={nombre}>{nombre === 'miércoles' ? 'X' : nombre[0].toUpperCase()}</abbr>
+							</th>
 						{/each}
 					</tr>
-				{/each}
-			</tbody>
-		</table>
-		<p class="leyenda small muted" aria-hidden="true">
-			<span><i class="punto libre"></i>Libre</span>
-			<span><i class="punto solicitada"></i>Solicitada</span>
-			<span><i class="punto reservada"></i>Reservada</span>
-		</p>
-	</section>
-
-	{#if data.dia}
-		<section class="del-dia" aria-labelledby="dia-titulo">
-			<h2 id="dia-titulo" class="t3 primera">{diaLargo(data.dia)}</h2>
-			{#if delDia.length}
-				<ul class="lista">
-					{#each delDia as x (x.id)}
-						<li class="espacio">
-							<span class="horas">
-								<span class="fuerte num">{hora(x.inicio)} a {hora(x.fin)}</span>
-								<span class="small muted num">Adelanto {precio(x.adelanto)}</span>
-							</span>
-							{#if x.citaId && x.estado}
-								<a class="small quien" href="{panel}/agenda/citas/{x.citaId}">
-									<span class="tag {x.estado}">{NOMBRE_ESTADO[x.estado]}</span>
-									<span><span class="num">C-{x.referencia}</span> · {x.nombre}</span>
-								</a>
-							{:else}
-								<span class="tag">Libre</span>
-								<form method="POST" action="?dia={data.dia}&/cerrar">
-									<input type="hidden" name="id" value={x.id} />
-									<input type="hidden" name="dia" value={x.dia} />
-									<button class="btn sec cerrar" aria-label="Cerrar el espacio de {hora(x.inicio)}">
-										Cerrar
-									</button>
-								</form>
-							{/if}
-						</li>
+				</thead>
+				<tbody>
+					{#each semanas as semana, s (s)}
+						<tr>
+							{#each semana as d, i (i)}
+								<td>
+									{#if d}
+										<a
+											class="dia"
+											class:hoy={d === hoy}
+											class:pasado={d < hoy}
+											href="?dia={d}#dia-titulo"
+											aria-label={resumen(d)}
+											aria-current={d === data.dia ? 'date' : undefined}
+											data-sveltekit-replacestate
+										>
+											<span class="num">{Number(d.slice(8))}</span>
+											<span class="puntos" aria-hidden="true">
+												{#each porDia.get(d) ?? [] as x (x.id)}
+													<i class="punto {x.estado ?? 'libre'}"></i>
+												{/each}
+											</span>
+										</a>
+									{/if}
+								</td>
+							{/each}
+						</tr>
 					{/each}
-				</ul>
-			{:else}
-				<p class="small muted vacio">No hay espacios abiertos este día.</p>
-			{/if}
-
-			{#if data.dia >= hoy}
-				<form class="abrir" method="POST" action="?dia={data.dia}&/abrir" novalidate>
-					<h3 class="fuerte">Abrir un espacio</h3>
-					<input type="hidden" name="dia" value={data.dia} />
-					{#if e.dia}<p class="error">{e.dia}</p>{/if}
-					<div class="horas-campos">
-						<div class="campo">
-							<label for="inicio">Desde</label>
-							<input
-								id="inicio"
-								name="inicio"
-								type="time"
-								class="entrada"
-								required
-								value={v?.inicio ?? ''}
-								aria-invalid={!!e.inicio}
-								aria-describedby={e.inicio ? 'inicio-error' : undefined}
-							/>
-							{#if e.inicio}<p id="inicio-error" class="error">{e.inicio}</p>{/if}
-						</div>
-						<div class="campo">
-							<label for="fin">Hasta</label>
-							<input
-								id="fin"
-								name="fin"
-								type="time"
-								class="entrada"
-								required
-								value={v?.fin ?? ''}
-								aria-invalid={!!e.fin}
-								aria-describedby={e.fin ? 'fin-error' : undefined}
-							/>
-							{#if e.fin}<p id="fin-error" class="error">{e.fin}</p>{/if}
-						</div>
-					</div>
-					<div class="campo">
-						<label for="adelanto">Adelanto para reservar (₡)</label>
-						<input
-							id="adelanto"
-							name="adelanto"
-							class="entrada num"
-							inputmode="numeric"
-							autocomplete="off"
-							placeholder="Ej.: 20000"
-							value={v?.adelanto ?? data.adelanto ?? ''}
-							aria-invalid={!!e.adelanto}
-							aria-describedby={e.adelanto ? 'adelanto-error' : undefined}
-						/>
-						{#if e.adelanto}<p id="adelanto-error" class="error">{e.adelanto}</p>{/if}
-					</div>
-					<button class="btn">Abrir espacio</button>
-				</form>
-			{:else}
-				<p class="small muted vacio">Este día ya pasó.</p>
+				</tbody>
+			</table>
+			<p class="leyenda small muted" aria-hidden="true">
+				<span><i class="punto libre"></i>Libre</span>
+				<span><i class="punto solicitada"></i>Solicitada</span>
+				<span><i class="punto reservada"></i>Reservada</span>
+			</p>
+			{#if !data.espacios.length}
+				<p class="small muted vacio">No hay espacios abiertos en este mes.</p>
 			{/if}
 		</section>
-	{:else}
-		<p class="small muted vacio">Toque un día para ver sus espacios o abrir uno.</p>
-	{/if}
+
+		{#if data.dia}
+			<section class="del-dia" aria-labelledby="dia-titulo">
+				<h2 id="dia-titulo" class="t3 primera">{diaLargo(data.dia)}</h2>
+				<!-- Al abrir o cerrar se vuelve aquí (#dia-titulo): el aviso y los errores quedan a la vista -->
+				<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
+				{#if delDia.length}
+					<ul class="lista">
+						{#each delDia as x (x.id)}
+							<li class="espacio">
+								<span class="horas">
+									<span class="fuerte num">{hora(x.inicio)} a {hora(x.fin)}</span>
+									<span class="small muted num">Adelanto {precio(x.adelanto)}</span>
+								</span>
+								{#if x.citaId && x.estado}
+									<a class="small quien" href="{panel}/agenda/citas/{x.citaId}">
+										<span class="tag {x.estado}">{NOMBRE_ESTADO[x.estado]}</span>
+										<span><span class="num">C-{x.referencia}</span> · {x.nombre}</span>
+									</a>
+								{:else}
+									<span class="tag">Libre</span>
+									<form method="POST" action="?dia={data.dia}&/cerrar#dia-titulo">
+										<input type="hidden" name="id" value={x.id} />
+										<input type="hidden" name="dia" value={x.dia} />
+										<button
+											class="btn sec cerrar"
+											aria-label="Cerrar el espacio de {hora(x.inicio)}"
+										>
+											Cerrar
+										</button>
+									</form>
+								{/if}
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="small muted vacio">No hay espacios abiertos este día.</p>
+				{/if}
+
+				{#if data.dia >= hoy}
+					<form class="abrir" method="POST" action="?dia={data.dia}&/abrir#dia-titulo" novalidate>
+						<h3 class="fuerte">Abrir un espacio</h3>
+						<input type="hidden" name="dia" value={data.dia} />
+						{#if e.dia}<p class="error">{e.dia}</p>{/if}
+						<div class="horas-campos">
+							<div class="campo">
+								<label for="inicio">Desde</label>
+								<input
+									id="inicio"
+									name="inicio"
+									type="time"
+									class="entrada"
+									required
+									value={v?.inicio ?? ''}
+									aria-invalid={!!e.inicio}
+									aria-describedby={e.inicio ? 'inicio-error' : undefined}
+								/>
+								{#if e.inicio}<p id="inicio-error" class="error">{e.inicio}</p>{/if}
+							</div>
+							<div class="campo">
+								<label for="fin">Hasta</label>
+								<input
+									id="fin"
+									name="fin"
+									type="time"
+									class="entrada"
+									required
+									value={v?.fin ?? ''}
+									aria-invalid={!!e.fin}
+									aria-describedby={e.fin ? 'fin-error' : undefined}
+								/>
+								{#if e.fin}<p id="fin-error" class="error">{e.fin}</p>{/if}
+							</div>
+						</div>
+						<div class="campo">
+							<label for="adelanto">Adelanto para reservar (₡)</label>
+							<input
+								id="adelanto"
+								name="adelanto"
+								class="entrada num"
+								inputmode="numeric"
+								autocomplete="off"
+								placeholder="Ej.: 20000"
+								value={v?.adelanto ?? data.adelanto ?? ''}
+								aria-invalid={!!e.adelanto}
+								aria-describedby={e.adelanto ? 'adelanto-error' : undefined}
+							/>
+							{#if e.adelanto}<p id="adelanto-error" class="error">{e.adelanto}</p>{/if}
+						</div>
+						<button class="btn">Abrir espacio</button>
+					</form>
+				{:else}
+					<p class="small muted vacio">Este día ya pasó.</p>
+				{/if}
+			</section>
+		{:else}
+			<p class="small muted vacio">Toque un día para ver sus espacios o abrir uno.</p>
+		{/if}
+	</div>
 </main>
 
 <style>
@@ -313,7 +327,7 @@
 	.buscar {
 		flex: none;
 		width: auto;
-		min-height: 40px;
+		min-height: 44px;
 		padding: 0 12px;
 	}
 	.titulo {
@@ -400,8 +414,8 @@
 	}
 	.punto {
 		display: inline-block;
-		width: 7px;
-		height: 7px;
+		width: 9px;
+		height: 9px;
 		border-radius: 50%;
 		background: var(--muted);
 	}
@@ -461,7 +475,7 @@
 		margin-left: auto;
 	}
 	.cerrar {
-		min-height: 40px;
+		min-height: 44px;
 		padding: 0 12px;
 	}
 	.vacio {
@@ -480,10 +494,22 @@
 		grid-template-columns: 1fr 1fr;
 		gap: 12px;
 	}
+	.falta {
+		margin: 12px 16px 0;
+		padding: 10px 12px;
+		border: 1px solid var(--estado-pendiente);
+		border-radius: 2px;
+	}
+	#dia-titulo {
+		scroll-margin-top: 8px;
+	}
 	@media (min-width: 1024px) {
-		.calendario,
-		.del-dia {
-			max-width: 560px;
+		/* Calendario y día lado a lado: el día elegido se ve sin bajar */
+		.mes-y-dia {
+			display: grid;
+			grid-template-columns: minmax(0, 480px) minmax(0, 440px);
+			gap: 0 24px;
+			align-items: start;
 		}
 	}
 </style>
