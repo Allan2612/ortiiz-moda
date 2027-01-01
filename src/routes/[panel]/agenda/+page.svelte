@@ -472,6 +472,10 @@
 	.dia[aria-current='date'] .punto {
 		outline: 1.5px solid var(--on-accent);
 	}
+	/* En el día elegido el fondo es el acento: la hecha (color de la letra) se perdía, sale relleno claro */
+	.dia[aria-current='date'] .punto.hecha {
+		background: var(--on-accent);
+	}
 	.leyenda {
 		display: flex;
 		flex-wrap: wrap;
