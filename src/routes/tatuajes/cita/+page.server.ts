@@ -5,6 +5,7 @@ import {
 	demasiadosPedidos,
 	espaciosLibres,
 	leerCita,
+	nuevoPedido,
 	pedirCita,
 	type ErroresCita
 } from '#lib/server/agenda.ts';
@@ -18,6 +19,8 @@ export function load({ url }) {
 	return {
 		espacios: todos.slice(0, hasta(url.searchParams.get('ver'), todos.length)),
 		total: todos.length,
+		// Cada vez que se muestra el formulario, una clave nueva: mandarlo dos veces no pide dos citas (D-104)
+		pedido: nuevoPedido(),
 		contacto: contacto(db)
 	};
 }

@@ -233,5 +233,12 @@ CREATE TABLE cita (
 CREATE UNIQUE INDEX cita_espacio_activa ON cita (espacio_id) WHERE estado IN ('solicitada', 'reservada');
 CREATE INDEX cita_estado ON cita (estado);
 CREATE INDEX cita_dia ON cita (dia);`
+	},
+	{
+		// Pedir cita idempotente (D-104): cada formulario lleva una clave al azar; si llega dos veces (doble
+		// toque, reenviar al recargar) se devuelve la misma cita en vez de un error
+		nombre: '0010_cita_pedido',
+		sql: `ALTER TABLE cita ADD COLUMN pedido TEXT;
+CREATE UNIQUE INDEX cita_pedido ON cita (pedido);`
 	}
 ];
