@@ -348,7 +348,7 @@ Al tocar una promo ya creada, todo sale abierto: cambie lo que quiera y toque **
 
 ## Tatuajes
 
-La galería de tatuajes del estudio: solo fotos, hasta 60. Se maneja igual que las fotos de una prenda (vea [Fotos de la prenda](#fotos-de-la-prenda)):
+La galería de tatuajes del estudio: solo fotos, todas las que quiera. En la tienda se ven de a 24, con **Ver más fotos** al final. Se maneja igual que las fotos de una prenda (vea [Fotos de la prenda](#fotos-de-la-prenda)):
 
 - **Agregar fotos**: elija varias a la vez. En la computadora también puede soltarlas sobre la zona de fotos.
 - Toque una foto para **Ocultar en la tienda** (o **Mostrar en la tienda**), **Mover a la izquierda** o **a la derecha**, **Encuadrar y centrar**, **Girar** o **Quitar foto**. Las ocultas dicen **Oculta**: siguen aquí, pero la tienda no las muestra.
