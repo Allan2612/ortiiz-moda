@@ -14,6 +14,13 @@ export const NOMBRE_ESTADO = {
 export const ahoraCR = (d: Date = new Date()) =>
 	d.toLocaleString('sv-SE', { timeZone: 'America/Costa_Rica' }).slice(0, 16);
 
+/** Una fecha que SQLite guardó en UTC ("2027-01-04 20:05:00") en hora de Costa Rica: "2027-01-04 14:05". */
+export const enCR = (utc: string, masHoras = 0) =>
+	ahoraCR(new Date(Date.parse(`${utc.replace(' ', 'T')}Z`) + masHoras * 3600_000));
+
+/** Cuándo se descarta una cita solicitada, en hora de Costa Rica. */
+export const seLibera = (creada: string) => enCR(creada, HORAS_PARA_PAGAR);
+
 /** "14:30" → "2:30 p. m."; "09:00" → "9:00 a. m.". */
 export function hora(hhmm: string) {
 	const [h, m] = hhmm.split(':').map(Number);

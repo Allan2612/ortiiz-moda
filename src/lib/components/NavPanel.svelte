@@ -16,6 +16,7 @@
 		{ ruta: 'catalogos', texto: 'Catálogos', icono: 'cuadros' },
 		{ ruta: 'promos', texto: 'Promos', icono: 'regalo' },
 		{ ruta: 'tatuajes', texto: 'Tatuajes', icono: 'galeria' },
+		{ ruta: 'agenda', texto: 'Agenda', icono: 'calendario' },
 		{ ruta: 'ajustes', texto: 'Ajustes', icono: 'ajustes' }
 	] as const;
 </script>

@@ -72,6 +72,8 @@
 	--p-rojo-600: #b3261e;
 	--p-verde-300: #7fd1a0;
 	--p-verde-700: #2e7d4f;
+	--p-amarillo-300: #f2c94c;
+	--p-amarillo-700: #7a5600;
 }
 
 /* ---------- 2. Tokens, modo claro ---------- */
@@ -110,6 +112,8 @@
 
 	--estado-agotado: var(--p-rojo-600);
 	--estado-ok: var(--p-verde-700);
+	/* Cita solicitada, esperando el pago (#262): amarillo; 5,6:1 sobre crema */
+	--estado-pendiente: var(--p-amarillo-700);
 	--foto-texto: var(--p-blanco);
 	--neon-rosa: var(--p-neon-rosa);
 	--neon-cian: var(--p-neon-cian);
@@ -143,6 +147,7 @@
 
 	--estado-agotado: var(--p-rojo-200);
 	--estado-ok: var(--p-verde-300);
+	--estado-pendiente: var(--p-amarillo-300);
 	--sombra: color-mix(in srgb, var(--p-carbon-950) 60%, transparent);
 }
 
@@ -569,6 +574,14 @@ textarea.entrada {
 	color: var(--estado-agotado);
 	font-size: 13px;
 	line-height: 18px;
+}
+
+/* ---------- Estado de una cita (#262): la palabra dice el estado; el color ayuda a verlo de lejos ---------- */
+.tag.solicitada {
+	background: color-mix(in srgb, var(--estado-pendiente) 28%, var(--surface));
+}
+.tag.reservada {
+	background: color-mix(in srgb, var(--estado-ok) 24%, var(--surface));
 }
 
 /* ---------- Etiqueta de promo ---------- */

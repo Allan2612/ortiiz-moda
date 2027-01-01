@@ -27,10 +27,6 @@ export function descartarVencidas(db: Db, ahora = new Date()) {
 		.run();
 }
 
-/** Cuándo se descarta una solicitada (UTC, para el panel). */
-export const vence = (creada: string) =>
-	new Date(new Date(`${creada.replace(' ', 'T')}Z`).getTime() + HORAS_PARA_PAGAR * 3600_000);
-
 // ---------- Espacios ----------
 
 export type ValoresEspacio = { dia: string; inicio: string; fin: string; adelanto: string };

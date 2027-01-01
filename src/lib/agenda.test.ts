@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ahoraCR, diaValido, digitosDe, hora, semanasDelMes, sumarMeses } from './agenda';
+import { ahoraCR, diaValido, digitosDe, hora, seLibera, semanasDelMes, sumarMeses } from './agenda';
 
 describe('agenda: fechas y horas', () => {
 	it('la hora de Costa Rica y en formato de 12 horas', () => {
@@ -7,6 +7,8 @@ describe('agenda: fechas y horas', () => {
 		expect(hora('09:00')).toBe('9:00 a. m.');
 		expect(hora('12:30')).toBe('12:30 p. m.');
 		expect(hora('00:15')).toBe('12:15 a. m.');
+		// Pedida a las 2:05 p. m. de Costa Rica: se libera a las 5:05 p. m.
+		expect(seLibera('2027-01-04 20:05:00')).toBe('2027-01-04 17:05');
 	});
 
 	it('las semanas del mes van de lunes a domingo', () => {
