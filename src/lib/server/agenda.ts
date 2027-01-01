@@ -1,0 +1,291 @@
+// Agenda de citas de tatuaje (#262-#264, D-102): la dueña abre espacios y la gente los pide desde la tienda.
+// Una cita pedida queda 'solicitada' y aparta el espacio HORAS_PARA_PAGAR horas; la dueña la pasa a 'reservada'
+// cuando ve el SINPE con la referencia. Sin confirmar se 'descarta' sola: no hace falta un trabajo de fondo,
+// se descarta al leer (cada lista y cada pedido llaman a descartarVencidas primero). better-sqlite3 es síncrono
+// y hay un solo proceso: entre leer si un espacio está libre y apartarlo no se mete otro pedido.
+import { randomInt } from 'node:crypto';
+import { and, asc, desc, eq, gt, inArray, like, lt, or, sql } from 'drizzle-orm';
+import { ahoraCR, diaValido, digitosDe, HORAS_PARA_PAGAR, hora } from '../agenda.ts';
+import { hasta } from '../tienda.ts';
+import type { Db } from './db/conexion.ts';
+import { cita, espacio, type EstadoCita } from './db/schema.ts';
+import { normalizarWhatsapp } from './ajustes.ts';
+
+export const ADELANTO_MAX = 1_000_000;
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+const ACTIVAS: EstadoCita[] = ['solicitada', 'reservada'];
+
+/** Fecha UTC como la guarda SQLite ("2027-01-04 20:05:00"). */
+const utc = (d: Date) => d.toISOString().slice(0, 19).replace('T', ' ');
+
+/** Descarta las solicitadas que pasaron HORAS_PARA_PAGAR sin confirmar; su espacio queda libre. */
+export function descartarVencidas(db: Db, ahora = new Date()) {
+	const limite = utc(new Date(ahora.getTime() - HORAS_PARA_PAGAR * 3600_000));
+	db.update(cita)
+		.set({ estado: 'descartada', cerrada: utc(ahora) })
+		.where(and(eq(cita.estado, 'solicitada'), lt(cita.creada, limite)))
+		.run();
+}
+
+/** Cuándo se descarta una solicitada (UTC, para el panel). */
+export const vence = (creada: string) =>
+	new Date(new Date(`${creada.replace(' ', 'T')}Z`).getTime() + HORAS_PARA_PAGAR * 3600_000);
+
+// ---------- Espacios ----------
+
+export type ValoresEspacio = { dia: string; inicio: string; fin: string; adelanto: string };
+export type ErroresEspacio = Partial<Record<keyof ValoresEspacio, string>>;
+
+export const leerEspacio = (fd: FormData): ValoresEspacio => ({
+	dia: String(fd.get('dia') ?? '').trim(),
+	inicio: String(fd.get('inicio') ?? '').trim(),
+	fin: String(fd.get('fin') ?? '').trim(),
+	adelanto: String(fd.get('adelanto') ?? '').trim()
+});
+
+/** Abre un espacio. No puede ser en el pasado ni chocar con otro espacio del mismo día. */
+export function abrirEspacio(db: Db, v: ValoresEspacio, ahora = new Date()) {
+	const e: ErroresEspacio = {};
+	const dia = diaValido(v.dia);
+	if (!dia) e.dia = 'Elija el día';
+	if (!HORA.test(v.inicio)) e.inicio = 'Escriba la hora de inicio';
+	if (!HORA.test(v.fin)) e.fin = 'Escriba la hora en que termina';
+	else if (!e.inicio && v.fin <= v.inicio) e.fin = 'Tiene que terminar después de empezar';
+	const adelanto = Number(v.adelanto.replace(/[₡\s.,]/g, ''));
+	if (!v.adelanto || !Number.isInteger(adelanto) || adelanto < 0 || adelanto > ADELANTO_MAX)
+		e.adelanto = 'Escriba el adelanto en colones, por ejemplo 20000 (o 0 si no cobra)';
+	if (dia && !e.inicio && `${dia} ${v.inicio}` <= ahoraCR(ahora))
+		e.dia = 'Ese día y hora ya pasaron';
+	if (dia && !e.inicio && !e.fin) {
+		const choca = db
+			.select()
+			.from(espacio)
+			.where(and(eq(espacio.dia, dia), lt(espacio.inicio, v.fin), gt(espacio.fin, v.inicio)))
+			.get();
+		if (choca) e.inicio = `Choca con el espacio de ${hora(choca.inicio)} a ${hora(choca.fin)}`;
+	}
+	if (Object.keys(e).length) return { errores: e };
+	return {
+		espacio: db
+			.insert(espacio)
+			.values({ dia: dia!, inicio: v.inicio, fin: v.fin, adelanto })
+			.returning()
+			.get()
+	};
+}
+
+/** Cierra (borra) un espacio sin cita activa; las citas viejas quedan con sus datos copiados. */
+export function cerrarEspacio(db: Db, id: number, ahora = new Date()) {
+	descartarVencidas(db, ahora);
+	const activa = db
+		.select({ referencia: cita.referencia })
+		.from(cita)
+		.where(and(eq(cita.espacioId, id), inArray(cita.estado, ACTIVAS)))
+		.get();
+	if (activa) return { error: `Tiene la cita C-${activa.referencia}: cancélela primero` };
+	const borrado = db.delete(espacio).where(eq(espacio.id, id)).returning().get();
+	return borrado ? { ok: true as const } : { error: 'Ese espacio ya no existe' };
+}
+
+/** El último adelanto usado, para no escribirlo cada vez. */
+export const ultimoAdelanto = (db: Db) =>
+	db.select({ a: espacio.adelanto }).from(espacio).orderBy(desc(espacio.id)).get()?.a ?? null;
+
+/** Espacios futuros sin cita activa, en orden. Los que pide la tienda. */
+export function espaciosLibres(db: Db, ahora = new Date()) {
+	descartarVencidas(db, ahora);
+	const [hoy, ya] = ahoraCR(ahora).split(' ');
+	return db
+		.select()
+		.from(espacio)
+		.where(
+			and(
+				or(gt(espacio.dia, hoy), and(eq(espacio.dia, hoy), gt(espacio.inicio, ya))),
+				sql`NOT EXISTS (SELECT 1 FROM cita WHERE cita.espacio_id = ${espacio.id}
+					AND cita.estado IN ('solicitada', 'reservada'))`
+			)
+		)
+		.orderBy(asc(espacio.dia), asc(espacio.inicio))
+		.all();
+}
+
+/** Los espacios de un mes con su cita activa, si tiene (para el calendario del panel). */
+export function espaciosDelMes(db: Db, mes: string, ahora = new Date()) {
+	descartarVencidas(db, ahora);
+	return db
+		.select({
+			id: espacio.id,
+			dia: espacio.dia,
+			inicio: espacio.inicio,
+			fin: espacio.fin,
+			adelanto: espacio.adelanto,
+			citaId: cita.id,
+			estado: cita.estado,
+			referencia: cita.referencia,
+			nombre: cita.nombre
+		})
+		.from(espacio)
+		.leftJoin(cita, and(eq(cita.espacioId, espacio.id), inArray(cita.estado, ACTIVAS)))
+		.where(like(espacio.dia, `${mes}-%`))
+		.orderBy(asc(espacio.dia), asc(espacio.inicio))
+		.all();
+}
+
+// ---------- Citas ----------
+
+export type ValoresCita = { espacio: string; nombre: string; whatsapp: string; idea: string };
+export type ErroresCita = Partial<Record<keyof ValoresCita, string>>;
+
+export const leerCita = (fd: FormData): ValoresCita => ({
+	espacio: String(fd.get('espacio') ?? ''),
+	nombre: String(fd.get('nombre') ?? '').trim(),
+	whatsapp: String(fd.get('whatsapp') ?? '').trim(),
+	idea: String(fd.get('idea') ?? '').trim()
+});
+
+/** Una referencia corta que no se haya usado: 4 cifras, y 5 si ya casi no quedan de 4. */
+function nuevaReferencia(db: Db) {
+	for (let i = 0; ; i++) {
+		const ref = String(i < 40 ? randomInt(1000, 10_000) : randomInt(10_000, 100_000));
+		if (!db.select({ id: cita.id }).from(cita).where(eq(cita.referencia, ref)).get()) return ref;
+	}
+}
+
+/**
+ * Pide un espacio libre desde la tienda. Una persona (su WhatsApp) tiene a lo sumo una cita solicitada a la
+ * vez: así nadie aparta toda la agenda.
+ */
+export function pedirCita(db: Db, v: ValoresCita, ahora = new Date()) {
+	const e: ErroresCita = {};
+	const id = Number(v.espacio);
+	if (!Number.isInteger(id) || id <= 0) e.espacio = 'Elija un día y una hora';
+	if (!v.nombre) e.nombre = 'Escriba su nombre';
+	else if (v.nombre.length > 60) e.nombre = 'Es muy largo (máximo 60 letras)';
+	const whatsapp = normalizarWhatsapp(v.whatsapp);
+	if (!whatsapp) e.whatsapp = 'Escriba su número de WhatsApp, por ejemplo 8888 7777';
+	if (v.idea.length > 500) e.idea = 'Es muy largo (máximo 500 letras)';
+	if (Object.keys(e).length) return { errores: e };
+
+	const libre = espaciosLibres(db, ahora).find((s) => s.id === id);
+	if (!libre)
+		return { errores: { espacio: 'Ese espacio ya no está libre: elija otro' } as ErroresCita };
+	const otra = db
+		.select({ referencia: cita.referencia })
+		.from(cita)
+		.where(and(eq(cita.whatsapp, whatsapp!), eq(cita.estado, 'solicitada')))
+		.get();
+	if (otra)
+		return {
+			errores: {
+				whatsapp: `Ya pidió la cita C-${otra.referencia}: espere a que se confirme o se libere`
+			} as ErroresCita
+		};
+	const nueva = db
+		.insert(cita)
+		.values({
+			referencia: nuevaReferencia(db),
+			espacioId: libre.id,
+			dia: libre.dia,
+			inicio: libre.inicio,
+			fin: libre.fin,
+			adelanto: libre.adelanto,
+			nombre: v.nombre,
+			whatsapp: whatsapp!,
+			idea: v.idea || null,
+			estado: 'solicitada',
+			creada: utc(ahora)
+		})
+		.returning()
+		.get();
+	return { cita: nueva };
+}
+
+export function leerCitaPorId(db: Db, id: number, ahora = new Date()) {
+	descartarVencidas(db, ahora);
+	return db.select().from(cita).where(eq(cita.id, id)).get() ?? null;
+}
+
+/**
+ * La dueña vio el pago: la cita queda reservada. También revive una descartada (pagó tarde) si su espacio
+ * sigue abierto y libre.
+ */
+export function confirmarCita(db: Db, id: number, ahora = new Date()) {
+	const c = leerCitaPorId(db, id, ahora);
+	if (!c) return { error: 'Esa cita no existe' };
+	if (c.estado === 'reservada') return { ok: true as const };
+	if (c.estado === 'cancelada') return { error: 'La cita está cancelada' };
+	if (c.estado === 'descartada') {
+		if (!c.espacioId) return { error: 'El espacio de esta cita ya se cerró' };
+		const ocupado = db
+			.select({ referencia: cita.referencia })
+			.from(cita)
+			.where(and(eq(cita.espacioId, c.espacioId), inArray(cita.estado, ACTIVAS)))
+			.get();
+		if (ocupado) return { error: `El espacio ya es de la cita C-${ocupado.referencia}` };
+	}
+	db.update(cita)
+		.set({ estado: 'reservada', confirmada: utc(ahora), cerrada: null })
+		.where(eq(cita.id, id))
+		.run();
+	return { ok: true as const };
+}
+
+/** Cancela una cita solicitada o reservada; su espacio queda libre para otra persona. */
+export function cancelarCita(db: Db, id: number, ahora = new Date()) {
+	const c = leerCitaPorId(db, id, ahora);
+	if (!c) return { error: 'Esa cita no existe' };
+	if (!ACTIVAS.includes(c.estado)) return { error: 'La cita ya no está activa' };
+	db.update(cita)
+		.set({ estado: 'cancelada', cerrada: utc(ahora) })
+		.where(eq(cita.id, id))
+		.run();
+	return { ok: true as const };
+}
+
+/** Las que esperan el pago, la más vieja (la que vence antes) primero. */
+export function porConfirmar(db: Db, ahora = new Date()) {
+	descartarVencidas(db, ahora);
+	return db
+		.select()
+		.from(cita)
+		.where(eq(cita.estado, 'solicitada'))
+		.orderBy(asc(cita.creada))
+		.all();
+}
+
+/**
+ * Todas las citas, las más recientes primero, de a 24 (?ver=N). `q` busca por referencia ("C-4827", "4827"),
+ * nombre o WhatsApp; `estado` filtra.
+ */
+export function buscarCitas(
+	db: Db,
+	filtro: { q?: string; estado?: EstadoCita | null; ver?: number },
+	ahora = new Date()
+) {
+	descartarVencidas(db, ahora);
+	const q = filtro.q?.trim() ?? '';
+	const digitos = digitosDe(q);
+	const donde = and(
+		filtro.estado ? eq(cita.estado, filtro.estado) : undefined,
+		q
+			? or(
+					digitos.length >= 4 ? eq(cita.referencia, digitos) : undefined,
+					like(cita.nombre, `%${q}%`),
+					digitos.length >= 4 ? like(cita.whatsapp, `%${digitos}%`) : undefined
+				)
+			: undefined
+	);
+	const total = db
+		.select({ n: sql<number>`count(*)` })
+		.from(cita)
+		.where(donde)
+		.get()!.n;
+	const citas = db
+		.select()
+		.from(cita)
+		.where(donde)
+		.orderBy(desc(cita.dia), desc(cita.inicio), desc(cita.id))
+		.limit(hasta(filtro.ver, total))
+		.all();
+	return { citas, total };
+}
