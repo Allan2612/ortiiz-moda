@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import Database from 'better-sqlite3';
 import { eq, is, sql } from 'drizzle-orm';
 import { getTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core';
 import { describe, expect, it } from 'vitest';
@@ -25,6 +26,39 @@ describe('migraciones', () => {
 			const enSchema = columns.map((c) => `${c.name}${c.notNull && !c.primary ? '!' : ''}`).sort();
 			expect(enSql, name).toEqual(enSchema);
 		}
+	});
+
+	it('0011 rehace la tabla de citas sin perder las que ya había (D-107)', () => {
+		const sqlite = new Database(':memory:');
+		sqlite.pragma('foreign_keys = ON');
+		const hasta = migraciones.findIndex((m) => m.nombre === '0011_cita_hecha');
+		sqlite.exec('CREATE TABLE migracion (nombre TEXT PRIMARY KEY, aplicada TEXT)');
+		for (const m of migraciones.slice(0, hasta)) {
+			sqlite.exec(m.sql);
+			sqlite.prepare('INSERT INTO migracion (nombre) VALUES (?)').run(m.nombre);
+		}
+		sqlite.exec(`INSERT INTO espacio (id, dia, inicio, fin, adelanto) VALUES (1, '2027-01-05', '14:00', '16:00', 20000);
+INSERT INTO cita (referencia, espacio_id, dia, inicio, fin, adelanto, nombre, whatsapp, estado, pedido)
+VALUES ('4827', 1, '2027-01-05', '14:00', '16:00', 20000, 'Ana', '50688887777', 'reservada', 'p-1');`);
+		migrar(sqlite);
+		expect(
+			sqlite.prepare('SELECT referencia, espacio_id, estado, pedido, cobrado FROM cita').get()
+		).toEqual({
+			referencia: '4827',
+			espacio_id: 1,
+			estado: 'reservada',
+			pedido: 'p-1',
+			cobrado: null
+		});
+		sqlite.prepare("UPDATE cita SET estado = 'hecha', cobrado = 60000").run();
+		// El índice de un espacio con una sola cita activa sigue en su lugar
+		const indices = sqlite
+			.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'cita'")
+			.pluck()
+			.all();
+		expect(indices).toEqual(
+			expect.arrayContaining(['cita_espacio_activa', 'cita_pedido', 'cita_estado', 'cita_dia'])
+		);
 	});
 
 	it('se pueden correr dos veces sin romper nada', () => {

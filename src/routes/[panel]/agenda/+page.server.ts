@@ -5,6 +5,7 @@ import { ahoraCR, diaValido, mesValido } from '#lib/agenda.ts';
 import {
 	abrirEspacio,
 	cerrarEspacio,
+	cobradoDelMes,
 	espaciosDelMes,
 	leerEspacio,
 	porConfirmar,
@@ -24,6 +25,7 @@ export function load({ url }) {
 		dia: dia?.startsWith(mes) ? dia : null,
 		ahora,
 		espacios: espaciosDelMes(db, mes),
+		mesCobrado: cobradoDelMes(db, mes),
 		porConfirmar: porConfirmar(db),
 		adelanto: ultimoAdelanto(db),
 		// Sin SINPE la tienda no dice a dónde pagar; sin WhatsApp, a dónde mandar el comprobante

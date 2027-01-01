@@ -13,7 +13,8 @@
 		form,
 		accion,
 		alVer,
-		fin
+		fin,
+		tanda = POR_PAGINA
 	}: {
 		mostradas: number;
 		total: number;
@@ -27,9 +28,11 @@
 		alVer?: () => void;
 		/** Lo que se lee cuando ya se ven todas */
 		fin?: string;
+		/** Cuántas trae cada "Ver más" */
+		tanda?: number;
 	} = $props();
 
-	const ver = $derived(mostradas + POR_PAGINA);
+	const ver = $derived(mostradas + tanda);
 
 	// Con JavaScript, como el link: sin volver arriba ni sumar al historial
 	function mandar(e: MouseEvent) {

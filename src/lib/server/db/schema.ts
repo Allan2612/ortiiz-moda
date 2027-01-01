@@ -195,7 +195,13 @@ export const espacio = sqliteTable('espacio', {
 	creado: creado()
 });
 
-export const ESTADOS_CITA = ['solicitada', 'reservada', 'descartada', 'cancelada'] as const;
+export const ESTADOS_CITA = [
+	'solicitada',
+	'reservada',
+	'hecha',
+	'descartada',
+	'cancelada'
+] as const;
 export type EstadoCita = (typeof ESTADOS_CITA)[number];
 
 export const cita = sqliteTable('cita', {
@@ -216,5 +222,7 @@ export const cita = sqliteTable('cita', {
 	confirmada: text('confirmada'),
 	cerrada: text('cerrada'),
 	/** Clave del formulario que la pidió: el mismo pedido dos veces es la misma cita (D-104) */
-	pedido: text('pedido')
+	pedido: text('pedido'),
+	/** Lo que se cobró en total por el tatuaje, al marcarla hecha (D-107) */
+	cobrado: integer('cobrado')
 });

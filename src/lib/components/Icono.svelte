@@ -15,6 +15,8 @@
 		abajo: ['M6 9l6 6 6-6'],
 		arriba: ['M6 15l6-6 6 6'],
 		calendario: ['M4 6h16v14H4zM4 10h16M9 3v4M15 3v4'],
+		// Dos hojas, una encima de otra
+		copiar: ['M9 9h11v11H9z', 'M15 9V4H4v11h5'],
 		grafico: ['M4 20V11M10 20V5M16 20v-7M21 20H3'],
 		percha: ['M10 5.5a2 2 0 1 1 2 2v1.5M12 9l8.5 6.5h-17z'],
 		// Una foto: marco, montaña y sol (la galería de tatuajes)

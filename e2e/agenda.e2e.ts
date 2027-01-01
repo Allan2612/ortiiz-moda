@@ -119,7 +119,9 @@ test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar
 	const link = new URL((await wa.getAttribute('href'))!);
 	expect(link.pathname).toBe(`/${WHATSAPP}`);
 	expect(link.searchParams.get('text')).toMatch(
-		new RegExp(`^Hola, pedí la cita ${ref} para el .+ a las 2:00 p\\. m\\. Le mando el comprobante`)
+		new RegExp(
+			`^Hola, quiero reservar el espacio del .+, de 2:00 p\\. m\\. a 4:00 p\\. m\\. Mi referencia es ${ref}\\. Le mando el comprobante`
+		)
 	);
 
 	// Al volver a la página, ese teléfono ve su cita otra vez, no el formulario
@@ -150,10 +152,24 @@ test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar
 		/wa\.me\/50688887777/
 	);
 
-	await page.getByRole('button', { name: 'Confirmar pago' }).click();
+	// Pregunta antes; "Todavía no" no cambia nada
+	await page.getByRole('link', { name: 'Confirmar pago' }).click();
+	const confirmar = page.getByRole('alertdialog', { name: `¿Confirmar el pago de ${ref}?` });
+	await expect(confirmar).toContainText('₡20.000');
+	await confirmar.getByRole('link', { name: 'Todavía no' }).click();
+	await expect(page.locator('.tag.solicitada')).toHaveText('Solicitada');
+	await page.getByRole('link', { name: 'Confirmar pago' }).click();
+	await confirmar.getByRole('button', { name: 'Confirmar pago' }).click();
 	await expect(page.getByText('Listo: la cita quedó reservada.')).toBeVisible();
 	await expect(page.locator('.tag.reservada')).toHaveText('Reservada');
-	await expect(page.getByRole('button', { name: 'Confirmar pago' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Confirmar pago' })).toHaveCount(0);
+	// Confirmada por error: se deshace y vuelve a esperar el pago; después se confirma otra vez
+	await page.getByRole('button', { name: 'Deshacer confirmación' }).click();
+	await expect(page.getByText('Se deshizo la confirmación del pago.')).toBeVisible();
+	await expect(page.locator('.tag.solicitada')).toHaveText('Solicitada');
+	await page.getByRole('link', { name: 'Confirmar pago' }).click();
+	await confirmar.getByRole('button', { name: 'Confirmar pago' }).click();
+	await expect(page.locator('.tag.reservada')).toHaveText('Reservada');
 
 	// En el calendario, el día tiene su cita reservada
 	await page.goto(`${PANEL}/agenda?dia=${MANANA}`);
@@ -194,7 +210,8 @@ test('sin confirmar en 3 horas se descarta sola; si pagó tarde, se confirma igu
 	await page.goto(`${PANEL}/agenda/citas?estado=descartada`);
 	await page.getByRole('link', { name: new RegExp(ref) }).click();
 	await expect(page.getByText('Nadie confirmó el pago en 3 horas.')).toBeVisible();
-	await page.getByRole('button', { name: 'Confirmar pago de todos modos' }).click();
+	await page.getByRole('link', { name: 'Confirmar pago de todos modos' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Confirmar pago' }).click();
 	await expect(page.getByText('Listo: la cita quedó reservada.')).toBeVisible();
 });
 
@@ -240,15 +257,19 @@ test('pedidos a la vez: el mismo formulario es una cita y dos personas no se lle
 	}
 	abrirEnBase(MANANA, '14:00', '16:00');
 	await page.goto('/tatuajes/cita');
-	await expect(page.getByRole('radio')).toHaveCount(24);
-	await expect(page.getByText('Mostrando 24 de 31')).toBeVisible();
+	// De a 8, para que el formulario quede cerca
+	await expect(page.getByRole('radio')).toHaveCount(8);
+	await expect(page.getByText('Mostrando 8 de 31')).toBeVisible();
 	// Lo ya escrito no se pierde al ver más horas
 	await page.getByLabel('Su nombre').fill('Ana Prueba');
 	await page.getByLabel('Su WhatsApp').fill('8888 7777');
 	await page.getByRole('link', { name: 'Ver más horas' }).click();
-	await expect(page.getByRole('radio')).toHaveCount(31);
+	await expect(page.getByRole('radio')).toHaveCount(16);
 	await expect(page.getByLabel('Su nombre')).toHaveValue('Ana Prueba');
 	await expect(page.getByLabel('Su WhatsApp')).toHaveValue('8888 7777');
+	await page.getByRole('link', { name: 'Ver más horas' }).click();
+	await page.getByRole('link', { name: 'Ver más horas' }).click();
+	await expect(page.getByRole('radio')).toHaveCount(31);
 	await expect(page.getByRole('link', { name: 'Ver más horas' })).toHaveCount(0);
 
 	// Ana manda su formulario dos veces y Beto pide el mismo espacio, todo a la vez
@@ -288,6 +309,54 @@ test('pedidos a la vez: el mismo formulario es una cita y dos personas no se lle
 	await expect(page.locator('.ref')).toHaveText(ref);
 	await expect(page.getByRole('button', { name: 'Pedir cita' })).toHaveCount(0);
 	expect(usar((db) => db.prepare('SELECT count(*) AS n FROM cita').get())).toEqual({ n: 1 });
+});
+
+test('la referencia se copia y va en el mensaje; la dueña mueve la cita y después la marca hecha', async ({
+	page
+}) => {
+	abrirEnBase(MANANA, '14:00', '16:00');
+	abrirEnBase(enDias(2), '10:00', '12:00');
+	await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+	const ref = await pedir(page);
+
+	await page.getByRole('button', { name: 'Copiar' }).click();
+	await expect(page.getByRole('button', { name: 'Copiada' })).toBeVisible();
+	expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(ref);
+	// El mensaje de WhatsApp dice qué espacio quiere, la referencia y la idea para cotizar
+	const enlace = decodeURIComponent(
+		(await page.getByRole('link', { name: 'Mandar por WhatsApp' }).getAttribute('href')) ?? ''
+	);
+	expect(enlace).toContain('Hola, quiero reservar el espacio del');
+	expect(enlace).toContain(`Mi referencia es ${ref}.`);
+	expect(enlace).toContain('Mi idea: Una golondrina en la muñeca');
+
+	const id = usar((db) => (db.prepare('SELECT id FROM cita').get() as { id: number }).id);
+	await entrar(page);
+	await page.goto(`${PANEL}/agenda/citas/${id}`);
+	await page.getByRole('link', { name: 'Mover a otro día' }).click();
+	await page.getByRole('radio', { name: /10:00 a\. m\. a 12:00 p\. m\./ }).check();
+	await page.getByRole('button', { name: 'Mover cita' }).click();
+	await expect(page.getByText('Listo: la cita cambió de día.')).toBeVisible();
+	expect(usar((db) => db.prepare('SELECT dia, inicio, estado FROM cita').get())).toEqual({
+		dia: enDias(2),
+		inicio: '10:00',
+		estado: 'solicitada'
+	});
+
+	// Pasó la sesión: reservada y de ayer, se marca hecha con lo cobrado
+	const ayer = enDias(-1);
+	usar((db) => db.prepare("UPDATE cita SET estado = 'reservada', dia = ?").run(ayer));
+	await page.reload();
+	await page.getByLabel('¿Cuánto cobró en total?').fill('abc');
+	await page.getByRole('button', { name: 'Marcar como hecha' }).click();
+	await expect(page.getByText('Escriba cuánto cobró en total')).toBeVisible();
+	await page.getByLabel('¿Cuánto cobró en total?').fill('₡60.000');
+	await page.getByRole('button', { name: 'Marcar como hecha' }).click();
+	await expect(page.getByText('Listo: la cita quedó hecha.')).toBeVisible();
+	await expect(page.getByText('₡60.000')).toBeVisible();
+	await page.goto(`${PANEL}/agenda?mes=${ayer.slice(0, 7)}`);
+	await expect(page.getByText('1 cita hecha')).toBeVisible();
+	await expect(page.locator('.cobrado')).toContainText('₡60.000');
 });
 
 test.describe('sin JavaScript', () => {
