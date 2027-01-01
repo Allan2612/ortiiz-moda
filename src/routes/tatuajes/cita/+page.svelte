@@ -92,7 +92,7 @@
 
 			{#if data.contacto.whatsapp}
 				<a
-					class="btn"
+					class="btn corto"
 					href={enlaceWhatsapp(data.contacto.whatsapp, mensaje)}
 					target="_blank"
 					rel="noopener"
@@ -206,7 +206,7 @@
 				<p class="small muted">
 					Su nombre y WhatsApp solo los ve el estudio, para confirmar la cita.
 				</p>
-				<button class="btn">Pedir cita</button>
+				<button class="btn corto">Pedir cita</button>
 			</form>
 		{:else}
 			<p class="vacio small">

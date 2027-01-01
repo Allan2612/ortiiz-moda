@@ -73,7 +73,7 @@
 			{/each}
 		</ul>
 		<div class="todo">
-			<a class="btn sec" href="/todo?lado={data.lado}">
+			<a class="btn sec corto" href="/todo?lado={data.lado}">
 				Ver todo {nombre} · {plural(data.prendas, 'prenda', 'prendas')}
 			</a>
 		</div>
@@ -139,6 +139,8 @@
 		list-style: none;
 	}
 	.todo {
+		display: flex;
+		justify-content: center;
 		padding: 16px 16px 0;
 	}
 	.vacio {

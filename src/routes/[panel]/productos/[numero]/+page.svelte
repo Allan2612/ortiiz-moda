@@ -478,7 +478,7 @@
 				</label>
 				{#if !data.nuevo}
 					<a
-						class="btn sec eliminar"
+						class="btn sec corto eliminar"
 						href="{lista}?q={data.valores.numero}&borrar={data.valores.numero}"
 					>
 						Eliminar producto

@@ -110,7 +110,9 @@
 					</li>
 				{/each}
 			</ul>
-			<button class="btn" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar nombres'}</button>
+			<button class="btn corto" disabled={enviando}>
+				{enviando ? 'Guardando…' : 'Guardar nombres'}
+			</button>
 		</section>
 	</form>
 
@@ -158,7 +160,7 @@
 				</p>
 			{/if}
 			{#if nuevo?.errores?.nombre}<p id="nombre-error" class="error">{nuevo.errores.nombre}</p>{/if}
-			<button class="btn sec" disabled={enviando}>Agregar tipo</button>
+			<button class="btn sec corto" disabled={enviando}>Agregar tipo</button>
 		</section>
 	</form>
 </main>

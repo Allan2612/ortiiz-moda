@@ -517,7 +517,7 @@
 			</form>
 
 			{#if lista.length}
-				<a class="btn sec agregar" href="{aqui}/agregar">
+				<a class="btn sec corto agregar" href="{aqui}/agregar">
 					<Icono nombre="mas" tamano={18} />Agregar prendas
 				</a>
 			{/if}
@@ -640,6 +640,13 @@
 		display: flex;
 		width: auto;
 		margin: 16px 16px 0;
+	}
+	/* Centrado, como "Ver más prendas" y "Guardar cambios" de abajo */
+	@media (min-width: 768px) {
+		.agregar {
+			width: fit-content;
+			margin-inline: auto;
+		}
 	}
 	.cabeza {
 		display: flex;
