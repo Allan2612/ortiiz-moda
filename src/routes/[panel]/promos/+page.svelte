@@ -2,6 +2,7 @@
      valer sola, sin apagarla. El interruptor guarda al tocarlo, también sin JavaScript. La fila dice cuánto
      se cobró en ventas con la promo (RP-05). -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { enhance } from '$app/forms';
 	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
@@ -44,7 +45,7 @@
 		</a>
 	</header>
 
-	<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
+	<Toast texto={form?.error ?? aviso} error={!!form?.error} />
 
 	{#if grupos.length === 0}
 		<EstadoVacio

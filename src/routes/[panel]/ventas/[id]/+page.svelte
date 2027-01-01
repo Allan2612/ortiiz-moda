@@ -1,6 +1,7 @@
 <!-- Una venta (RV-04): qué se vendió, con qué promo y por cuánto. Anular pregunta antes (Confirmar); sin
      JavaScript la pregunta se ve abierta en la página (?anular). -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { page } from '$app/state';
 	import Confirmar from '#lib/components/Confirmar.svelte';
 	import Icono from '#lib/components/Icono.svelte';
@@ -33,7 +34,7 @@
 		<h1 class="fuerte">Venta del {fechaCorta(v.fecha)}</h1>
 	</header>
 
-	<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
+	<Toast texto={form?.error ?? aviso} error={!!form?.error} />
 
 	<!-- Como un recibo (D-086): un recuadro con lo vendido, el total y cómo se pagó -->
 	<div class="recibo">

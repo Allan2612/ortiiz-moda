@@ -1,6 +1,7 @@
 <!-- Tipos de prenda (RA-12, #37). La letra va en la referencia (MV-130) y en las etiquetas ya impresas:
      no se cambia. El nombre sí, y se ve en el formulario de la prenda y en los filtros de la tienda. -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { preguntarAntes } from '#lib/confirmar.svelte.ts';
 	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
 	import { tick } from 'svelte';
@@ -54,7 +55,7 @@
 		<h1 class="fuerte">Tipos de prenda</h1>
 	</header>
 
-	<p class="aviso small" role="status">{aviso}</p>
+	<Toast texto={aviso} />
 
 	<p class="intro small muted">
 		La letra va en la referencia de cada prenda: la <b>V</b> de <b class="num">MV-130</b>. Vale

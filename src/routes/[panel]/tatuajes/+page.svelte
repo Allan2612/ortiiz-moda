@@ -1,6 +1,7 @@
 <!-- Tatuajes (#228, D-094): la galería de la tienda, solo fotos. Se suben, encuadran, ordenan, ocultan y
      quitan como las fotos de una prenda (Fotos.svelte con `galeria`), y todo se guarda con un botón. -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
@@ -39,7 +40,7 @@
 		<p class="small muted">Fotos de la galería de tatuajes de la tienda.</p>
 	</header>
 
-	<p class="aviso small" role="status">{aviso}</p>
+	<Toast texto={aviso} />
 
 	<form
 		bind:this={formulario}
@@ -84,9 +85,6 @@
 		display: grid;
 		gap: 4px;
 		padding: 16px 16px 0;
-	}
-	.aviso:not(:empty) {
-		margin: 8px 16px 0;
 	}
 	.guardar {
 		padding: 16px;

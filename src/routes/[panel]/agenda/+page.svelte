@@ -2,6 +2,7 @@
      las que esperan el pago. Después, el calendario del mes: cada día con un punto por espacio (libre,
      solicitado en amarillo, reservado en verde). Al tocar un día se ven sus espacios y se abre otro. -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { page } from '$app/state';
 	import Icono from '#lib/components/Icono.svelte';
 	import PestanasTatuajes from '../PestanasTatuajes.svelte';
@@ -60,6 +61,7 @@
 </svelte:head>
 
 <main class="lado-base">
+	<Toast texto={form?.error ?? aviso} error={!!form?.error} />
 	<PestanasTatuajes />
 	<header class="cabeza">
 		<h1 class="t1">Agenda</h1>
@@ -218,8 +220,6 @@
 		{#if data.dia}
 			<section class="del-dia" aria-labelledby="dia-titulo">
 				<h2 id="dia-titulo" class="t3 primera">{diaLargo(data.dia)}</h2>
-				<!-- Al abrir o cerrar se vuelve aquí (#dia-titulo): el aviso y los errores quedan a la vista -->
-				<p class="aviso small" class:error={!!form?.error} role="status">{form?.error ?? aviso}</p>
 				{#if delDia.length}
 					<ul class="lista">
 						{#each delDia as x (x.id)}

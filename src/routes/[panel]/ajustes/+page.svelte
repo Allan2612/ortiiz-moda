@@ -1,6 +1,7 @@
 <!-- A6 · Ajustes (RA-09, RI-01, #151). Cada opción dice en una línea qué cambia en la tienda. El inventario
      viene apagado por defecto: lo que la dueña probablemente no use, apagado. -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
 	import { CERRAR_SESION, preguntarAntes } from '#lib/confirmar.svelte.ts';
 	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
@@ -84,7 +85,7 @@
 		<h1 class="t1">Ajustes</h1>
 	</header>
 
-	<p class="aviso small" role="status">{aviso}</p>
+	<Toast texto={aviso} />
 
 	<form
 		bind:this={formulario}

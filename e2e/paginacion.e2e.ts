@@ -172,7 +172,7 @@ test('Editar catálogo: buscar una prenda y moverla en todo el catálogo (#212)'
 	await expect(prendas.getByRole('button', { name: /^Mover / })).toHaveCount(0);
 	await filas.getByLabel(/^Más opciones/).click();
 	await filas.getByRole('button', { name: 'Al principio' }).click();
-	await expect(prendas.getByRole('status')).toContainText('lugar 1 de');
+	await expect(page.getByRole('status').first()).toContainText('lugar 1 de');
 	await prendas.getByLabel('Buscar en este catálogo').fill('');
 	await expect(filas).toHaveCount(24);
 	await expect(filas.first()).toContainText('MV-029');

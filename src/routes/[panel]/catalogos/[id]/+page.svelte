@@ -4,6 +4,7 @@
      instante, aparte del formulario. Se ven de a 24 con "Ver más": arrastrar ordena las que se ven y el menú
      mueve sobre todo el catálogo (D-058). -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
 	import ResumenErrores from '#lib/components/ResumenErrores.svelte';
 	import { tick } from 'svelte';
@@ -226,6 +227,7 @@
 </svelte:head>
 
 <main class="lado-base" class:nuevo={data.nuevo}>
+	<Toast texto={form?.error ?? (anuncio || form?.aviso || aviso)} error={!!form?.error} />
 	<header class="cabeza">
 		<a
 			class="icono"
@@ -408,9 +410,6 @@
 						Arrastre ⠿ para ordenar
 					</span>{/if}
 			</div>
-			<p class="aviso small" class:error={!!form?.error} role="status">
-				{form?.error ?? (anuncio || form?.aviso || aviso)}
-			</p>
 
 			{#if data.total > POR_PAGINA}
 				<form
@@ -564,9 +563,6 @@
 	.prendas .titulo,
 	.prendas > p {
 		padding: 0 16px;
-	}
-	.prendas .aviso:not(:empty) {
-		margin: 8px 16px 0;
 	}
 	.lista {
 		list-style: none;

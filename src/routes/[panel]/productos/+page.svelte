@@ -5,6 +5,7 @@
      Desde 1024 px (EP2) la misma lista se ve como tabla, y en modo etiquetas la barra va arriba con
      "Agregar a catálogo" y "Ocultar" para las marcadas. -->
 <script lang="ts">
+	import Toast from '#lib/components/Toast.svelte';
 	import { enhance } from '$app/forms';
 	import { goto, refreshAll } from '$app/navigation';
 	import { PUBLIC_IMG_URL } from '$app/env/public';
@@ -181,7 +182,7 @@
 		{/each}
 	</nav>
 
-	<p class="aviso small" role="status">{anuncio || aviso}</p>
+	<Toast texto={anuncio || aviso} error={!!form?.error} />
 	{#if marcar}
 		<p class="ayuda small muted">Marque las prendas y toque "Imprimir etiquetas".</p>
 	{/if}

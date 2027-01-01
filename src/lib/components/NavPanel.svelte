@@ -21,7 +21,7 @@
 	] as const;
 </script>
 
-<nav aria-label="Secciones del panel" class:abajo>
+<nav aria-label="Secciones del panel" class:abajo data-abajo={abajo || undefined}>
 	<p class="marca">
 		<span class="logo">Ortiiz</span>
 		<span class="logo-sub">Panel</span>
