@@ -1,4 +1,4 @@
-<!-- Toast (D-110): el aviso de que algo salió bien (✓) o no (!), flotando abajo sin mover la página. La región
+<!-- Toast (D-110): el aviso de que algo salió bien (✓, verde) o no (!, rojo), flotando abajo sin mover la página. La región
      role="status" está siempre, para que el lector de pantalla lea cada aviso nuevo. Lo bueno se va solo a
      los 6 s (se queda mientras el mouse o el foco están encima); un error se queda hasta cerrarlo. Funciona
      sin JavaScript: se va con una animación de CSS; la × necesita JavaScript. -->
@@ -16,9 +16,9 @@
 		{#key texto}
 			<div class="toast" class:error>
 				<span class="icono" aria-hidden="true">
-					<Icono nombre={error ? 'aviso' : 'check'} tamano={16} />
+					<Icono nombre={error ? 'aviso' : 'check'} tamano={18} />
 				</span>
-				<p class="small">{texto}</p>
+				<p>{texto}</p>
 				<button
 					type="button"
 					class="cerrar"
@@ -60,43 +60,63 @@
 			width: 400px;
 		}
 	}
+	/* Teñido del color del estado, con el ícono relleno: se entiende de un vistazo si salió bien o no */
 	.toast {
+		--tono: var(--estado-ok);
+		position: relative;
+		overflow: hidden;
 		pointer-events: auto;
 		display: flex;
 		align-items: center;
 		gap: 12px;
 		width: 100%;
 		max-width: 440px;
-		padding: 8px 4px 8px 12px;
-		border: 1px solid var(--line);
+		padding: 12px 4px 12px 14px;
+		border: 1px solid color-mix(in srgb, var(--tono) 50%, transparent);
 		border-radius: 2px;
-		background: var(--surface);
+		background: color-mix(in srgb, var(--tono) 14%, var(--surface));
 		color: var(--ink);
-		box-shadow: 0 8px 24px var(--sombra);
+		font-weight: 600;
+		line-height: 1.35;
+		box-shadow:
+			0 2px 6px var(--sombra),
+			0 14px 32px var(--sombra);
 		animation:
 			toast-entra var(--medio) var(--curva-entrada) both,
 			toast-sale 6s linear forwards;
 	}
 	.toast.error {
+		--tono: var(--estado-agotado);
 		animation: toast-entra var(--medio) var(--curva-entrada) both;
 	}
+	/* El tiempo que le queda, como una barra abajo que se acorta; un error no se va solo */
+	.toast:not(.error)::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 3px;
+		background: var(--tono);
+		transform-origin: left;
+		animation: toast-tiempo 6s linear forwards;
+	}
 	.toast:hover,
-	.toast:focus-within {
+	.toast:focus-within,
+	.toast:hover::after,
+	.toast:focus-within::after {
 		animation-play-state: paused;
 	}
 	.icono {
 		flex: none;
 		display: grid;
 		place-items: center;
-		width: 28px;
-		height: 28px;
+		width: 34px;
+		height: 34px;
 		border-radius: 50%;
-		background: color-mix(in srgb, var(--estado-ok) 16%, transparent);
-		color: var(--estado-ok);
-	}
-	.error .icono {
-		background: color-mix(in srgb, var(--estado-agotado) 14%, transparent);
-		color: var(--estado-agotado);
+		background: var(--tono);
+		color: var(--surface);
+		animation: toast-icono 420ms var(--curva-entrada) 120ms both;
 	}
 	p {
 		flex: 1;
@@ -116,10 +136,30 @@
 	.cerrar:hover {
 		color: var(--ink);
 	}
+	.cerrar :global(svg) {
+		transition: transform var(--rapido) var(--curva);
+	}
+	.cerrar:hover :global(svg) {
+		transform: rotate(90deg);
+	}
 	@keyframes toast-entra {
 		from {
 			opacity: 0;
 			transform: translateY(12px);
+		}
+	}
+	/* El ícono aparece con un pequeño rebote, justo después de la tarjeta */
+	@keyframes toast-icono {
+		from {
+			transform: scale(0.4);
+		}
+		60% {
+			transform: scale(1.12);
+		}
+	}
+	@keyframes toast-tiempo {
+		to {
+			transform: scaleX(0);
 		}
 	}
 	/* Sin movimiento: solo se desvanece al final y deja de tapar */
