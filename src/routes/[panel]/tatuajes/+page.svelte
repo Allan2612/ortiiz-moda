@@ -63,7 +63,7 @@
 			inicial={data.fotos}
 			encuadres={data.encuadres}
 			ocultas={data.ocultas}
-			max={data.max}
+			max={Infinity}
 			galeria
 			error={form?.errores?.fotos}
 			bind:pendientes
