@@ -391,11 +391,11 @@ Si la persona necesita otro día, abra la cita y toque **Mover a otro día**. El
 
 ### Después de la sesión
 
-Cuando la cita reservada ya empezó, la cita muestra **¿Cuánto cobró en total?**. Escriba el total con el adelanto incluido y toque **Marcar como hecha**. Queda **Hecha** (punto negro en el calendario). Si se equivocó, toque **Corregir** junto a lo cobrado.
+Cuando termina la sesión, la cita sale arriba de la agenda en **Por marcar como hechas**. Ábrala: muestra **¿Cuánto cobró en total?** (ya desde que empieza la sesión). Escriba el total con el adelanto incluido y toque **Marcar como hecha**. Queda **Hecha** (punto negro en el calendario). Si se equivocó, toque **Corregir** junto a lo cobrado.
 
 Debajo del calendario de cada mes dice cuántas citas se hicieron y cuánto cobró en total, por ejemplo "En enero: 3 citas hechas · ₡180.000 cobrados".
 
-En **Todas las citas** están todas, con filtros por estado: primero las que vienen y después las pasadas. La búsqueda encuentra "Sofía" aunque escriba "sofia". El número de WhatsApp de cada cita abre una conversación con un mensaje listo.
+En **Todas las citas** están todas, con filtros por estado (también **Hechas**): primero las que vienen y después las pasadas. La búsqueda encuentra "Sofía" aunque escriba "sofia". El número de WhatsApp de cada cita abre una conversación con un mensaje listo.
 
 ### Galería
 
