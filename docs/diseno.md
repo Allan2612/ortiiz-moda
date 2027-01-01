@@ -268,7 +268,7 @@ Panel en pantallas grandes (#200, D-086): desde 1440 px el contenido va centrado
 
 Desde 2200 px todo el panel crece 25 %. La hoja de etiquetas, desde 1024 px, pone las cantidades a la izquierda y la hoja (hasta 720 px) a la derecha.
 
-Reglas que no cambian: los mismos colores en toda la tienda (D-070), botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
+Reglas que no cambian: los mismos colores en toda la tienda (D-070), botones de 44 px como mínimo, foto 4:5 en tarjetas. Las acciones fijas abajo (zona del pulgar) son solo del celular; en computadora van junto al contenido. Desde 768 px un botón suelto mide lo que su texto (`.btn.corto`), alineado con lo que tiene arriba: a la izquierda en formularios, centrado bajo una cuadrícula, junto al título en la cabeza ("Pedir cita" en Tatuajes); "Agregar una prenda" de Nueva venta sigue al ancho de los campos porque hace de campo. Las portadas de catálogo en escritorio van a media pantalla junto al nombre, para no estirar fotos de poca resolución.
 
 | Pantalla | Qué tiene | Req. |
 |---|---|---|
@@ -283,7 +283,7 @@ Reglas que no cambian: los mismos colores en toda la tienda (D-070), botones de 
 
 ## En código (#13)
 
-- `src/app.css`: fuentes, primitivos, tokens claro/oscuro, juego por lado (`.lado-base`, `.lado-mujer`, `.lado-hombre`), tipografía (`.display`, `.t1`… `.price`), botones (`.btn`, `.btn.sec`, `.btn.peq`), campos (`.campo`, `.entrada`, `.error`) y `.promo`.
+- `src/app.css`: fuentes, primitivos, tokens claro/oscuro, juego por lado (`.lado-base`, `.lado-mujer`, `.lado-hombre`), tipografía (`.display`, `.t1`… `.price`), botones (`.btn`, `.btn.sec`, `.btn.peq`, `.btn.corto`), campos (`.campo`, `.entrada`, `.error`) y `.promo`.
 - El tema se pone en `src/app.html` antes de pintar; `CambiarTema.svelte` es la luna/sol.
 - Componentes en `src/lib/components/`: `BarraSuperior` (atrás, migas y bolsa), `BarraInferior` (acción fija abajo, respeta la zona segura del iPhone; con `panel`, desde 1024 px va al final del formulario), `TarjetaProducto` (foto 4:5, monograma si falta o no carga, agotado), `SelectorTalla` (radios reales, las agotadas tachadas y punteadas), `CambiarTema` e `Icono`.
 - Campos de texto: siempre con un ejemplo en `placeholder`, en `muted` para que no parezca algo ya escrito: "Ej.: …", o solo el número si el campo ya lleva ₡ o % (#210, D-088). No reemplaza la etiqueta.
