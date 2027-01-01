@@ -98,6 +98,8 @@ Cada lado (`base`, `mujer`, `hombre`) tiene el mismo juego de tokens:
 | `hombre/focus` | dorado/200 `#E6CB8A` | igual |
 | `estado/agotado` | rojo/600 `#B3261E` | rojo/200 `#F2B8B5` |
 | `estado/ok` | verde/700 `#2E7D4F` | verde/300 `#7FD1A0` |
+| `estado/pendiente` | amarillo/700 `#7A5600` (5,6:1 sobre crema) | amarillo/300 `#F2C94C` |
+| `estado/pendiente-fondo` | amarillo/300 `#F2C94C` (etiqueta "Solicitada" con texto `ink`) | amarillo/300 al 40 % |
 | `foto/texto` | blanco | blanco (texto encima de fotos, no cambia) |
 | `neon/rosa`, `neon/cian` | detalles del logo, uso mínimo. El rosa va en el contador de la bolsa, su onda y el ✓ del aviso (D-082) | igual |
 | `on-neon` | carbon/950 `#0E0E0F` (texto sobre el rosa, 5,9:1) | igual |

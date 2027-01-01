@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import { avisarSinGuardar } from '#lib/sinGuardar.svelte.ts';
 	import Fotos from '../productos/[numero]/Fotos.svelte';
+	import PestanasTatuajes from '../PestanasTatuajes.svelte';
 
 	let { data, form } = $props();
 
@@ -32,6 +33,7 @@
 </svelte:head>
 
 <main class="lado-base">
+	<PestanasTatuajes />
 	<header class="cabeza">
 		<h1 class="t1">Tatuajes</h1>
 		<p class="small muted">Fotos de la galería de tatuajes de la tienda.</p>

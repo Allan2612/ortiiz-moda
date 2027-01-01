@@ -184,3 +184,35 @@ export const intentoLogin = sqliteTable('intento_login', {
 	ip: text('ip').notNull(),
 	momento: integer('momento').notNull()
 });
+
+/** #262: espacios que abre la dueña y las citas que se piden en ellos (migración 0009_agenda). */
+export const espacio = sqliteTable('espacio', {
+	id: integer('id').primaryKey(),
+	dia: text('dia').notNull(),
+	inicio: text('inicio').notNull(),
+	fin: text('fin').notNull(),
+	adelanto: integer('adelanto').notNull(),
+	creado: creado()
+});
+
+export const ESTADOS_CITA = ['solicitada', 'reservada', 'descartada', 'cancelada'] as const;
+export type EstadoCita = (typeof ESTADOS_CITA)[number];
+
+export const cita = sqliteTable('cita', {
+	id: integer('id').primaryKey(),
+	referencia: text('referencia').notNull(),
+	espacioId: integer('espacio_id').references(() => espacio.id, { onDelete: 'set null' }),
+	dia: text('dia').notNull(),
+	inicio: text('inicio').notNull(),
+	fin: text('fin').notNull(),
+	adelanto: integer('adelanto').notNull(),
+	nombre: text('nombre').notNull(),
+	whatsapp: text('whatsapp').notNull(),
+	idea: text('idea'),
+	estado: text('estado', { enum: ESTADOS_CITA }).notNull(),
+	creada: text('creada')
+		.notNull()
+		.default(sql`(datetime('now'))`),
+	confirmada: text('confirmada'),
+	cerrada: text('cerrada')
+});

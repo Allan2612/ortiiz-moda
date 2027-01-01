@@ -9,7 +9,7 @@ Guía corta para manejar la tienda desde el celular (#34).
 5. [Referencias y etiquetas](#referencias-y-etiquetas)
 6. [Catálogos](#catálogos)
 7. [Promos](#promos)
-8. [Tatuajes](#tatuajes)
+8. [Tatuajes y citas](#tatuajes-y-citas)
 9. [Ajustes](#ajustes)
 10. [Si algo falla](#si-algo-falla)
 
@@ -346,7 +346,44 @@ Al tocar una promo ya creada, todo sale abierto: cambie lo que quiera y toque **
 
 **Las promos no se acumulan.** Cada prenda usa una sola promo: la que más le ahorra a la clienta. Si hay 20 % en toda la tienda y 3×2 en blusas, las blusas se quedan con lo que más ahorre, no con las dos.
 
-## Tatuajes
+## Tatuajes y citas
+
+En la barra, **Tatuajes** tiene dos pestañas arriba: **Agenda** (las citas) y **Galería** (las fotos).
+
+### Abrir espacios
+
+La gente solo puede pedir cita en los espacios que usted abre.
+
+1. En **Agenda**, toque el día en el calendario.
+2. En **Abrir un espacio**, ponga **Desde**, **Hasta** y el **Adelanto para reservar** (en colones; 0 si no cobra adelanto). El adelanto queda puesto para el siguiente.
+3. Toque **Abrir espacio**.
+
+![Un día abierto en la agenda: un espacio libre con Cerrar, otro reservado, y el formulario Abrir un espacio con Desde, Hasta y el adelanto.](guia-admin/agenda-dia.png)
+
+Cada día del calendario tiene un punto por espacio: vacío si está libre, amarillo si alguien lo pidió y verde si está reservado. Un espacio libre se quita con **Cerrar**.
+
+### Cuando alguien pide una cita
+
+En la tienda, la página **Tatuajes** tiene el botón **Pedir cita** mientras haya espacios libres. La persona elige uno y deja su nombre y WhatsApp. Recibe una referencia, por ejemplo **C-4827**, y le pide que haga el SINPE del adelanto con esa referencia en el detalle y le mande el comprobante por WhatsApp.
+
+La cita queda **Solicitada** (amarillo) y aparta el espacio **3 horas**. La ve arriba en **Por confirmar**, con la hora en que se libera.
+
+![La agenda: las pestañas Agenda y Galería, el buscador, una cita por confirmar y el calendario del mes con un punto por espacio.](guia-admin/agenda.png)
+
+### Confirmar o cancelar
+
+1. Busque la referencia que viene en el SINPE (sirve **C-4827** o **4827**; también el nombre o el WhatsApp).
+2. Abra la cita y toque **Confirmar pago**. Queda **Reservada** (verde).
+
+![Una cita solicitada abierta: la referencia C-4827 en grande, el día, el adelanto, el nombre, el WhatsApp, la idea y los botones Confirmar pago y Cancelar cita.](guia-admin/agenda-cita.png)
+
+Si no la confirma en 3 horas, se **descarta** sola y el espacio queda libre otra vez. Si la persona pagó tarde, abra la cita descartada y toque **Confirmar pago de todos modos** (solo si nadie más tomó el espacio).
+
+Para cancelar una cita, ábrala y toque **Cancelar cita**; el panel pregunta antes. El espacio queda libre. Si ya había pagado, la devolución la arregla usted con la persona.
+
+En **Todas las citas** están todas, con filtros por estado. El número de WhatsApp de cada cita abre una conversación con un mensaje listo.
+
+### Galería
 
 La galería de tatuajes del estudio: solo fotos, todas las que quiera. En la tienda se ven de a 24, con **Ver más fotos** al final. Se maneja igual que las fotos de una prenda (vea [Fotos de la prenda](#fotos-de-la-prenda)):
 

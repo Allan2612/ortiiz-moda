@@ -49,6 +49,11 @@ test('subir una foto, ocultarla y guardar la galería', async ({ page }) => {
 		.getByRole('navigation', { name: 'Secciones del panel' })
 		.getByRole('link', { name: 'Tatuajes' })
 		.click();
+	// La sección abre en la agenda; la galería es la otra pestaña (D-102)
+	await page
+		.getByRole('navigation', { name: 'Tatuajes' })
+		.getByRole('link', { name: 'Galería' })
+		.click();
 	await expect(page.getByRole('heading', { name: 'Tatuajes', level: 1 })).toBeVisible();
 	const zona = page.getByRole('region', { name: 'Fotos' });
 	await expect(zona.getByText('0 fotos', { exact: true })).toBeVisible(); // sin tope (#260)

@@ -1,0 +1,229 @@
+// Agenda de citas de punta a punta (#262-#264): la dueña abre espacios en el panel, alguien pide uno en la
+// tienda y recibe la referencia, la dueña la busca y confirma el pago, o la cancela; sin confirmar en 3 horas
+// se descarta sola. También sin JavaScript. La base queda sin espacios ni citas al final.
+import Database from 'better-sqlite3';
+import { expect, test, type Page } from '@playwright/test';
+import { BASE, CLAVE, PANEL, WHATSAPP } from './datos.ts';
+
+const usar = <T>(f: (db: Database.Database) => T) => {
+	const db = new Database(BASE);
+	try {
+		return f(db);
+	} finally {
+		db.close();
+	}
+};
+const limpiar = () =>
+	usar((db) => {
+		db.prepare('DELETE FROM cita').run();
+		db.prepare('DELETE FROM espacio').run();
+		db.prepare("DELETE FROM ajuste WHERE clave = 'sinpe'").run();
+	});
+/** Un día desde hoy en Costa Rica, YYYY-MM-DD */
+const enDias = (n: number) =>
+	new Date(Date.now() + n * 86_400_000).toLocaleDateString('en-CA', {
+		timeZone: 'America/Costa_Rica'
+	});
+const MANANA = enDias(1);
+const abrirEnBase = (dia: string, inicio: string, fin: string, adelanto = 20000) =>
+	usar((db) =>
+		db
+			.prepare('INSERT INTO espacio (dia, inicio, fin, adelanto) VALUES (?, ?, ?, ?)')
+			.run(dia, inicio, fin, adelanto)
+	);
+
+async function entrar(page: Page) {
+	await page.goto(`${PANEL}/entrar`);
+	await page.getByLabel('Contraseña').fill(CLAVE);
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL(new RegExp(`${PANEL}/ventas`));
+}
+
+async function pedir(page: Page, nombre = 'Ana Prueba', whatsapp = '8888 7777') {
+	await page.goto('/tatuajes/cita');
+	await page
+		.getByRole('radio', { name: /2:00 p\. m\. a 4:00 p\. m\./ })
+		.first()
+		.check();
+	await page.getByLabel('Su nombre').fill(nombre);
+	await page.getByLabel('Su WhatsApp').fill(whatsapp);
+	await page.getByLabel(/Su idea/).fill('Una golondrina en la muñeca');
+	await page.getByRole('button', { name: 'Pedir cita' }).click();
+	await expect(page.getByRole('heading', { name: 'Su cita quedó solicitada' })).toBeVisible();
+	return (await page.locator('.ref').innerText()).trim();
+}
+
+test.beforeEach(limpiar);
+test.afterAll(limpiar);
+
+test('la dueña abre y cierra espacios en el calendario', async ({ page }) => {
+	await entrar(page);
+	await page
+		.getByRole('navigation', { name: 'Secciones del panel' })
+		.getByRole('link', { name: 'Tatuajes' })
+		.click();
+	await expect(page.getByRole('heading', { name: 'Agenda', level: 1 })).toBeVisible();
+	await expect(page.getByText('Toque un día para ver sus espacios o abrir uno.')).toBeVisible();
+
+	await page.goto(`${PANEL}/agenda?dia=${MANANA}`);
+	await expect(page.getByText('No hay espacios abiertos este día.')).toBeVisible();
+	await page.getByLabel('Desde').fill('14:00');
+	await page.getByLabel('Hasta').fill('16:00');
+	await page.getByLabel('Adelanto para reservar (₡)').fill('20000');
+	await page.getByRole('button', { name: 'Abrir espacio' }).click();
+	await expect(page.getByText('Se abrió el espacio.')).toBeVisible();
+	const lista = page.getByRole('region', { name: /./ }).last();
+	await expect(lista.getByText('2:00 p. m. a 4:00 p. m.')).toBeVisible();
+	await expect(lista.getByText('Adelanto ₡20.000')).toBeVisible();
+	// El día del calendario lo dice para los lectores de pantalla
+	await expect(page.locator(`a[href="?dia=${MANANA}"]`)).toHaveAttribute(
+		'aria-label',
+		/1 espacio, 1 libre/
+	);
+
+	// El adelanto queda puesto para el siguiente; uno que choca no se abre
+	await expect(page.getByLabel('Adelanto para reservar (₡)')).toHaveValue('20000');
+	await page.getByLabel('Desde').fill('15:00');
+	await page.getByLabel('Hasta').fill('17:00');
+	await page.getByRole('button', { name: 'Abrir espacio' }).click();
+	await expect(page.getByText('Choca con el espacio de 2:00 p. m. a 4:00 p. m.')).toBeVisible();
+	await expect(page.getByLabel('Desde')).toHaveValue('15:00');
+
+	await page.getByRole('button', { name: 'Cerrar el espacio de 2:00 p. m.' }).click();
+	await expect(page.getByText('Se cerró el espacio.')).toBeVisible();
+	await expect(page.getByText('No hay espacios abiertos este día.')).toBeVisible();
+});
+
+test('pedir en la tienda, buscar la referencia en el panel, confirmar y cancelar', async ({
+	page
+}) => {
+	usar((db) => db.prepare("INSERT INTO ajuste (clave, valor) VALUES ('sinpe', '88887777')").run());
+	abrirEnBase(MANANA, '14:00', '16:00');
+
+	// Sin espacios abiertos, la galería no ofrece cita; con uno, sí
+	await page.goto('/tatuajes');
+	await page.getByRole('link', { name: 'Pedir cita' }).click();
+	await expect(page).toHaveURL(/\/tatuajes\/cita$/);
+
+	// Sin elegir ni llenar nada
+	await page.getByRole('button', { name: 'Pedir cita' }).click();
+	await expect(page.getByText('Elija un día y una hora')).toBeVisible();
+	await expect(page.getByText('Escriba su nombre')).toBeVisible();
+
+	const ref = await pedir(page);
+	expect(ref).toMatch(/^C-\d{4}$/);
+	await expect(
+		page.getByText(`Haga un SINPE Móvil de ₡20.000 al 8888 7777 y escriba ${ref}`)
+	).toBeVisible();
+	const wa = page.getByRole('link', { name: 'Mandar por WhatsApp' });
+	const link = new URL((await wa.getAttribute('href'))!);
+	expect(link.pathname).toBe(`/${WHATSAPP}`);
+	expect(link.searchParams.get('text')).toMatch(
+		new RegExp(`^Hola, pedí la cita ${ref} para el .+ a las 2:00 p\\. m\\. Le mando el comprobante`)
+	);
+
+	// El espacio ya no se ofrece a otra persona
+	await page.goto('/tatuajes/cita');
+	await expect(page.getByText('Ahora no hay espacios libres.')).toBeVisible();
+
+	// La dueña la ve por confirmar y la busca por la referencia, como viene en el SINPE
+	await entrar(page);
+	await page.goto(`${PANEL}/agenda`);
+	const pendientes = page.getByRole('region', { name: /Por confirmar/ });
+	await expect(pendientes.getByText(ref)).toBeVisible();
+	await expect(pendientes.getByText(/Se libera a las/)).toBeVisible();
+	await page.getByRole('searchbox', { name: 'Buscar una cita' }).fill(ref.toLowerCase());
+	await page.getByRole('button', { name: 'Buscar' }).click();
+	await expect(page.getByText('1 cita con')).toBeVisible();
+	await page.getByRole('link', { name: new RegExp(ref) }).click();
+	await expect(page.getByRole('heading', { name: `Cita ${ref}` })).toBeVisible();
+	await expect(page.getByText('Ana Prueba')).toBeVisible();
+	await expect(page.getByText('Una golondrina en la muñeca')).toBeVisible();
+	await expect(page.getByRole('link', { name: '+506 8888 7777' })).toHaveAttribute(
+		'href',
+		/wa\.me\/50688887777/
+	);
+
+	await page.getByRole('button', { name: 'Confirmar pago' }).click();
+	await expect(page.getByText('Listo: la cita quedó reservada.')).toBeVisible();
+	await expect(page.locator('.tag.reservada')).toHaveText('Reservada');
+	await expect(page.getByRole('button', { name: 'Confirmar pago' })).toHaveCount(0);
+
+	// En el calendario, el día tiene su cita reservada
+	await page.goto(`${PANEL}/agenda?dia=${MANANA}`);
+	await expect(page.locator(`a[href="?dia=${MANANA}"]`)).toHaveAttribute(
+		'aria-label',
+		/1 reservada/
+	);
+	await expect(page.getByRole('region', { name: /Por confirmar/ })).toHaveCount(0);
+
+	// Cancelar pregunta antes; "No cancelar" no hace nada
+	await page.getByRole('link', { name: new RegExp(`Reservada ${ref}`) }).click();
+	await page.getByRole('link', { name: 'Cancelar cita' }).click();
+	const pregunta = page.getByRole('alertdialog', { name: `¿Cancelar la cita ${ref}?` });
+	await expect(pregunta).toBeVisible();
+	await pregunta.getByRole('link', { name: 'No cancelar' }).click();
+	await expect(pregunta).toBeHidden();
+	await page.getByRole('link', { name: 'Cancelar cita' }).click();
+	await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar cita' }).click();
+	await expect(page.getByText('Se canceló la cita; el espacio quedó libre.')).toBeVisible();
+
+	// El espacio vuelve a la tienda
+	await page.goto('/tatuajes/cita');
+	await expect(page.getByRole('radio', { name: /2:00 p\. m\./ })).toBeVisible();
+});
+
+test('sin confirmar en 3 horas se descarta sola; si pagó tarde, se confirma igual', async ({
+	page
+}) => {
+	abrirEnBase(MANANA, '14:00', '16:00');
+	const ref = await pedir(page);
+	// La cita se pidió hace 4 horas
+	usar((db) => db.prepare("UPDATE cita SET creada = datetime('now', '-4 hours')").run());
+
+	await page.goto('/tatuajes/cita');
+	await expect(page.getByRole('radio', { name: /2:00 p\. m\./ })).toBeVisible();
+
+	await entrar(page);
+	await page.goto(`${PANEL}/agenda/citas?estado=descartada`);
+	await page.getByRole('link', { name: new RegExp(ref) }).click();
+	await expect(page.getByText('Nadie confirmó el pago en 3 horas.')).toBeVisible();
+	await page.getByRole('button', { name: 'Confirmar pago de todos modos' }).click();
+	await expect(page.getByText('Listo: la cita quedó reservada.')).toBeVisible();
+});
+
+test('una persona no aparta dos espacios a la vez y el campo trampa frena a los robots', async ({
+	page
+}) => {
+	abrirEnBase(MANANA, '14:00', '16:00');
+	abrirEnBase(enDias(2), '14:00', '16:00');
+	const ref = await pedir(page);
+	await page.goto('/tatuajes/cita');
+	await page.getByRole('radio', { name: /2:00 p\. m\./ }).check();
+	await page.getByLabel('Su nombre').fill('Ana Prueba');
+	await page.getByLabel('Su WhatsApp').fill('+506 8888-7777');
+	await page.getByRole('button', { name: 'Pedir cita' }).click();
+	await expect(
+		page.getByText(`Ya pidió la cita ${ref}: espere a que se confirme o se libere`)
+	).toBeVisible();
+	await expect(page.getByLabel('Su nombre')).toHaveValue('Ana Prueba');
+
+	await page.locator('#sitio').fill('https://spam.example');
+	await page.getByLabel('Su WhatsApp').fill('7777 6666');
+	await page.getByRole('button', { name: 'Pedir cita' }).click();
+	await expect(page.getByRole('heading', { name: 'Pedir cita' })).toBeVisible();
+	expect(usar((db) => db.prepare('SELECT count(*) AS n FROM cita').get())).toEqual({ n: 1 });
+});
+
+test.describe('sin JavaScript', () => {
+	test.use({ javaScriptEnabled: false });
+	test('se pide la cita con un formulario común', async ({ page }) => {
+		abrirEnBase(MANANA, '14:00', '16:00', 0);
+		const ref = await pedir(page, 'Beto Prueba', '7777 6666');
+		await expect(page.getByText('No necesita adelanto.')).toBeVisible();
+		expect(usar((db) => db.prepare('SELECT referencia, estado FROM cita').get())).toEqual({
+			referencia: ref.slice(2),
+			estado: 'solicitada'
+		});
+	});
+});

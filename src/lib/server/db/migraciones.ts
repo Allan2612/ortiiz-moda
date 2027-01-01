@@ -196,5 +196,42 @@ ALTER TABLE catalogo ADD COLUMN portada_encuadre TEXT;`
 	encuadre TEXT,
 	creado TEXT NOT NULL DEFAULT (datetime('now'))
 );`
+	},
+	{
+		// Agenda de citas de tatuaje (#262, D-102). La dueña abre espacios (día, de qué hora a qué hora y el
+		// adelanto); una persona pide uno y queda 'solicitada' hasta que la dueña confirma el pago
+		// ('reservada'). Sin confirmar en 3 h se descarta sola. La cita copia día, horas y adelanto: cerrar un
+		// espacio no borra la historia. Un espacio tiene a lo sumo una cita activa (índice parcial).
+		nombre: '0009_agenda',
+		sql: `CREATE TABLE espacio (
+	id INTEGER PRIMARY KEY,
+	dia TEXT NOT NULL,
+	inicio TEXT NOT NULL,
+	fin TEXT NOT NULL,
+	adelanto INTEGER NOT NULL CHECK (adelanto >= 0),
+	creado TEXT NOT NULL DEFAULT (datetime('now')),
+	CHECK (inicio < fin)
+);
+CREATE INDEX espacio_dia ON espacio (dia);
+
+CREATE TABLE cita (
+	id INTEGER PRIMARY KEY,
+	referencia TEXT NOT NULL UNIQUE,
+	espacio_id INTEGER REFERENCES espacio (id) ON DELETE SET NULL,
+	dia TEXT NOT NULL,
+	inicio TEXT NOT NULL,
+	fin TEXT NOT NULL,
+	adelanto INTEGER NOT NULL CHECK (adelanto >= 0),
+	nombre TEXT NOT NULL,
+	whatsapp TEXT NOT NULL,
+	idea TEXT,
+	estado TEXT NOT NULL CHECK (estado IN ('solicitada', 'reservada', 'descartada', 'cancelada')),
+	creada TEXT NOT NULL DEFAULT (datetime('now')),
+	confirmada TEXT,
+	cerrada TEXT
+);
+CREATE UNIQUE INDEX cita_espacio_activa ON cita (espacio_id) WHERE estado IN ('solicitada', 'reservada');
+CREATE INDEX cita_estado ON cita (estado);
+CREATE INDEX cita_dia ON cita (dia);`
 	}
 ];
