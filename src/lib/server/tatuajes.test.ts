@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { abrir } from './db/conexion';
 import { foto, producto, tipoPrenda } from './db/schema';
 import { clavesEnUso } from './fotos';
-import { guardarTatuajes, MAX_TATUAJES, tatuajesVisibles, valoresDeTatuajes } from './tatuajes';
+import { guardarTatuajes, tatuajesVisibles, valoresDeTatuajes } from './tatuajes';
 
 const clave = (n: number) => `fotos/${n.toString(16).padStart(16, '0')}.webp`;
 const mini = (n: number) => clave(n).replace('.webp', '-mini.webp');
@@ -43,7 +43,7 @@ describe('galería de tatuajes (#228)', () => {
 		expect([...clavesEnUso(db)].sort()).toEqual([clave(1), clave(9), mini(1), mini(9)].sort());
 	});
 
-	it('rechaza claves raras, repetidas, de más y las de una prenda', () => {
+	it('rechaza claves raras, repetidas y las de una prenda; no tiene tope (#260)', () => {
 		const db = abrir(':memory:');
 		expect(guardarTatuajes(db, formulario(['../x']))).toEqual({
 			error: 'Una de las fotos no es válida'
@@ -51,10 +51,10 @@ describe('galería de tatuajes (#228)', () => {
 		expect(guardarTatuajes(db, formulario([clave(1), clave(1)]))).toEqual({
 			error: 'Hay una foto repetida'
 		});
-		const muchas = Array.from({ length: MAX_TATUAJES + 1 }, (_, i) => clave(i + 1));
-		expect(guardarTatuajes(db, formulario(muchas))).toEqual({
-			error: `Puede tener hasta ${MAX_TATUAJES} fotos`
-		});
+		const muchas = Array.from({ length: 300 }, (_, i) => clave(i + 1));
+		expect(guardarTatuajes(db, formulario(muchas))).toEqual({ quitadas: [] });
+		expect(valoresDeTatuajes(db).fotos).toHaveLength(300);
+		guardarTatuajes(db, formulario([]));
 		db.insert(tipoPrenda).values({ letra: 'V', nombre: 'Vestido' }).run();
 		const { id } = db
 			.insert(producto)

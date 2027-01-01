@@ -1,13 +1,12 @@
 // Galería de tatuajes (#228, D-094): solo fotos. Se edita como las fotos de una prenda (subir, encuadrar,
-// ordenar, quitar) y se guarda toda de una vez; las ocultas siguen en el panel pero no en la tienda.
+// ordenar, quitar) y se guarda toda de una vez; las ocultas siguen en el panel pero no en la tienda. Sin tope
+// de fotos (#260): la tienda las muestra de a 24 con "Ver más".
 import { asc, sql } from 'drizzle-orm';
 import type { Encuadre } from '../encuadre.ts';
 import { miniDe } from '../producto.ts';
 import type { Db } from './db/conexion.ts';
 import { foto, tatuaje } from './db/schema.ts';
 import { archivosDe, validarFotos } from './producto.ts';
-
-export const MAX_TATUAJES = 60;
 
 /** Lo que el formulario muestra: las claves en orden, sus encuadres (en texto) y cuáles están ocultas. */
 export function valoresDeTatuajes(db: Db) {
@@ -51,7 +50,7 @@ export function guardarTatuajes(
 	db: Db,
 	v: ReturnType<typeof leerFormulario>
 ): { error: string } | { quitadas: string[] } {
-	const { error, encuadres } = validarFotos(v.fotos, v.encuadres, MAX_TATUAJES);
+	const { error, encuadres } = validarFotos(v.fotos, v.encuadres, Infinity);
 	if (error) return { error };
 	return db.transaction((tx) => {
 		// Una foto de una prenda no se puede tomar: al quitarla aquí se borraría el archivo de la prenda

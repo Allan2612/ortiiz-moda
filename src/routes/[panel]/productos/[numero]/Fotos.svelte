@@ -292,7 +292,11 @@
 >
 	<div class="titulo">
 		<h2 id="fotos-titulo" class="t3">Fotos</h2>
-		<span class="small muted num">{fotos.length} de {max}</span>
+		<span class="small muted num">
+			{max === Infinity
+				? `${fotos.length} ${fotos.length === 1 ? 'foto' : 'fotos'}`
+				: `${fotos.length} de ${max}`}
+		</span>
 	</div>
 
 	<ul class="fotos" bind:this={lista}>

@@ -51,7 +51,7 @@ test('subir una foto, ocultarla y guardar la galería', async ({ page }) => {
 		.click();
 	await expect(page.getByRole('heading', { name: 'Tatuajes', level: 1 })).toBeVisible();
 	const zona = page.getByRole('region', { name: 'Fotos' });
-	await expect(zona.getByText('0 de 60')).toBeVisible();
+	await expect(zona.getByText('0 fotos', { exact: true })).toBeVisible(); // sin tope (#260)
 
 	await zona.locator('input[type="file"]').setInputFiles({
 		name: 'tatuaje.png',

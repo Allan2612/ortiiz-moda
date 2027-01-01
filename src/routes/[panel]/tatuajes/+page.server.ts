@@ -3,15 +3,10 @@ import { fail } from '@sveltejs/kit';
 import { configS3 } from '#lib/server/almacen.ts';
 import { base } from '#lib/server/db/index.ts';
 import { borrarArchivos, borrarObjeto } from '#lib/server/fotos.ts';
-import {
-	guardarTatuajes,
-	leerFormulario,
-	MAX_TATUAJES,
-	valoresDeTatuajes
-} from '#lib/server/tatuajes.ts';
+import { guardarTatuajes, leerFormulario, valoresDeTatuajes } from '#lib/server/tatuajes.ts';
 
 export function load() {
-	return { ...valoresDeTatuajes(base()), max: MAX_TATUAJES };
+	return valoresDeTatuajes(base());
 }
 
 export const actions = {

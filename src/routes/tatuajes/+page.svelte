@@ -9,6 +9,7 @@
 	import EstadoVacio from '#lib/components/EstadoVacio.svelte';
 	import Icono from '#lib/components/Icono.svelte';
 	import PieTienda from '#lib/components/PieTienda.svelte';
+	import VerMas from '#lib/components/VerMas.svelte';
 
 	let { data } = $props();
 
@@ -48,7 +49,7 @@
 		<h1 class="t1">Tatuajes</h1>
 		{#if fotos.length}
 			<p class="small muted">
-				{fotos.length === 1 ? '1 foto' : `${fotos.length} fotos`} de trabajos del estudio.
+				{data.total === 1 ? '1 foto' : `${data.total} fotos`} de trabajos del estudio.
 			</p>
 		{/if}
 	</div>
@@ -59,7 +60,7 @@
 				<li>
 					<a
 						href={img(f.url)}
-						aria-label="Ver grande el tatuaje {i + 1} de {fotos.length}"
+						aria-label="Ver grande el tatuaje {i + 1} de {data.total}"
 						onclick={(e) => {
 							e.preventDefault();
 							abrir(i);
@@ -77,6 +78,12 @@
 				</li>
 			{/each}
 		</ul>
+		<VerMas
+			mostradas={fotos.length}
+			total={data.total}
+			que="fotos"
+			enlace={(ver) => `?ver=${ver}`}
+		/>
 	{:else}
 		<EstadoVacio icono="galeria" titulo="Muy pronto" texto="Aquí verá los tatuajes del estudio." />
 	{/if}
