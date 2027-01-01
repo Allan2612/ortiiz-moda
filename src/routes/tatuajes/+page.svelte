@@ -205,6 +205,11 @@
 		.cabeza {
 			padding-inline: 0;
 		}
+		/* En computadora el botón mide lo que su texto, como en el Inicio */
+		.pedir {
+			width: fit-content;
+			padding: 0 24px;
+		}
 	}
 	@media (min-width: 1024px) {
 		.galeria {
