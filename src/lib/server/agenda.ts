@@ -285,3 +285,19 @@ export function buscarCitas(
 		.all();
 	return { citas, total };
 }
+
+// ---------- Freno para la tienda ----------
+
+const intentos = new Map<string, number[]>();
+const VENTANA = 10 * 60_000;
+export const INTENTOS_MAX = 10;
+
+/** Cuenta un pedido de esta IP y dice si ya van demasiados en 10 minutos (freno contra robots). */
+export function demasiadosPedidos(ip: string, ahora = Date.now()) {
+	// shortcut: vive en la memoria del proceso y se borra entera si crece; basta para un solo servidor
+	if (intentos.size > 5000) intentos.clear();
+	const recientes = (intentos.get(ip) ?? []).filter((t) => ahora - t < VENTANA);
+	recientes.push(ahora);
+	intentos.set(ip, recientes);
+	return recientes.length > INTENTOS_MAX;
+}

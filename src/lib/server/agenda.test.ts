@@ -5,6 +5,8 @@ import {
 	cancelarCita,
 	cerrarEspacio,
 	confirmarCita,
+	demasiadosPedidos,
+	INTENTOS_MAX,
 	espaciosDelMes,
 	espaciosLibres,
 	leerCitaPorId,
@@ -194,5 +196,15 @@ describe('buscar citas', () => {
 		expect(buscarCitas(db, { q: 'Beto' }, AHORA)).toEqual({ citas: [], total: 0 });
 		expect(buscarCitas(db, { estado: 'reservada' }, AHORA).total).toBe(0);
 		expect(buscarCitas(db, { estado: 'solicitada' }, AHORA).total).toBe(1);
+	});
+});
+
+describe('freno de pedidos', () => {
+	it('deja INTENTOS_MAX por IP cada 10 minutos', () => {
+		const t = 1_000_000;
+		for (let i = 0; i < INTENTOS_MAX; i++) expect(demasiadosPedidos('1.1.1.1', t)).toBe(false);
+		expect(demasiadosPedidos('1.1.1.1', t)).toBe(true);
+		expect(demasiadosPedidos('2.2.2.2', t)).toBe(false);
+		expect(demasiadosPedidos('1.1.1.1', t + 10 * 60_000 + 1)).toBe(false);
 	});
 });

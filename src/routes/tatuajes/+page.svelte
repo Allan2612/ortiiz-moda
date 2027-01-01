@@ -1,4 +1,4 @@
-<!-- Tatuajes (#229, D-094): la galería del estudio. Al tocar una foto se ve grande encima y se pasa a la
+<!-- Tatuajes (#229, D-094): la galería del estudio, y "Pedir cita" si la dueña abrió espacios (#264). Al tocar una foto se ve grande encima y se pasa a la
      siguiente deslizando: una tira con scroll-snap del navegador, sin código de gestos. Sin JavaScript cada
      foto es un link a la grande. -->
 <script lang="ts">
@@ -51,6 +51,11 @@
 			<p class="small muted">
 				{data.total === 1 ? '1 foto' : `${data.total} fotos`} de trabajos del estudio.
 			</p>
+		{/if}
+		{#if data.libres}
+			<a class="btn pedir" href="/tatuajes/cita">
+				<Icono nombre="calendario" tamano={18} />Pedir cita
+			</a>
 		{/if}
 	</div>
 
@@ -142,6 +147,10 @@
 		display: grid;
 		gap: 4px;
 		padding: 8px 16px 16px;
+	}
+	.pedir {
+		justify-self: start;
+		margin-top: 12px;
 	}
 	.galeria {
 		display: grid;
