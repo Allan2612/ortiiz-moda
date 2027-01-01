@@ -10,14 +10,20 @@ import {
 } from '#lib/server/agenda.ts';
 import { base } from '#lib/server/db/index.ts';
 import { contacto } from '#lib/server/tienda.ts';
+import { hasta } from '#lib/tienda.ts';
 
-export function load() {
+export function load({ url }) {
 	const db = base();
-	return { espacios: espaciosLibres(db), contacto: contacto(db) };
+	const todos = espaciosLibres(db);
+	return {
+		espacios: todos.slice(0, hasta(url.searchParams.get('ver'), todos.length)),
+		total: todos.length,
+		contacto: contacto(db)
+	};
 }
 
 export const actions = {
-	default: async ({ request, getClientAddress }) => {
+	default: async ({ request, getClientAddress, cookies }) => {
 		const fd = await request.formData();
 		const valores = leerCita(fd);
 		// Campo trampa: la gente no lo ve; un robot que llena todo, sí
@@ -27,9 +33,16 @@ export const actions = {
 				valores,
 				errores: { espacio: 'Son muchos intentos: pruebe en unos minutos' } as ErroresCita
 			});
-		const r = pedirCita(base(), valores);
+		const r = pedirCita(base(), valores, new Date(), cookies.get('cita'));
 		if (r.errores) return fail(400, { valores, errores: r.errores });
 		const { referencia, dia, inicio, fin, adelanto } = r.cita;
+		// Solo la referencia: así el mismo teléfono no pide otra mientras esta siga activa (RC-06)
+		cookies.set('cita', referencia, {
+			path: '/tatuajes',
+			httpOnly: true,
+			sameSite: 'lax',
+			maxAge: 60 * 60 * 24 * 365
+		});
 		return { cita: { referencia, dia, inicio, fin, adelanto } };
 	}
 };

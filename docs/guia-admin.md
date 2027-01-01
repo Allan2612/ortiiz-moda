@@ -368,6 +368,8 @@ En la tienda, la página **Tatuajes** tiene el botón **Pedir cita** mientras ha
 
 La cita queda **Solicitada** (amarillo) y aparta el espacio **3 horas**. La ve arriba en **Por confirmar**, con la hora en que se libera.
 
+Cada persona puede tener una sola cita pendiente o reservada a la vez: la tienda no la deja pedir otra con el mismo WhatsApp ni desde el mismo teléfono. Si quiere una segunda sesión, le escribe a usted.
+
 ![La agenda: las pestañas Agenda y Galería, el buscador, una cita por confirmar y el calendario del mes con un punto por espacio.](guia-admin/agenda.png)
 
 ### Confirmar o cancelar

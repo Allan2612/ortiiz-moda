@@ -136,6 +136,28 @@ describe('pedir una cita', () => {
 		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA)).toHaveProperty('cita');
 	});
 
+	it('una reservada que aún no pasó también cuenta, y el mismo teléfono no pide otra con otro número', () => {
+		const { db, cita } = pedida();
+		const otro = abrirEspacio(db, espacio('2027-01-08'), AHORA);
+		if (!('espacio' in otro) || !otro.espacio) throw new Error('no abrió');
+		const ref = cita.referencia;
+		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, ref)).toEqual({
+			errores: {
+				espacio: `Desde este teléfono ya se pidió la cita C-${ref}: espere a que se confirme o se libere`
+			}
+		});
+		confirmarCita(db, cita.id, AHORA);
+		const otraVez = 'para otra más, escríbale al estudio por WhatsApp';
+		expect(pedirCita(db, persona(otro.espacio.id), AHORA)).toEqual({
+			errores: { whatsapp: `Ya tiene la cita C-${ref}: ${otraVez}` }
+		});
+		expect(pedirCita(db, persona(otro.espacio.id, '7777 6666'), AHORA, ref)).toEqual({
+			errores: { espacio: `Desde este teléfono ya se pidió la cita C-${ref}: ${otraVez}` }
+		});
+		// Pasado el día de la cita (miércoles 6), ya puede pedir otra
+		expect(pedirCita(db, persona(otro.espacio.id), mas(48), ref)).toHaveProperty('cita');
+	});
+
 	it('un espacio que ya empezó no se ofrece', () => {
 		const { db } = conEspacio();
 		// Martes 5, 2:30 p. m.

@@ -4,7 +4,7 @@
 // se descarta al leer (cada lista y cada pedido llaman a descartarVencidas primero). better-sqlite3 es síncrono
 // y hay un solo proceso: entre leer si un espacio está libre y apartarlo no se mete otro pedido.
 import { randomInt } from 'node:crypto';
-import { and, asc, desc, eq, gt, inArray, like, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
 import { ahoraCR, diaValido, digitosDe, HORAS_PARA_PAGAR, hora } from '../agenda.ts';
 import { hasta } from '../tienda.ts';
 import type { Db } from './db/conexion.ts';
@@ -148,10 +148,11 @@ function nuevaReferencia(db: Db) {
 }
 
 /**
- * Pide un espacio libre desde la tienda. Una persona (su WhatsApp) tiene a lo sumo una cita solicitada a la
- * vez: así nadie aparta toda la agenda.
+ * Pide un espacio libre desde la tienda. Una persona tiene a lo sumo una cita activa a la vez (solicitada, o
+ * reservada que aún no pasó): así nadie aparta toda la agenda. Se reconoce por su WhatsApp y por `previa`, la
+ * referencia que su teléfono guardó al pedir la última vez (aunque escriba otro número).
  */
-export function pedirCita(db: Db, v: ValoresCita, ahora = new Date()) {
+export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: string) {
 	const e: ErroresCita = {};
 	const id = Number(v.espacio);
 	if (!Number.isInteger(id) || id <= 0) e.espacio = 'Elija un día y una hora';
@@ -165,17 +166,31 @@ export function pedirCita(db: Db, v: ValoresCita, ahora = new Date()) {
 	const libre = espaciosLibres(db, ahora).find((s) => s.id === id);
 	if (!libre)
 		return { errores: { espacio: 'Ese espacio ya no está libre: elija otro' } as ErroresCita };
-	const otra = db
-		.select({ referencia: cita.referencia })
+	const hoy = ahoraCR(ahora).slice(0, 10);
+	const activas = db
+		.select({ referencia: cita.referencia, whatsapp: cita.whatsapp, estado: cita.estado })
 		.from(cita)
-		.where(and(eq(cita.whatsapp, whatsapp!), eq(cita.estado, 'solicitada')))
-		.get();
-	if (otra)
-		return {
-			errores: {
-				whatsapp: `Ya pidió la cita C-${otra.referencia}: espere a que se confirme o se libere`
-			} as ErroresCita
-		};
+		.where(
+			and(
+				or(eq(cita.whatsapp, whatsapp!), previa ? eq(cita.referencia, previa) : undefined),
+				or(eq(cita.estado, 'solicitada'), and(eq(cita.estado, 'reservada'), gte(cita.dia, hoy)))
+			)
+		)
+		.all();
+	const otra = activas.find((c) => c.whatsapp === whatsapp) ?? activas[0];
+	if (otra) {
+		const espere =
+			otra.estado === 'solicitada'
+				? 'espere a que se confirme o se libere'
+				: 'para otra más, escríbale al estudio por WhatsApp';
+		const errores: ErroresCita =
+			otra.whatsapp === whatsapp
+				? {
+						whatsapp: `Ya ${otra.estado === 'solicitada' ? 'pidió' : 'tiene'} la cita C-${otra.referencia}: ${espere}`
+					}
+				: { espacio: `Desde este teléfono ya se pidió la cita C-${otra.referencia}: ${espere}` };
+		return { errores };
+	}
 	const nueva = db
 		.insert(cita)
 		.values({
