@@ -375,7 +375,9 @@ Cada persona puede tener una sola cita pendiente o reservada a la vez: la tienda
 ### Confirmar o cancelar
 
 1. Busque la referencia que viene en el SINPE (sirve **C-4827** o **4827**; también el nombre o el WhatsApp).
-2. Abra la cita y toque **Confirmar pago**. Queda **Reservada** (verde).
+2. Abra la cita y toque **Confirmar pago**. El panel pregunta antes, con el monto y la referencia que debe traer el SINPE; toque **Confirmar pago** otra vez. Queda **Reservada** (verde).
+
+Si la confirmó por error, toque **Deshacer confirmación**: vuelve a esperar el pago. Si ya pasaron las 3 horas desde que la pidieron, queda descartada.
 
 ![Una cita solicitada abierta: la referencia C-4827 en grande, el día, el adelanto, el nombre, el WhatsApp, la idea y los botones Confirmar pago y Cancelar cita.](guia-admin/agenda-cita.png)
 
