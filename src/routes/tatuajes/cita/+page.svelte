@@ -96,6 +96,7 @@
 
 		{#if data.espacios.length}
 			<form class="pedir" method="POST" novalidate>
+				<input type="hidden" name="pedido" value={data.pedido} />
 				<fieldset class="espacios" aria-describedby={e.espacio ? 'espacio-error' : undefined}>
 					<legend class="t3">¿Qué día y hora?</legend>
 					{#if e.espacio}<p id="espacio-error" class="error" role="alert">{e.espacio}</p>{/if}

@@ -3,7 +3,7 @@
 // cuando ve el SINPE con la referencia. Sin confirmar se 'descarta' sola: no hace falta un trabajo de fondo,
 // se descarta al leer (cada lista y cada pedido llaman a descartarVencidas primero). better-sqlite3 es síncrono
 // y hay un solo proceso: entre leer si un espacio está libre y apartarlo no se mete otro pedido.
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { and, asc, desc, eq, gt, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
 import { ahoraCR, diaValido, digitosDe, HORAS_PARA_PAGAR, hora } from '../agenda.ts';
 import { hasta } from '../tienda.ts';
@@ -129,15 +129,28 @@ export function espaciosDelMes(db: Db, mes: string, ahora = new Date()) {
 
 // ---------- Citas ----------
 
-export type ValoresCita = { espacio: string; nombre: string; whatsapp: string; idea: string };
-export type ErroresCita = Partial<Record<keyof ValoresCita, string>>;
+export type ValoresCita = {
+	espacio: string;
+	nombre: string;
+	whatsapp: string;
+	idea: string;
+	pedido: string;
+};
+export type ErroresCita = Partial<Record<Exclude<keyof ValoresCita, 'pedido'>, string>>;
 
 export const leerCita = (fd: FormData): ValoresCita => ({
 	espacio: String(fd.get('espacio') ?? ''),
 	nombre: String(fd.get('nombre') ?? '').trim(),
 	whatsapp: String(fd.get('whatsapp') ?? '').trim(),
-	idea: String(fd.get('idea') ?? '').trim()
+	idea: String(fd.get('idea') ?? '').trim(),
+	pedido: String(fd.get('pedido') ?? '')
 });
+
+/** La clave de un formulario de pedir cita nuevo (D-104). */
+export const nuevoPedido = () => randomUUID();
+const PEDIDO = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const yaPedida = (db: Db, pedido: string | null) =>
+	pedido ? db.select().from(cita).where(eq(cita.pedido, pedido)).get() : undefined;
 
 /** Una referencia corta que no se haya usado: 4 cifras, y 5 si ya casi no quedan de 4. */
 function nuevaReferencia(db: Db) {
@@ -151,8 +164,13 @@ function nuevaReferencia(db: Db) {
  * Pide un espacio libre desde la tienda. Una persona tiene a lo sumo una cita activa a la vez (solicitada, o
  * reservada que aún no pasó): así nadie aparta toda la agenda. Se reconoce por su WhatsApp y por `previa`, la
  * referencia que su teléfono guardó al pedir la última vez (aunque escriba otro número).
+ * Idempotente: el mismo `pedido` (la clave del formulario) devuelve la cita que ya creó. Si dos personas piden
+ * el mismo espacio a la vez, el índice único `cita_espacio_activa` deja entrar a una sola.
  */
 export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: string) {
+	const pedido = PEDIDO.test(v.pedido) ? v.pedido : null;
+	const repetido = yaPedida(db, pedido);
+	if (repetido) return { cita: repetido };
 	const e: ErroresCita = {};
 	const id = Number(v.espacio);
 	if (!Number.isInteger(id) || id <= 0) e.espacio = 'Elija un día y una hora';
@@ -191,24 +209,30 @@ export function pedirCita(db: Db, v: ValoresCita, ahora = new Date(), previa?: s
 				: { espacio: `Desde este teléfono ya se pidió la cita C-${otra.referencia}: ${espere}` };
 		return { errores };
 	}
-	const nueva = db
-		.insert(cita)
-		.values({
-			referencia: nuevaReferencia(db),
-			espacioId: libre.id,
-			dia: libre.dia,
-			inicio: libre.inicio,
-			fin: libre.fin,
-			adelanto: libre.adelanto,
-			nombre: v.nombre,
-			whatsapp: whatsapp!,
-			idea: v.idea || null,
-			estado: 'solicitada',
-			creada: utc(ahora)
-		})
-		.returning()
-		.get();
-	return { cita: nueva };
+	const valores = {
+		referencia: nuevaReferencia(db),
+		espacioId: libre.id,
+		dia: libre.dia,
+		inicio: libre.inicio,
+		fin: libre.fin,
+		adelanto: libre.adelanto,
+		nombre: v.nombre,
+		whatsapp: whatsapp!,
+		idea: v.idea || null,
+		estado: 'solicitada' as const,
+		creada: utc(ahora),
+		pedido
+	};
+	try {
+		return { cita: db.insert(cita).values(valores).returning().get() };
+	} catch (err) {
+		// Otro pedido entró entre la revisión y aquí (p. ej. otro proceso durante un despliegue)
+		const msg = String(err);
+		if (msg.includes('cita.pedido')) return { cita: yaPedida(db, pedido)! };
+		if (msg.includes('cita.espacio_id'))
+			return { errores: { espacio: 'Ese espacio ya no está libre: elija otro' } as ErroresCita };
+		throw err;
+	}
 }
 
 export function leerCitaPorId(db: Db, id: number, ahora = new Date()) {

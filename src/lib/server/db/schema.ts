@@ -214,5 +214,7 @@ export const cita = sqliteTable('cita', {
 		.notNull()
 		.default(sql`(datetime('now'))`),
 	confirmada: text('confirmada'),
-	cerrada: text('cerrada')
+	cerrada: text('cerrada'),
+	/** Clave del formulario que la pidió: el mismo pedido dos veces es la misma cita (D-104) */
+	pedido: text('pedido')
 });

@@ -215,7 +215,7 @@ test('una persona no aparta dos espacios a la vez y el campo trampa frena a los 
 	expect(usar((db) => db.prepare('SELECT count(*) AS n FROM cita').get())).toEqual({ n: 1 });
 });
 
-test('el mismo teléfono no pide otra cita con otro número, y las horas vienen de a tandas', async ({
+test('pedidos a la vez: el mismo formulario es una cita, dos personas no se llevan el mismo espacio; el mismo teléfono no pide otra y las horas vienen de a tandas', async ({
 	page
 }) => {
 	for (let d = 1; d <= 15; d++) {
@@ -230,11 +230,42 @@ test('el mismo teléfono no pide otra cita con otro número, y las horas vienen 
 	await expect(page.getByRole('radio')).toHaveCount(31);
 	await expect(page.getByRole('link', { name: 'Ver más horas' })).toHaveCount(0);
 
-	const ref = await pedir(page);
+	// Ana manda su formulario dos veces y Beto pide el mismo espacio, todo a la vez
+	const espacio = await page
+		.getByRole('radio', { name: /2:00 p\. m\. a 4:00 p\. m\./ })
+		.inputValue();
+	const pedidoAna = await page.locator('input[name="pedido"]').inputValue();
+	const mandar = (nombre: string, whatsapp: string, pedido: string) =>
+		page.request.post('/tatuajes/cita', {
+			form: { espacio, nombre, whatsapp, idea: '', sitio: '', pedido },
+			headers: { origin: new URL(page.url()).origin }
+		});
+	const [ana1, ana2, beto] = await Promise.all([
+		mandar('Ana Prueba', '8888 7777', pedidoAna),
+		mandar('Ana Prueba', '8888 7777', pedidoAna),
+		mandar('Beto Prueba', '7777 6666', crypto.randomUUID())
+	]);
+	const citas = usar((db) => db.prepare('SELECT referencia, nombre FROM cita').all()) as {
+		referencia: string;
+		nombre: string;
+	}[];
+	expect(citas).toHaveLength(1);
+	const [{ referencia, nombre }] = citas;
+	const ref = `C-${referencia}`;
+	const ganaAna = nombre === 'Ana Prueba';
+	for (const r of ganaAna ? [ana1, ana2] : [beto]) {
+		expect(r.status()).toBe(200);
+		expect(await r.text()).toContain(referencia);
+	}
+	for (const r of ganaAna ? [beto] : [ana1, ana2]) {
+		expect(r.status()).toBe(400);
+		expect(await r.text()).toContain('Ese espacio ya no está libre: elija otro');
+	}
+
 	await page.goto('/tatuajes/cita');
 	await page.getByRole('radio').first().check();
 	await page.getByLabel('Su nombre').fill('Otra Persona');
-	await page.getByLabel('Su WhatsApp').fill('7777 6666');
+	await page.getByLabel('Su WhatsApp').fill('6666 5555');
 	await page.getByRole('button', { name: 'Pedir cita' }).click();
 	await expect(
 		page.getByText(

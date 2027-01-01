@@ -10,6 +10,7 @@ import {
 	espaciosDelMes,
 	espaciosLibres,
 	leerCitaPorId,
+	nuevoPedido,
 	pedirCita,
 	porConfirmar,
 	ultimoAdelanto
@@ -29,7 +30,8 @@ const persona = (id: number, whatsapp = '8888 7777') => ({
 	espacio: String(id),
 	nombre: 'Ana',
 	whatsapp,
-	idea: 'Una rosa en el brazo'
+	idea: 'Una rosa en el brazo',
+	pedido: ''
 });
 function conEspacio() {
 	const db = abrir(':memory:');
@@ -120,7 +122,9 @@ describe('pedir una cita', () => {
 
 	it('valida los datos y no deja pedir un espacio ocupado ni dos a la vez', () => {
 		const { db, id } = pedida();
-		expect(pedirCita(db, { espacio: 'x', nombre: '', whatsapp: '12', idea: '' }, AHORA)).toEqual({
+		expect(
+			pedirCita(db, { espacio: 'x', nombre: '', whatsapp: '12', idea: '', pedido: '' }, AHORA)
+		).toEqual({
 			errores: {
 				espacio: 'Elija un día y una hora',
 				nombre: 'Escriba su nombre',
@@ -156,6 +160,32 @@ describe('pedir una cita', () => {
 		});
 		// Pasado el día de la cita (miércoles 6), ya puede pedir otra
 		expect(pedirCita(db, persona(otro.espacio.id), mas(48), ref)).toHaveProperty('cita');
+	});
+
+	it('el mismo pedido dos veces es la misma cita (doble toque o reenviar al recargar)', () => {
+		const { db, id } = conEspacio();
+		const pedido = nuevoPedido();
+		const primera = pedirCita(db, { ...persona(id), pedido }, AHORA, undefined);
+		const otraVez = pedirCita(db, { ...persona(id), pedido }, AHORA, undefined);
+		expect(otraVez).toEqual(primera);
+		expect(buscarCitas(db, {}, AHORA).total).toBe(1);
+		// Una clave que no tiene forma de clave no cuenta
+		expect(pedirCita(db, { ...persona(id), pedido: 'x' }, AHORA)).toHaveProperty('errores.espacio');
+	});
+
+	it('si dos personas piden el mismo espacio a la vez, entra una sola', () => {
+		const { db, id } = conEspacio();
+		// La otra persona entra justo entre la revisión y el guardado
+		db.$client
+			.exec(`CREATE TEMP TRIGGER a_la_vez BEFORE INSERT ON cita WHEN NEW.nombre = 'Beto' BEGIN
+			INSERT INTO cita (referencia, espacio_id, dia, inicio, fin, adelanto, nombre, whatsapp, estado)
+			VALUES ('1111', NEW.espacio_id, NEW.dia, NEW.inicio, NEW.fin, NEW.adelanto, 'Ana', '50688887777', 'solicitada');
+		END`);
+		expect(pedirCita(db, { ...persona(id, '7777 6666'), nombre: 'Beto' }, AHORA)).toEqual({
+			errores: { espacio: 'Ese espacio ya no está libre: elija otro' }
+		});
+		// Beto no quedó guardado (lo que metió el disparador de prueba se deshace con su mismo INSERT)
+		expect(buscarCitas(db, {}, AHORA).total).toBe(0);
 	});
 
 	it('un espacio que ya empezó no se ofrece', () => {
